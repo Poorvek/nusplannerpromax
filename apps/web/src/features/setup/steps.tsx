@@ -4,7 +4,9 @@ import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Field, Input, Select } from '@/components/ui/field';
+import { Field, Input } from '@/components/ui/field';
+import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker, SemesterPicker } from '@/components/ui/pickers';
+import { UniversityInput } from '@/components/university-input';
 import { getModule } from '@/lib/nusmods';
 import { cn } from '@/lib/utils';
 import type { Update, WizardState } from './answers';
@@ -26,51 +28,45 @@ export function StepDegree({ data, a, set }: StepProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Field label="When did you matriculate?">
-        <Select
+      <ChoiceField label="When did you matriculate?">
+        <ChipGroup
+          label="Matriculation year"
+          options={years.map((y) => ({ value: y, label: ay(y) }))}
           value={a.matricYear}
-          onChange={(e) =>
+          onChange={(y) =>
             set((d) => {
-              d.matricYear = Number(e.target.value);
+              d.matricYear = y;
               if (d.degreeId && !resolveDegree(data, d.degreeId, d.matricYear)) d.degreeId = '';
             })
           }
-        >
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {ay(y)}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field label="Faculty or school">
-        <Select
+        />
+      </ChoiceField>
+      <ChoiceField label="Faculty or school">
+        <SearchPicker
+          label="Faculty or school"
+          placeholder="Search faculties"
+          options={data.catalogue.faculties.map((f) => ({ value: f.id, label: f.name }))}
           value={a.facultyId}
-          onChange={(e) =>
+          onChange={(id) =>
             set((d) => {
-              d.facultyId = e.target.value;
+              d.facultyId = id;
               d.degreeId = '';
             })
           }
-        >
-          <option value="">Choose a faculty or school</option>
-          {data.catalogue.faculties.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field label="Degree or major" hint={a.facultyId ? `${degrees.length} options for the ${ay(a.matricYear)} intake.` : undefined}>
-        <Select value={a.degreeId} disabled={!a.facultyId} onChange={(e) => set((d) => void (d.degreeId = e.target.value))}>
-          <option value="">{a.facultyId ? 'Choose your degree' : 'Choose a faculty first'}</option>
-          {degrees.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
+        />
+      </ChoiceField>
+      {a.facultyId && (
+        <ChoiceField label="Degree or major" hint={`${degrees.length} options for the ${ay(a.matricYear)} intake.`}>
+          <SearchPicker
+            key={a.facultyId}
+            label="Degree or major"
+            placeholder="Search degrees"
+            options={degrees.map((d) => ({ value: d.id, label: d.name }))}
+            value={a.degreeId}
+            onChange={(id) => set((d) => void (d.degreeId = id))}
+          />
+        </ChoiceField>
+      )}
       {degree && (
         <div role="status" className={cn('rounded-xl px-4 py-3 text-[13px]', degree.cohortStatus === 'published' ? 'bg-good-soft text-good' : 'bg-warn-soft text-[#6b3f00]')}>
           <b>{degree.cohortStatus === 'published' ? `Published requirements for ${ay(a.matricYear)}.` : `No published requirements for ${ay(a.matricYear)} yet.`}</b>{' '}
@@ -101,34 +97,46 @@ export function StepProgrammes({ data, a, set }: StepProps) {
       <details className="rounded-xl border border-line p-3">
         <summary className="cursor-pointer text-[13px] font-medium">Double degree</summary>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <Field label="Second degree faculty">
-            <Select
+          <ChoiceField label="Second degree faculty">
+            <SearchPicker
+              label="Second degree faculty"
+              placeholder="Search faculties"
+              options={data.catalogue.faculties.map((f) => ({ value: f.id, label: f.name }))}
               value={a.secondFacultyId}
-              onChange={(e) =>
+              onChange={(id) =>
                 set((d) => {
-                  d.secondFacultyId = e.target.value;
+                  d.secondFacultyId = id;
+                  d.combination.secondDegree = null;
+                })
+              }
+            />
+          </ChoiceField>
+          {a.secondFacultyId && (
+            <ChoiceField label="Second degree">
+              <SearchPicker
+                key={a.secondFacultyId}
+                label="Second degree"
+                placeholder="Search degrees"
+                options={secondDegrees.map((d) => ({ value: d.id, label: d.name }))}
+                value={a.combination.secondDegree ?? ''}
+                onChange={(id) => set((d) => void (d.combination.secondDegree = id))}
+              />
+            </ChoiceField>
+          )}
+          {(a.secondFacultyId || a.combination.secondDegree) && (
+            <button
+              type="button"
+              className="self-start text-[13px] font-medium text-muted hover:text-ink sm:col-span-2"
+              onClick={() =>
+                set((d) => {
+                  d.secondFacultyId = '';
                   d.combination.secondDegree = null;
                 })
               }
             >
-              <option value="">None</option>
-              {data.catalogue.faculties.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Second degree">
-            <Select value={a.combination.secondDegree ?? ''} disabled={!a.secondFacultyId} onChange={(e) => set((d) => void (d.combination.secondDegree = e.target.value || null))}>
-              <option value="">None</option>
-              {secondDegrees.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
+              Clear double degree
+            </button>
+          )}
         </div>
       </details>
     </div>
@@ -144,12 +152,14 @@ export function StepNow({ data, a, set }: StepProps) {
   const semesters = studySemesters(data, a);
   return (
     <div className="flex flex-col gap-4">
-      <Field label="Which semester are you in now?" hint="Earlier semesters count as done.">
-        <Select
+      <ChoiceField label="Which semester are you in now?" hint="Earlier semesters count as done.">
+        <SemesterPicker
+          label="Current semester"
+          semesters={semesters}
           value={a.currentSem}
-          onChange={(e) =>
+          onChange={(id) =>
             set((d) => {
-              d.currentSem = e.target.value;
+              d.currentSem = id;
               const now = semesters.findIndex((s) => s.id === d.currentSem);
               const past = (id: string) => semesters.findIndex((s) => s.id === id) < now;
               d.exchangeSems = d.exchangeSems.filter((s) => !past(s));
@@ -157,14 +167,8 @@ export function StepNow({ data, a, set }: StepProps) {
               d.history = d.history.filter((h) => past(h.sem));
             })
           }
-        >
-          {semesters.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label} · {s.academicLabel}
-            </option>
-          ))}
-        </Select>
-      </Field>
+        />
+      </ChoiceField>
       <Field label="Name this plan">
         <Input value={a.name} maxLength={120} onChange={(e) => set((d) => void (d.name = e.target.value))} />
       </Field>
@@ -205,14 +209,13 @@ export function StepAway({ data, a, set }: StepProps) {
           })}
         </div>
         {a.exchangeSems.map((sem) => (
-          <Field key={sem} label={`Host university for ${semesters.find((s) => s.id === sem)?.label}`} hint="Optional">
-            <Input
+          <ChoiceField key={sem} label={`Host university for ${semesters.find((s) => s.id === sem)?.label}`} hint="Optional">
+            <UniversityInput
+              label={`Host university for ${semesters.find((s) => s.id === sem)?.label}`}
               value={a.exchangeHosts[sem] ?? ''}
-              maxLength={200}
-              onChange={(e) => set((d) => void (d.exchangeHosts[sem] = e.target.value))}
-              placeholder="For example KU Leuven"
+              onCommit={(v) => set((d) => void (d.exchangeHosts[sem] = v))}
             />
-          </Field>
+          </ChoiceField>
         ))}
       </section>
 
@@ -222,21 +225,19 @@ export function StepAway({ data, a, set }: StepProps) {
         </h3>
         <p className="m-0 text-[13px] text-muted">ATAP, SIP, NOC and similar.</p>
         {a.internships.map((i, idx) => (
-          <div key={idx} className="grid gap-3 rounded-xl border border-line p-3 sm:grid-cols-[1fr_1fr_110px_auto] sm:items-end">
+          <div key={idx} className="grid gap-3 rounded-xl border border-line p-3 sm:grid-cols-[1fr_110px_auto] sm:items-end">
             <Field label="Name">
               <Input value={i.name} maxLength={200} onChange={(e) => set((d) => void (d.internships[idx]!.name = e.target.value))} placeholder="For example ATAP" />
             </Field>
-            <Field label="Semester">
-              <Select value={i.sem} onChange={(e) => set((d) => void (d.internships[idx]!.sem = e.target.value))}>
-                {ahead
-                  .filter((s) => !a.exchangeSems.includes(s.id))
-                  .map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.label}
-                    </option>
-                  ))}
-              </Select>
-            </Field>
+            <ChoiceField label="Semester" className="sm:col-span-4 sm:row-start-2">
+              <ChipGroup
+                label={`Semester for ${i.name || 'internship'}`}
+                size="sm"
+                options={ahead.filter((s) => !a.exchangeSems.includes(s.id)).map((s) => ({ value: s.id, label: s.label }))}
+                value={i.sem}
+                onChange={(id) => set((d) => void (d.internships[idx]!.sem = id))}
+              />
+            </ChoiceField>
             <Field label="Units">
               <Input
                 type="number"
@@ -377,7 +378,7 @@ export function StepHistory({ data, a, set }: StepProps) {
       )}
 
       <form
-        className="grid gap-3 sm:grid-cols-[1fr_160px_auto] sm:items-end"
+        className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
         onSubmit={(e) => {
           e.preventDefault();
           void addCourse(code, sem);
@@ -386,15 +387,9 @@ export function StepHistory({ data, a, set }: StepProps) {
         <Field label="Module code">
           <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="For example GEA1000" autoCapitalize="characters" autoComplete="off" />
         </Field>
-        <Field label="Semester">
-          <Select value={sem} onChange={(e) => setSem(e.target.value)}>
-            {past.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <ChoiceField label="Semester" className="sm:col-span-2 sm:row-start-2">
+          <ChipGroup label="Semester taken" size="sm" options={past.map((s) => ({ value: s.id, label: s.label }))} value={sem} onChange={setSem} />
+        </ChoiceField>
         <Button type="submit">
           <Plus aria-hidden /> Add
         </Button>
@@ -424,19 +419,13 @@ export function StepHistory({ data, a, set }: StepProps) {
                     <b>{h.code}</b> <span className="text-muted">{h.title}</span>
                   </span>
                   <Badge>{h.units}u</Badge>
-                  <Select
-                    aria-label={`Grade for ${h.code}`}
-                    className="w-24"
+                  <PopoverPicker
+                    label={`Grade for ${h.code}`}
+                    placeholder="Grade"
+                    options={[{ value: '' as ResultGrade, label: 'None' }, ...GRADES.map((g) => ({ value: g, label: g }))]}
                     value={h.grade}
-                    onChange={(e) => set((d) => void (d.history.find((x) => x.code === h.code)!.grade = e.target.value as ResultGrade))}
-                  >
-                    <option value="">Grade</option>
-                    {GRADES.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                      </option>
-                    ))}
-                  </Select>
+                    onChange={(g) => set((d) => void (d.history.find((x) => x.code === h.code)!.grade = g))}
+                  />
                   <Button variant="ghost" size="icon" aria-label={`Remove ${h.code}`} onClick={() => set((d) => void (d.history = d.history.filter((x) => x.code !== h.code)))}>
                     <Trash2 aria-hidden />
                   </Button>

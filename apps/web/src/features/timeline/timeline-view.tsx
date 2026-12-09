@@ -4,7 +4,8 @@ import { useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
-import { Field, Input, Select } from '@/components/ui/field';
+import { Field, Input } from '@/components/ui/field';
+import { ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
@@ -114,22 +115,16 @@ export function TimelineView() {
             ))}
           </div>
         )}
-        <form onSubmit={add} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_160px_150px_auto] sm:items-end">
+        <form onSubmit={add} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_160px_auto] sm:items-end">
           <Field label="What">
             <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} placeholder="e.g. Submit mapping form" />
           </Field>
           <Field label="Due">
             <Input ref={dateRef} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
-          <Field label="Semester">
-            <Select value={sem} onChange={(e) => setSem(e.target.value)}>
-              {semesters.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          <ChoiceField label="Semester" className="sm:col-span-4 sm:row-start-2">
+            <SemesterPicker label="Semester for this deadline" semesters={semesters} value={sem} onChange={setSem} />
+          </ChoiceField>
           <Button type="submit" variant="primary" disabled={!title.trim() || !date}>
             Add
           </Button>

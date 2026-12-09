@@ -6,7 +6,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Input, Select } from '@/components/ui/field';
+import { Input } from '@/components/ui/field';
+import { SemesterPicker } from '@/components/ui/pickers';
 import { factsFromDetail } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
 import { getModule, getModuleList } from '@/lib/nusmods';
@@ -179,16 +180,17 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
           </div>
         ) : (
           <div className="mt-4 flex flex-col gap-3">
-            <label className="flex flex-wrap items-center gap-2 text-[13px] font-medium">
-              Semester
-              <Select value={sem} onChange={(e) => setSem(e.target.value)} className="w-full py-1.5 sm:w-auto">
-                {semesters.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label} · {s.academicLabel}
-                  </option>
-                ))}
-              </Select>
-            </label>
+            <details className="group rounded-[10px] border border-line">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-[13px] [&::-webkit-details-marker]:hidden">
+                <span>
+                  Adding to <b>{target.label}</b> <span className="text-muted">· {target.academicLabel}</span>
+                </span>
+                <span className="font-medium text-accent">Change</span>
+              </summary>
+              <div className="px-3 pb-3">
+                <SemesterPicker label="Semester to add to" semesters={semesters} value={sem} onChange={setSem} />
+              </div>
+            </details>
             <Input
               autoFocus
               value={query}
@@ -214,9 +216,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                         {inPlan.has(c.code) && <Badge>In plan</Badge>}
                         {c.units != null && <span className="shrink-0 text-muted">{c.units}u</span>}
                       </span>
-                      {issues.length > 0 && (
-                        <span className={cn('text-xs', errors.length ? 'text-bad' : 'text-warn')}>{issues.map((i) => i.message).join(' ')}</span>
-                      )}
+                      {issues.length > 0 && <span className={cn('text-xs', errors.length ? 'text-bad' : 'text-warn')}>{issues.map((i) => i.message).join(' ')}</span>}
                     </button>
                   </li>
                 );

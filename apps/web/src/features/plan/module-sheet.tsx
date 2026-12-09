@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Field, Input, Select } from '@/components/ui/field';
+import { Field, Input } from '@/components/ui/field';
+import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { plans } from '@/lib/plans';
 import { PlacementBadge } from './plan-items';
 
@@ -74,88 +75,79 @@ export function ModuleSheet({
             </p>
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Semester">
-              <Select
-                value={m.sem}
-                onChange={(e) =>
+          <div className="flex flex-col gap-4">
+            <ChoiceField label="Semester">
+              <SemesterPicker
+                label={`Semester for ${m.code}`}
+                semesters={semesters}
+                value={m.split ? null : m.sem}
+                onChange={(id) =>
                   void change(`Moved ${m.code}`, (x) => {
-                    x.sem = e.target.value;
+                    x.sem = id;
                     x.placement = 'manual';
                     x.placementNote = '';
                     x.split = null;
                   })
                 }
-              >
-                {semesters.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label} · {s.academicLabel}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            {m.alternatives.length > 0 && (
-              <Field label="Swap for an alternative">
-                <Select
-                  value=""
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    if (!next) return;
+              />
+            </ChoiceField>
+            {m.alternatives.some((c) => !plan.modules.some((x) => x.code === c)) && (
+              <ChoiceField label="Swap for an alternative">
+                <ChipGroup
+                  label={`Alternatives to ${m.code}`}
+                  size="sm"
+                  options={m.alternatives.filter((c) => !plan.modules.some((x) => x.code === c)).map((c) => ({ value: c, label: c }))}
+                  value={null}
+                  onChange={(next) => {
                     void change(`Swapped ${m.code} for ${next}`, (x) => {
                       x.alternatives = [x.code, ...x.alternatives.filter((c) => c !== next)];
                       x.code = next;
                       x.title = '';
                     });
-                    onMessage(`Swapped ${m.code} for ${next}. Open it to check the details.`);
+                    onMessage(`Swapped ${m.code} for ${next}.`);
                     onClose();
                   }}
-                >
-                  <option value="">Choose...</option>
-                  {m.alternatives
-                    .filter((c) => !plan.modules.some((x) => x.code === c))
-                    .map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                </Select>
-              </Field>
+                />
+              </ChoiceField>
             )}
             {!m.final && (
-              <Field label="Target grade">
-                <Select value={m.predicted} onChange={(e) => void change(`Set target for ${m.code}`, (x) => void (x.predicted = e.target.value as PlanModule['predicted']))}>
-                  <option value="">None</option>
-                  {LETTER_GRADES.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
+              <ChoiceField label="Target grade">
+                <ChipGroup
+                  label={`Target grade for ${m.code}`}
+                  size="sm"
+                  options={[{ value: '' as PlanModule['predicted'], label: 'None' }, ...LETTER_GRADES.filter((g) => g !== 'A+').map((g) => ({ value: g, label: g }))]}
+                  value={m.predicted}
+                  onChange={(g) => void change(`Set target for ${m.code}`, (x) => void (x.predicted = g))}
+                />
+              </ChoiceField>
             )}
-            <Field label="Final result">
-              <Select
+            <ChoiceField label="Final result">
+              <ChipGroup
+                label={`Final result for ${m.code}`}
+                size="sm"
+                options={RESULT_GRADES.filter((g) => (m.exchange ? ['', 'CS', 'CU'].includes(g) : true)).map((g) => ({ value: g, label: g || 'Not yet' }))}
                 value={m.final ? m.grade : ''}
-                onChange={(e) =>
+                onChange={(g) =>
                   void change(`Recorded result for ${m.code}`, (x) => {
-                    const g = e.target.value as PlanModule['grade'];
                     x.grade = g;
                     x.final = g !== '';
                     x.su = g === 'S' || g === 'U';
                     if (x.su) x.suEligible = true;
-                    if (g === 'CS' || g === 'CU') x.grading = x.exchange ? 'EXCH' : 'CSU';
+                    if (x.exchange) x.grading = 'EXCH';
+                    else x.grading = g === 'CS' || g === 'CU' ? 'CSU' : 'G';
                   })
                 }
-              >
-                {RESULT_GRADES.map((g) => (
-                  <option key={g} value={g}>
-                    {g || 'Not yet'}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+              />
+            </ChoiceField>
             <Field label="Units">
-              <Input type="number" min={0} max={40} inputMode="numeric" defaultValue={m.units} onBlur={(e) => void change(`Changed units for ${m.code}`, (x) => void (x.units = Math.max(0, Number(e.target.value) || 0)))} />
+              <Input
+                type="number"
+                min={0}
+                max={40}
+                inputMode="numeric"
+                defaultValue={m.units}
+                onBlur={(e) => void change(`Changed units for ${m.code}`, (x) => void (x.units = Math.max(0, Number(e.target.value) || 0)))}
+              />
             </Field>
           </div>
 

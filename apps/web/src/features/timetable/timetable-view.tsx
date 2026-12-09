@@ -18,7 +18,8 @@ import { AlertCircle, Link2, Upload } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input, Select } from '@/components/ui/field';
+import { Input } from '@/components/ui/field';
+import { ChipGroup } from '@/components/ui/pickers';
 import { getModule } from '@/lib/nusmods';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
@@ -94,7 +95,10 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
     .filter((x): x is { code: string; date: string; duration: number } => x !== null)
     .sort((a, b) => a.date.localeCompare(b.date));
   const examClash = (e: (typeof exams)[number]) =>
-    exams.some((o) => o !== e && new Date(o.date).getTime() < new Date(e.date).getTime() + e.duration * 60_000 && new Date(e.date).getTime() < new Date(o.date).getTime() + o.duration * 60_000);
+    exams.some(
+      (o) =>
+        o !== e && new Date(o.date).getTime() < new Date(e.date).getTime() + e.duration * 60_000 && new Date(e.date).getTime() < new Date(o.date).getTime() + o.duration * 60_000,
+    );
 
   const days = DAYS.filter((d, i) => i < 5 || placed.some((p) => p.day === d));
   const start = Math.min(8 * 60, ...placed.map((p) => minutes(p.startTime)));
@@ -167,22 +171,19 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
     <div className="flex flex-col gap-4">
       <Card className="flex flex-col gap-3 p-3 sm:p-4">
         <div className="flex flex-wrap items-end gap-2">
-          <label className="flex min-w-48 flex-1 flex-col gap-1 text-[13px] font-medium">
-            Semester
-            <Select
+          <div className="flex min-w-48 flex-1 flex-col gap-1.5">
+            <span className="text-[13px] font-medium">Semester</span>
+            <ChipGroup
+              label="Timetable semester"
+              size="sm"
+              options={choosable.map((s) => ({ value: s.id, label: s.label, hint: s.academicLabel }))}
               value={semId}
-              onChange={(e) => {
-                setSemId(e.target.value);
+              onChange={(id) => {
+                setSemId(id);
                 setPicking(null);
               }}
-            >
-              {choosable.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label} · {s.academicLabel}
-                </option>
-              ))}
-            </Select>
-          </label>
+            />
+          </div>
           <Button onClick={() => void copyLink()} disabled={Object.keys(choices).length === 0}>
             <Link2 aria-hidden /> Copy NUSMods link
           </Button>
@@ -194,14 +195,18 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
             void importLink();
           }}
         >
-          <Input className="min-w-0 flex-1" value={importText} onChange={(e) => setImportText(e.target.value)} placeholder="Paste a NUSMods share link to import it" aria-label="NUSMods share link" />
+          <Input
+            className="min-w-0 flex-1"
+            value={importText}
+            onChange={(e) => setImportText(e.target.value)}
+            placeholder="Paste a NUSMods share link to import it"
+            aria-label="NUSMods share link"
+          />
           <Button type="submit" disabled={!importText.trim()}>
             <Upload aria-hidden /> Import
           </Button>
         </form>
-        <p className="m-0 text-[13px] text-muted">
-          Tap a lesson to switch classes.
-        </p>
+        <p className="m-0 text-[13px] text-muted">Tap a lesson to switch classes.</p>
         <p role="status" aria-live="polite" className="m-0 text-[13px] text-muted empty:hidden">
           {message}
         </p>
@@ -283,8 +288,7 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
                       }}
                     >
                       <b className="block">{p.code}</b>
-                      {abbreviate(p.lessonType)} [{p.classNo}]
-                      <span className="hidden sm:block">{p.venue}</span>
+                      {abbreviate(p.lessonType)} [{p.classNo}]<span className="hidden sm:block">{p.venue}</span>
                     </button>
                   );
                 })}

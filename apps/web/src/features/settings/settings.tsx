@@ -4,7 +4,8 @@ import { Download, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
-import { Field, Input, Select } from '@/components/ui/field';
+import { Field, Input } from '@/components/ui/field';
+import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { exportPlanFile, readJsonFile } from '@/lib/backup';
 import { useMeta } from '@/lib/hooks';
 import { requestPersistentStorage, type PersistenceState } from '@/lib/persistence';
@@ -14,8 +15,7 @@ import { SpreadsheetImport } from './spreadsheet-import';
 
 const persistenceText: Record<PersistenceState, string> = {
   persistent: 'Your browser has agreed to keep this data. It stays when you close and reopen the browser.',
-  'best-effort':
-    'Your browser may clear this data if storage runs low or, on Safari, after about a week without a visit. Installing the app and exporting a backup both help.',
+  'best-effort': 'Your browser may clear this data if storage runs low or, on Safari, after about a week without a visit. Installing the app and exporting a backup both help.',
   unsupported: 'This browser cannot promise to keep data. Export a backup after big changes.',
 };
 
@@ -65,35 +65,41 @@ export function SettingsPage() {
       <Card aria-labelledby="plan-settings" className="flex flex-col gap-4">
         <CardTitle id="plan-settings">This plan</CardTitle>
         <Field label="Plan name">
-          <Input defaultValue={plan.name} maxLength={120} onBlur={(e) => e.target.value.trim() && e.target.value !== plan.name && void save('Renamed plan', (d) => void (d.name = e.target.value.trim()))} />
+          <Input
+            defaultValue={plan.name}
+            maxLength={120}
+            onBlur={(e) => e.target.value.trim() && e.target.value !== plan.name && void save('Renamed plan', (d) => void (d.name = e.target.value.trim()))}
+          />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Matriculation year" hint="Changes the calendar labels; your modules stay where they are.">
-            <Select
+          <ChoiceField label="Matriculation year" hint="Changes the calendar labels; your modules stay where they are." className="sm:col-span-2">
+            <ChipGroup
+              label="Matriculation year"
+              size="sm"
+              options={Array.from({ length: 10 }, (_, i) => 2021 + i).map((y) => ({ value: y, label: `AY${y}/${String(y + 1).slice(2)}` }))}
               value={plan.matricYear}
-              onChange={(e) => void save('Changed matriculation year', (d) => void (d.matricYear = Number(e.target.value)))}
-            >
-              {Array.from({ length: 10 }, (_, i) => 2021 + i).map((y) => (
-                <option key={y} value={y}>
-                  AY{y}/{String(y + 1).slice(2)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Current semester">
-            <Select value={plan.currentSem} onChange={(e) => void save('Changed current semester', (d) => void (d.currentSem = e.target.value))}>
-              {buildSemesters(plan.matricYear, plan.durationYears).map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label} · {s.academicLabel}
-                </option>
-              ))}
-            </Select>
-          </Field>
+              onChange={(y) => void save('Changed matriculation year', (d) => void (d.matricYear = y))}
+            />
+          </ChoiceField>
+          <ChoiceField label="Current semester" className="sm:col-span-2">
+            <SemesterPicker
+              label="Current semester"
+              semesters={buildSemesters(plan.matricYear, plan.durationYears)}
+              value={plan.currentSem}
+              onChange={(id) => void save('Changed current semester', (d) => void (d.currentSem = id))}
+            />
+          </ChoiceField>
           <Field label="Total S/U units" hint="Normally 32, including the 12 flexible units. Check your own entitlement.">
             <Input type="number" min={0} max={200} defaultValue={plan.suTotal} onBlur={(e) => void save('Changed S/U total', (d) => void (d.suTotal = Number(e.target.value)))} />
           </Field>
           <Field label="Flexible S/U units" hint="Usable in any year. Normally 12.">
-            <Input type="number" min={0} max={200} defaultValue={plan.suCarryCap} onBlur={(e) => void save('Changed flexible S/U', (d) => void (d.suCarryCap = Number(e.target.value)))} />
+            <Input
+              type="number"
+              min={0}
+              max={200}
+              defaultValue={plan.suCarryCap}
+              onBlur={(e) => void save('Changed flexible S/U', (d) => void (d.suCarryCap = Number(e.target.value)))}
+            />
           </Field>
         </div>
         <p className="m-0 text-xs text-muted">{semesters.length / 3}-year programme. Unofficial planner: confirm requirements on EduRec and with your faculty.</p>

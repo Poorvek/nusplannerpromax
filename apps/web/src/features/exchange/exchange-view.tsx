@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
-import { Field, Input, Select } from '@/components/ui/field';
+import { Field, Input } from '@/components/ui/field';
+import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
+import { UniversityInput } from '@/components/university-input';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { useCourseFacts } from '@/lib/course-facts';
 import { usePlan } from '@/lib/plan-context';
@@ -99,12 +101,12 @@ export function ExchangeView() {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <CardTitle id={`ex-${sem}`}>{label(sem)}</CardTitle>
-                <Input
-                  aria-label={`Host university for ${label(sem)}`}
-                  className="mt-2 max-w-sm"
-                  placeholder="Host university"
-                  defaultValue={plan.exchangeHosts[sem] ?? ''}
-                  onBlur={(e) => e.target.value !== (plan.exchangeHosts[sem] ?? '') && update('Set host university', (d) => void (d.exchangeHosts[sem] = e.target.value.trim()))}
+                <UniversityInput
+                  key={plan.exchangeHosts[sem] ?? ''}
+                  label={`Host university for ${label(sem)}`}
+                  className="mt-2 max-w-md"
+                  value={plan.exchangeHosts[sem] ?? ''}
+                  onCommit={(v) => v !== (plan.exchangeHosts[sem] ?? '') && update('Set host university', (d) => void (d.exchangeHosts[sem] = v))}
                 />
               </div>
               <div className="flex items-center gap-2">
@@ -121,7 +123,7 @@ export function ExchangeView() {
 
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {rows.map((m) => (
-                <li key={m.id} className="grid gap-2 rounded-xl border border-line p-3 md:grid-cols-[150px_minmax(0,1fr)_170px_140px_auto] md:items-end">
+                <li key={m.id} className="grid gap-3 rounded-xl border border-line p-3 md:grid-cols-[150px_minmax(0,1fr)_auto] md:items-start">
                   <div className="text-[13px]">
                     <b className="block">{m.code}</b>
                     <span className="text-muted">
@@ -135,43 +137,6 @@ export function ExchangeView() {
                       onBlur={(e) => e.target.value !== m.hostCourse && editModule(m.id, `Set host course for ${m.code}`, (x) => void (x.hostCourse = e.target.value.trim()))}
                     />
                   </Field>
-                  <Field label="Host credits">
-                    <div className="flex gap-1.5">
-                      <Input
-                        type="number"
-                        min={0}
-                        step={0.5}
-                        inputMode="decimal"
-                        className="w-20"
-                        defaultValue={m.hostCredits ?? ''}
-                        onBlur={(e) => {
-                          const v = e.target.value === '' ? null : Math.max(0, Number(e.target.value));
-                          if (v !== m.hostCredits) editModule(m.id, `Set host credits for ${m.code}`, (x) => void (x.hostCredits = v));
-                        }}
-                      />
-                      <Select
-                        aria-label="Credit system"
-                        value={m.hostCreditSystem || 'ECTS'}
-                        onChange={(e) => editModule(m.id, 'Set credit system', (x) => void (x.hostCreditSystem = e.target.value))}
-                      >
-                        {CREDIT_SYSTEMS.map((c) => (
-                          <option key={c}>{c}</option>
-                        ))}
-                      </Select>
-                    </div>
-                  </Field>
-                  <Field label="Status">
-                    <Select
-                      value={m.mappingStatus || 'draft'}
-                      onChange={(e) => editModule(m.id, `Updated mapping for ${m.code}`, (x) => void (x.mappingStatus = e.target.value as PlanModule['mappingStatus']))}
-                    >
-                      {STATUSES.map(([v, l]) => (
-                        <option key={v} value={v}>
-                          {l}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
                   <Button
                     variant="ghost"
                     size="icon"
@@ -180,7 +145,40 @@ export function ExchangeView() {
                   >
                     <Trash2 aria-hidden />
                   </Button>
-                  <Field label="Fallback" className="md:col-span-4 md:col-start-2">
+                  <div className="grid gap-3 sm:grid-cols-[110px_minmax(0,1fr)] md:col-span-2 md:col-start-2">
+                    <Field label="Host credits">
+                      <Input
+                        type="number"
+                        min={0}
+                        step={0.5}
+                        inputMode="decimal"
+                        defaultValue={m.hostCredits ?? ''}
+                        onBlur={(e) => {
+                          const v = e.target.value === '' ? null : Math.max(0, Number(e.target.value));
+                          if (v !== m.hostCredits) editModule(m.id, `Set host credits for ${m.code}`, (x) => void (x.hostCredits = v));
+                        }}
+                      />
+                    </Field>
+                    <ChoiceField label="Credit system">
+                      <ChipGroup
+                        label={`Credit system for ${m.code}`}
+                        size="sm"
+                        options={CREDIT_SYSTEMS.map((c) => ({ value: c, label: c }))}
+                        value={m.hostCreditSystem || 'ECTS'}
+                        onChange={(c) => editModule(m.id, 'Set credit system', (x) => void (x.hostCreditSystem = c))}
+                      />
+                    </ChoiceField>
+                  </div>
+                  <ChoiceField label="Status" className="md:col-span-2 md:col-start-2">
+                    <ChipGroup
+                      label={`Mapping status for ${m.code}`}
+                      size="sm"
+                      options={STATUSES.map(([v, l]) => ({ value: v, label: l }))}
+                      value={m.mappingStatus || 'draft'}
+                      onChange={(v) => editModule(m.id, `Updated mapping for ${m.code}`, (x) => void (x.mappingStatus = v))}
+                    />
+                  </ChoiceField>
+                  <Field label="Fallback" className="md:col-span-2 md:col-start-2">
                     <Input
                       defaultValue={m.hostFallback}
                       placeholder="Backup host course if this one falls through"
@@ -219,7 +217,7 @@ export function ExchangeView() {
         {plan.internships.length === 0 && <p className="m-0 text-[13px] text-muted">None planned.</p>}
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {plan.internships.map((i) => (
-            <li key={i.id} className="grid gap-2 rounded-xl border border-line p-3 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_150px_120px_minmax(0,1fr)_auto] md:items-end">
+            <li key={i.id} className="grid gap-2 rounded-xl border border-line p-3 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)_auto] md:items-end">
               <Field label="Name">
                 <Input
                   defaultValue={i.name}
@@ -227,15 +225,15 @@ export function ExchangeView() {
                   onBlur={(e) => e.target.value !== i.name && editInternship(i.id, (x) => void (x.name = e.target.value.trim()))}
                 />
               </Field>
-              <Field label="Semester">
-                <Select value={i.sem} onChange={(e) => editInternship(i.id, (x) => void (x.sem = e.target.value))}>
-                  {semesters.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.label}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
+              <ChoiceField label="Semester" className="sm:col-span-2 md:col-span-4 md:row-start-2">
+                <SemesterPicker
+                  label={`Semester for ${i.name || 'internship'}`}
+                  semesters={semesters}
+                  value={i.sem}
+                  onChange={(id) => editInternship(i.id, (x) => void (x.sem = id))}
+                  showSpecial={false}
+                />
+              </ChoiceField>
               <Field label="Course code">
                 <Input
                   defaultValue={i.code}

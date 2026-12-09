@@ -1,0 +1,384 @@
+import * as PopoverPrimitive from '@radix-ui/react-popover';
+import type { Semester } from '@plannermax/domain';
+import { Check, ChevronDown, Search } from 'lucide-react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
+import { cn } from '@/lib/utils';
+
+/**
+ * Tap-friendly replacements for native dropdowns: every option is visible (chips) or one tap away (popover),
+ * with radio semantics for screen readers and arrow-key support from the browser's button focus order.
+ */
+
+export interface Choice<T extends string | number> {
+  value: T;
+  label: ReactNode;
+  hint?: string;
+  disabled?: boolean;
+}
+
+/** A labelled group of controls. Use instead of Field when the control is not a single input. */
+export function ChoiceField({ label, hint, children, className }: { label: string; hint?: string; children: ReactNode; className?: string }) {
+  return (
+    <fieldset className={cn('m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0', className)}>
+      <legend className="mb-1.5 p-0 text-[13px] font-medium">{label}</legend>
+      {children}
+      {hint && <span className="text-xs text-muted">{hint}</span>}
+    </fieldset>
+  );
+}
+
+const chip = (on: boolean, size: 'sm' | 'md') =>
+  cn(
+    'inline-flex items-center justify-center gap-1 rounded-full border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+    size === 'sm' ? 'min-h-9 px-3 text-[13px] md:min-h-8' : 'min-h-10 px-3.5 text-sm',
+    on ? 'border-accent bg-accent text-white' : 'border-line-strong bg-surface text-ink hover:border-accent hover:text-accent',
+  );
+
+/** Single choice shown as chips. Best for up to about a dozen short options. */
+export function ChipGroup<T extends string | number>({
+  options,
+  value,
+  onChange,
+  label,
+  size = 'md',
+  className,
+}: {
+  options: Choice<T>[];
+  value: T | null | undefined;
+  onChange: (v: T) => void;
+  label: string;
+  size?: 'sm' | 'md';
+  className?: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className={cn('flex flex-wrap gap-1.5', className)}>
+      {options.map((o) => (
+        <button
+          key={String(o.value)}
+          type="button"
+          role="radio"
+          aria-checked={o.value === value}
+          disabled={o.disabled}
+          title={o.hint}
+          onClick={() => onChange(o.value)}
+          className={chip(o.value === value, size)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const semShort = (s: Semester) => (s.type === 3 ? 'ST' : `Sem ${s.type}`);
+
+/** Semesters laid out by year: one row per year with Sem 1, Sem 2 and special term. */
+export function SemesterPicker({
+  semesters,
+  value,
+  onChange,
+  label,
+  allow = () => true,
+  showSpecial = true,
+}: {
+  semesters: readonly Semester[];
+  value: string | null | undefined;
+  onChange: (id: string) => void;
+  label: string;
+  allow?: (s: Semester) => boolean;
+  showSpecial?: boolean;
+}) {
+  const years = [...new Set(semesters.map((s) => s.year))];
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-col gap-1.5">
+      {years.map((y) => {
+        const row = semesters.filter((s) => s.year === y && (showSpecial || s.type !== 3));
+        if (!row.some(allow)) return null;
+        return (
+          <div key={y} className="flex items-center gap-2">
+            <span className="w-7 shrink-0 text-xs font-semibold text-muted">Y{y}</span>
+            <div className="flex flex-wrap gap-1.5">
+              {row.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={s.id === value}
+                  aria-label={`${s.label} (${s.academicLabel})`}
+                  disabled={!allow(s)}
+                  onClick={() => onChange(s.id)}
+                  className={chip(s.id === value, 'sm')}
+                >
+                  {semShort(s)}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A compact button that opens a panel of choices. For grades and other dense pickers inside rows. */
+export function PopoverPicker<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  placeholder = 'Choose',
+  columns = 4,
+  className,
+}: {
+  options: Choice<T>[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+  placeholder?: string;
+  columns?: number;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const current = options.find((o) => o.value === value);
+  return (
+    <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+      <PopoverPrimitive.Trigger
+        aria-label={`${label}: ${current ? String(current.value) || placeholder : placeholder}`}
+        className={cn(
+          'inline-flex min-h-10 min-w-20 items-center justify-between gap-1.5 rounded-[9px] border border-line-strong bg-surface px-3 text-sm sm:min-h-9 sm:text-[13px]',
+          !current?.value && 'text-muted',
+          className,
+        )}
+      >
+        {current && current.value ? current.label : placeholder}
+        <ChevronDown className="size-3.5 text-muted" aria-hidden />
+      </PopoverPrimitive.Trigger>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content align="end" sideOffset={6} collisionPadding={12} className="z-[60] rounded-xl border border-line bg-surface p-2 shadow-lg" aria-label={label}>
+          <div role="radiogroup" aria-label={label} className="grid gap-1" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+            {options.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                role="radio"
+                aria-checked={o.value === value}
+                title={o.hint}
+                onClick={() => {
+                  onChange(o.value);
+                  setOpen(false);
+                }}
+                className={cn('min-h-10 rounded-lg px-2 text-sm font-medium sm:min-h-9', o.value === value ? 'bg-accent text-white' : 'hover:bg-canvas')}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
+  );
+}
+
+/** Single choice from a long list, with type-to-filter. Shows the chosen item as a card; tap Change to search again. */
+export function SearchPicker<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  placeholder,
+  disabled,
+  emptyText = 'Nothing matches.',
+}: {
+  options: (Choice<T> & { search?: string })[];
+  value: T | '' | null;
+  onChange: (v: T) => void;
+  label: string;
+  placeholder: string;
+  disabled?: boolean;
+  emptyText?: string;
+}) {
+  const id = useId();
+  const [query, setQuery] = useState('');
+  const [editing, setEditing] = useState(false);
+  const chosen = options.find((o) => o.value === value);
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    return options.filter((o) => {
+      const text = `${o.search ?? ''} ${typeof o.label === 'string' ? o.label : ''} ${o.hint ?? ''}`.toLowerCase();
+      return words.every((w) => text.includes(w));
+    });
+  }, [options, query]);
+
+  if (chosen && !editing) {
+    return (
+      <div className="flex min-h-11 items-center justify-between gap-3 rounded-[10px] border border-accent bg-accent-soft/60 px-3 py-2">
+        <span className="min-w-0">
+          <span className="block text-sm font-medium">{chosen.label}</span>
+          {chosen.hint && <span className="block text-xs text-muted">{chosen.hint}</span>}
+        </span>
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="shrink-0 text-[13px] font-medium text-accent hover:underline"
+          aria-label={`Change ${label.toLowerCase()}`}
+        >
+          Change
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+        <input
+          id={id}
+          role="combobox"
+          aria-expanded
+          aria-controls={`${id}-list`}
+          aria-label={label}
+          disabled={disabled}
+          value={query}
+          autoComplete="off"
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={placeholder}
+          className="min-h-11 w-full rounded-[9px] border border-line-strong bg-surface py-2 pl-9 pr-3 text-base placeholder:text-muted disabled:opacity-50 sm:min-h-10 sm:text-sm"
+        />
+      </div>
+      {!disabled && (
+        <ul id={`${id}-list`} role="listbox" aria-label={label} className="m-0 max-h-64 list-none overflow-y-auto rounded-[10px] border border-line p-1">
+          {results.slice(0, 60).map((o) => (
+            <li key={o.value} role="option" aria-selected={o.value === value}>
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(o.value);
+                  setEditing(false);
+                  setQuery('');
+                }}
+                className={cn(
+                  'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-canvas',
+                  o.value === value && 'bg-accent-soft',
+                )}
+              >
+                <span className="min-w-0">
+                  <span className="block font-medium">{o.label}</span>
+                  {o.hint && <span className="block text-xs text-muted">{o.hint}</span>}
+                </span>
+                {o.value === value && <Check className="size-4 shrink-0 text-accent" aria-hidden />}
+              </button>
+            </li>
+          ))}
+          {results.length === 0 && <li className="p-3 text-sm text-muted">{emptyText}</li>}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Free-text input with suggestions that appear as you type. Pick one with a tap or the arrow keys and Enter;
+ * anything else typed is kept as is. `onCommit` fires on pick and on blur.
+ */
+export function SuggestInput({
+  suggestions,
+  value,
+  onCommit,
+  label,
+  placeholder,
+  className,
+}: {
+  suggestions: readonly { value: string; hint?: string }[];
+  value: string;
+  onCommit: (v: string) => void;
+  label: string;
+  placeholder?: string;
+  className?: string;
+}) {
+  const id = useId();
+  const [text, setText] = useState(value);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const matches = useMemo(() => {
+    const q = text.trim().toLowerCase();
+    if (q.length < 2) return [];
+    const words = q.split(/\s+/);
+    const hits = suggestions.filter((s) => words.every((w) => `${s.value} ${s.hint ?? ''}`.toLowerCase().includes(w)));
+    // names starting with the query first
+    return hits.sort((a, b) => Number(!a.value.toLowerCase().startsWith(q)) - Number(!b.value.toLowerCase().startsWith(q))).slice(0, 8);
+  }, [suggestions, text]);
+  const show = open && matches.length > 0 && !(matches.length === 1 && matches[0]!.value === text);
+
+  const pick = (v: string) => {
+    setText(v);
+    setOpen(false);
+    onCommit(v);
+  };
+
+  return (
+    <div className={cn('relative', className)}>
+      <input
+        role="combobox"
+        aria-label={label}
+        aria-expanded={show}
+        aria-controls={`${id}-list`}
+        aria-autocomplete="list"
+        aria-activedescendant={show ? `${id}-${active}` : undefined}
+        value={text}
+        placeholder={placeholder}
+        autoComplete="off"
+        onChange={(e) => {
+          setText(e.target.value);
+          setOpen(true);
+          setActive(0);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => {
+          setOpen(false);
+          if (text.trim() !== value) onCommit(text.trim());
+        }}
+        onKeyDown={(e) => {
+          if (!show) return;
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setActive((i) => (i + 1) % matches.length);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setActive((i) => (i - 1 + matches.length) % matches.length);
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            pick(matches[active]!.value);
+          } else if (e.key === 'Escape') setOpen(false);
+        }}
+        className="min-h-11 w-full rounded-[9px] border border-line-strong bg-surface px-3 py-2 text-base placeholder:text-muted sm:min-h-10 sm:text-sm"
+      />
+      {show && (
+        <ul
+          id={`${id}-list`}
+          role="listbox"
+          aria-label={`${label} suggestions`}
+          className="absolute left-0 right-0 top-full z-30 m-0 mt-1 list-none rounded-xl border border-line bg-surface p-1 shadow-lg"
+        >
+          {matches.map((m, i) => (
+            <li
+              key={m.value}
+              id={`${id}-${i}`}
+              role="option"
+              aria-selected={i === active}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                pick(m.value);
+              }}
+              className={cn('flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 text-sm', i === active && 'bg-canvas')}
+            >
+              <span className="font-medium">{m.value}</span>
+              {m.hint && <span className="shrink-0 text-xs text-muted">{m.hint}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
