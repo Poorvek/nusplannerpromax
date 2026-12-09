@@ -1,8 +1,8 @@
-import { additionalOptions, courseInfo, degreeOptions, resolveDegree, type CurriculumData } from '@plannerpromax/curriculum';
+import { additionalOptions, buildDraftPlan, courseInfo, degreeOptions, resolveDegree, type CurriculumData } from '@plannerpromax/curriculum';
 import { parseShareUrl } from '@plannerpromax/nusmods';
-import { buildSemesters, LETTER_GRADES, type ResultGrade } from '@plannerpromax/domain';
+import { buildSemesters, LETTER_GRADES, type ResultGrade, type Slot } from '@plannerpromax/domain';
 import { Check, ChevronDown, Link2, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
@@ -13,6 +13,7 @@ import { getModule } from '@/lib/nusmods';
 import { cn } from '@/lib/utils';
 import { followDate, markReviewed, moveCurrentSem, moveHistory, type Update, type WizardState } from './answers';
 import { ProgrammeSearch } from './option-search';
+import { SetupPicker, slotFromDraft } from './setup-picker';
 
 interface StepProps {
   data: CurriculumData;
@@ -307,7 +308,12 @@ export function StepAway({ data, a, set }: StepProps) {
             .filter((s) => a.exchangeSems.includes(s.id))
             .map((s) => (
               <ChoiceField key={s.id} label={`Host university for ${label(s.id)}`}>
-                <UniversityInput faculty={guessSepFaculty(a.degreeId)} label={`Host university for ${label(s.id)}`} value={a.exchangeHosts[s.id] ?? ''} onCommit={(v) => set((d) => void (d.exchangeHosts[s.id] = v))} />
+                <UniversityInput
+                  faculty={guessSepFaculty(a.degreeId)}
+                  label={`Host university for ${label(s.id)}`}
+                  value={a.exchangeHosts[s.id] ?? ''}
+                  onCommit={(v) => set((d) => void (d.exchangeHosts[s.id] = v))}
+                />
               </ChoiceField>
             ))}
         </section>
@@ -326,9 +332,10 @@ export function StepHistory({ data, a, set }: StepProps) {
   const now = semesters.findIndex((s) => s.id === a.currentSem);
   const past = semesters.filter((s) => s.index < now);
   const regular = past.filter((s) => s.type !== 3);
-  const [code, setCode] = useState('');
-  // A single added course goes to the latest semester; its Move menu changes that.
-  const sem = regular.at(-1)?.id ?? past.at(-1)?.id ?? '';
+  // Elective spaces in past semesters, so courses already taken can fill them. Picking is optional.
+  const draft = useMemo(() => buildDraftPlan(data, a), [data, a]);
+  const [picking, setPicking] = useState<{ sem: string; slot: Slot | null } | null>(null);
+  const pastSpaces = (sem: string) => (draft?.slots ?? []).filter((x) => x.sem === sem && (x.kind === 'elective' || x.kind === 'basket'));
   const [link, setLink] = useState('');
   const [linkSem, setLinkSem] = useState('');
   const [message, setMessage] = useState('');
@@ -369,13 +376,6 @@ export function StepHistory({ data, a, set }: StepProps) {
     });
     const missing = fresh.filter((_, i) => !found[i]!.found);
     setMessage(`Added ${fresh.length} course${fresh.length > 1 ? 's' : ''}.${missing.length ? ` ${missing.join(', ')} not found, so added as 4 units.` : ''}`);
-  };
-
-  const addCourse = (c: string) => {
-    const upper = c.trim().toUpperCase();
-    if (!/^[A-Z]{2,4}\d{4}[A-Z]{0,3}$/.test(upper)) return setMessage('Enter a full course code, for example CS1010A.');
-    setCode('');
-    void addCourses([upper], sem);
   };
 
   const addLink = () => {
@@ -426,7 +426,7 @@ export function StepHistory({ data, a, set }: StepProps) {
           {past.map((s) => {
             const rows = a.history.filter((h) => h.sem === s.id);
             const unticked = assumed.filter((h) => h.sem === s.id && !a.history.some((x) => x.code === h.code));
-            if (!rows.length && !unticked.length) return null;
+            const spaces = pastSpaces(s.id);
             const units = rows.reduce((n, r) => n + r.units, 0);
             const guessed = rows.some((r) => r.assumed);
             const checked = a.reviewedSems.includes(s.id);
@@ -530,10 +530,54 @@ export function StepHistory({ data, a, set }: StepProps) {
                         </li>
                       );
                     })}
+                  {spaces.map((x, i) => (
+                    <li key={`${x.label}-${i}`}>
+                      <button
+                        type="button"
+                        onClick={() => setPicking({ sem: s.id, slot: slotFromDraft(x, `${s.id}-${i}`) })}
+                        className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
+                      >
+                        <Plus className="size-4 shrink-0" aria-hidden />
+                        <span className="min-w-0 flex-1">
+                          <span className="font-medium">Pick:</span> {x.label}
+                        </span>
+                        <span>{x.units}u</span>
+                      </button>
+                    </li>
+                  ))}
                 </ul>
+                <button
+                  type="button"
+                  onClick={() => setPicking({ sem: s.id, slot: null })}
+                  className="flex min-h-9 items-center gap-1 self-start text-[13px] font-medium text-accent hover:underline"
+                >
+                  <Plus className="size-4" aria-hidden /> Add a course to {s.label}
+                </button>
               </section>
             );
           })}
+
+          {draft && (
+            <SetupPicker
+              data={data}
+              a={a}
+              draft={draft}
+              semesters={draft.semesters}
+              open={picking !== null}
+              sem={picking?.sem}
+              slot={picking?.slot ?? null}
+              onClose={() => setPicking(null)}
+              onAdd={(p) => {
+                const forSpace = picking?.slot != null;
+                set((d) => {
+                  d.history = d.history.filter((h) => h.code !== p.code);
+                  d.history.push({ code: p.code, title: p.title, units: p.units, sem: p.sem, grade: '', ...(forSpace ? { category: p.category } : {}) });
+                  markReviewed(d, p.sem);
+                });
+                setMessage(`Added ${p.code} to ${semesters.find((x) => x.id === p.sem)?.label}.`);
+              }}
+            />
+          )}
 
           <form
             className="flex flex-col gap-3 rounded-xl border border-line p-3"
@@ -566,23 +610,6 @@ export function StepHistory({ data, a, set }: StepProps) {
             )}
           </form>
 
-          <form
-            className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
-            onSubmit={(e) => {
-              e.preventDefault();
-              addCourse(code);
-            }}
-          >
-            <Field label="Or add one course">
-              <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="For example GEA1000" autoCapitalize="characters" autoComplete="off" />
-            </Field>
-            <Button type="submit">
-              <Plus aria-hidden /> Add
-            </Button>
-          </form>
-          {past.length > 1 && (
-            <p className="-mt-2 mb-0 whitespace-pre-line text-xs text-muted">{`Added to ${semesters.find((x) => x.id === sem)?.label}.\nMove it with its semester menu.`}</p>
-          )}
           <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">
             {message}
           </p>

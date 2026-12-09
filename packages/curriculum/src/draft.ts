@@ -12,8 +12,8 @@ export interface SetupAnswers {
   currentSem: string;
   exchangeSems: string[];
   internships: { sem: string; name: string; units: number; code?: string }[];
-  /** Courses already taken, with their results. `assumed` marks ones filled in from the usual schedule, not entered by the student. */
-  history: { code: string; title: string; units: number; sem: string; grade: ResultGrade; assumed?: boolean }[];
+  /** Courses already taken, with their results. `assumed` marks ones filled in from the usual schedule, not entered by the student. `category` is the elective space it filled, if picked for one. */
+  history: { code: string; title: string; units: number; sem: string; grade: ResultGrade; assumed?: boolean; category?: string }[];
   /** Preferred options in choice groups. */
   prefer: string[];
   /** Semesters the student picked for courses in the preview. */
@@ -88,7 +88,7 @@ export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan
     prefer: a.prefer,
     pinned: a.pinned,
   });
-  const history = a.history.map((h) => ({ code: h.code, units: h.units, sem: h.sem, category: requiredCategory(data, degree, h.code).category || 'UE' }));
+  const history = a.history.map((h) => ({ code: h.code, units: h.units, sem: h.sem, category: h.category || requiredCategory(data, degree, h.code).category || 'UE' }));
   const picked: DraftModule[] = (a.picks ?? []).map((p) => ({
     code: p.code,
     title: p.title,
@@ -124,7 +124,7 @@ export function draftToPlanContent(data: CurriculumData, a: SetupAnswers, draft:
       sem: h.sem,
       title: h.title,
       units: h.units,
-      category: requiredCategory(data, draft.degree, h.code).category || 'UE',
+      category: h.category || requiredCategory(data, draft.degree, h.code).category || 'UE',
       grade: h.grade,
       final: h.grade !== '',
       su: h.grade === 'S' || h.grade === 'U',

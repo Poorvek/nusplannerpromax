@@ -1,14 +1,14 @@
-import { draftToPlanContent, type DraftPlan } from '@plannerpromax/curriculum';
-import { emptyPlan, type Slot } from '@plannerpromax/domain';
+import type { DraftPlan } from '@plannerpromax/curriculum';
+import type { Slot } from '@plannerpromax/domain';
 import { AlertTriangle, Plus, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PopoverPicker } from '@/components/ui/pickers';
 import { Badge } from '@/components/ui/badge';
-import { CoursePicker } from '@/features/plan/course-picker';
-import { catalogueFacts, useCurriculum } from '@/lib/curriculum';
-import { cn, newId } from '@/lib/utils';
+import { useCurriculum } from '@/lib/curriculum';
+import { cn } from '@/lib/utils';
 import type { Update, WizardState } from './answers';
+import { SetupPicker, slotFromDraft } from './setup-picker';
 
 const placementTone = { official: 'good', suggested: 'accent', manual: 'neutral', unplaced: 'warn' } as const;
 const placementText = { official: 'Official', suggested: 'Suggested', manual: 'Your pick', unplaced: 'Unplaced' } as const;
@@ -27,23 +27,10 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
   // Mirrors draftToPlanContent: unplaced courses go to the last regular semester; unplaced electives stay in the tray.
   const last = [...semesters].reverse().find((s) => s.type !== 3);
 
-  // Picking courses for elective spaces now is optional; the picker checks them against this preview of the plan.
+  // Picking courses for elective spaces now is optional; the picker checks them against a preview of the plan.
   const curriculum = useCurriculum();
   const data = curriculum.status === 'ready' ? curriculum.data : null;
   const [pick, setPick] = useState<Slot | null>(null);
-  const preview = useMemo(
-    () =>
-      data
-        ? {
-            ...emptyPlan({ id: 'setup-preview', name: '', matricYear: a.matricYear }),
-            currentSem: a.currentSem,
-            degreeId: a.degreeId,
-            ...draftToPlanContent(data, a, draft, newId),
-          }
-        : null,
-    [data, a, draft],
-  );
-  const facts = useMemo(() => (code: string) => (data ? catalogueFacts(data, code) : undefined), [data]);
   const picked = new Set((a.picks ?? []).map((p) => p.code));
   const canPick = (sem: string | null) => !!sem && movable.some((x) => x.id === sem);
 
@@ -152,7 +139,7 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
               ))}
               {sl.map((x, i) => (
                 <li key={`${x.label}-${i}`}>
-                  {canPick(x.sem) && preview && (x.kind === 'elective' || x.kind === 'basket') ? (
+                  {canPick(x.sem) && data && (x.kind === 'elective' || x.kind === 'basket') ? (
                     <button
                       type="button"
                       onClick={() =>
@@ -189,14 +176,15 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
         );
       })}
 
-      {preview && (
-        <CoursePicker
-          plan={preview}
+      {data && (
+        <SetupPicker
+          data={data}
+          a={a}
+          draft={draft}
           semesters={semesters}
-          facts={facts}
           open={pick !== null}
-          onOpenChange={(o) => !o && setPick(null)}
           slot={pick}
+          onClose={() => setPick(null)}
           onAdd={(p) =>
             set((d) => {
               d.picks = [...(d.picks ?? []).filter((x) => x.code !== p.code), p];
