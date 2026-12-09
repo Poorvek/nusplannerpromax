@@ -1,14 +1,4 @@
-import type {
-  AdditionalProgramme,
-  Basket,
-  CourseBundleVersion,
-  CurriculumData,
-  DegreeListing,
-  FrameworkConfig,
-  ManualCheck,
-  RequiredGroup,
-  Source,
-} from './types';
+import type { AdditionalProgramme, Basket, CourseBundleVersion, CurriculumData, DegreeListing, FrameworkConfig, ManualCheck, RequiredGroup, Source } from './types';
 
 /** Picks the newest version that applies to a cohort: the latest `fromYear` not after it. */
 export function versionFor<T extends { fromYear: number }>(versions: readonly T[] | undefined, year: number): T | undefined {
@@ -49,7 +39,11 @@ export function degreeOptions(data: CurriculumData, facultyId: string, year: num
     .filter((d) => programmeAvailable(d, year))
     .map((d) => ({
       id: d.id,
-      name: [...(d.versions ?? [])].filter((v) => v.fromYear <= year).sort((a, b) => b.fromYear - a.fromYear).find((v) => v.name)?.name ?? d.name,
+      name:
+        [...(d.versions ?? [])]
+          .filter((v) => v.fromYear <= year)
+          .sort((a, b) => b.fromYear - a.fromYear)
+          .find((v) => v.name)?.name ?? d.name,
     }));
 }
 

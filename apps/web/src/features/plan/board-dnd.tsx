@@ -1,12 +1,26 @@
-import { DndContext, DragOverlay, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
+import { DndContext, DragOverlay, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
 import type { Plan } from '@plannermax/domain';
 import { GripVertical } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 
 /** Drag ids are `module:<id>` or `slot:<id>`; drop ids are `sem:<semester id>`. */
 export type DragId = `module:${string}` | `slot:${string}`;
+
+/** Mouse and pen drags start from anywhere on a row; touch uses a press-and-hold instead so scrolling still works. */
+class MouseOrPenSensor extends PointerSensor {
+  static override activators = [
+    {
+      eventName: 'onPointerDown' as const,
+      handler: ({ nativeEvent: e }: ReactPointerEvent) => e.isPrimary && e.button === 0 && e.pointerType !== 'touch',
+    },
+  ];
+}
+
+/** Set when a drag ends, so the click that follows does not open the module. */
+let lastDragEnd = 0;
+export const justDragged = () => Date.now() - lastDragEnd < 300;
 
 /**
  * Wraps the board so modules and elective spaces can be dragged between semesters.
@@ -14,7 +28,7 @@ export type DragId = `module:${string}` | `slot:${string}`;
  */
 export function BoardDnd({ plan, semLabel, onMessage, children }: { plan: Plan; semLabel: (id: string) => string; onMessage: (m: string) => void; children: ReactNode }) {
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(MouseOrPenSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, {
       activationConstraint: { delay: 220, tolerance: 8 },
     }),
@@ -29,6 +43,7 @@ export function BoardDnd({ plan, semLabel, onMessage, children }: { plan: Plan; 
 
   async function onDragEnd(e: DragEndEvent) {
     setActive(null);
+    lastDragEnd = Date.now();
     const target = e.over?.id ? String(e.over.id).replace(/^sem:/, '') : null;
     if (!target) return;
     const [kind, key] = String(e.active.id).split(':') as ['module' | 'slot', string];
@@ -89,7 +104,16 @@ export function Draggable({ id, disabled, children }: { id: DragId; disabled?: b
     disabled,
   });
   return (
-    <div ref={setNodeRef} {...listeners} {...attributes} role="presentation" tabIndex={-1} className={cn('touch-manipulation', isDragging && 'opacity-40')}>
+    <div
+      ref={setNodeRef}
+      {...listeners}
+      {...attributes}
+      role="presentation"
+      tabIndex={-1}
+      title="Drag to another semester"
+      className={cn('group/drag relative cursor-grab touch-manipulation select-none active:cursor-grabbing', isDragging && 'opacity-40')}
+    >
+      <GripVertical aria-hidden className="pointer-events-none absolute -left-3 top-1/2 hidden size-3.5 -translate-y-1/2 text-muted opacity-0 transition-opacity group-hover/drag:opacity-100 md:block" />
       {children}
     </div>
   );

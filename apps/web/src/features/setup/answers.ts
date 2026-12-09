@@ -24,6 +24,7 @@ export function initialAnswers(): WizardState {
     internships: [],
     history: [],
     prefer: [],
+    pinned: {},
   };
 }
 

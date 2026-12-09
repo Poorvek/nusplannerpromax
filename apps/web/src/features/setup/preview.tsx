@@ -1,17 +1,19 @@
 import type { DraftPlan } from '@plannermax/curriculum';
 import { AlertTriangle } from 'lucide-react';
+import { PopoverPicker } from '@/components/ui/pickers';
 import { Badge } from '@/components/ui/badge';
-import { Select } from '@/components/ui/field';
 import { cn } from '@/lib/utils';
 import type { Update, WizardState } from './answers';
 
-const placementTone = { official: 'good', suggested: 'accent', unplaced: 'warn' } as const;
-const placementText = { official: 'Official', suggested: 'Suggested', unplaced: 'Unplaced' } as const;
+const placementTone = { official: 'good', suggested: 'accent', manual: 'neutral', unplaced: 'warn' } as const;
+const placementText = { official: 'Official', suggested: 'Suggested', manual: 'Your pick', unplaced: 'Unplaced' } as const;
 
 /** The generated plan, semester by semester, before anything is saved. */
 export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardState; set: Update }) {
   const { semesters, modules, slots, degree } = draft;
   const now = semesters.findIndex((s) => s.id === a.currentSem);
+  const blocked = new Set([...a.exchangeSems, ...a.internships.map((i) => i.sem)]);
+  const movable = semesters.filter((s) => s.index >= now && !blocked.has(s.id));
   const historyUnits = a.history.reduce((n, h) => n + h.units, 0);
   const total = historyUnits + modules.reduce((n, m) => n + m.units, 0) + slots.reduce((n, s) => n + s.units, 0);
   const unplacedModules = modules.filter((m) => !m.sem);
@@ -45,11 +47,19 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
         </div>
       )}
 
+      {Object.keys(a.pinned ?? {}).length > 0 && (
+        <button type="button" onClick={() => set((d) => void (d.pinned = {}))} className="self-start text-[13px] font-medium text-accent hover:underline">
+          Reset to recommended
+        </button>
+      )}
+
       {semesters.map((s) => {
         if (s.index < now) return null;
         const mods = modules.filter((m) => m.sem === s.id);
         const sl = slots.filter((x) => x.sem === s.id);
-        const away = a.exchangeSems.includes(s.id) ? 'Exchange' : a.internships.find((i) => i.sem === s.id)?.name || (a.internships.some((i) => i.sem === s.id) ? 'Internship' : null);
+        const away = a.exchangeSems.includes(s.id)
+          ? 'Exchange'
+          : a.internships.find((i) => i.sem === s.id)?.name || (a.internships.some((i) => i.sem === s.id) ? 'Internship' : null);
         if (!mods.length && !sl.length && !away) return null;
         const units = mods.reduce((n, m) => n + m.units, 0) + sl.reduce((n, x) => n + x.units, 0);
         return (
@@ -69,31 +79,38 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
                     <b>{m.code}</b> <span className="text-muted">{m.title}</span>
                   </span>
                   {m.choice && (
-                    <Select
-                      aria-label={`Choose for ${m.choice.group}`}
-                      className="w-auto min-w-28 py-1"
+                    <PopoverPicker
+                      label={`Choose for ${m.choice.group}`}
+                      columns={2}
+                      options={m.choice.options.map((o) => ({ value: o, label: o }))}
                       value={m.code}
-                      onChange={(e) =>
+                      onChange={(code) =>
                         set((d) => {
-                          d.prefer = [...d.prefer.filter((c) => !m.choice!.options.includes(c)), e.target.value];
+                          d.prefer = [...d.prefer.filter((c) => !m.choice!.options.includes(c)), code];
                         })
                       }
-                    >
-                      {m.choice.options.map((o) => (
-                        <option key={o} value={o}>
-                          {o}
-                        </option>
-                      ))}
-                    </Select>
+                    />
                   )}
                   <Badge tone={placementTone[m.placement]} title={m.reason}>
                     {placementText[m.placement]}
                   </Badge>
                   <span className="text-muted">{m.units}u</span>
+                  <PopoverPicker
+                    label={`Move ${m.code}`}
+                    placeholder="Move"
+                    columns={3}
+                    options={movable.map((x) => ({ value: x.id, label: x.id.replace(/^Y(\d)S(\d)$/, 'Y$1 S$2').replace(/^Y(\d)ST$/, 'Y$1 ST') }))}
+                    value={m.sem ?? ''}
+                    onChange={(id) => set((d) => void (d.pinned = { ...d.pinned, [m.code]: id }))}
+                    className="min-w-0 px-2"
+                  />
                 </li>
               ))}
               {sl.map((x, i) => (
-                <li key={`${x.label}-${i}`} className={cn('flex items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-[#c9c9c2] px-2.5 py-2 text-[13px] text-muted')}>
+                <li
+                  key={`${x.label}-${i}`}
+                  className={cn('flex items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-[#c9c9c2] px-2.5 py-2 text-[13px] text-muted')}
+                >
                   <span className="min-w-0 flex-1">{x.label}</span>
                   <span>{x.units}u</span>
                 </li>

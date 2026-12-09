@@ -16,6 +16,8 @@ export interface SetupAnswers {
   history: { code: string; title: string; units: number; sem: string; grade: ResultGrade }[];
   /** Preferred options in choice groups. */
   prefer: string[];
+  /** Semesters the student picked for courses in the preview. */
+  pinned?: Record<string, string>;
 }
 
 export interface DraftPlan {
@@ -44,6 +46,7 @@ export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan
     blockedSems: blocked,
     existingCodes: a.history.map((h) => h.code),
     prefer: a.prefer,
+    pinned: a.pinned,
   });
   const history = a.history.map((h) => ({ code: h.code, units: h.units, sem: h.sem, category: requiredCategory(data, degree, h.code).category || 'UE' }));
   const slots = generateSlots({
@@ -59,12 +62,7 @@ export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan
 }
 
 /** Turns the setup answers and their draft into plan modules and slots. Unplaced items go to the last semester's tray. */
-export function draftToPlanContent(
-  data: CurriculumData,
-  a: SetupAnswers,
-  draft: DraftPlan,
-  newId: () => string,
-): { modules: PlanModule[]; slots: Slot[]; durationYears: number } {
+export function draftToPlanContent(data: CurriculumData, a: SetupAnswers, draft: DraftPlan, newId: () => string): { modules: PlanModule[]; slots: Slot[]; durationYears: number } {
   const lastOpen = [...draft.semesters].reverse().find((s) => s.type !== 3)!.id;
   const lookupYear = (sem: string) => a.matricYear + Math.floor(draft.semesters.findIndex((s) => s.id === sem) / 3);
   const history = a.history.map((h) =>
@@ -92,7 +90,7 @@ export function draftToPlanContent(
       units: d.units,
       category: d.category || 'UE',
       suEligible: false,
-      placement: d.sem ? (d.placement === 'official' ? 'official' : 'suggested') : 'manual',
+      placement: d.sem ? (d.placement === 'official' || d.placement === 'manual' ? d.placement : 'suggested') : 'manual',
       placementNote: d.sem ? d.reason : `Could not be placed automatically: ${d.reason}`,
       placementSource: d.source ?? '',
       programmes: d.programmes,

@@ -12,7 +12,7 @@ import type { CurriculumData, RequiredGroup } from './types';
  * Exchange, internship and special-term semesters are left clear. Completed history is never touched.
  */
 
-export type Placement = 'official' | 'suggested' | 'unplaced';
+export type Placement = 'official' | 'suggested' | 'manual' | 'unplaced';
 
 export interface DraftModule {
   code: string;
@@ -43,6 +43,8 @@ export interface GenerateInput {
   existingCodes: readonly string[];
   /** Options the student prefers in choice groups; they are picked ahead of the listed order. */
   prefer?: readonly string[];
+  /** Semesters the student chose for specific courses. These win over official and suggested placement. */
+  pinned?: Readonly<Record<string, string>>;
 }
 
 /** Compulsory load per regular semester before spilling over, leaving room for electives. */
@@ -183,7 +185,15 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
     (a, b) => depthOf(a.code) - depthOf(b.code) || officialIndex(a.code) - officialIndex(b.code) || earliestYear(a.code) - earliestYear(b.code) || a.code.localeCompare(b.code),
   );
 
+  // Student choices first, so the rest is planned around them.
   for (const d of order) {
+    const pin = input.pinned?.[d.code];
+    const sem = pin ? semesters.find((s) => s.id === pin) : undefined;
+    if (sem) place(d, sem, 'manual', 'Placed by you.', null);
+  }
+
+  for (const d of order) {
+    if (d.placement === 'manual') continue;
     const info = courseInfo(data, d.code, lookupYear);
     const offered: number[] = (info?.s ?? []).filter((x) => x === 1 || x === 2);
     const prereqs = prereqsOf(d.code);
@@ -219,5 +229,3 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
     return ia - ib || a.code.localeCompare(b.code);
   });
 }
-
-

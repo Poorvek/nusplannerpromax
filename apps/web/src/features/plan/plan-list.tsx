@@ -31,10 +31,17 @@ export function PlanList({
     const mods = plan.modules
       .filter((m) => (filter === 'problems' ? issues.has(m.id) : filter === 'done' ? m.final : filter === 'to-pick' ? false : true))
       .map((m) => ({ kind: 'module' as const, id: m.id, code: m.code, title: m.title, sem: m.sem, units: m.units, category: m.category, m }));
-    const slots = filter === 'all' || filter === 'to-pick' ? plan.slots.map((s) => ({ kind: 'slot' as const, id: s.id, code: '', title: s.label, sem: s.sem, units: s.units, category: s.category, s })) : [];
+    const slots =
+      filter === 'all' || filter === 'to-pick'
+        ? plan.slots.map((s) => ({ kind: 'slot' as const, id: s.id, code: '', title: s.label, sem: s.sem, units: s.units, category: s.category, s }))
+        : [];
     const all = [...mods, ...slots];
     return all.sort((a, b) =>
-      sort === 'code' ? (a.code || 'ZZZ').localeCompare(b.code || 'ZZZ') : sort === 'category' ? a.category.localeCompare(b.category) || semIndex(a.sem) - semIndex(b.sem) : semIndex(a.sem) - semIndex(b.sem) || a.code.localeCompare(b.code),
+      sort === 'code'
+        ? (a.code || 'ZZZ').localeCompare(b.code || 'ZZZ')
+        : sort === 'category'
+          ? a.category.localeCompare(b.category) || semIndex(a.sem) - semIndex(b.sem)
+          : semIndex(a.sem) - semIndex(b.sem) || a.code.localeCompare(b.code),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan, issues, filter, sort, semesters]);
@@ -56,7 +63,10 @@ export function PlanList({
               type="button"
               aria-pressed={filter === value}
               onClick={() => setFilter(value)}
-              className={cn('min-h-10 rounded-full border px-3 text-[13px] font-medium md:min-h-8', filter === value ? 'border-ink bg-ink text-white' : 'border-line-strong bg-surface')}
+              className={cn(
+                'min-h-10 rounded-full border px-3 text-[13px] font-medium md:min-h-8',
+                filter === value ? 'border-ink bg-ink text-white' : 'border-line-strong bg-surface',
+              )}
             >
               {text} <span className={filter === value ? 'text-white/70' : 'text-muted'}>{count}</span>
             </button>
@@ -64,7 +74,11 @@ export function PlanList({
         </div>
         <label className="flex items-center gap-2 text-[13px] text-muted">
           Sort by
-          <select className="min-h-10 rounded-[9px] border border-line-strong bg-surface px-2 text-base text-ink md:min-h-8 md:text-[13px]" value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+          <select
+            className="min-h-10 rounded-[9px] border border-line-strong bg-surface px-2 text-base text-ink md:min-h-8 md:text-[13px]"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortKey)}
+          >
             <option value="sem">Semester</option>
             <option value="code">Code</option>
             <option value="category">Requirement</option>
@@ -73,7 +87,10 @@ export function PlanList({
       </div>
 
       <div role="table" aria-label="Modules" className="flex flex-col">
-        <div role="row" className="hidden grid-cols-[110px_minmax(0,1fr)_110px_70px_90px_120px] gap-3 border-b border-line px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-muted md:grid">
+        <div
+          role="row"
+          className="hidden grid-cols-[110px_minmax(0,1fr)_110px_70px_90px_120px] gap-3 border-b border-line px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-muted md:grid"
+        >
           <span role="columnheader">Code</span>
           <span role="columnheader">Title</span>
           <span role="columnheader">Semester</span>

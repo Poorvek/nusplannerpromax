@@ -9,7 +9,7 @@ import { useMeta } from '@/lib/hooks';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
-import { BoardDnd, Draggable, DropSemester } from './board-dnd';
+import { BoardDnd, Draggable, DropSemester, justDragged } from './board-dnd';
 import { CoursePicker } from './course-picker';
 import { ModuleSheet } from './module-sheet';
 import { ModuleRow, SlotRow } from './plan-items';
@@ -187,14 +187,14 @@ export function PlanBoard() {
                             {mods.map((m) => (
                               <li key={m.id}>
                                 <Draggable id={`module:${m.id}`} disabled={!!m.split}>
-                                  <ModuleRow m={m} units={unitsFor(m, s.id)} issues={issues.get(m.id)} onOpen={() => setOpenId(m.id)} />
+                                  <ModuleRow m={m} units={unitsFor(m, s.id)} issues={issues.get(m.id)} onOpen={() => !justDragged() && setOpenId(m.id)} />
                                 </Draggable>
                               </li>
                             ))}
                             {slots.map((x) => (
                               <li key={x.id}>
                                 <Draggable id={`slot:${x.id}`}>
-                                  <SlotRow slot={x} onPick={() => setPicker({ slot: x })} />
+                                  <SlotRow slot={x} onPick={() => !justDragged() && setPicker({ slot: x })} />
                                 </Draggable>
                               </li>
                             ))}

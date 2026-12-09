@@ -62,13 +62,21 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
   const electiveCategory = degree.categories.UE ? 'UE' : (degree.requirements.at(-1)?.categories[0] ?? 'UE');
   const slots: DraftSlot[] = [];
   const unitsIn = (cats: readonly string[]) =>
-    taken.filter((t) => cats.includes(t.category)).reduce((n, t) => n + t.units, 0) +
-    slots.filter((s) => cats.includes(s.category)).reduce((n, s) => n + s.units, 0);
+    taken.filter((t) => cats.includes(t.category)).reduce((n, t) => n + t.units, 0) + slots.filter((s) => cats.includes(s.category)).reduce((n, s) => n + s.units, 0);
 
   // Internship credit first: it sits in its own semester.
   for (const i of internships) {
     if (i.units > 0) {
-      slots.push({ sem: i.sem, units: i.units, category: electiveCategory, label: i.name || 'Internship', detail: 'Internship credit.', programme: 'Primary degree', codes: [], kind: 'internship' });
+      slots.push({
+        sem: i.sem,
+        units: i.units,
+        category: electiveCategory,
+        label: i.name || 'Internship',
+        detail: 'Internship credit.',
+        programme: 'Primary degree',
+        codes: [],
+        kind: 'internship',
+      });
     }
   }
 

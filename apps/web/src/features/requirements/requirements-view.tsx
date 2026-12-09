@@ -73,9 +73,7 @@ export function RequirementsView() {
         {header}
         <Card>
           <p className="m-0">This plan has no degree set.</p>
-          <p className="mb-0 mt-1 text-[13px] text-muted">
-            Create a new plan from the plan menu to pick one.
-          </p>
+          <p className="mb-0 mt-1 text-[13px] text-muted">Create a new plan from the plan menu to pick one.</p>
         </Card>
       </div>
     );

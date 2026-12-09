@@ -13,9 +13,11 @@ const next = () => fireEvent.click(screen.getByRole('button', { name: /^(Next|Co
 describe('app', () => {
   it('sets up a BAIS plan with a minor and exchange, then lands on a generated plan board', async () => {
     renderApp('/');
-    fireEvent.change(await screen.findByLabelText('When did you matriculate?', {}, { timeout: 10_000 }), { target: { value: '2025' } });
-    fireEvent.change(screen.getByLabelText('Faculty or school'), { target: { value: 'soc' } });
-    fireEvent.change(screen.getByLabelText(/Degree or major/), { target: { value: 'soc-bais' } });
+    fireEvent.click(await screen.findByRole('radio', { name: 'AY2025/26' }, { timeout: 10_000 }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Faculty or school' }), { target: { value: 'computing' } });
+    fireEvent.click(screen.getByRole('button', { name: /^School of Computing/ }));
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Degree or major' }), { target: { value: 'artificial intelligence systems' } });
+    fireEvent.click(screen.getByRole('button', { name: /Business Artificial Intelligence Systems/ }));
     expect(await screen.findByText(/Published requirements for AY2025\/26/)).toBeTruthy();
     next();
 
@@ -23,7 +25,7 @@ describe('app', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Entrepreneurship/ }));
     next();
 
-    fireEvent.change(await screen.findByLabelText(/Which semester are you in now/), { target: { value: 'Y2S1' } });
+    fireEvent.click(await screen.findByRole('radio', { name: /^Y2 Sem 1/ }));
     next();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Y3 Sem 2' }));
@@ -33,9 +35,13 @@ describe('app', () => {
     next();
 
     expect(await screen.findByRole('heading', { name: 'Your plan' })).toBeTruthy();
+    // Move a course in the preview: it is pinned as the student's own pick.
+    fireEvent.click(screen.getByRole('button', { name: /^Move IS2109/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Y4 S1' }));
+    expect(await screen.findByText('Your pick')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 
-    expect(await screen.findByRole('heading', { name: /units still to plan|All \d+ units are planned/ }, { timeout: 10_000 })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /units still to plan|Every unit is planned/ }, { timeout: 10_000 })).toBeTruthy();
     // Desktop sidebar and phone tab bar both render; CSS decides which one shows.
     expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(2);
 
