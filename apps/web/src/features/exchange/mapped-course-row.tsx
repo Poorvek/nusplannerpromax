@@ -92,8 +92,12 @@ export function MappedCourseRow({
       </div>
       {converted && (
         <div className="-mt-1 text-[13px] text-muted">
-          <p className="m-0">≈ {fmt(converted.rounded)}u at NUS</p>
-          {converted.rounded !== m.units && <p className="m-0 text-warn">You have {m.units}u.</p>}
+          <p className="m-0">{fmt(converted.rounded)}u at NUS, rounded up</p>
+          {converted.rounded !== m.units && (
+            <button type="button" onClick={() => setUnits(converted.rounded)} className="min-h-9 font-medium text-warn underline underline-offset-2">
+              You have {m.units}u. Use {fmt(converted.rounded)}u
+            </button>
+          )}
         </div>
       )}
 

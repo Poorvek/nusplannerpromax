@@ -7,12 +7,17 @@ const ex = (code: string, units: number, hostCredits: number | null, mappingStat
   mod({ code, sem: 'Y3S1', units, hostCredits, exchange: true, grading: 'EXCH', mappingStatus });
 
 describe('convertCredits', () => {
-  it('converts at the rate, keeping the raw value and rounding to half units', () => {
+  it('converts at the rate and rounds up to a whole unit, like the NUS SEP calculator', () => {
     expect(convertCredits(7.5, ects)).toEqual({ raw: 5, rounded: 5 });
     const five = convertCredits(5, ects)!;
     expect(five.raw).toBeCloseTo(3.333, 3);
-    expect(five.rounded).toBe(3.5);
+    expect(five.rounded).toBe(4);
     expect(convertCredits(3, { hostCredits: 15, nusUnits: 20 })).toEqual({ raw: 4, rounded: 4 });
+  });
+
+  it('matches the worked Purdue example in the NUS calculator (15 credits a semester)', () => {
+    const purdue = { hostCredits: 15, nusUnits: 20 };
+    expect([2, 3, 3, 2, 4].map((c) => convertCredits(c, purdue)!.rounded)).toEqual([3, 4, 4, 3, 6]);
   });
 
   it('gives nothing without host credits or a usable rate', () => {
@@ -24,7 +29,7 @@ describe('convertCredits', () => {
 });
 
 describe('semesterExchangeSummary', () => {
-  it('totals host credits, converts them with the saved rate and flags a gap over 1u', () => {
+  it('totals host credits, converts them with the saved rate and flags a gap', () => {
     const p = plan({
       exchangeSems: ['Y3S1'],
       exchangeCredit: { Y3S1: { system: 'ECTS', ...ects } },
@@ -38,11 +43,15 @@ describe('semesterExchangeSummary', () => {
     expect(s.mismatch).toBe(true);
   });
 
-  it('does not flag small gaps, and takes a typical rate when nothing is saved', () => {
+  it('sums each course rounded up, and takes a given rate when nothing is saved', () => {
     const p = plan({ modules: [ex('CS3230', 4, 6)] });
     expect(semesterExchangeSummary(p, 'Y3S1').converted).toBeNull();
     const s = semesterExchangeSummary(p, 'Y3S1', ects);
     expect(s.converted?.raw).toBe(4);
     expect(s.mismatch).toBe(false);
+    const purdue = plan({ modules: [ex('A', 3, 2), ex('B', 4, 3), ex('C', 4, 3), ex('D', 3, 2), ex('E', 6, 4)] });
+    const t = semesterExchangeSummary(purdue, 'Y3S1', { hostCredits: 15, nusUnits: 20 });
+    expect(t.converted?.rounded).toBe(20);
+    expect(t.mismatch).toBe(false);
   });
 });

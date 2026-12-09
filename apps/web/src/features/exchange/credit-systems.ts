@@ -1,6 +1,7 @@
 import type { ExchangeCredit, Plan } from '@plannerpromax/domain';
 import { UNIVERSITIES } from '@/data/universities';
 import data from '../../../../../config/credit-systems.json';
+import { findSep, sepCredit, sepFacultyOf } from './sep';
 
 export interface CreditSystem {
   id: string;
@@ -37,6 +38,9 @@ export function guessSystem(university: string): string {
 export function creditFor(plan: Plan, sem: string): ExchangeCredit & { saved: boolean } {
   const saved = plan.exchangeCredit?.[sem];
   if (saved) return { ...saved, saved: true };
+  // A host from the NUS SEP calculator brings its own rate.
+  const sep = findSep(plan.exchangeHosts[sem] ?? '', sepFacultyOf(plan));
+  if (sep) return { ...sepCredit(sep), saved: false };
   const legacy = plan.modules.find((m) => m.sem === sem && m.exchange && LEGACY[m.hostCreditSystem])?.hostCreditSystem;
   return { ...typicalCredit(legacy ? LEGACY[legacy]! : guessSystem(plan.exchangeHosts[sem] ?? '')), saved: false };
 }

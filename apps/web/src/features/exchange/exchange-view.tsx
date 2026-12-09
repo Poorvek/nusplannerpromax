@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
+import { ChipGroup, ChoiceField } from '@/components/ui/pickers';
 import { UniversityInput } from '@/components/university-input';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { useCourseFacts } from '@/lib/course-facts';
@@ -12,6 +13,7 @@ import { plans } from '@/lib/plans';
 import { newId } from '@/lib/utils';
 import { CreditConversion } from './credit-conversion';
 import { creditFor, systemById } from './credit-systems';
+import { findSep, SEP_FACULTIES, SEP_SYSTEM, sepCredit, sepFacultyOf } from './sep';
 import { InternshipsCard } from './internships-card';
 import { isUnlisted, MappedCourseRow, UNLISTED_PREFIX } from './mapped-course-row';
 
@@ -29,6 +31,7 @@ export function ExchangeView() {
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   const future = semesters.filter((s) => s.index >= currentIndex && s.type !== 3);
   const label = (id: string) => semesters.find((s) => s.id === id)?.label ?? id;
+  const faculty = sepFacultyOf(plan);
 
   const update = (reason: string, fn: Parameters<typeof plans.update>[2]) => void plans.update(plan.id, reason, fn);
   const editModule = (id: string, reason: string, fn: (m: PlanModule) => void) =>
@@ -158,6 +161,17 @@ export function ExchangeView() {
             );
           })}
         </div>
+        {plan.exchangeSems.length > 0 && (
+          <ChoiceField label="Your faculty" hint={'Decides which partner universities you see.\nOther shows university-wide partners only.'}>
+            <ChipGroup
+              label="Your faculty"
+              size="sm"
+              options={SEP_FACULTIES.map((f) => ({ value: f.value, label: f.label }))}
+              value={faculty}
+              onChange={(v) => update('Set faculty for exchange', (d) => void (d.sepFaculty = v))}
+            />
+          </ChoiceField>
+        )}
       </Card>
 
       {plan.exchangeSems.map((sem) => {
@@ -165,6 +179,8 @@ export function ExchangeView() {
         const spaces = plan.slots.filter((s) => s.sem === sem);
         const credit = creditFor(plan, sem);
         const system = systemById(credit.system);
+        const sep = findSep(plan.exchangeHosts[sem] ?? '', faculty);
+        const unitLabel = credit.system === SEP_SYSTEM && sep ? sep.unit : system.id === 'Other' ? 'credits' : system.label;
         const summary = semesterExchangeSummary(plan, sem, credit);
         const { approvedUnits: approved, totalUnits: total } = summary;
         return (
@@ -177,27 +193,46 @@ export function ExchangeView() {
                   label={`Host university for ${label(sem)}`}
                   className="mt-2 max-w-md"
                   value={plan.exchangeHosts[sem] ?? ''}
-                  onCommit={(v) => v !== (plan.exchangeHosts[sem] ?? '') && update('Set host university', (d) => void (d.exchangeHosts[sem] = v))}
+                  faculty={faculty}
+                  onCommit={(v) =>
+                    v !== (plan.exchangeHosts[sem] ?? '') &&
+                    update('Set host university', (d) => {
+                      d.exchangeHosts[sem] = v;
+                      // A partner from the NUS SEP calculator brings its rate; a custom rate stays otherwise.
+                      const sep = findSep(v, faculty);
+                      if (sep) (d.exchangeCredit ??= {})[sem] = sepCredit(sep);
+                      else if (d.exchangeCredit?.[sem]?.system === SEP_SYSTEM) delete d.exchangeCredit[sem];
+                    })
+                  }
                 />
               </div>
               <div className="flex items-center gap-2">
                 <Badge tone={approved === total && total > 0 ? 'good' : 'neutral'}>
                   {approved}/{total}u approved
                 </Badge>
-                <Button disabled={!rows.length} onClick={() => void copyFor(sem, rows, system.id === 'Other' ? 'credits' : system.label)}>
+                <Button disabled={!rows.length} onClick={() => void copyFor(sem, rows, unitLabel)}>
                   {copied === sem ? <Check aria-hidden /> : <Copy aria-hidden />} {copied === sem ? 'Copied' : 'Copy table'}
                 </Button>
               </div>
             </div>
 
-            <CreditConversion semLabel={label(sem)} credit={credit} onChange={(next, reason) => update(reason, (d) => void ((d.exchangeCredit ??= {})[sem] = next))} />
+            <CreditConversion semLabel={label(sem)} credit={credit} sep={sep} onChange={(next, reason) => update(reason, (d) => void ((d.exchangeCredit ??= {})[sem] = next))} />
             {summary.hostCredits > 0 && (
               <div className="flex flex-col gap-1 text-[13px]">
-                <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                  Host credits: {fmt(summary.hostCredits)} {system.id === 'Other' ? 'credits' : system.label}
-                  {summary.converted ? ` → about ${fmt(summary.converted.rounded)}u at NUS` : ''} · planned {fmt(summary.comparedUnits)}u
-                  {summary.mismatch && <Badge tone="warn">Check units</Badge>}
+                <p className="m-0">
+                  Host credits: {fmt(summary.hostCredits)} {unitLabel}
                 </p>
+                {summary.converted && (
+                  <p className="m-0">
+                    At NUS: <b>{fmt(summary.converted.rounded)}u</b> <span className="text-muted">(each course rounded up)</span>
+                  </p>
+                )}
+                <p className="m-0 flex flex-wrap items-center gap-1.5">
+                  Planned: {fmt(summary.comparedUnits)}u {summary.mismatch && <Badge tone="warn">Check units</Badge>}
+                </p>
+                {summary.converted && summary.converted.rounded > 24 && (
+                  <p className="m-0 text-warn">Most faculties transfer at most 20 to 24u a semester.</p>
+                )}
                 {summary.missingCredits > 0 && <p className="m-0 text-muted">{summary.missingCredits} without host credits.</p>}
               </div>
             )}
@@ -210,7 +245,7 @@ export function ExchangeView() {
                   key={m.id}
                   m={m}
                   rate={credit.hostCredits > 0 && credit.nusUnits > 0 ? credit : null}
-                  systemLabel={system.id === 'Other' ? 'host' : system.label}
+                  systemLabel={credit.system === SEP_SYSTEM && sep ? sep.unit : system.id === 'Other' ? 'host' : system.label}
                   categories={categories}
                   edit={(reason, fn) => editModule(m.id, reason, fn)}
                   onRemove={() => update(`Removed ${m.mappedAs || m.code}`, (d) => void (d.modules = d.modules.filter((x) => x.id !== m.id)))}

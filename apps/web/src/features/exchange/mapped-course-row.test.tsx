@@ -34,11 +34,11 @@ afterEach(cleanup);
 
 describe('mapped exchange course', () => {
   it('shows the converted value and sets NUS units from chips, the suggestion and Other', () => {
-    render(<Harness init={{}} />);
-    // 5 ECTS at 30 = 20u is 3.33u, shown to the nearest half unit
-    expect(screen.getByText(/≈ 3.5u at NUS/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('radio', { name: '3.5u (converted)' }));
-    expect(stored().units).toBe(3.5);
+    render(<Harness init={{ hostCredits: 4 }} />);
+    // 4 ECTS at 30 = 20u is 2.67u, rounded up to 3u like the NUS SEP calculator
+    expect(screen.getByText(/3u at NUS, rounded up/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Use 3u/ }));
+    expect(stored().units).toBe(3);
     fireEvent.click(screen.getByRole('radio', { name: '6u' }));
     expect(stored().units).toBe(6);
     expect(screen.getByRole('radio', { name: '6u' }).getAttribute('aria-checked')).toBe('true');

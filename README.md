@@ -44,8 +44,10 @@ Nothing is uploaded.
 ![Exchange and internships page](docs/screenshots/exchange.png)
 
 - Pick exchange semesters and map each host course to an NUS course.
-- Host credits convert to NUS units per credit system (ECTS, US, UK and more).
-  You can edit the conversion and the NUS side yourself.
+- Credits convert the way the NUS SEP Credit Transfer Calculator does.
+  Each partner university has its own semester workload, and NUS units = credits × 20 ÷ that workload, rounded up per course.
+- Partner universities are limited to U-wide ones plus your own faculty's.
+- You can still set a different rate or edit the NUS side yourself.
 - Add ATAP, SIP, NOC or any internship with one tap.
 
 ### Also
@@ -70,6 +72,7 @@ Nothing is uploaded.
 - Academic calendar: NUS Registrar's Office ([AY2026/27](https://nus.edu.sg/registrar/docs/default-source/calendar/ay2026-2027.pdf), [AY2027/28](https://nus.edu.sg/registrar/docs/default-source/calendar/ay2027-2028.pdf)).
 - CourseReg rounds: [CourseReg schedule](https://www.nus.edu.sg/coursereg/docs/UGCPE_CourseRegSchedule.pdf).
 - Degree requirements: faculty and NUS Bulletin pages, listed in [`docs/data-sources`](docs/data-sources).
+- Exchange credit transfer: NUS Global Relations Office SEP Credit Transfer Calculator ([FAQ](https://myportal.nus.edu.sg/studentportal/academics/all/docs/SEP-Credit-Transfer-Calculator-FAQ.pdf)).
 
 NUS PlannerProMax is unofficial and not affiliated with NUS.
 Always confirm your requirements on EduRec and with your faculty.

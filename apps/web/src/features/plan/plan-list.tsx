@@ -116,13 +116,13 @@ export function PlanList({
             <span role="cell" className="font-semibold text-ink">
               {r.kind === 'slot' ? (r.s.kind === 'internship' ? 'Internship' : 'To pick') : r.code}
             </span>
-            <span role="cell" className="col-start-1 row-start-2 min-w-0 truncate md:col-auto md:row-auto">
+            <span role="cell" className="col-start-1 row-start-2 min-w-0 md:col-start-auto md:row-start-auto">
               {r.title}
             </span>
-            <span role="cell" className="col-start-2 row-start-1 text-right text-muted md:col-auto md:text-left">
+            <span role="cell" className="col-start-2 row-start-1 text-right text-muted md:col-start-auto md:row-start-auto md:text-left">
               {label(r.sem)}
             </span>
-            <span role="cell" className="col-start-2 row-start-2 text-right text-muted md:col-auto md:text-left">
+            <span role="cell" className="col-start-2 row-start-2 text-right text-muted md:col-start-auto md:row-start-auto md:text-left">
               {r.units}u
             </span>
             <span role="cell" className="hidden text-muted md:block">

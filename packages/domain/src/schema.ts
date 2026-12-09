@@ -126,6 +126,8 @@ export const planSchema = z
     exchangeHosts: z.record(semesterIdSchema, z.string().max(200)).default({}),
     /** Host credit system and conversion rate per exchange semester, as the student's faculty gives it. */
     exchangeCredit: z.record(semesterIdSchema, exchangeCreditSchema).default({}),
+    /** Home faculty for SEP (BIZ, CDE, FASS, FoS, NUSC, SoC), or empty to guess from the degree. Decides which partner universities show. */
+    sepFaculty: z.string().max(10).default(''),
     internships: z.array(internshipSchema),
     modules: z.array(planModuleSchema).max(5000),
     slots: z.array(slotSchema).max(500).default([]),
@@ -184,6 +186,7 @@ export function emptyPlan(init: Pick<Plan, 'id' | 'name' | 'matricYear'> & Parti
     exchangeSems: [],
     exchangeHosts: {},
     exchangeCredit: {},
+    sepFaculty: '',
     internships: [],
     modules: [],
     slots: [],

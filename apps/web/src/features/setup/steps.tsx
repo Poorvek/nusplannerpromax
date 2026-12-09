@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker, SemesterPicker } from '@/components/ui/pickers';
 import { UniversityInput } from '@/components/university-input';
+import { guessSepFaculty } from '@/features/exchange/sep';
 import { getModule } from '@/lib/nusmods';
 import { cn } from '@/lib/utils';
 import { followDate, markReviewed, moveCurrentSem, moveHistory, type Update, type WizardState } from './answers';
@@ -302,7 +303,7 @@ export function StepAway({ data, a, set }: StepProps) {
             .filter((s) => a.exchangeSems.includes(s.id))
             .map((s) => (
               <ChoiceField key={s.id} label={`Host university for ${label(s.id)}`}>
-                <UniversityInput label={`Host university for ${label(s.id)}`} value={a.exchangeHosts[s.id] ?? ''} onCommit={(v) => set((d) => void (d.exchangeHosts[s.id] = v))} />
+                <UniversityInput faculty={guessSepFaculty(a.degreeId)} label={`Host university for ${label(s.id)}`} value={a.exchangeHosts[s.id] ?? ''} onCommit={(v) => set((d) => void (d.exchangeHosts[s.id] = v))} />
               </ChoiceField>
             ))}
         </section>

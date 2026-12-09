@@ -1,0 +1,2398 @@
+{
+  "source": "NUS Global Relations Office, SEP Credit Transfer Calculator (for outgoing students from AY2026/27), updated 27 October 2026",
+  "faq": "https://myportal.nus.edu.sg/studentportal/academics/all/docs/SEP-Credit-Transfer-Calculator-FAQ.pdf",
+  "notes": [
+    "NUS units for a course = PU credits x 20 / the PU's regular semester workload, rounded up to a whole unit.",
+    "levels: U-wide, or the faculty that runs a faculty-level SEP (BIZ, CDE, FASS, FoS, NUSC, SoC). A student sees U-wide universities plus their own faculty's.",
+    "Guidance only. Faculties approve the final mappings, and most cap a semester-long SEP at 20 to 24 NUS units."
+  ],
+  "universities": [
+    {
+      "name": "Adelaide University",
+      "country": "Australia",
+      "levels": ["U-wide"],
+      "workload": 24,
+      "unit": "units"
+    },
+    {
+      "name": "Australian National University",
+      "country": "Australia",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 24,
+      "unit": "units"
+    },
+    {
+      "name": "La Trobe University",
+      "country": "Australia",
+      "levels": ["FoS"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "Monash University",
+      "country": "Australia",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 24,
+      "unit": "credits"
+    },
+    {
+      "name": "Queensland University of Technology",
+      "country": "Australia",
+      "levels": ["BIZ"],
+      "workload": 48,
+      "unit": "QUT Credit Points"
+    },
+    {
+      "name": "University of Melbourne",
+      "country": "Australia",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 50,
+      "unit": "points"
+    },
+    {
+      "name": "University of New South Wales",
+      "country": "Australia",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 24,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Newcastle",
+      "country": "Australia",
+      "levels": ["FoS"],
+      "workload": 40,
+      "unit": "units"
+    },
+    {
+      "name": "University of Queensland",
+      "country": "Australia",
+      "levels": ["U-wide"],
+      "workload": 8,
+      "unit": "units"
+    },
+    {
+      "name": "University of Sydney",
+      "country": "Australia",
+      "levels": ["U-wide"],
+      "workload": 24,
+      "unit": "cp"
+    },
+    {
+      "name": "University of Western Australia",
+      "country": "Australia",
+      "levels": ["U-wide"],
+      "workload": 24,
+      "unit": "credits"
+    },
+    {
+      "name": "Management Center Innsbruck Internationale Hochschule GmbH",
+      "country": "Austria",
+      "levels": ["FoS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Innsbruck",
+      "country": "Austria",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Vienna",
+      "country": "Austria",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Vienna University of Economics and Business",
+      "country": "Austria",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Catholic University of Louvain, Louvain School of Management",
+      "country": "Belgium",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "KU Leuven",
+      "country": "Belgium",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Antwerp",
+      "country": "Belgium",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Brussels, Solvay Business School",
+      "country": "Belgium",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "FGV EAESP - Fundação Getulio Vargas São Paulo School of Business Administration",
+      "country": "Brazil",
+      "levels": ["BIZ"],
+      "workload": 28,
+      "unit": "FGV credits"
+    },
+    {
+      "name": "University of Sao Paulo",
+      "country": "Brazil",
+      "levels": ["CDE"],
+      "workload": 20,
+      "unit": "credits"
+    },
+    {
+      "name": "Concordia University",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Dalhousie University",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credit hours"
+    },
+    {
+      "name": "HEC Montréal",
+      "country": "Canada",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "units"
+    },
+    {
+      "name": "McGill University",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "McMaster University",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "units"
+    },
+    {
+      "name": "Queen's University Smith School of Business",
+      "country": "Canada",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "Queen’s units"
+    },
+    {
+      "name": "Queen’s University at Kingston",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "units"
+    },
+    {
+      "name": "Simon Fraser University",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "units"
+    },
+    {
+      "name": "University of Alberta",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of British Columbia",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Calgary",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "units"
+    },
+    {
+      "name": "University of Guelph",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 2.5,
+      "unit": "academic units"
+    },
+    {
+      "name": "University of Ottawa",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Toronto",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 2.5,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Victoria",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 7.5,
+      "unit": "units"
+    },
+    {
+      "name": "University of Waterloo",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 2.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Western University",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 2.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Western University Ivey Business School",
+      "country": "Canada",
+      "levels": ["BIZ"],
+      "workload": 2.5,
+      "unit": "credits"
+    },
+    {
+      "name": "York University",
+      "country": "Canada",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "York University Schulich School of Business",
+      "country": "Canada",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "SSB credits"
+    },
+    {
+      "name": "Chinese University of Hong Kong, Shenzhen",
+      "country": "China",
+      "levels": ["BIZ", "FASS"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Chongqing University",
+      "country": "China",
+      "levels": ["U-wide"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Fudan University",
+      "country": "China",
+      "levels": ["U-wide"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Nanjing University",
+      "country": "China",
+      "levels": ["U-wide"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Peking University",
+      "country": "China",
+      "levels": ["NUSC", "U-wide"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Peking University Guanghua School of Management",
+      "country": "China",
+      "levels": ["BIZ"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Shanghai Jiao Tong University",
+      "country": "China",
+      "levels": ["U-wide"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Southeast University",
+      "country": "China",
+      "levels": ["CDE"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Tianjin University",
+      "country": "China",
+      "levels": ["CDE"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Tongji University",
+      "country": "China",
+      "levels": ["U-wide"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Tsinghua University",
+      "country": "China",
+      "levels": ["U-wide"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Tsinghua University School of Economics and Management",
+      "country": "China",
+      "levels": ["BIZ"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "University of International Business and Economics",
+      "country": "China",
+      "levels": ["U-wide"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Xiamen University",
+      "country": "China",
+      "levels": ["U-wide"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Zhejiang University",
+      "country": "China",
+      "levels": ["U-wide"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "Zhejiang University, International Business School",
+      "country": "China",
+      "levels": ["BIZ"],
+      "workload": 13,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Zagreb",
+      "country": "Croatia",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Czech Technical University in Prague",
+      "country": "Czech Republic",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Aalborg University",
+      "country": "Denmark",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Aarhus University",
+      "country": "Denmark",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Copenhagen Business School",
+      "country": "Denmark",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Technical University of Denmark",
+      "country": "Denmark",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Copenhagen",
+      "country": "Denmark",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Southern Denmark",
+      "country": "Denmark",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Tallinn University of Technology",
+      "country": "Estonia",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Aalto University",
+      "country": "Finland",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Aalto University, Helsinki",
+      "country": "Finland",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Aalto University, Mikkeli",
+      "country": "Finland",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Tampere University",
+      "country": "Finland",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Helsinki",
+      "country": "Finland",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Oulu",
+      "country": "Finland",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "CentraleSupélec",
+      "country": "France",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "ENSCI Les Ateliers - Ecole National Superieure de Creation Industrielle",
+      "country": "France",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "ESSEC Business School",
+      "country": "France",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Ecole Speciale d'Architecture",
+      "country": "France",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "HEC Paris",
+      "country": "France",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "INSA Lyon – National Institute of Applied Sciences of Lyon",
+      "country": "France",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "ISAE-Supaero",
+      "country": "France",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Institut Superieur de Design",
+      "country": "France",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Mines ParisTech",
+      "country": "France",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Sciences Po",
+      "country": "France",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Sciences Po Bordeaux",
+      "country": "France",
+      "levels": ["FASS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Strate School of Design",
+      "country": "France",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Télécom Paris",
+      "country": "France",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University Grenoble Alpes",
+      "country": "France",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Technology of Compiègne",
+      "country": "France",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Technology of Troyes",
+      "country": "France",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Esslingen University of Applied Sciences",
+      "country": "Germany",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "European Business School",
+      "country": "Germany",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Free University of Berlin",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Georg-August-University",
+      "country": "Germany",
+      "levels": ["FASS", "FoS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Hamburg University of Technology (TUHH)",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "HfG Schwabisch Gmund",
+      "country": "Germany",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Humboldt University of Berlin",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Karlsruhe Institute of Technology",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "LMU Munich",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Mannheim Business School",
+      "country": "Germany",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "RPTU Kaiserslautern-Landau",
+      "country": "Germany",
+      "levels": ["FoS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "RWTH Aachen University",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Technical University of Berlin",
+      "country": "Germany",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Technical University of Darmstadt",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Technical University of Munich",
+      "country": "Germany",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Ulm University",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Bonn",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Cologne",
+      "country": "Germany",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Freiburg",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Heidelberg",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Hohenheim",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Konstanz",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Mannheim",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Stuttgart",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Tübingen",
+      "country": "Germany",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Wuppertal",
+      "country": "Germany",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "WHU-Otto Beisheim School of Management",
+      "country": "Germany",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Chinese University of Hong Kong",
+      "country": "Hong Kong",
+      "levels": ["U-wide", "BIZ", "FoS"],
+      "workload": 15,
+      "unit": "CUHK credits"
+    },
+    {
+      "name": "City University of Hong Kong",
+      "country": "Hong Kong",
+      "levels": ["U-wide", "FoS"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "City University of Hong Kong College of Business",
+      "country": "Hong Kong",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Hong Kong Polytechnic University",
+      "country": "Hong Kong",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "Credits"
+    },
+    {
+      "name": "Hong Kong University of Science and Technology",
+      "country": "Hong Kong",
+      "levels": ["CDE", "FoS"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Hong Kong University of Science and Technology School of Business and Management",
+      "country": "Hong Kong",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Hong Kong University of Science and Technology School of Engineering",
+      "country": "Hong Kong",
+      "levels": ["SoC"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Hong Kong",
+      "country": "Hong Kong",
+      "levels": ["U-wide", "FoS"],
+      "workload": 30,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Hong Kong Business School",
+      "country": "Hong Kong",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "credits"
+    },
+    {
+      "name": "Budapest University of Technology and Economics",
+      "country": "Hungary",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Corvinus University of Budapest",
+      "country": "Hungary",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Iceland",
+      "country": "Iceland",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Indian Institute of Technology, Bombay",
+      "country": "India",
+      "levels": ["CDE"],
+      "workload": 22.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Universitas Multimedia: Nusantara",
+      "country": "Indonesia",
+      "levels": ["U-wide"],
+      "workload": 18,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Gadjah Mada",
+      "country": "Indonesia",
+      "levels": ["FASS"],
+      "workload": 18,
+      "unit": "credits"
+    },
+    {
+      "name": "Trinity College Dublin",
+      "country": "Ireland",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University College Cork",
+      "country": "Ireland",
+      "levels": ["U-wide", "FoS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University College Dublin",
+      "country": "Ireland",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Bocconi University",
+      "country": "Italy",
+      "levels": ["FASS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Catholic University of the Sacred Heart",
+      "country": "Italy",
+      "levels": ["FoS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Polytechnic University of Milan (Politecnico di Milano)",
+      "country": "Italy",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Polytechnic University of Turin (Politecnico di Torino)",
+      "country": "Italy",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "CFU (30 ECTS)"
+    },
+    {
+      "name": "University of Bologna",
+      "country": "Italy",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Commerce 'Luigi Bocconi' Milan",
+      "country": "Italy",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Akita International University",
+      "country": "Japan",
+      "levels": ["FASS"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Institute of Science Tokyo",
+      "country": "Japan",
+      "levels": ["U-wide"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "International Christian University",
+      "country": "Japan",
+      "levels": ["FASS"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Keio University",
+      "country": "Japan",
+      "levels": ["U-wide"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Kwansei Gakuin University",
+      "country": "Japan",
+      "levels": ["FASS"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Kyoto Institute of Technology",
+      "country": "Japan",
+      "levels": ["CDE"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Kyoto University",
+      "country": "Japan",
+      "levels": ["U-wide"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Meiji University",
+      "country": "Japan",
+      "levels": ["CDE"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Meiji University (School of Global Japanese Studies)",
+      "country": "Japan",
+      "levels": ["FASS"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Nagoya University",
+      "country": "Japan",
+      "levels": ["U-wide"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Nanzan University",
+      "country": "Japan",
+      "levels": ["U-wide"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Osaka University",
+      "country": "Japan",
+      "levels": ["U-wide"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Rikkyo University",
+      "country": "Japan",
+      "levels": ["FASS", "NUSC"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Ritsumeikan University",
+      "country": "Japan",
+      "levels": ["FASS"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Tohoku University",
+      "country": "Japan",
+      "levels": ["U-wide"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Tokyo University of Foreign Studies",
+      "country": "Japan",
+      "levels": ["FASS"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Tokyo",
+      "country": "Japan",
+      "levels": ["U-wide"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Tokyo (College of Arts and Sciences)",
+      "country": "Japan",
+      "levels": ["FoS"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Waseda University",
+      "country": "Japan",
+      "levels": ["U-wide"],
+      "workload": 15.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Vilnius University",
+      "country": "Lithuania",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Universiti Utara Malaysia",
+      "country": "Malaysia",
+      "levels": ["U-wide"],
+      "workload": 20,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Malaya",
+      "country": "Malaysia",
+      "levels": ["U-wide"],
+      "workload": 18,
+      "unit": "credits"
+    },
+    {
+      "name": "ITAM – Autonomous Technological Institute of Mexico",
+      "country": "Mexico",
+      "levels": ["BIZ"],
+      "workload": 24,
+      "unit": "credits"
+    },
+    {
+      "name": "Monterrey Institute of Technology and Higher Education",
+      "country": "Mexico",
+      "levels": ["U-wide"],
+      "workload": 18,
+      "unit": "units"
+    },
+    {
+      "name": "Delft University of Technology",
+      "country": "Netherlands",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Eindhoven University of Technology",
+      "country": "Netherlands",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Erasmus School of History, Culture and Communication",
+      "country": "Netherlands",
+      "levels": ["FASS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Erasmus School of Social and Behavioural Sciences",
+      "country": "Netherlands",
+      "levels": ["FASS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Leiden University",
+      "country": "Netherlands",
+      "levels": ["FASS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Leiden University (Faculty of Science)",
+      "country": "Netherlands",
+      "levels": ["FoS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Leiden University Medical Centre",
+      "country": "Netherlands",
+      "levels": ["FoS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Maastricht University",
+      "country": "Netherlands",
+      "levels": ["BIZ", "FASS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Radbound University Nijmegen",
+      "country": "Netherlands",
+      "levels": ["FoS"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Rotterdam School of Management, Erasmus University",
+      "country": "Netherlands",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "EC"
+    },
+    {
+      "name": "Tilburg University",
+      "country": "Netherlands",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University Medical Centre Utrecht (UMCU)",
+      "country": "Netherlands",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Amsterdam",
+      "country": "Netherlands",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Utrecht University",
+      "country": "Netherlands",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Auckland",
+      "country": "New Zealand",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 60,
+      "unit": "points"
+    },
+    {
+      "name": "University of Canterbury",
+      "country": "New Zealand",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "points"
+    },
+    {
+      "name": "University of Otago",
+      "country": "New Zealand",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "Victoria University of Wellington",
+      "country": "New Zealand",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "points"
+    },
+    {
+      "name": "BI Norwegian Business School",
+      "country": "Norway",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Norwegian School of Economics",
+      "country": "Norway",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Norwegian University of Science and Technology",
+      "country": "Norway",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Oslo",
+      "country": "Norway",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "De La Salle University",
+      "country": "Philippines",
+      "levels": ["U-wide"],
+      "workload": 20,
+      "unit": "credits"
+    },
+    {
+      "name": "University of the Philippines",
+      "country": "Philippines",
+      "levels": ["U-wide"],
+      "workload": 18,
+      "unit": "units"
+    },
+    {
+      "name": "Cracow University of Technology",
+      "country": "Poland",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Jagiellonian University",
+      "country": "Poland",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Warsaw",
+      "country": "Poland",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Warsaw School of Economics",
+      "country": "Poland",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Warsaw University of Technology",
+      "country": "Poland",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Catholic University of Portugal, Católica Lisbon School of Business and Economics",
+      "country": "Portugal",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Nova School of Business and Economics",
+      "country": "Portugal",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Nanyang Technological University",
+      "country": "Singapore",
+      "levels": ["U-wide"],
+      "workload": 16,
+      "unit": "units"
+    },
+    {
+      "name": "Singapore Institute of Technology",
+      "country": "Singapore",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "credits"
+    },
+    {
+      "name": "Singapore Management University",
+      "country": "Singapore",
+      "levels": ["U-wide"],
+      "workload": 4,
+      "unit": "units"
+    },
+    {
+      "name": "Singapore University of Social Sciences",
+      "country": "Singapore",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "CU"
+    },
+    {
+      "name": "Singapore University of Technology and Design",
+      "country": "Singapore",
+      "levels": ["U-wide"],
+      "workload": 48,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Ljubljana",
+      "country": "Slovenia",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Stellenbosch University",
+      "country": "South Africa",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS (60 credits)"
+    },
+    {
+      "name": "Ewha Womans University",
+      "country": "South Korea",
+      "levels": ["FASS", "CDE"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Hankuk University of Foreign Studies",
+      "country": "South Korea",
+      "levels": ["FASS"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Hanyang University",
+      "country": "South Korea",
+      "levels": ["CDE"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Korea Advanced Institute of Science and Technology",
+      "country": "South Korea",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Korea University",
+      "country": "South Korea",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Korea University Business School",
+      "country": "South Korea",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Pohang University of Science and Technology",
+      "country": "South Korea",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Seoul National University",
+      "country": "South Korea",
+      "levels": ["U-wide", "NUSC"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Seoul National University Business School",
+      "country": "South Korea",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Seoul",
+      "country": "South Korea",
+      "levels": ["CDE"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Yonsei University",
+      "country": "South Korea",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Autonomous University of Barcelona",
+      "country": "Spain",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Autonomous University of Madrid",
+      "country": "Spain",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "ESADE Business School",
+      "country": "Spain",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "IE Business School",
+      "country": "Spain",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "UIC Catalunya",
+      "country": "Spain",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Univerdad de Almeria",
+      "country": "Spain",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Navarra",
+      "country": "Spain",
+      "levels": ["BIZ", "CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Blekinge Institute of Technology",
+      "country": "Sweden",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Chalmers University of Technology",
+      "country": "Sweden",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "KTH Royal Institute of Technology",
+      "country": "Sweden",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Karolinska Institute",
+      "country": "Sweden",
+      "levels": ["FoS", "SoC"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Linkoping University",
+      "country": "Sweden",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Lund University",
+      "country": "Sweden",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Stockholm School of Economics",
+      "country": "Sweden",
+      "levels": ["FASS", "BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Stockholm University",
+      "country": "Sweden",
+      "levels": ["U-wide", "BIZ", "SoC"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Gothenburg",
+      "country": "Sweden",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Uppsala University",
+      "country": "Sweden",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "ECAL – University of Art and Design Lausanne",
+      "country": "Switzerland",
+      "levels": ["CDE"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "EPFL – Swiss Federal Institute of Technology Lausanne",
+      "country": "Switzerland",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "ETH Zurich – Swiss Federal Institute of Technology Zurich",
+      "country": "Switzerland",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Geneva",
+      "country": "Switzerland",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Lausanne",
+      "country": "Switzerland",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of St Gallen",
+      "country": "Switzerland",
+      "levels": ["BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Zurich",
+      "country": "Switzerland",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "Chang Gung University",
+      "country": "Taiwan",
+      "levels": ["FoS"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "National Cheng Kung University",
+      "country": "Taiwan",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "National Chengchi University",
+      "country": "Taiwan",
+      "levels": ["FASS"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "National Chengchi University College of Commerce",
+      "country": "Taiwan",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "National Taiwan University",
+      "country": "Taiwan",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "National Taiwan University College of Management",
+      "country": "Taiwan",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "National Taiwan University of Science and Technology",
+      "country": "Taiwan",
+      "levels": ["CDE"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "National Tsing Hua University",
+      "country": "Taiwan",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "National Yang Ming Chiao Tung University",
+      "country": "Taiwan",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Tunghai University",
+      "country": "Taiwan",
+      "levels": ["CDE"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Chulalongkorn University",
+      "country": "Thailand",
+      "levels": ["U-wide", "CDE"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Mahidol University",
+      "country": "Thailand",
+      "levels": ["U-wide"],
+      "workload": 16,
+      "unit": "credits"
+    },
+    {
+      "name": "Thammasat University",
+      "country": "Thailand",
+      "levels": ["FASS"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Bilkent University",
+      "country": "Turkiye",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Sabanci University",
+      "country": "Turkiye",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 15,
+      "unit": "credits (30 ECS)"
+    },
+    {
+      "name": "Amherst College",
+      "country": "USA",
+      "levels": ["NUSC"],
+      "workload": 16,
+      "unit": "credits"
+    },
+    {
+      "name": "Arizona State University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Boston College",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Boston University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 16,
+      "unit": "credits"
+    },
+    {
+      "name": "Brandeis University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 16,
+      "unit": "credits"
+    },
+    {
+      "name": "Carleton College",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 2.5,
+      "unit": "credits"
+    },
+    {
+      "name": "Carnegie Mellon University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 45,
+      "unit": "units"
+    },
+    {
+      "name": "Case Western Reserve University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Clarkson University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Colgate University",
+      "country": "USA",
+      "levels": ["FoS"],
+      "workload": 4,
+      "unit": "credits"
+    },
+    {
+      "name": "College of William & Mary",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Cooper Union for the Advancement of Science and Art",
+      "country": "USA",
+      "levels": ["CDE"],
+      "workload": 17,
+      "unit": "credits"
+    },
+    {
+      "name": "Cornell University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Emory University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Franklin W. Olin College of Engineering",
+      "country": "USA",
+      "levels": ["CDE"],
+      "workload": 16,
+      "unit": "credits"
+    },
+    {
+      "name": "George Washington University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Georgetown University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Georgia Institute of Technology",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Iowa State University",
+      "country": "USA",
+      "levels": ["CDE"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "John Hopkins University",
+      "country": "USA",
+      "levels": ["CDE"],
+      "workload": 17,
+      "unit": "credits"
+    },
+    {
+      "name": "Michigan State University",
+      "country": "USA",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Northwestern University (quarter exchange)",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 5.625,
+      "unit": "credits"
+    },
+    {
+      "name": "Ohio State University",
+      "country": "USA",
+      "levels": ["CDE"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Pennsylvania State University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Princeton University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 4,
+      "unit": "courses"
+    },
+    {
+      "name": "Purdue University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Rice University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Smith College",
+      "country": "USA",
+      "levels": ["NUSC"],
+      "workload": 16,
+      "unit": "credits"
+    },
+    {
+      "name": "Texas A&M University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Tulane University",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Tulane University School of Business",
+      "country": "USA",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Alaska Fairbanks",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Arizona",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of California, Berkeley & Merced (semester exchange)",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "units"
+    },
+    {
+      "name": "University of California, except Berkeley & Merced (quarter exchange)",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 22.5,
+      "unit": "units"
+    },
+    {
+      "name": "University of Colorado Boulder",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Connecticut",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Delaware",
+      "country": "USA",
+      "levels": ["CDE"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Florida",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Georgia",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Hawaii at Manoa",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Illinois at Urbana Champaign",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Kansas",
+      "country": "USA",
+      "levels": ["FASS"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Maryland",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Miami",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Michigan",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Michigan Ross School of Business",
+      "country": "USA",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "Ross credits"
+    },
+    {
+      "name": "University of Minnesota",
+      "country": "USA",
+      "levels": ["CDE"],
+      "workload": 14,
+      "unit": "credits"
+    },
+    {
+      "name": "University of North Carolina at Chapel Hill",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of North Carolina at Chapel Hill Kenan-Flagler Business School",
+      "country": "USA",
+      "levels": ["BIZ"],
+      "workload": 15,
+      "unit": "UNC credits"
+    },
+    {
+      "name": "University of Notre Dame",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Oregon (quarter exchange)",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 22.5,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Pennsylvania",
+      "country": "USA",
+      "levels": ["U-wide", "CDE"],
+      "workload": 5,
+      "unit": "course units (CU)"
+    },
+    {
+      "name": "University of Pittsburgh",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Southern California - Viterbi School of Engineering",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Texas at Austin",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credit hours"
+    },
+    {
+      "name": "University of Texas at Austin, McCombs School of Business",
+      "country": "USA",
+      "levels": ["BIZ"],
+      "workload": 12,
+      "unit": "units"
+    },
+    {
+      "name": "University of Virginia",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Washington, Seattle (quarter exchange)",
+      "country": "USA",
+      "levels": ["U-wide"],
+      "workload": 22.5,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Wisconsin-Madison",
+      "country": "USA",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Vanderbilt University",
+      "country": "USA",
+      "levels": ["CDE"],
+      "workload": 15,
+      "unit": "credits"
+    },
+    {
+      "name": "Vassar College",
+      "country": "USA",
+      "levels": ["NUSC"],
+      "workload": 4,
+      "unit": "credits"
+    },
+    {
+      "name": "Wellesley College",
+      "country": "USA",
+      "levels": ["NUSC"],
+      "workload": 4,
+      "unit": "credits"
+    },
+    {
+      "name": "Cardiff University",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "City University of London",
+      "country": "United Kingdom",
+      "levels": ["BIZ"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "Durham University",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "Imperial College London",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "King's College London",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "London School of Economics",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 2,
+      "unit": "units"
+    },
+    {
+      "name": "Loughborough University",
+      "country": "United Kingdom",
+      "levels": ["CDE", "FASS"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University College London",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Aberdeen",
+      "country": "United Kingdom",
+      "levels": ["CDE"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Bath",
+      "country": "United Kingdom",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 30,
+      "unit": "ECTS"
+    },
+    {
+      "name": "University of Birmingham",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Bristol",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Dundee",
+      "country": "United Kingdom",
+      "levels": ["FoS"],
+      "workload": 60,
+      "unit": "SCOTCAT credits"
+    },
+    {
+      "name": "University of Edinburgh",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Glasgow",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Leeds",
+      "country": "United Kingdom",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Liverpool",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Manchester",
+      "country": "United Kingdom",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Newcastle upon Tyne",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Nottingham",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Sheffield",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Southamptom",
+      "country": "United Kingdom",
+      "levels": ["CDE"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of St Andrews",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Strathclyde",
+      "country": "United Kingdom",
+      "levels": ["CDE"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of Warwick",
+      "country": "United Kingdom",
+      "levels": ["U-wide", "BIZ"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "University of York",
+      "country": "United Kingdom",
+      "levels": ["U-wide"],
+      "workload": 60,
+      "unit": "credits"
+    },
+    {
+      "name": "FPT University",
+      "country": "Vietnam",
+      "levels": ["U-wide"],
+      "workload": 18,
+      "unit": "units"
+    }
+  ]
+}
