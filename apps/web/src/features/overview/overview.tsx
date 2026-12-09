@@ -223,10 +223,17 @@ export function Overview() {
           {!plan.hideGpa && su.projectedExpiring + su.projectedFlexible > 0 && (
             <div className="mt-4 flex flex-col gap-2 rounded-xl bg-canvas p-3">
               <p className="m-0 text-[13px] font-medium">Best use of what's left</p>
-              {suBest.before === null ? (
-                <p className="m-0 text-[13px] text-muted">Add target grades to see which courses to S/U.</p>
-              ) : suBest.picks.length === 0 ? (
-                <p className="m-0 text-[13px] text-muted">No S/U would raise your projected GPA.</p>
+              {suBest.picks.length === 0 ? (
+                <>
+                  <p className="m-0 text-[13px] text-muted">
+                    {suBest.targeted === 0
+                      ? 'Add target grades to this semester’s courses to see what to S/U.'
+                      : suBest.eligible === 0
+                        ? 'None of your courses with target grades allow S/U.'
+                        : 'Your target grades are at or above your GPA, so S/U won’t help.'}
+                  </p>
+                  <p className="m-0 text-xs text-muted">Past results are settled: S/U is chosen when they come out.</p>
+                </>
               ) : (
                 <>
                   <ul className="m-0 flex list-none flex-col gap-1 p-0">

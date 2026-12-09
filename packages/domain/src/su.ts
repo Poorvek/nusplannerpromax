@@ -82,6 +82,9 @@ export interface SuSuggestion {
   /** Projected GPA at graduation now, and with the picks S/U'd. */
   before: number | null;
   after: number | null;
+  /** Courses still open to S/U that have a target grade, and how many of those allow S/U. */
+  targeted: number;
+  eligible: number;
 }
 
 /**
@@ -99,9 +102,8 @@ export function suggestSu(plan: Plan, semesters: readonly Semester[], eligible: 
   // Last semester stays open until its results are in; earlier ones are settled.
   const from = openFromIndex(plan, semesters);
   const open = (m: PlanModule) => semesterIndex(semesters, resultSemester(m, semesters)) >= from;
-  const candidates = plan.modules
-    .filter((m) => m.grading === 'G' && !m.su && !m.final && !m.exchange && gp(m) >= 1 && open(m) && eligible(m))
-    .sort((a, b) => gp(a) - gp(b) || b.units - a.units);
+  const targeted = plan.modules.filter((m) => m.grading === 'G' && !m.su && !m.final && !m.exchange && gp(m) >= 1 && open(m));
+  const candidates = targeted.filter((m) => eligible(m)).sort((a, b) => gp(a) - gp(b) || b.units - a.units);
   const draft = structuredClone(plan);
   const picks: PlanModule[] = [];
   let after = before;
@@ -123,5 +125,5 @@ export function suggestSu(plan: Plan, semesters: readonly Semester[], eligible: 
     picks.push(m);
     after = next;
   }
-  return { picks, before, after };
+  return { picks, before, after, targeted: targeted.length, eligible: candidates.length };
 }

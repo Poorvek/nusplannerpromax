@@ -117,3 +117,16 @@ describe('suggestSu timing', () => {
     expect(suggestSu(p, sems(2025), () => true).picks.map((m) => m.code)).toEqual(['LAST1001', 'NOW1001']);
   });
 });
+
+describe('suggestSu reasons', () => {
+  it('says when nothing ahead has a target grade', () => {
+    const p = plan({
+      matricYear: 2025,
+      currentSem: 'Y2S2',
+      suTotal: 32,
+      suCarryCap: 12,
+      modules: [mod({ code: 'PAST1001', units: 4, sem: 'Y1S2', grade: 'C+', final: true, grading: 'G' }), mod({ code: 'NOW1001', units: 4, sem: 'Y2S2', grading: 'G' })],
+    });
+    expect(suggestSu(p, sems(2025), () => true)).toMatchObject({ picks: [], targeted: 0 });
+  });
+});
