@@ -80,3 +80,28 @@ describe('partial minor choices', () => {
     expect(screen.queryByText('Not in plan')).toBeNull();
   });
 });
+
+describe('using a space for another requirement', () => {
+  const minor: Slot = { id: 'minor', sem: 'Y2S2', units: 4, category: 'UE', programme: 'Minor: Entrepreneurship', label: 'Entrepreneurship: Advanced', detail: '', kind: 'basket', codes: ['GEN2062X'] };
+  const major: Slot = { id: 'major', sem: 'Y3S1', units: 4, category: 'MAJ', programme: 'Primary degree', label: 'Major / programme requirements', detail: '', kind: 'elective', codes: [] };
+
+  it('fills the other requirement here and moves this one to its semester', async () => {
+    const p = { ...makePlan(), slots: [minor, major].map((x) => ({ ...x })) };
+    picker(p, undefined, minor);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Use this space for' }), { target: { value: 'major' } });
+    expect(screen.getByText('Entrepreneurship: Advanced moves to Y3 Sem 1.')).toBeTruthy();
+    await choose('MNO1706X');
+    await waitFor(() => expect(p.modules[0]).toMatchObject({ code: 'MNO1706X', sem: 'Y2S2', category: 'MAJ' }));
+    expect(p.slots).toEqual([expect.objectContaining({ id: 'minor', sem: 'Y3S1' })]);
+  });
+
+  it('takes any course and leaves this requirement with no semester', async () => {
+    const p = { ...makePlan(), slots: [minor, major].map((x) => ({ ...x })) };
+    picker(p, undefined, minor);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Use this space for' }), { target: { value: 'any' } });
+    await choose('MNO1706X');
+    await waitFor(() => expect(p.modules[0]).toMatchObject({ code: 'MNO1706X', sem: 'Y2S2' }));
+    expect(p.slots.find((x) => x.id === 'minor')?.sem).toBeNull();
+    expect(p.slots.find((x) => x.id === 'major')?.sem).toBe('Y3S1');
+  });
+});
