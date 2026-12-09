@@ -177,8 +177,10 @@ function graduationOf(plan: Plan, semesters: readonly Semester[]): Semester | nu
 /** The before/after numbers for one plan. Pure: plan, curriculum data and course facts in, numbers out. */
 export function whatIfSide(data: CurriculumData, plan: Plan, facts: (code: string) => CourseFacts | undefined): WhatIfSide {
   const semesters = planSemesters(plan);
-  const target = requirementProgress(data, plan)?.total.target ?? plan.combination?.totalUnits ?? null;
-  const b = unitBreakdown(plan, semesters, target);
+  const req = requirementProgress(data, plan);
+  const target = req?.total.target ?? plan.combination?.totalUnits ?? null;
+  const skip = new Set(req?.unneeded);
+  const b = unitBreakdown(plan, semesters, target, skip);
   // Courses the generator could not fit sit in the last semester; count them as not placed.
   const forced = plan.modules.filter((m) => m.placementNote.startsWith(NOT_PLACED)).reduce((n, m) => n + m.units, 0);
   const grad = graduationOf(plan, semesters);
@@ -189,7 +191,7 @@ export function whatIfSide(data: CurriculumData, plan: Plan, facts: (code: strin
     const units = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
     if (units > 0 && (!heaviest || units > heaviest.units)) heaviest = { sem: s.id, label: s.label, units };
   }
-  const unscheduled = plan.slots.filter((x) => x.sem === null).reduce((n, x) => n + x.units, 0);
+  const unscheduled = plan.slots.filter((x) => x.sem === null && !skip.has(x.id)).reduce((n, x) => n + x.units, 0);
   const problems = [...checkPlan(plan, semesters, facts).values()].flat().filter((i) => i.severity === 'error').length;
   return {
     graduation: grad?.id ?? null,

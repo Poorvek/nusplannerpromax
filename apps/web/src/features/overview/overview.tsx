@@ -36,7 +36,8 @@ export function Overview() {
   const target = req?.total.target ?? plan.combination?.totalUnits ?? FALLBACK_TARGET_UNITS;
   const current = semesters.find((s) => s.id === plan.currentSem);
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
-  const units = unitBreakdown(plan, semesters, target);
+  const skip = useMemo(() => new Set(req?.unneeded), [req]);
+  const units = unitBreakdown(plan, semesters, target, skip);
   const gpaNow = cumulativeGpa(plan, semesters, 'current');
   const su = suUsage(plan, semesters);
   const [picker, setPicker] = useState<string | null>(null);
@@ -67,7 +68,7 @@ export function Overview() {
     // A heavy semester is the student's call, so only light ones go on the to-do list; the board notes heavy ones.
     return u > 0 && u < LOAD_MIN;
   });
-  const health = planHealth(plan, semesters, [...issues.values()].flat(), { missingCore, target });
+  const health = planHealth(plan, semesters, [...issues.values()].flat(), { missingCore, target, skipSlots: skip });
   const courseTodo: FixItem[] = [...issues.entries()]
     .flatMap(([id, list]) => list.map((issue, n) => ({ id, issue, n })))
     .sort((a, b) => Number(b.issue.severity === 'error') - Number(a.issue.severity === 'error'))

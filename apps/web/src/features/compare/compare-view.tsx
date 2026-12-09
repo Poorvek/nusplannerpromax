@@ -34,7 +34,7 @@ function useMetrics(plan: Plan | undefined): Metrics | null {
 
   const req = curriculum.status === 'ready' ? requirementProgress(curriculum.data, plan) : null;
   const target = req?.total.target ?? plan.combination?.totalUnits ?? FALLBACK_TARGET_UNITS;
-  const b = unitBreakdown(plan, semesters, target);
+  const b = unitBreakdown(plan, semesters, target, new Set(req?.unneeded));
   const used = new Set<string>();
   for (const m of plan.modules) {
     used.add(m.sem);

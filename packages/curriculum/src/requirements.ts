@@ -1,5 +1,5 @@
 import { buildSemesters, FAILING_RESULTS, isDone, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
-import { additionalParts, resolveDegree, type ResolvedDegree } from './resolve';
+import { additionalParts, industryCategory, resolveDegree, type ResolvedDegree } from './resolve';
 import { basketCount } from './slots';
 import { listCategory, type CurriculumData, type ManualCheck, type Requirement, type Source } from './types';
 
@@ -84,6 +84,8 @@ export interface RequirementProgress {
   compulsory: GroupLine[];
   parts: ProgrammeProgress[];
   manual: ManualCheck[];
+  /** Ids of empty spaces the plan's courses already make unnecessary. They count for nothing. */
+  unneeded: string[];
 }
 
 const sum = (xs: readonly { units: number }[]) => xs.reduce((n, x) => n + x.units, 0);
@@ -113,10 +115,43 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
   // Spaces count wherever they sit, or with no semester: past ones were taken, internships are planned, the rest are to pick.
   const now = semesterIndex(semesters, plan.currentSem);
   const slotDone = (s: Slot) => s.sem !== null && semesterIndex(semesters, s.sem) >= 0 && semesterIndex(semesters, s.sem) < now;
-  const doneSlots = plan.slots.filter(slotDone);
-  const plannedSlots = plan.slots.filter((s) => !slotDone(s) && s.kind === 'internship');
-  const pickSlots = plan.slots.filter((s) => !slotDone(s) && s.kind !== 'internship');
-  const inReq = (cats: readonly string[]) => (s: Slot) => cats.includes(s.category);
+  // Internship credit counts toward industry experience where the degree has it, whatever older plans stored.
+  const industry = industryCategory(degree);
+  const catOf = (s: Slot) => (s.kind === 'internship' && industry ? industry : s.category);
+  const inReq = (cats: readonly string[]) => (s: Slot) => cats.includes(catOf(s));
+  const parts = plan.combination
+    ? additionalParts(
+        data,
+        { secondDegree: plan.combination.secondDegree, secondMajors: plan.combination.secondMajors, minors: plan.combination.minors, totalUnits: plan.combination.totalUnits },
+        plan.matricYear,
+      )
+    : [];
+  const partMods = (p: (typeof parts)[number]) => {
+    const codes = new Set([...p.required.flatMap((g) => g.codes), ...p.baskets.flatMap((b) => b.codes ?? [])]);
+    return modules.filter((m) => codes.has(m.code) || m.programmes.some((x) => x.includes(p.name)));
+  };
+
+  // Empty spaces made at setup go stale once courses fill their requirement. Past spaces stand for courses taken, so they stay.
+  const unneeded = new Set<string>();
+  const open = (s: Slot) => s.kind !== 'internship' && !slotDone(s);
+  for (const p of parts) {
+    if (p.units && sum(partMods(p)) >= p.units) for (const s of plan.slots) if (open(s) && s.programme === `${p.kind}: ${p.name}`) unneeded.add(s.id);
+  }
+  const order = (s: Slot) => (s.sem === null ? Infinity : semesterIndex(semesters, s.sem));
+  for (const r of degree.requirements) {
+    if (!r.units) continue;
+    const credit = sum(modules.filter((m) => r.categories.includes(m.category))) + sum(plan.slots.filter((s) => !open(s) && inReq(r.categories)(s)));
+    let need = r.units - credit;
+    const spaces = plan.slots.filter((s) => open(s) && s.programme === 'Primary degree' && inReq(r.categories)(s)).sort((a, b) => order(a) - order(b));
+    for (const s of spaces) {
+      if (need > 0) need -= s.units;
+      else unneeded.add(s.id);
+    }
+  }
+  const slots = plan.slots.filter((s) => !unneeded.has(s.id));
+  const doneSlots = slots.filter(slotDone);
+  const plannedSlots = slots.filter((s) => !slotDone(s) && s.kind === 'internship');
+  const pickSlots = slots.filter((s) => !slotDone(s) && s.kind !== 'internship');
 
   const units: UnitLine[] = degree.requirements
     .filter((r) => r.units)
@@ -138,13 +173,6 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
   const doneMods = sum(modules.filter(isPassed));
   const done = doneMods + sum(doneSlots);
   const combination = plan.combination;
-  const parts = combination
-    ? additionalParts(
-        data,
-        { secondDegree: combination.secondDegree, secondMajors: combination.secondMajors, minors: combination.minors, totalUnits: combination.totalUnits },
-        plan.matricYear,
-      )
-    : [];
 
   return {
     degree,
@@ -164,11 +192,11 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
         const matched = codes.map((c) => byCode.get(c)).filter((m): m is PlanModule => !!m);
         return { name: b.name, detail: b.detail ?? '', codes, choose, matched: matched.map((m) => m.code), status: statusOf(matched, choose ?? 1, isPassed) };
       });
-      const codes = new Set([...p.required.flatMap((g) => g.codes), ...p.baskets.flatMap((b) => b.codes ?? [])]);
-      const mods = modules.filter((m) => codes.has(m.code) || m.programmes.some((x) => x.includes(p.name)));
+      const mods = partMods(p);
       const doneUnits = sum(mods.filter(isPassed));
       return { key: p.key, kind: p.kind, name: p.name, units: p.units, doneUnits, plannedUnits: sum(mods) - doneUnits, groups, baskets, notes: p.notes, sources: p.sources };
     }),
     manual: degree.manualChecks,
+    unneeded: [...unneeded],
   };
 }

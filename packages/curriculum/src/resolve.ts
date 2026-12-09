@@ -122,6 +122,15 @@ export function courseBundle(data: CurriculumData, id: string, year: number, see
 const clone = <T>(x: T): T => structuredClone(x);
 
 /** Resolves a catalogue degree for a matriculation cohort: faculty framework, programme overrides and course research. */
+/**
+ * Where internship credit counts. Degrees with an industry experience route (BAIS, IS, BZA) take it
+ * inside their programme requirements; elsewhere it is an unrestricted elective (null).
+ */
+export function industryCategory(degree: ResolvedDegree): string | null {
+  if (!degree.manualChecks.some((m) => /industry/i.test(m.name))) return null;
+  return degree.requirements.find((r) => r.categories.includes('CORE'))?.categories[0] ?? null;
+}
+
 export function resolveDegree(data: CurriculumData, id: string, year: number): ResolvedDegree | null {
   const p = programmeById(data, id);
   if (!p || !programmeAvailable(p, year)) return null;

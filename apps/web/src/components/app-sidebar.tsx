@@ -181,7 +181,7 @@ function ThisSemester() {
   const curriculum = useCurriculum();
   const req = useMemo(() => (curriculum.status === 'ready' ? requirementProgress(curriculum.data, plan) : null), [curriculum, plan]);
   const target = req?.total.target ?? plan.combination?.totalUnits ?? FALLBACK_TARGET_UNITS;
-  const units = useMemo(() => unitBreakdown(plan, semesters, target), [plan, semesters, target]);
+  const units = useMemo(() => unitBreakdown(plan, semesters, target, new Set(req?.unneeded)), [plan, semesters, target, req]);
   const current = semesters.find((s) => s.id === plan.currentSem);
   const key = useMemo(() => nextKeyDate(plan, semesters, new Date()), [plan, semesters]);
   return (

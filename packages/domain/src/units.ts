@@ -57,12 +57,13 @@ export const UNIT_BUCKETS = [
   { key: 'notPlaced', label: 'Not covered' },
 ] as const satisfies readonly { key: keyof Omit<UnitBreakdown, 'target'>; label: string }[];
 
-export function unitBreakdown(plan: Plan, semesters: readonly Semester[], target: number | null): UnitBreakdown {
+/** `skip`: ids of empty spaces the plan no longer needs (see requirementProgress); they count for nothing. */
+export function unitBreakdown(plan: Plan, semesters: readonly Semester[], target: number | null, skip: ReadonlySet<string> = new Set()): UnitBreakdown {
   const moduleDone = completedUnits(plan, semesters);
   const moduleNow = inProgressUnits(plan, semesters);
   const covered = Math.max(moduleDone, coveredUnits(plan));
   const current = semesterIndex(semesters, plan.currentSem);
-  const slotUnits = (pick: (s: Plan['slots'][number]) => boolean) => plan.slots.filter(pick).reduce((n, s) => n + s.units, 0);
+  const slotUnits = (pick: (s: Plan['slots'][number]) => boolean) => plan.slots.filter((s) => !skip.has(s.id) && pick(s)).reduce((n, s) => n + s.units, 0);
   // An elective space in a past semester was taken; one in the current semester is being taken.
   const at = (s: Plan['slots'][number]) => (s.sem === null ? null : semesterIndex(semesters, s.sem));
   const pastSlots = slotUnits((s) => at(s) !== null && at(s)! < current);

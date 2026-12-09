@@ -50,3 +50,42 @@ describe('requirement progress edge cases', () => {
     expect(r.total).toMatchObject({ done: 4, planned: 4, toPick: 8 });
   });
 });
+
+describe('spaces that are no longer needed', () => {
+  const slot = (id: string, sem: string | null, category: string, programme = 'Primary degree', kind: 'elective' | 'basket' | 'internship' = 'elective', units = 4) => ({
+    id,
+    sem,
+    units,
+    category,
+    label: id,
+    detail: '',
+    programme,
+    codes: [],
+    kind,
+  });
+
+  it('counts BAIS internship credit toward the programme, not unrestricted electives', () => {
+    const plan = emptyPlan({ id: 'p', name: 'P', matricYear: 2025, degreeId: 'soc-bais', currentSem: 'Y2S1' });
+    plan.slots = [slot('atap', 'Y3S1', 'UE', 'Primary degree', 'internship', 12)];
+    const r = requirementProgress(data, plan)!;
+    expect(r.units.find((u) => u.id === 'major')?.planned).toBe(12);
+    expect(r.units.find((u) => u.id === 'ue')?.planned).toBe(0);
+  });
+
+  it('marks a space unneeded once courses fill its requirement', () => {
+    const plan = emptyPlan({ id: 'p', name: 'P', matricYear: 2025, degreeId: 'soc-bais', currentSem: 'Y2S1' });
+    plan.modules = [newModule({ id: 'g', code: 'GEN2061X', sem: 'Y2S2', units: 4, category: 'GE-CN' })];
+    plan.slots = [slot('cn', 'Y4S2', 'GE-CN'), slot('ue', 'Y4S2', 'UE')];
+    const r = requirementProgress(data, plan)!;
+    expect(r.unneeded).toEqual(['cn']);
+    expect(r.total.toPick).toBe(4);
+  });
+
+  it('marks a minor’s spaces unneeded once its courses fill it', () => {
+    const plan = emptyPlan({ id: 'p', name: 'P', matricYear: 2025, degreeId: 'soc-bais', currentSem: 'Y2S1' });
+    plan.combination = { secondDegree: null, secondMajors: [], minors: ['minor-entrepreneurship'], totalUnits: null };
+    plan.modules = ['MNO1706X', 'BSP1703', 'BSN3702', 'BSN3703', 'IS3251'].map((code, i) => newModule({ id: `m${i}`, code, sem: 'Y3S1', units: 4, category: 'UE' }));
+    plan.slots = [slot('b1', 'Y4S2', 'UE', 'Minor: Entrepreneurship', 'basket')];
+    expect(requirementProgress(data, plan)!.unneeded).toEqual(['b1']);
+  });
+});

@@ -1,6 +1,6 @@
 import type { Semester } from '@plannerpromax/domain';
 import { HARD_CAP, type DraftModule } from './generate';
-import type { ProgrammePart, ResolvedDegree } from './resolve';
+import { industryCategory, type ProgrammePart, type ResolvedDegree } from './resolve';
 
 /**
  * Elective and basket spaces that complete a drafted plan, so the board shows the real load from day one.
@@ -70,7 +70,7 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
       slots.push({
         sem: i.sem,
         units: i.units,
-        category: electiveCategory,
+        category: industryCategory(degree) ?? electiveCategory,
         label: i.name || 'Internship',
         detail: 'Internship credit.',
         programme: 'Primary degree',

@@ -97,8 +97,29 @@ export function RequirementsView() {
 
   const { total } = progress;
   const target = total.target ?? plan.combination?.totalUnits ?? 160;
-  const breakdown = unitBreakdown(plan, semesters, target);
+  const breakdown = unitBreakdown(plan, semesters, target, new Set(progress.unneeded));
   const missing = progress.compulsory.filter((g) => g.status === 'missing').length;
+  const findFor = (u: UnitLine) => {
+    const cats = progress.degree.requirements.find((q) => q.id === u.id)?.categories ?? [];
+    const filters = requirementFilters(cats, progress.degree.categories, ctx);
+    const need = Math.min(4, Math.max(1, u.target - u.done - u.planned));
+    // Fill the earliest empty space for this category, so the course replaces it instead of counting twice.
+    const order = (id: string | null) => semesters.findIndex((x) => x.id === id);
+    const empty = plan.slots
+      .filter((x) => x.sem !== null && cats.includes(x.category) && order(x.sem) >= order(plan.currentSem) && !progress.unneeded.includes(x.id))
+      .sort((a, b) => order(a.sem) - order(b.sem))[0];
+    setPicking({ slot: empty ?? pickFor(u.name, [], 'Primary degree', filters[0]?.category ?? 'UE', need), filters });
+  };
+  // Units each requirement still needs courses for. Empty spaces don't count: they are still to choose.
+  const toChoose = [
+    ...progress.units.map((u) => ({ key: u.id, name: u.name, left: u.target - u.done - u.planned, find: () => findFor(u) })),
+    ...progress.parts.map((p) => ({
+      key: p.key,
+      name: `${p.kind} in ${p.name}`,
+      left: (p.units ?? 0) - p.doneUnits - p.plannedUnits,
+      find: () => document.getElementById(`${p.key}-title`)?.scrollIntoView({ behavior: 'smooth' }),
+    })),
+  ].filter((x) => x.left > 0);
 
   return (
     <div className="flex flex-col gap-5">
@@ -112,27 +133,34 @@ export function RequirementsView() {
         <UnitBreakdownView b={breakdown} />
       </Card>
 
+      <Card aria-labelledby="choose-title" className="flex flex-col gap-1">
+        <CardTitle id="choose-title" className="mb-1">
+          Still to choose
+        </CardTitle>
+        {toChoose.length === 0 ? (
+          <p className="m-0 text-[13px] text-muted">Every requirement has its courses.</p>
+        ) : (
+          <>
+            <p className="m-0 mb-1 text-[13px] text-muted">Units with no course picked yet.</p>
+            {toChoose.map((x) => (
+              <button key={x.key} type="button" onClick={x.find} className="flex min-h-11 items-center gap-2 rounded-[10px] px-2 text-left text-[13px] hover:bg-canvas">
+                <span className="min-w-0 flex-1 font-medium">{x.name}</span>
+                <span className="shrink-0 text-muted">
+                  {x.left}u · {Math.ceil(x.left / 4)} course{Math.ceil(x.left / 4) === 1 ? '' : 's'}
+                </span>
+              </button>
+            ))}
+          </>
+        )}
+      </Card>
+
       <div className="grid gap-5 lg:grid-cols-2">
         <Card aria-labelledby="units-title" className="flex flex-col gap-1">
           <CardTitle id="units-title" className="mb-2">
             By category
           </CardTitle>
           {progress.units.map((u) => (
-            <UnitRow
-              key={u.id}
-              u={u}
-              onFind={() => {
-                const cats = progress.degree.requirements.find((q) => q.id === u.id)?.categories ?? [];
-                const filters = requirementFilters(cats, progress.degree.categories, ctx);
-                const need = Math.min(4, Math.max(1, u.target - u.done - u.planned));
-                // Fill the earliest empty space for this category, so the course replaces it instead of counting twice.
-                const order = (id: string | null) => semesters.findIndex((x) => x.id === id);
-                const empty = plan.slots
-                  .filter((x) => x.sem !== null && cats.includes(x.category) && order(x.sem) >= order(plan.currentSem))
-                  .sort((a, b) => order(a.sem) - order(b.sem))[0];
-                setPicking({ slot: empty ?? pickFor(u.name, [], 'Primary degree', filters[0]?.category ?? 'UE', need), filters });
-              }}
-            />
+            <UnitRow key={u.id} u={u} onFind={() => findFor(u)} />
           ))}
         </Card>
 
@@ -204,12 +232,12 @@ export function UnitRow({ u, onFind }: { u: UnitLine; onFind: () => void }) {
     u.issues.length && (u.done >= u.target || short + toPick === 0)
       ? (['warn', 'Check rules'] as const)
       : u.done >= u.target
-      ? (['good', 'Met'] as const)
-      : short > 0
-        ? (['bad', `${short}u short`] as const)
-        : toPick > 0
-          ? (['warn', `${toPick}u to pick`] as const)
-          : (['accent', 'Planned'] as const);
+        ? (['good', 'Met'] as const)
+        : short > 0
+          ? (['bad', `${short}u short`] as const)
+          : toPick > 0
+            ? (['warn', `${toPick}u to pick`] as const)
+            : (['accent', 'Planned'] as const);
   const open = short + toPick;
   const body = (
     <>
@@ -252,14 +280,23 @@ export function GroupList({ groups, onAdd }: { groups: GroupLine[]; onAdd: (g: G
   const row = (g: GroupLine) => (
     <li key={g.id} className="flex min-h-11 items-center gap-2.5 border-b border-line py-1.5 text-[13px] last:border-0">
       {g.status === 'missing' && g.matched.length > 0 ? (
-        <span className="text-accent" title="Partly planned"><Circle className="size-[18px]" aria-hidden /><span className="sr-only">Partly planned</span></span>
-      ) : <StatusIcon status={g.status} />}
+        <span className="text-accent" title="Partly planned">
+          <Circle className="size-[18px]" aria-hidden />
+          <span className="sr-only">Partly planned</span>
+        </span>
+      ) : (
+        <StatusIcon status={g.status} />
+      )}
       <span className="min-w-0 flex-1">
         <b>{g.matched[0] ?? (g.codes.length === 1 ? g.codes[0] : g.name)}</b>{' '}
         <span className="text-muted">
           {g.codes.length > 1 ? (g.choose > 1 ? `choose ${g.choose} of ${g.codes.length}` : `one of ${g.codes.slice(0, 4).join(', ')}${g.codes.length > 4 ? '...' : ''}`) : g.name}
         </span>
-        {g.choose > 1 && <span className="block text-xs text-muted">{g.matched.length} of {g.choose} picked{g.matched.length > 0 ? `: ${g.matched.join(', ')}` : ''}</span>}
+        {g.choose > 1 && (
+          <span className="block text-xs text-muted">
+            {g.matched.length} of {g.choose} picked{g.matched.length > 0 ? `: ${g.matched.join(', ')}` : ''}
+          </span>
+        )}
       </span>
       {g.status === 'missing' && (
         <button type="button" onClick={() => onAdd(g)} className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg px-2 font-medium text-accent hover:bg-accent-soft">

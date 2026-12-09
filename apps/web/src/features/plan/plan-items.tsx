@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlanContext } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
+import { useUnneededSlots } from '@/lib/unneeded';
 import { cn } from '@/lib/utils';
 
 export function resultLabel(m: PlanModule, hideGrades = false): string | null {
@@ -63,7 +64,11 @@ export function GradePicker({ code, options, onPick, value }: { code: string; op
         )}
       </button>
       {open && (
-        <div role="group" aria-label={`Grade for ${code}`} className="absolute right-0 top-full z-30 mt-1 grid w-max grid-cols-5 gap-1 rounded-xl border border-line bg-surface p-2 shadow-lg">
+        <div
+          role="group"
+          aria-label={`Grade for ${code}`}
+          className="absolute right-0 top-full z-30 mt-1 grid w-max grid-cols-5 gap-1 rounded-xl border border-line bg-surface p-2 shadow-lg"
+        >
           {options.map((g) => (
             <button
               key={g}
@@ -269,6 +274,26 @@ export function ModuleRow({ m, units, issues, onOpen, needsGrade }: { m: PlanMod
 /** An elective or basket space still to be filled. Internship credit is fixed, so it shows as a plain row. */
 export function SlotRow({ slot, onPick, internship, gradeDue }: { slot: Slot; onPick: () => void; internship?: Internship; gradeDue?: boolean }) {
   const planId = useContext(PlanContext)?.plan.id;
+  const unneeded = useUnneededSlots().has(slot.id);
+  if (unneeded && planId)
+    return (
+      <div className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-[13px] text-muted">
+        <span className="min-w-0 flex-1 line-through">{slot.label}</span>
+        <Badge>Not needed</Badge>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={(e) => {
+            e.stopPropagation();
+            void plans.update(planId, `Removed a space for ${slot.label}`, (d) => {
+              d.slots = d.slots.filter((x) => x.id !== slot.id);
+            });
+          }}
+        >
+          Remove
+        </Button>
+      </div>
+    );
   if (slot.kind === 'internship') {
     const label = internship?.code || slot.label;
     return (

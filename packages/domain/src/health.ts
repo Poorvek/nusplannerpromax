@@ -35,7 +35,12 @@ export interface PlanHealth {
  *   - compulsory courses missing from the plan (opts.missingCore): 3 each, up to 15
  * Fixes are the three biggest deductions.
  */
-export function planHealth(plan: Plan, semesters: readonly Semester[], issues: readonly Issue[] = [], opts: { missingCore?: number; target?: number | null } = {}): PlanHealth {
+export function planHealth(
+  plan: Plan,
+  semesters: readonly Semester[],
+  issues: readonly Issue[] = [],
+  opts: { missingCore?: number; target?: number | null; skipSlots?: ReadonlySet<string> } = {},
+): PlanHealth {
   const parts: (HealthFix & { penalty: number })[] = [];
   const add = (penalty: number, fix: HealthFix) => penalty > 0 && parts.push({ penalty, ...fix });
 
@@ -57,7 +62,7 @@ export function planHealth(plan: Plan, semesters: readonly Semester[], issues: r
   });
 
   const target = opts.target === undefined ? (plan.combination?.totalUnits ?? null) : opts.target;
-  const { notPlaced } = unitBreakdown(plan, semesters, target);
+  const { notPlaced } = unitBreakdown(plan, semesters, target, opts.skipSlots);
   // Only units the plan doesn't cover at all count; when a requirement is taken is up to the student.
   add(Math.min(25, Math.floor(notPlaced / 4)), { label: `Cover ${notPlaced}u`, why: 'Your plan is short of the units your degree needs.', href: '/requirements' });
 
