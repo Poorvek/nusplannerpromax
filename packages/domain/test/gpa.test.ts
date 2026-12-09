@@ -83,4 +83,14 @@ describe('gpaTrend', () => {
     const p = plan({ currentSem: 'Y1S2', modules: [...year1, mod({ code: 'X1000', sem: 'Y1S2', predicted: 'F' })] });
     expect(gpaTrend(p, sems()).at(-1)).toMatchObject({ sem: 'Y1S2', projected: false });
   });
+
+  it('counts last semester’s targets until its results are in', () => {
+    const p = plan({ currentSem: 'Y1S2', modules: [mod({ code: 'X1000', sem: 'Y1S1', predicted: 'B' })] });
+    expect(gpaTrend(p, sems())).toMatchObject([{ sem: 'Y1S1', projected: true, semester: 3.5 }]);
+  });
+
+  it('ignores targets from older semesters', () => {
+    const p = plan({ currentSem: 'Y2S1', modules: [mod({ code: 'X1000', sem: 'Y1S1', predicted: 'B' })] });
+    expect(gpaTrend(p, sems())).toEqual([]);
+  });
 });

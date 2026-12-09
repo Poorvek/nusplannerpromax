@@ -101,18 +101,19 @@ describe('suggestSu', () => {
 });
 
 describe('suggestSu timing', () => {
-  it('leaves past semesters alone', () => {
+  it('includes last semester but leaves older ones alone', () => {
     const p = plan({
       matricYear: 2025,
       currentSem: 'Y2S2',
       suTotal: 32,
       suCarryCap: 12,
       modules: [
-        mod({ code: 'OLD1001', units: 4, sem: 'Y2S1', predicted: 'C', grading: 'G' }),
+        mod({ code: 'OLD1001', units: 4, sem: 'Y1S2', predicted: 'C', grading: 'G' }),
+        mod({ code: 'LAST1001', units: 4, sem: 'Y2S1', predicted: 'C', grading: 'G' }),
         mod({ code: 'NOW1001', units: 4, sem: 'Y2S2', predicted: 'C', grading: 'G' }),
         mod({ code: 'TOP1001', units: 4, sem: 'Y2S2', predicted: 'A', grading: 'G' }),
       ],
     });
-    expect(suggestSu(p, sems(2025), () => true).picks.map((m) => m.code)).toEqual(['NOW1001']);
+    expect(suggestSu(p, sems(2025), () => true).picks.map((m) => m.code)).toEqual(['LAST1001', 'NOW1001']);
   });
 });

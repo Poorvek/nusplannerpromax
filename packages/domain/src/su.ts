@@ -1,4 +1,4 @@
-import { gpaTrend } from './gpa';
+import { gpaTrend, openFromIndex } from './gpa';
 import { gradePoint } from './grades';
 import { resultSemester } from './lifecycle';
 import type { Plan, PlanModule } from './schema';
@@ -96,9 +96,9 @@ export function suggestSu(plan: Plan, semesters: readonly Semester[], eligible: 
   let expiring = usage.projectedExpiring;
   let flexible = Math.max(0, usage.projectedFlexible);
   const gp = (m: PlanModule) => gradePoint(m.predicted) ?? -1;
-  // Past semesters are settled; the projection counts the current one onward.
-  const now = semesterIndex(semesters, plan.currentSem);
-  const open = (m: PlanModule) => semesterIndex(semesters, resultSemester(m, semesters)) >= now;
+  // Last semester stays open until its results are in; earlier ones are settled.
+  const from = openFromIndex(plan, semesters);
+  const open = (m: PlanModule) => semesterIndex(semesters, resultSemester(m, semesters)) >= from;
   const candidates = plan.modules
     .filter((m) => m.grading === 'G' && !m.su && !m.final && !m.exchange && gp(m) >= 1 && open(m) && eligible(m))
     .sort((a, b) => gp(a) - gp(b) || b.units - a.units);
