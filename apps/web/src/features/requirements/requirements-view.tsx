@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardTitle } from '@/components/ui/card';
 import { BreakdownBar, UnitBreakdownView } from '@/features/overview/unit-breakdown';
 import { CoursePicker } from '@/features/plan/course-picker';
+import { filterContext, requirementFilters, type CategoryFilter } from '@/features/plan/course-filter';
 import { useCourseFacts } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
 import { usePlan } from '@/lib/plan-context';
@@ -51,7 +52,9 @@ export function RequirementsView() {
   const { plan, semesters } = usePlan();
   const facts = useCourseFacts(plan, semesters);
   const curriculum = useCurriculum();
-  const [pick, setPick] = useState<Slot | null>(null);
+  const [picking, setPicking] = useState<{ slot: Slot; filters?: CategoryFilter[] } | null>(null);
+  const setPick = (slot: Slot) => setPicking({ slot });
+  const ctx = useMemo(() => filterContext(curriculum.status === 'ready' ? curriculum.data : null, plan), [curriculum, plan]);
   const progress = useMemo(() => (curriculum.status === 'ready' ? requirementProgress(curriculum.data, plan) : null), [curriculum, plan]);
 
   const header = (
@@ -120,7 +123,9 @@ export function RequirementsView() {
               u={u}
               onFind={() => {
                 const cats = progress.degree.requirements.find((q) => q.id === u.id)?.categories ?? [];
-                setPick(pickFor(u.name, [], 'Primary degree', cats[0] ?? 'UE', Math.min(4, Math.max(1, u.target - u.done - u.planned - u.toPick))));
+                const filters = requirementFilters(cats, progress.degree.categories, ctx);
+                const need = Math.min(4, Math.max(1, u.target - u.done - u.planned - u.toPick));
+                setPicking({ slot: pickFor(u.name, [], 'Primary degree', filters[0]?.category ?? 'UE', need), filters });
               }}
             />
           ))}
@@ -171,7 +176,7 @@ export function RequirementsView() {
 
       <p className="m-0 text-xs text-muted">Unofficial. Confirm on EduRec before you register.</p>
 
-      <CoursePicker plan={plan} semesters={semesters} facts={facts} open={pick !== null} onOpenChange={(o) => !o && setPick(null)} slot={pick} initialSem={nextOpenSem(plan, semesters)} />
+      <CoursePicker plan={plan} semesters={semesters} facts={facts} open={picking !== null} onOpenChange={(o) => !o && setPicking(null)} slot={picking?.slot ?? null} filters={picking?.filters} initialSem={nextOpenSem(plan, semesters)} />
     </div>
   );
 }

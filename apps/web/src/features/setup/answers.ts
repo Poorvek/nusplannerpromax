@@ -17,6 +17,8 @@ export interface WizardState extends SetupAnswers {
   assumedFrom: string;
   /** Every course that was assumed, ticked or not, so an unticked one can be ticked again in the same place. */
   assumedPool: { code: string; title: string; units: number; sem: string }[];
+  /** Past semesters the student has checked: touched a course there or tapped "Looks right". */
+  reviewedSems: string[];
 }
 
 /**
@@ -55,6 +57,7 @@ export function initialAnswers(): WizardState {
     entryQualified: true,
     assumedFrom: '',
     assumedPool: [],
+    reviewedSems: [],
   };
 }
 
@@ -82,9 +85,32 @@ export function fillAssumedHistory(data: CurriculumData, d: WizardState) {
   const key = JSON.stringify([d.degreeId, d.matricYear, d.currentSem, d.combination]);
   if (d.assumedFrom === key) return;
   d.assumedFrom = key;
+  d.reviewedSems = [];
   d.history = d.history.filter((h) => !h.assumed);
   d.assumedPool = assumedHistory(data, d);
   d.history.push(...d.assumedPool.map((h) => ({ ...h, grade: '' as const, assumed: true })));
+}
+
+/** Records that the student has checked these semesters. */
+export function markReviewed(d: WizardState, ...sems: string[]) {
+  d.reviewedSems = [...new Set([...d.reviewedSems, ...sems])];
+}
+
+/** Past semesters, in order, that still hold assumed courses the student has not checked. */
+export function unreviewedSems(a: WizardState, semesters: readonly Semester[]): Semester[] {
+  return semesters.filter((s) => !a.reviewedSems.includes(s.id) && a.history.some((h) => h.sem === s.id && h.assumed));
+}
+
+/**
+ * Moves a past course to another past semester. An assumed course stays ticked and becomes the student's own entry.
+ * Both semesters count as checked.
+ */
+export function moveHistory(d: WizardState, code: string, sem: string) {
+  const h = d.history.find((x) => x.code === code);
+  if (!h || h.sem === sem) return;
+  markReviewed(d, h.sem, sem);
+  h.sem = sem;
+  delete h.assumed;
 }
 
 export type Update = (change: (draft: WizardState) => void) => void;

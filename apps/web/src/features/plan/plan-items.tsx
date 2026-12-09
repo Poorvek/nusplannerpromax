@@ -1,7 +1,9 @@
 import type { Issue, PlanModule, Slot } from '@plannerpromax/domain';
 import { AlertCircle, AlertTriangle } from 'lucide-react';
-import { useContext } from 'react';
+import { Link } from '@tanstack/react-router';
+import { useContext, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { PlanContext } from '@/lib/plan-context';
 import { cn } from '@/lib/utils';
 
@@ -28,6 +30,16 @@ export function PlacementBadge({ m, card, showManual }: { m: PlanModule; card?: 
   );
 }
 
+/** Quiet dotted tag for a course the setup guessed from the usual schedule. Same in the board, list and sheet. */
+export function GuessBadge({ m }: { m: PlanModule }) {
+  if (!m.assumed) return null;
+  return (
+    <Badge className="border border-dashed border-line-strong bg-transparent font-medium text-muted" title="We guessed you took this. Open it to check.">
+      Guess
+    </Badge>
+  );
+}
+
 /** One marker per meaning, used on cards, the list, the banner and the sheet: red circle = problem, yellow triangle = check. */
 export function IssueMark({ severity, className }: { severity: Issue['severity']; className?: string }) {
   const Icon = severity === 'error' ? AlertCircle : AlertTriangle;
@@ -46,6 +58,70 @@ export function issueCounts(issues: Iterable<Issue>): { problems: number; checks
 
 export const problemsText = (n: number) => `${n} problem${n === 1 ? '' : 's'}`;
 export const checksText = (n: number) => `${n} to check`;
+
+export interface FixItem {
+  key: string;
+  severity: Issue['severity'];
+  text: string;
+  /** Deep link such as /plan?open=<id>, /plan?sem=<id>, /plan?tray=1 or /requirements. */
+  href?: string;
+  /** Used instead of `href` when the fix can happen in place (the board opens the course sheet). */
+  onFix?: () => void;
+}
+
+function linkTarget(href: string) {
+  const [to = '/plan', query = ''] = href.split('?');
+  const q = new URLSearchParams(query);
+  const search: Record<string, string | number> = {};
+  const open = q.get('open');
+  const sem = q.get('sem');
+  if (open) search.open = open;
+  if (sem) search.sem = sem;
+  if (q.get('tray')) search.tray = 1;
+  return { to: to as '/plan', search: search as never };
+}
+
+export function FixButton({ item, label = 'Fix' }: { item: Pick<FixItem, 'href' | 'onFix' | 'text'>; label?: string }) {
+  const cls = 'shrink-0';
+  if (item.onFix || !item.href)
+    return (
+      <Button size="sm" className={cls} onClick={item.onFix} aria-label={`${label}: ${item.text}`}>
+        {label}
+      </Button>
+    );
+  return (
+    <Button size="sm" asChild className={cls}>
+      <Link {...linkTarget(item.href)} aria-label={`${label}: ${item.text}`}>
+        {label}
+      </Link>
+    </Button>
+  );
+}
+
+/** Issues stated in full, each with a Fix button. Shows the first `limit`, then "+N more" expands the rest in place. */
+export function FixList({ items, limit = 1, className }: { items: FixItem[]; limit?: number; className?: string }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, limit);
+  const more = items.length - shown.length;
+  return (
+    <div className={cn('flex flex-col', className)}>
+      <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+        {shown.map((i) => (
+          <li key={i.key} className="flex items-center gap-2.5">
+            <IssueMark severity={i.severity} />
+            <span className="min-w-0 flex-1 py-1">{i.text}</span>
+            <FixButton item={i} />
+          </li>
+        ))}
+      </ul>
+      {(more > 0 || (all && items.length > limit)) && (
+        <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="mt-1 min-h-9 self-start rounded-lg px-1 text-[13px] font-medium text-muted hover:text-ink">
+          {all ? 'Show less' : `+${more} more`}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export function IssueBadge({ issues }: { issues: Issue[] | undefined }) {
   if (!issues?.length) return null;
@@ -79,7 +155,7 @@ export function ModuleRow({ m, units, issues, onOpen }: { m: PlanModule; units: 
       onClick={onOpen}
       className={cn(
         'flex min-h-11 w-full items-center gap-2 rounded-[10px] border bg-surface px-2.5 py-2 text-left text-[13px] hover:border-line-strong',
-        issues?.some((i) => i.severity === 'error') ? 'border-bad/50' : issues?.length ? 'border-warn/50' : 'border-line',
+        issues?.some((i) => i.severity === 'error') ? 'border-bad/50' : issues?.length ? 'border-warn/50' : m.assumed ? 'border-dashed border-line-strong' : 'border-line',
       )}
     >
       <span className="min-w-0 flex-1">
@@ -87,6 +163,7 @@ export function ModuleRow({ m, units, issues, onOpen }: { m: PlanModule; units: 
       </span>
       <IssueBadge issues={issues} />
       <PlacementBadge m={m} card />
+      <GuessBadge m={m} />
       {result && <Badge>{result}</Badge>}
       <span className="shrink-0 text-muted">{units}u</span>
     </button>

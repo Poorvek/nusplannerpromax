@@ -1,5 +1,5 @@
 import { LETTER_GRADES, RESULT_GRADES, type Issue, type Plan, type PlanModule, type Semester } from '@plannerpromax/domain';
-import { Trash2 } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,7 @@ import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
-import { IssueMark, PlacementBadge } from './plan-items';
+import { GuessBadge, IssueMark, PlacementBadge } from './plan-items';
 
 /** Everything about one module in one place: why it is here, problems, and the edits students make most. */
 export function ModuleSheet({
@@ -33,7 +33,10 @@ export function ModuleSheet({
     try {
       await plans.update(plan.id, reason, (draft) => {
         const target = draft.modules.find((x) => x.id === m.id);
-        if (target) edit(target);
+        if (target) {
+          edit(target);
+          delete target.assumed; // any edit means the student has looked at it
+        }
       });
       setError('');
     } catch (e) {
@@ -52,6 +55,7 @@ export function ModuleSheet({
             {m.units} units · counts as {m.category}
           </span>
           <PlacementBadge m={m} showManual />
+          <GuessBadge m={m} />
           {m.programmes.map((p) => (
             <Badge key={p}>{p}</Badge>
           ))}
@@ -70,6 +74,14 @@ export function ModuleSheet({
                 </li>
               ))}
             </ul>
+          )}
+          {m.assumed && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-line-strong p-3 text-[13px]">
+              <span className="text-muted">We guessed you took this here.</span>
+              <Button onClick={() => void change(`Confirmed ${m.code}`, () => {})}>
+                <Check aria-hidden /> Looks right
+              </Button>
+            </div>
           )}
           {m.placementNote && (
             <p className="m-0 text-[13px] text-muted">

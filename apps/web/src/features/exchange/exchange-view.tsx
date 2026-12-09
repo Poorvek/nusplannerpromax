@@ -1,17 +1,17 @@
-import type { Internship, PlanModule, Slot } from '@plannerpromax/domain';
+import type { PlanModule, Slot } from '@plannerpromax/domain';
 import { Check, Copy, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/field';
-import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
+import { ChipGroup, ChoiceField } from '@/components/ui/pickers';
 import { UniversityInput } from '@/components/university-input';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { useCourseFacts } from '@/lib/course-facts';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
-import { newId } from '@/lib/utils';
+import { InternshipsCard } from './internships-card';
 
 const STATUSES = [
   ['draft', 'Draft', 'neutral'],
@@ -35,11 +35,6 @@ export function ExchangeView() {
     update(reason, (d) => {
       const m = d.modules.find((x) => x.id === id);
       if (m) fn(m);
-    });
-  const editInternship = (id: string, fn: (i: Internship) => void) =>
-    update('Edited internship', (d) => {
-      const i = d.internships.find((x) => x.id === id);
-      if (i) fn(i);
     });
 
   function toggleExchange(sem: string) {
@@ -212,66 +207,7 @@ export function ExchangeView() {
         );
       })}
 
-      <Card aria-labelledby="intern-title" className="flex flex-col gap-3">
-        <CardTitle id="intern-title">Internships</CardTitle>
-        {plan.internships.length === 0 && <p className="m-0 text-[13px] text-muted">None planned.</p>}
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {plan.internships.map((i) => (
-            <li key={i.id} className="grid gap-2 rounded-xl border border-line p-3 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)_auto] md:items-end">
-              <Field label="Name">
-                <Input
-                  defaultValue={i.name}
-                  placeholder="ATAP, SIP, NOC..."
-                  onBlur={(e) => e.target.value !== i.name && editInternship(i.id, (x) => void (x.name = e.target.value.trim()))}
-                />
-              </Field>
-              <ChoiceField label="Semester" className="sm:col-span-2 md:col-span-4 md:row-start-2">
-                <SemesterPicker
-                  label={`Semester for ${i.name || 'internship'}`}
-                  semesters={semesters}
-                  value={i.sem}
-                  onChange={(id) => editInternship(i.id, (x) => void (x.sem = id))}
-                  showSpecial={false}
-                />
-              </ChoiceField>
-              <Field label="Course code">
-                <Input
-                  defaultValue={i.code}
-                  placeholder="e.g. CP3880"
-                  onBlur={(e) => e.target.value !== i.code && editInternship(i.id, (x) => void (x.code = e.target.value.trim().toUpperCase()))}
-                />
-              </Field>
-              <Field label="Dates">
-                <Input
-                  defaultValue={i.period}
-                  placeholder="e.g. May to Dec"
-                  onBlur={(e) => e.target.value !== i.period && editInternship(i.id, (x) => void (x.period = e.target.value.trim()))}
-                />
-              </Field>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Remove ${i.name || 'internship'}`}
-                onClick={() => update('Removed internship', (d) => void (d.internships = d.internships.filter((x) => x.id !== i.id)))}
-              >
-                <Trash2 aria-hidden />
-              </Button>
-            </li>
-          ))}
-        </ul>
-        <Button
-          variant="ghost"
-          className="self-start"
-          onClick={() =>
-            update(
-              'Added internship',
-              (d) => void d.internships.push({ id: newId(), sem: future[1]?.id ?? plan.currentSem, name: '', code: '', period: '', credit: '', notes: '' }),
-            )
-          }
-        >
-          <Plus aria-hidden /> Add internship
-        </Button>
-      </Card>
+      <InternshipsCard plan={plan} semesters={semesters} update={update} />
 
       <CoursePicker
         plan={plan}

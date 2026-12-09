@@ -10,7 +10,7 @@ import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker, SemesterPicker } f
 import { UniversityInput } from '@/components/university-input';
 import { getModule } from '@/lib/nusmods';
 import { cn } from '@/lib/utils';
-import { followDate, moveCurrentSem, type Update, type WizardState } from './answers';
+import { followDate, markReviewed, moveCurrentSem, moveHistory, type Update, type WizardState } from './answers';
 import { ProgrammeSearch } from './option-search';
 
 interface StepProps {
@@ -307,6 +307,9 @@ export function StepAway({ data, a, set }: StepProps) {
 
 const GRADES: ResultGrade[] = [...LETTER_GRADES, 'S', 'U', 'CS', 'CU'];
 
+/** "Y1S2" to "Y1 S2", as on the preview's Move picker. */
+const semShortId = (id: string) => id.replace(/^Y(\d+)S(\d)$/, 'Y$1 S$2').replace(/^Y(\d+)ST$/, 'Y$1 ST');
+
 export function StepHistory({ data, a, set }: StepProps) {
   const semesters = studySemesters(data, a);
   const now = semesters.findIndex((s) => s.id === a.currentSem);
@@ -349,6 +352,7 @@ export function StepHistory({ data, a, set }: StepProps) {
     const found = await Promise.all(fresh.map((c) => lookup(c, s)));
     set((d) => {
       d.history = d.history.filter((h) => !fresh.includes(h.code));
+      markReviewed(d, s);
       fresh.forEach((c, i) => d.history.push({ code: c, title: found[i]!.title, units: found[i]!.units, sem: s, grade: '' }));
     });
     const missing = fresh.filter((_, i) => !found[i]!.found);
@@ -373,6 +377,7 @@ export function StepHistory({ data, a, set }: StepProps) {
 
   const toggleAssumed = (h: { code: string; title: string; units: number; sem: string }, on: boolean) =>
     set((d) => {
+      markReviewed(d, h.sem);
       d.history = on ? d.history.filter((x) => x.code !== h.code) : [...d.history, { code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '', assumed: true }];
     });
 
@@ -395,6 +400,129 @@ export function StepHistory({ data, a, set }: StepProps) {
         <p className="m-0 text-muted">Nothing to add in your first semester.</p>
       ) : (
         <>
+          {assumed.length > 0 && (
+            <div className="flex gap-2 rounded-xl bg-canvas px-4 py-3 text-[13px]">
+              <span>
+                <b>We filled these in from your degree’s usual schedule.</b>{' '}
+                <span className="text-muted">
+                  They’re marked “Assumed”. Untick any you didn’t take, or tap the semester button to move one. Tap “Looks right” when a semester is correct. Grades optional.
+                </span>
+              </span>
+            </div>
+          )}
+
+          {past.map((s) => {
+            const rows = a.history.filter((h) => h.sem === s.id);
+            const unticked = assumed.filter((h) => h.sem === s.id && !a.history.some((x) => x.code === h.code));
+            if (!rows.length && !unticked.length) return null;
+            const units = rows.reduce((n, r) => n + r.units, 0);
+            const guessed = rows.some((r) => r.assumed);
+            const checked = a.reviewedSems.includes(s.id);
+            return (
+              <section key={s.id} id={`history-${s.id}`} aria-label={s.label} className="flex scroll-mt-4 flex-col gap-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px]">
+                  <h3 className="m-0 text-[13px]">
+                    <b>{s.label}</b>{' '}
+                    <span className="font-normal text-muted">
+                      · {rows.length} course{rows.length === 1 ? '' : 's'} · {units}u
+                    </span>
+                  </h3>
+                  {guessed &&
+                    (checked ? (
+                      <span className="flex items-center gap-1 text-xs font-medium text-good">
+                        <Check className="size-3.5" aria-hidden /> Checked
+                      </span>
+                    ) : (
+                      <Button size="sm" data-looks-right aria-label={`${s.label} looks right`} onClick={() => set((d) => markReviewed(d, s.id))}>
+                        <Check aria-hidden /> Looks right
+                      </Button>
+                    ))}
+                </div>
+                <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                  {[...rows, ...unticked.map((h) => ({ ...h, grade: '' as ResultGrade, assumed: true, off: true }))]
+                    .sort((x, y) => x.code.localeCompare(y.code))
+                    .map((h) => {
+                      const off = 'off' in h;
+                      return (
+                        <li
+                          key={h.code}
+                          className={cn(
+                            'flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-1.5 text-[13px]',
+                            off && 'border-dashed bg-transparent',
+                          )}
+                        >
+                          {h.assumed && (
+                            <button
+                              type="button"
+                              role="checkbox"
+                              aria-checked={!off}
+                              aria-label={`Took ${h.code}`}
+                              onClick={() => toggleAssumed(h, !off)}
+                              className={cn(
+                                'flex size-6 shrink-0 items-center justify-center rounded-md border',
+                                off ? 'border-line-strong bg-surface' : 'border-accent bg-accent text-white',
+                              )}
+                            >
+                              {!off && <Check className="size-4" aria-hidden />}
+                            </button>
+                          )}
+                          <span className={cn('min-w-0 flex-1', off && 'text-muted line-through')}>
+                            <b>{h.code}</b> <span className="text-muted">{h.title}</span>
+                          </span>
+                          {h.assumed && <Badge tone="neutral">Assumed</Badge>}
+                          <span className="text-muted">{h.units}u</span>
+                          {!off && (
+                            <PopoverPicker
+                              label={`Grade for ${h.code}`}
+                              placeholder="Grade"
+                              options={[{ value: '' as ResultGrade, label: 'None' }, ...GRADES.map((g) => ({ value: g, label: g }))]}
+                              value={h.grade}
+                              onChange={(g) =>
+                                set((d) => {
+                                  d.history.find((x) => x.code === h.code)!.grade = g;
+                                  markReviewed(d, s.id);
+                                })
+                              }
+                            />
+                          )}
+                          {!off && past.length > 1 && (
+                            <PopoverPicker
+                              label={`Move ${h.code}`}
+                              placeholder="Move"
+                              columns={3}
+                              options={past.map((x) => ({ value: x.id, label: semShortId(x.id) }))}
+                              value={h.sem}
+                              onChange={(id) => {
+                                if (id === h.sem) return;
+                                set((d) => moveHistory(d, h.code, id));
+                                setMessage(`Moved ${h.code} to ${semesters.find((x) => x.id === id)?.label}.`);
+                              }}
+                              className="min-w-0 px-2"
+                            />
+                          )}
+                          {!h.assumed && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Remove ${h.code}`}
+                              onClick={() =>
+                                set((d) => {
+                                  d.history = d.history.filter((x) => x.code !== h.code);
+                                  markReviewed(d, s.id);
+                                })
+                              }
+                            >
+                              <Trash2 aria-hidden />
+                            </Button>
+                          )}
+                        </li>
+                      );
+                    })}
+                </ul>
+              </section>
+            );
+          })}
+
           <form
             className="flex flex-col gap-3 rounded-xl border border-line p-3"
             onSubmit={(e) => {
@@ -446,79 +574,6 @@ export function StepHistory({ data, a, set }: StepProps) {
           <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">
             {message}
           </p>
-
-          {assumed.length > 0 && (
-            <div className="flex gap-2 rounded-xl bg-canvas px-4 py-3 text-[13px]">
-              <span>
-                <b>We filled these in from your degree’s usual schedule.</b> <span className="text-muted">They’re marked “Assumed”. Untick any you didn’t take. Grades optional.</span>
-              </span>
-            </div>
-          )}
-
-          {past.map((s) => {
-            const rows = a.history.filter((h) => h.sem === s.id);
-            const unticked = assumed.filter((h) => h.sem === s.id && !a.history.some((x) => x.code === h.code));
-            if (!rows.length && !unticked.length) return null;
-            const units = rows.reduce((n, r) => n + r.units, 0);
-            return (
-              <section key={s.id} aria-label={s.label} className="flex flex-col gap-1.5">
-                <h3 className="m-0 flex items-baseline justify-between text-[13px]">
-                  <b>{s.label}</b>
-                  <span className="text-muted">
-                    {rows.length} course{rows.length === 1 ? '' : 's'} · {units}u
-                  </span>
-                </h3>
-                <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-                  {[...rows, ...unticked.map((h) => ({ ...h, grade: '' as ResultGrade, assumed: true, off: true }))]
-                    .sort((x, y) => x.code.localeCompare(y.code))
-                    .map((h) => {
-                      const off = 'off' in h;
-                      return (
-                        <li
-                          key={h.code}
-                          className={cn('flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-1.5 text-[13px]', off && 'border-dashed bg-transparent')}
-                        >
-                          {h.assumed && (
-                            <button
-                              type="button"
-                              role="checkbox"
-                              aria-checked={!off}
-                              aria-label={`Took ${h.code}`}
-                              onClick={() => toggleAssumed(h, !off)}
-                              className={cn(
-                                'flex size-6 shrink-0 items-center justify-center rounded-md border',
-                                off ? 'border-line-strong bg-surface' : 'border-accent bg-accent text-white',
-                              )}
-                            >
-                              {!off && <Check className="size-4" aria-hidden />}
-                            </button>
-                          )}
-                          <span className={cn('min-w-0 flex-1', off && 'text-muted line-through')}>
-                            <b>{h.code}</b> <span className="text-muted">{h.title}</span>
-                          </span>
-                          {h.assumed && <Badge tone="neutral">Assumed</Badge>}
-                          <span className="text-muted">{h.units}u</span>
-                          {!off && (
-                            <PopoverPicker
-                              label={`Grade for ${h.code}`}
-                              placeholder="Grade"
-                              options={[{ value: '' as ResultGrade, label: 'None' }, ...GRADES.map((g) => ({ value: g, label: g }))]}
-                              value={h.grade}
-                              onChange={(g) => set((d) => void (d.history.find((x) => x.code === h.code)!.grade = g))}
-                            />
-                          )}
-                          {!h.assumed && (
-                            <Button variant="ghost" size="icon" aria-label={`Remove ${h.code}`} onClick={() => set((d) => void (d.history = d.history.filter((x) => x.code !== h.code)))}>
-                              <Trash2 aria-hidden />
-                            </Button>
-                          )}
-                        </li>
-                      );
-                    })}
-                </ul>
-              </section>
-            );
-          })}
         </>
       )}
     </div>

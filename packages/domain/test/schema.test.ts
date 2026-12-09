@@ -13,6 +13,11 @@ describe('plan schema', () => {
     expect(planSchema.parse({ ...plan({}), entryQualified: false }).entryQualified).toBe(false);
   });
 
+  it('keeps the assumed flag optional on modules', () => {
+    expect(planSchema.parse(plan({ modules: [mod({ code: 'IS3150', sem: 'Y1S1' })] })).modules[0]!.assumed).toBeUndefined();
+    expect(planSchema.parse(plan({ modules: [mod({ code: 'IS3150', sem: 'Y1S1', assumed: true })] })).modules[0]!.assumed).toBe(true);
+  });
+
   it.each([
     ['duplicate codes', [mod({ code: 'IS3150', sem: 'Y2S2' }), mod({ code: 'IS3150', sem: 'Y3S1' })], /Duplicate/],
     ['final without grade', [mod({ code: 'IS3150', sem: 'Y1S1', final: true })], /needs a grade/],

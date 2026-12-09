@@ -18,6 +18,8 @@ export interface SetupAnswers {
   prefer: string[];
   /** Semesters the student picked for courses in the preview. */
   pinned?: Record<string, string>;
+  /** Past semesters the student has checked. Assumed courses in other semesters stay marked as guesses in the plan. */
+  reviewedSems?: string[];
 }
 
 export interface DraftPlan {
@@ -114,6 +116,7 @@ export function draftToPlanContent(data: CurriculumData, a: SetupAnswers, draft:
       su: h.grade === 'S' || h.grade === 'U',
       suEligible: h.grade === 'S' || h.grade === 'U',
       grading: h.grade === 'CS' || h.grade === 'CU' ? 'CSU' : 'G',
+      ...(h.assumed && !a.reviewedSems?.includes(h.sem) ? { assumed: true } : {}),
     }),
   );
   const generated = draft.modules.map((d) => {

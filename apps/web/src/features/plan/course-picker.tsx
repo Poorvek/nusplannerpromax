@@ -7,12 +7,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/field';
-import { SemesterPicker } from '@/components/ui/pickers';
+import { ChipGroup, SemesterPicker } from '@/components/ui/pickers';
 import { factsFromDetail } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
 import { getModule, getModuleList } from '@/lib/nusmods';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
+import { filterModules, type CategoryFilter } from './course-filter';
 
 interface Candidate {
   code: string;
@@ -30,6 +31,8 @@ interface CoursePickerProps {
   initialSem?: string;
   /** When set, the pick fills this elective or basket space, and the choice is limited to its courses if it lists any. */
   slot?: Slot | null;
+  /** Requirement being filled: limits the search to what counts, and decides the category the course is tagged with. */
+  filters?: CategoryFilter[];
 }
 
 /**
@@ -37,7 +40,7 @@ interface CoursePickerProps {
  * prerequisites, offering in that semester, preclusions and exam clashes. Problems are shown, never hidden,
  * and the student can still add with one more tap when they know better (for example a waiver).
  */
-export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initialSem, slot }: CoursePickerProps) {
+export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initialSem, slot, filters }: CoursePickerProps) {
   const curriculum = useCurriculum();
   const data = curriculum.status === 'ready' ? curriculum.data : null;
   const [sem, setSem] = useState(initialSem ?? plan.currentSem);
@@ -46,11 +49,15 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   const [status, setStatus] = useState('');
   const [pending, setPending] = useState<{ candidate: Candidate; issues: Issue[]; units: number; title: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [filterIndex, setFilterIndex] = useState(0);
+  const [showAll, setShowAll] = useState(false);
 
   const target = semesters.find((s) => s.id === sem) ?? semesters[0]!;
   const startYear = Number(target.nusmodsYear.slice(0, 4));
   const inPlan = useMemo(() => new Set(plan.modules.map((m) => m.code)), [plan.modules]);
   const limited = Boolean(slot?.codes.length);
+  const chosenFilter = filters?.[filterIndex] ?? null;
+  const activeFilter = showAll ? null : chosenFilter;
 
   useEffect(() => {
     if (!open) return;
@@ -58,6 +65,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     setQuery('');
     setStatus('');
     setPending(null);
+    setFilterIndex(0);
+    setShowAll(false);
   }, [open, initialSem, slot, plan.currentSem]);
 
   useEffect(() => {
@@ -82,9 +91,10 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
         })
         .filter((c) => !q || `${c.code} ${c.title}`.toLowerCase().includes(q));
     }
+    if (list && chosenFilter && !showAll) return filterModules(list, chosenFilter, query, inPlan).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     if (list) return searchModules(list, query, { limit: 30 }).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     return [];
-  }, [limited, slot, inPlan, data, startYear, list, query]);
+  }, [limited, slot, inPlan, data, startYear, list, query, chosenFilter, showAll]);
 
   const issuesFor = (code: string) => checkCourse(plan, semesters, code, target.id, facts, { exchange: slot?.kind === 'exchange' });
   const ranked = useMemo(() => {
@@ -126,7 +136,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
             title,
             units,
             sem: target.id,
-            category: slot?.category ?? 'UE',
+            category: chosenFilter?.category ?? slot?.category ?? 'UE',
             programmes: slot?.programme ? [slot.programme] : [],
             exchange: slot?.kind === 'exchange',
             grading: slot?.kind === 'exchange' ? 'EXCH' : 'G',
@@ -191,6 +201,26 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                 <SemesterPicker label="Semester to add to" semesters={semesters} value={sem} onChange={setSem} />
               </div>
             </details>
+            {filters && filters.length > 1 && (
+              <ChipGroup
+                label="Counts towards"
+                size="sm"
+                options={filters.map((f, i) => ({ value: i, label: f.label }))}
+                value={filterIndex}
+                onChange={(i) => {
+                  setFilterIndex(i);
+                  setShowAll(false);
+                }}
+              />
+            )}
+            {chosenFilter && (chosenFilter.test || showAll) && (
+              <p className="m-0 flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
+                <span>{showAll ? 'Showing all courses.' : `Showing ${chosenFilter.hint}.`}</span>
+                <button type="button" onClick={() => setShowAll((v) => !v)} className="min-h-9 font-medium text-accent">
+                  {showAll ? `Only ${chosenFilter.label}` : 'Show all'}
+                </button>
+              </p>
+            )}
             <Input
               autoFocus
               value={query}
@@ -221,6 +251,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                   </li>
                 );
               })}
+              {!query && ranked.length === 0 && !limited && list && <li className="p-3 text-sm text-muted">{activeFilter?.hint ? `${activeFilter.hint}. ` : ''}Type a code or title.</li>}
               {query && ranked.length === 0 && <li className="p-3 text-sm text-muted">Nothing matches “{query}”.</li>}
             </ul>
             <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">

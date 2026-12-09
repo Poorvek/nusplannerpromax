@@ -1,11 +1,12 @@
 import { buildSemesters } from '@plannerpromax/domain';
 import { useNavigate } from '@tanstack/react-router';
-import { Download, Upload } from 'lucide-react';
+import { Compass, Download, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
+import { openTour } from '@/features/tour/tour-store';
 import { exportPlanFile, readJsonFile } from '@/lib/backup';
 import { useMeta } from '@/lib/hooks';
 import { requestPersistentStorage, type PersistenceState } from '@/lib/persistence';
@@ -151,6 +152,14 @@ export function SettingsPage() {
           </Button>
         </div>
         <p className="m-0 text-xs text-muted">An import is added as a new plan.</p>
+      </Card>
+
+      <Card aria-labelledby="help-settings" className="flex flex-col gap-3">
+        <CardTitle id="help-settings">Getting around</CardTitle>
+        <p className="m-0 text-[13px] text-muted">A quick look at Home, Plan, Degree, search and backups.</p>
+        <Button className="self-start" onClick={openTour}>
+          <Compass aria-hidden /> Replay tour
+        </Button>
       </Card>
     </div>
   );

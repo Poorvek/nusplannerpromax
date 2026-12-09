@@ -7,21 +7,19 @@ import {
   parseShareUrl,
   resolveSharedChoice,
   shareUrl,
-  solveChoices,
   type ClassChoice,
-  type Lesson,
-  type ModuleDetail,
   type PlacedLesson,
 } from '@plannerpromax/nusmods';
 import { newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { AlertCircle, Link2, Plus, Share2, Upload } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/field';
 import { ChipGroup } from '@/components/ui/pickers';
 import { getModule } from '@/lib/nusmods';
+import { nusmodsSem, useSemesterLessons } from './use-semester-lessons';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
 
@@ -32,11 +30,6 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 const todayName = () => DAYS[(new Date().getDay() + 6) % 7 < 5 ? (new Date().getDay() + 6) % 7 : 0]!;
 const isPhone = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches;
 const HOUR = 52;
-
-/** NUSMods semester number for a plan semester; special terms use NUSMods' 3 and 4. */
-const nusmodsSem = (s: Semester) => (s.type === 3 ? 3 : s.type);
-
-type Loaded = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; detail: ModuleDetail; lessons: Lesson[] };
 
 /** A weekly timetable for one semester of the plan, laid out like NUSMods, with class switching and clash checks. */
 export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; semesters: Semester[]; onAddCourse?: (sem: string) => void }) {
@@ -49,9 +42,7 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
   useEffect(() => {
     chipRow.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   }, [semId]);
-  const startYear = Number(sem.nusmodsYear.slice(0, 4));
-  const codes = useMemo(() => plan.modules.filter((m) => m.sem === semId && !m.exchange).map((m) => m.code), [plan.modules, semId]);
-  const [loaded, setLoaded] = useState<Record<string, Loaded>>({});
+  const { codes, loaded, saved, choices, startYear } = useSemesterLessons(plan, sem);
   const [picking, setPicking] = useState<{ code: string; type: string } | null>(null);
   const [message, setMessage] = useState('');
   const [importText, setImportText] = useState('');
@@ -60,30 +51,6 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
   const [oneDay, setOneDay] = useState(isPhone);
   const [day, setDay] = useState(todayName);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoaded(Object.fromEntries(codes.map((c) => [c, { status: 'loading' } as Loaded])));
-    for (const code of codes) {
-      getModule(startYear, code)
-        .then(({ value }) => {
-          const lessons = value.semesterData.find((d) => d.semester === nusmodsSem(sem) || (sem.type === 3 && d.semester === 4))?.timetable ?? [];
-          if (!cancelled) setLoaded((p) => ({ ...p, [code]: { status: 'ready', detail: value, lessons } }));
-        })
-        .catch((e: Error) => !cancelled && setLoaded((p) => ({ ...p, [code]: { status: 'error', message: e.message } })));
-    }
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [codes.join(','), startYear, semId]);
-
-  const saved = plan.timetable[semId]?.modules ?? {};
-  const ready = codes.flatMap((code) => {
-    const l = loaded[code];
-    return l?.status === 'ready' && l.lessons.length > 0 ? [{ code, lessons: l.lessons }] : [];
-  });
-  // Classes the student has not picked are chosen so that nothing clashes, when that is possible.
-  const choices = useMemo(() => solveChoices(ready, saved), [loaded, saved, codes.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const placed: (PlacedLesson & { colour: string; selected: boolean; options: number })[] = [];
   codes.forEach((code, i) => {
     const l = loaded[code];

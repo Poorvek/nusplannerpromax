@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assumedHistory, buildDraftPlan, HARD_CAP, type SetupAnswers } from '../src';
+import { assumedHistory, buildDraftPlan, draftToPlanContent, HARD_CAP, type SetupAnswers } from '../src';
 import { loadConfig } from './load';
 
 const data = loadConfig();
@@ -57,5 +57,24 @@ describe('elective spaces in past semesters', () => {
       const units = [...assumed.filter((h) => h.sem === sem), ...pastSlots.filter((s) => s.sem === sem)].reduce((n, x) => n + x.units, 0);
       expect(units).toBeLessThanOrEqual(23);
     }
+  });
+});
+
+describe('draftToPlanContent', () => {
+  it('marks assumed courses in unchecked semesters, and only those, as guesses', () => {
+    const assumed = assumedHistory(data, senior).map((h) => ({ ...h, grade: '' as const, assumed: true }));
+    const a: SetupAnswers = { ...senior, history: [...senior.history, ...assumed], reviewedSems: ['Y1S1'] };
+    let n = 0;
+    const { modules } = draftToPlanContent(data, a, buildDraftPlan(data, a)!, () => `m${n++}`);
+    const flagged = modules.filter((m) => m.assumed);
+    expect(flagged.map((m) => m.code).sort()).toEqual(
+      assumed
+        .filter((h) => h.sem !== 'Y1S1')
+        .map((h) => h.code)
+        .sort(),
+    );
+    // entered by the student, or in a checked semester: confirmed
+    expect(modules.find((m) => m.code === 'CS1101S')?.assumed).toBeUndefined();
+    expect(modules.filter((m) => m.sem === 'Y1S1').every((m) => !m.assumed)).toBe(true);
   });
 });

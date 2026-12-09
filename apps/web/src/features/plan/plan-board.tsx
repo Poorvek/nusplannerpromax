@@ -1,8 +1,10 @@
 import { checkPlan, semesterUnits, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { CourseRegPanel } from '@/features/coursereg/coursereg-panel';
 import { useCourseFacts } from '@/lib/course-facts';
 import { db } from '@/lib/db';
 import { useMeta } from '@/lib/hooks';
@@ -12,7 +14,7 @@ import { cn } from '@/lib/utils';
 import { BoardDnd, Draggable, DropSemester, justDragged } from './board-dnd';
 import { CoursePicker } from './course-picker';
 import { ModuleSheet } from './module-sheet';
-import { checksText, IssueMark, issueCounts, ModuleRow, problemsText, SlotRow } from './plan-items';
+import { checksText, FixList, type FixItem, IssueMark, issueCounts, ModuleRow, problemsText, SlotRow } from './plan-items';
 import { PlanList } from './plan-list';
 import { UnplacedTray } from './unplaced-tray';
 
@@ -36,6 +38,48 @@ export function PlanBoard() {
   const open = plan.modules.find((m) => m.id === openId) ?? null;
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const semLabel = (id: string) => semesters.find((s) => s.id === id)?.label ?? id;
+  const [flash, setFlash] = useState<string | null>(null);
+  const [scrollTo, setScrollTo] = useState<{ sem?: string; tray?: boolean } | null>(null);
+  const search = useSearch({ strict: false }) as { open?: string; sem?: string; tray?: number };
+  const navigate = useNavigate();
+
+  // Deep links (/plan?open=, ?sem=, ?tray=) from Home: act once, then clear the params so back and refresh behave.
+  useEffect(() => {
+    if (!search.open && !search.sem && !search.tray) return;
+    const yearOf = (id: string) => semesters.find((s) => s.id === id)?.year;
+    const years: number[] = [];
+    const m = search.open ? plan.modules.find((x) => x.id === search.open) : undefined;
+    if (m) {
+      setOpenId(m.id);
+      years.push(yearOf(m.sem) ?? 0);
+    }
+    if (search.sem && yearOf(search.sem)) {
+      years.push(yearOf(search.sem)!);
+      setScrollTo({ sem: search.sem });
+      setFlash(search.sem);
+    } else if (search.tray) setScrollTo({ tray: true });
+    if (years.length) setExpanded((e) => new Set([...e, ...years]));
+    void navigate({ to: '/plan', search: {}, replace: true });
+  }, [search.open, search.sem, search.tray, plan.modules, semesters, navigate]);
+
+  useEffect(() => {
+    if (!scrollTo) return;
+    const el = scrollTo.sem ? document.querySelector(`section[aria-label="${semLabel(scrollTo.sem)}"]`) : document.getElementById('unplaced-title');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setScrollTo(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollTo]);
+
+  useEffect(() => {
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(null), 2500);
+    return () => clearTimeout(t);
+  }, [flash]);
+
+  const fixItems: FixItem[] = [...issues.entries()]
+    .flatMap(([id, list]) => list.map((issue, n) => ({ id, issue, n })))
+    .sort((a, b) => Number(b.issue.severity === 'error') - Number(a.issue.severity === 'error'))
+    .map(({ id, issue, n }) => ({ key: `${id}:${n}`, severity: issue.severity, text: `${issue.code}: ${issue.message}`, onFix: () => setOpenId(id) }));
 
   const pickSlot = (id: string) => {
     const slot = plan.slots.find((x) => x.id === id);
@@ -45,6 +89,14 @@ export function PlanBoard() {
   async function undo() {
     const reason = await plans.undo(plan.id);
     setMessage(reason ? `Undid: ${reason}.` : 'Nothing to undo.');
+  }
+
+  async function confirmGuesses(mods: PlanModule[]) {
+    const ids = new Set(mods.map((m) => m.id));
+    await plans.update(plan.id, `Confirmed ${mods.length} guessed ${mods.length === 1 ? 'course' : 'courses'}`, (d) => {
+      for (const x of d.modules) if (ids.has(x.id)) delete x.assumed;
+    });
+    setMessage(`Confirmed ${mods.length} ${mods.length === 1 ? 'course' : 'courses'}. Undo is available.`);
   }
 
   const unitsIn = (sem: string) => semesterUnits(plan, sem) + plan.slots.filter((s) => s.sem === sem).reduce((n, s) => n + s.units, 0);
@@ -92,23 +144,27 @@ export function PlanBoard() {
       </header>
 
       {problems + checks > 0 && (
-        <div role="status" className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-3.5 py-2.5 text-[13px]', problems ? 'bg-bad-soft' : 'bg-warn-soft')}>
-          {problems > 0 && (
-            <b className="flex items-center gap-1.5 text-bad">
-              <IssueMark severity="error" /> {problemsText(problems)}
-            </b>
-          )}
-          {checks > 0 && (
-            <b className="flex items-center gap-1.5 text-warn">
-              <IssueMark severity="warning" /> {checksText(checks)}
-            </b>
-          )}
-          <span className="text-muted">Tap a marked course for details.</span>
+        <div role="status" className={cn('flex flex-col gap-2 rounded-xl px-3.5 py-2.5 text-[13px]', problems ? 'bg-bad-soft' : 'bg-warn-soft')}>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {problems > 0 && (
+              <b className="flex items-center gap-1.5 text-bad">
+                <IssueMark severity="error" /> {problemsText(problems)}
+              </b>
+            )}
+            {checks > 0 && (
+              <b className="flex items-center gap-1.5 text-warn">
+                <IssueMark severity="warning" /> {checksText(checks)}
+              </b>
+            )}
+          </div>
+          <FixList items={fixItems} limit={3} />
         </div>
       )}
       <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted empty:hidden">
         {message}
       </p>
+
+      <CourseRegPanel plan={plan} semesters={semesters} facts={facts} />
 
       {view === 'list' ? (
         <>
@@ -121,7 +177,8 @@ export function PlanBoard() {
           {years.map((year) => {
             const yearSems = semesters.filter((s) => s.year === year);
             const done = yearSems.every((s) => s.index < currentIndex);
-            const open = !done || expanded.has(year);
+            const guesses = plan.modules.filter((m) => m.assumed && yearSems.some((s) => s.id === m.sem));
+            const open = !done || expanded.has(year) || guesses.length > 0;
             const yearUnits = yearSems.reduce((n, s) => n + unitsIn(s.id), 0);
             return (
               <Card key={year} className="p-3 sm:p-4" aria-labelledby={`year-${year}`}>
@@ -130,7 +187,16 @@ export function PlanBoard() {
                     Year {year} · {yearSems[0]?.academicLabel.split(' ')[0]}
                     {done && <span className="normal-case"> · {yearUnits}u done</span>}
                   </h2>
-                  {done && (
+                  {guesses.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => void confirmGuesses(guesses)}
+                      className="min-h-9 rounded-lg px-2 text-[13px] font-medium text-muted hover:text-ink"
+                    >
+                      {guesses.length} {guesses.length === 1 ? 'guess' : 'guesses'} · <span className="text-accent">Confirm all</span>
+                    </button>
+                  )}
+                  {done && guesses.length === 0 && (
                     <button
                       type="button"
                       aria-expanded={open}
@@ -178,7 +244,11 @@ export function PlanBoard() {
                           key={s.id}
                           id={s.id}
                           label={s.label}
-                          className={cn('flex flex-col gap-1.5 rounded-xl border p-2.5', isCurrent ? 'border-accent bg-accent-soft/50' : 'border-line bg-[#fafaf7]')}
+                          className={cn(
+                            'flex flex-col gap-1.5 rounded-xl border p-2.5',
+                            isCurrent ? 'border-accent bg-accent-soft/50' : 'border-line bg-[#fafaf7]',
+                            flash === s.id && 'ring-2 ring-accent',
+                          )}
                         >
                           <div className="flex items-baseline justify-between gap-2">
                             <b>

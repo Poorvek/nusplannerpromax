@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { planHealth, type Issue } from '../src';
+import { mod, plan, sems } from './fixtures';
+
+const err = (code: string): Issue => ({ code, sem: 'Y2S1', kind: 'prereq', severity: 'error', message: 'x' });
+
+describe('planHealth', () => {
+  it('is 100 for a balanced plan', () => {
+    const p = plan({ currentSem: 'Y1S1', modules: [0, 1, 2, 3, 4].map((_c, i) => mod({ code: `CS100${i}`, sem: 'Y1S1', units: 4 })) });
+    expect(planHealth(p, sems(), [], { target: null })).toEqual({ score: 100, fixes: [] });
+  });
+
+  it('deducts 8 per error and links to the plan', () => {
+    const h = planHealth(plan(), sems(), [err('A'), err('B')], { target: null });
+    expect(h.score).toBe(84);
+    expect(h.fixes[0]).toMatchObject({ label: 'Fix 2 problems, starting with A', href: '/plan' });
+  });
+
+  it('names a single problem course and deep links to its sheet', () => {
+    const m = mod({ code: 'IS2109', sem: 'Y2S1' });
+    const issue: Issue = { code: 'IS2109', sem: 'Y2S1', kind: 'prereq', severity: 'error', message: 'Prerequisites not met by Y2 Sem 1: CS2040.' };
+    const h = planHealth(plan({ modules: [m] }), sems(), [issue], { target: null });
+    expect(h.fixes[0]).toEqual({ label: 'Fix IS2109', why: issue.message, href: `/plan?open=${m.id}` });
+  });
+
+  it('deep links checks, unplaced units and unbalanced semesters', () => {
+    const m = mod({ code: 'CS2030', sem: 'Y1S2', units: 4 });
+    const warn: Issue = { code: 'CS2030', sem: 'Y1S2', kind: 'prereq-unknown', severity: 'warning', message: 'Check it.' };
+    const h = planHealth(plan({ currentSem: 'Y1S1', modules: [m] }), sems(), [warn], { target: 160 });
+    const byLabel = Object.fromEntries(h.fixes.map((f) => [f.label.split(' ')[0], f.href]));
+    expect(byLabel.Place).toBe('/plan?tray=1');
+    expect(byLabel.Check).toBe(`/plan?open=${m.id}`);
+    expect(h.fixes.length).toBe(3);
+    expect(planHealth(plan({ currentSem: 'Y1S1', modules: [m] }), sems(), [], { target: null }).fixes[0]!.href).toBe('/plan?sem=Y1S2');
+  });
+
+  it('caps error deductions at 40', () => {
+    expect(planHealth(plan(), sems(), Array.from({ length: 9 }, () => err('A')), { target: null }).score).toBe(60);
+  });
+
+  it('flags upcoming semesters outside 18 to 23 units', () => {
+    const p = plan({ currentSem: 'Y1S1', modules: [mod({ code: 'CS1000', sem: 'Y1S2', units: 4 })] });
+    const h = planHealth(p, sems(), [], { target: null });
+    expect(h.score).toBe(96);
+    expect(h.fixes[0]!.label).toContain('Y1 Sem 2');
+  });
+
+  it('counts missing compulsory courses and unplaced units, returning the top 3 fixes by size', () => {
+    const h = planHealth(plan({ currentSem: 'Y1S1' }), sems(), [err('A')], { target: 160, missingCore: 2 });
+    expect(h.score).toBe(100 - 8 - 25 - 6);
+    expect(h.fixes.map((f) => f.href)).toEqual(['/plan?tray=1', '/plan', '/requirements']);
+  });
+});

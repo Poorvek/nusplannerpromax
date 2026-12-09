@@ -1,0 +1,94 @@
+import type { Issue } from './checks';
+import type { Plan } from './schema';
+import { semesterIndex, type Semester } from './semesters';
+import { suUsage } from './su';
+import { semesterUnits, unitBreakdown } from './units';
+
+export const HEALTH_LOAD_MIN = 18;
+export const HEALTH_LOAD_MAX = 23;
+
+export interface HealthFix {
+  label: string;
+  why: string;
+  /** Where to fix it: a path, optionally with a deep link such as /plan?open=<moduleId>, /plan?sem=<id> or /plan?tray=1. */
+  href?: string;
+}
+
+/** Deep link to the course an issue is about (its sheet opens on the plan page). Falls back to the plan page. */
+export function issueHref(plan: Plan, issue: Issue): string {
+  const m = plan.modules.find((x) => x.code === issue.code && x.sem === issue.sem) ?? plan.modules.find((x) => x.code === issue.code);
+  return m ? `/plan?open=${encodeURIComponent(m.id)}` : '/plan';
+}
+
+export interface PlanHealth {
+  score: number;
+  fixes: HealthFix[];
+}
+
+/**
+ * Plan health: starts at 100 and loses points for each kind of problem, each with a cap so one
+ * issue type cannot zero the score.
+ *   - prereq / preclusion / not offered errors: 8 each, up to 40
+ *   - warnings (checks to confirm): 2 each, up to 10
+ *   - units not placed anywhere: 1 per 4u, up to 25
+ *   - upcoming semesters outside 18 to 23 units: 4 each, up to 16
+ *   - S/U selections over the allowance: 10
+ *   - compulsory courses missing from the plan (opts.missingCore): 3 each, up to 15
+ * Fixes are the three biggest deductions.
+ */
+export function planHealth(
+  plan: Plan,
+  semesters: readonly Semester[],
+  issues: readonly Issue[] = [],
+  opts: { missingCore?: number; target?: number | null } = {},
+): PlanHealth {
+  const parts: (HealthFix & { penalty: number })[] = [];
+  const add = (penalty: number, fix: HealthFix) => penalty > 0 && parts.push({ penalty, ...fix });
+
+  const errorList = issues.filter((i) => i.severity === 'error');
+  const warningList = issues.filter((i) => i.severity !== 'error');
+  const errors = errorList.length;
+  const warnings = warningList.length;
+  const first = errorList[0];
+  add(Math.min(40, errors * 8), {
+    label: errors === 1 ? `Fix ${first!.code}` : `Fix ${errors} problems, starting with ${first?.code}`,
+    why: errors === 1 ? first!.message : 'Prerequisites, preclusions or semester offering do not work out.',
+    href: first ? issueHref(plan, first) : '/plan',
+  });
+  const firstWarning = warningList[0];
+  add(Math.min(10, warnings * 2), {
+    label: warnings === 1 ? `Check ${firstWarning!.code}` : `Check ${warnings} things, starting with ${firstWarning?.code}`,
+    why: warnings === 1 ? firstWarning!.message : 'Some details could not be confirmed.',
+    href: firstWarning ? issueHref(plan, firstWarning) : '/plan',
+  });
+
+  const target = opts.target === undefined ? (plan.combination?.totalUnits ?? null) : opts.target;
+  const { notPlaced } = unitBreakdown(plan, semesters, target);
+  add(Math.min(25, Math.floor(notPlaced / 4)), { label: `Place ${notPlaced}u`, why: 'These units are not in any semester yet.', href: '/plan?tray=1' });
+
+  const current = semesterIndex(semesters, plan.currentSem);
+  const off = semesters.filter((s) => {
+    if (s.index < current || s.type === 3 || plan.exchangeSems.includes(s.id) || plan.internships.some((i) => i.sem === s.id)) return false;
+    const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
+    return u > 0 && (u < HEALTH_LOAD_MIN || u > HEALTH_LOAD_MAX);
+  });
+  add(Math.min(16, off.length * 4), {
+    label: `Balance ${off.map((s) => s.label).join(', ')}`,
+    why: `Aim for ${HEALTH_LOAD_MIN} to ${HEALTH_LOAD_MAX} units a semester.`,
+    href: off[0] ? `/plan?sem=${off[0].id}` : '/plan',
+  });
+
+  if (suUsage(plan, semesters).overdrawn) add(10, { label: 'Reduce S/U selections', why: 'You have selected more S/U units than you can use.', href: '/settings' });
+
+  const core = opts.missingCore ?? 0;
+  add(Math.min(15, core * 3), { label: `Add ${core} compulsory course${core === 1 ? '' : 's'}`, why: 'Your degree needs them and they are not in the plan.', href: '/requirements' });
+
+  const total = parts.reduce((n, p) => n + p.penalty, 0);
+  return {
+    score: Math.max(0, Math.round(100 - total)),
+    fixes: parts
+      .sort((a, b) => b.penalty - a.penalty)
+      .slice(0, 3)
+      .map(({ penalty: _p, ...f }) => f),
+  };
+}

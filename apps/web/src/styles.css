@@ -24,6 +24,8 @@
 @layer base {
   html {
     color-scheme: light;
+    /* Never scroll the page sideways (Safari showed the sidebar half off-screen). clip, unlike hidden, keeps the sticky sidebar working. */
+    overflow-x: clip;
   }
   body {
     @apply bg-canvas text-ink font-sans antialiased;

@@ -10,15 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ExchangeRouteImport } from './routes/exchange'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as RequirementsRouteImport } from './routes/requirements'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ShareRouteImport } from './routes/share'
 import { Route as TimelineRouteImport } from './routes/timeline'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExchangeRoute = ExchangeRouteImport.update({
@@ -41,6 +48,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShareRoute = ShareRouteImport.update({
+  id: '/share',
+  path: '/share',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TimelineRoute = TimelineRouteImport.update({
   id: '/timeline',
   path: '/timeline',
@@ -49,51 +61,76 @@ const TimelineRoute = TimelineRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/compare': typeof CompareRoute
   '/exchange': typeof ExchangeRoute
   '/plan': typeof PlanRoute
   '/requirements': typeof RequirementsRoute
   '/settings': typeof SettingsRoute
+  '/share': typeof ShareRoute
   '/timeline': typeof TimelineRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/compare': typeof CompareRoute
   '/exchange': typeof ExchangeRoute
   '/plan': typeof PlanRoute
   '/requirements': typeof RequirementsRoute
   '/settings': typeof SettingsRoute
+  '/share': typeof ShareRoute
   '/timeline': typeof TimelineRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/compare': typeof CompareRoute
   '/exchange': typeof ExchangeRoute
   '/plan': typeof PlanRoute
   '/requirements': typeof RequirementsRoute
   '/settings': typeof SettingsRoute
+  '/share': typeof ShareRoute
   '/timeline': typeof TimelineRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/exchange' | '/plan' | '/requirements' | '/settings' | '/timeline'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/exchange' | '/plan' | '/requirements' | '/settings' | '/timeline'
-  id:
-    | '__root__'
     | '/'
+    | '/compare'
     | '/exchange'
     | '/plan'
     | '/requirements'
     | '/settings'
+    | '/share'
+    | '/timeline'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/compare'
+    | '/exchange'
+    | '/plan'
+    | '/requirements'
+    | '/settings'
+    | '/share'
+    | '/timeline'
+  id:
+    | '__root__'
+    | '/'
+    | '/compare'
+    | '/exchange'
+    | '/plan'
+    | '/requirements'
+    | '/settings'
+    | '/share'
     | '/timeline'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CompareRoute: typeof CompareRoute
   ExchangeRoute: typeof ExchangeRoute
   PlanRoute: typeof PlanRoute
   RequirementsRoute: typeof RequirementsRoute
   SettingsRoute: typeof SettingsRoute
+  ShareRoute: typeof ShareRoute
   TimelineRoute: typeof TimelineRoute
 }
 
@@ -104,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/exchange': {
@@ -134,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/share': {
+      id: '/share'
+      path: '/share'
+      fullPath: '/share'
+      preLoaderRoute: typeof ShareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/timeline': {
       id: '/timeline'
       path: '/timeline'
@@ -146,10 +197,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CompareRoute: CompareRoute,
   ExchangeRoute: ExchangeRoute,
   PlanRoute: PlanRoute,
   RequirementsRoute: RequirementsRoute,
   SettingsRoute: SettingsRoute,
+  ShareRoute: ShareRoute,
   TimelineRoute: TimelineRoute,
 }
 export const routeTree = rootRouteImport

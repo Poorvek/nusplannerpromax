@@ -1,0 +1,168 @@
+import { resolveDegree } from '@plannerpromax/curriculum';
+import { checkCourse, type Plan, type PlanModule, type Semester } from '@plannerpromax/domain';
+import type { CourseFacts } from '@plannerpromax/domain';
+import { abbreviate, findClashes, lessonGroups, solveChoices, type PlacedLesson } from '@plannerpromax/nusmods';
+import { ChevronDown, TriangleAlert } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { categoryFilter, filterContext } from '@/features/plan/course-filter';
+import { factsFromDetail } from '@/lib/course-facts';
+import { catalogueFacts, useCurriculum } from '@/lib/curriculum';
+import { getModule, getModuleList } from '@/lib/nusmods';
+import { backupPool, nextRegularSem, selectBackups } from './backups';
+
+interface Row {
+  module: PlanModule;
+  /** Null when NUSMods could not be reached. */
+  offered: boolean | null;
+  backups: string[];
+}
+
+interface Result {
+  rows: Row[];
+  clashes: string[];
+  acadYear: string | null;
+}
+
+const when = (l: PlacedLesson) => `${l.code} ${abbreviate(l.lessonType)} ${l.day.slice(0, 3)} ${l.startTime.slice(0, 2)}:${l.startTime.slice(2)}`;
+
+/**
+ * A short list to work through before CourseReg opens for the next semester: is each planned course offered,
+ * do the lessons clash, and what could replace it. NUSMods has no demand or bidding data, so none is shown.
+ */
+export function CourseRegPanel({ plan, semesters, facts }: { plan: Plan; semesters: Semester[]; facts: (code: string) => CourseFacts | undefined }) {
+  const curriculum = useCurriculum();
+  const data = curriculum.status === 'ready' ? curriculum.data : null;
+  const next = nextRegularSem(plan, semesters);
+  const modules = useMemo(() => (next ? plan.modules.filter((m) => m.sem === next.id && !m.final && !m.exchange) : []), [plan.modules, next]);
+  const [result, setResult] = useState<Result | null>(null);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+
+  if (!next || modules.length === 0) return null;
+
+  async function load() {
+    if (!next || status === 'loading') return;
+    setStatus('loading');
+    const year = Number(next.nusmodsYear.slice(0, 4));
+    const type = next.type;
+    try {
+      const details = await Promise.all(modules.map((m) => getModule(year, m.code).catch(() => null)));
+      const lessonsOf = details.map((d) => d?.value.semesterData.find((s) => s.semester === type)?.timetable ?? []);
+
+      const manual = plan.timetable[next.id]?.modules ?? {};
+      const choices = solveChoices(
+        modules.map((m, i) => ({ code: m.code, lessons: lessonsOf[i]! })),
+        manual,
+      );
+      const placed: PlacedLesson[] = modules.flatMap((m, i) => {
+        const groups = lessonGroups(lessonsOf[i]!);
+        return Object.entries(choices[m.code] ?? {}).flatMap(([lessonType, cls]) => (groups[lessonType]?.[cls] ?? []).map((l) => ({ ...l, code: m.code })));
+      });
+      const clashes = [...new Set(findClashes(placed).map(([a, b]) => `${when(a)} and ${when(b)}`))];
+
+      const list = await getModuleList(year).catch(() => null);
+      const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear) : null;
+      const ctx = filterContext(data, plan);
+      const inPlan = new Set(plan.modules.map((m) => m.code));
+      const okFacts = async (c: string) => {
+        const { value } = await getModule(year, c);
+        const merged = factsFromDetail(value, data ? catalogueFacts(data, c) : undefined);
+        return !checkCourse(plan, semesters, c, next.id, (x) => (x === c ? merged : facts(x))).some((i) => i.severity === 'error');
+      };
+
+      const rows: Row[] = await Promise.all(
+        modules.map(async (m, i) => {
+          const detail = details[i]?.value;
+          const group = degree?.requiredCourses.find((g) => g.codes.includes(m.code) && g.codes.length > 1);
+          const pool = backupPool({
+            code: m.code,
+            alternatives: m.alternatives,
+            groupCodes: group?.codes ?? [],
+            filter: categoryFilter(m.category, degree?.categories[m.category] ?? m.category, ctx),
+            list: list?.value ?? null,
+            semType: type,
+            inPlan,
+          });
+          return { module: m, offered: detail ? detail.semesterData.some((s) => s.semester === type) : null, backups: await selectBackups(pool, okFacts) };
+        }),
+      );
+      setResult({ rows, clashes, acadYear: details.find(Boolean)?.acadYear ?? null });
+      setStatus('idle');
+    } catch {
+      setStatus('error');
+    }
+  }
+
+  const stale = result && result.acadYear && result.acadYear !== next.nusmodsYear;
+  const notOffered = result?.rows.filter((r) => r.offered === false).length ?? 0;
+
+  return (
+    <Card aria-labelledby="coursereg-title" className="p-0">
+      <details
+        className="group"
+        onToggle={(e) => {
+          if ((e.currentTarget as HTMLDetailsElement).open && !result) void load();
+        }}
+      >
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 [&::-webkit-details-marker]:hidden">
+          <h2 id="coursereg-title" className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 text-[15px] font-semibold">
+            CourseReg for {next.label}
+            <span className="text-[13px] font-normal text-muted">{modules.length} courses</span>
+          </h2>
+          <span className="flex shrink-0 items-center gap-2">
+            {result && notOffered + result.clashes.length > 0 && <Badge tone="bad">{notOffered + result.clashes.length} to fix</Badge>}
+            <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
+          </span>
+        </summary>
+        <div className="flex flex-col gap-3 px-4 pb-4" aria-live="polite">
+          {status === 'loading' && <p className="m-0 text-[13px] text-muted">Checking NUSMods...</p>}
+          {status === 'error' && (
+            <p role="alert" className="m-0 text-[13px] text-bad">
+              Could not check NUSMods.{' '}
+              <button type="button" className="font-medium underline" onClick={() => void load()}>
+                Try again
+              </button>
+            </p>
+          )}
+          {result && (
+            <>
+              {result.clashes.length > 0 && (
+                <div role="alert" className="flex flex-col gap-1 rounded-xl bg-bad-soft px-3.5 py-2.5 text-[13px] text-bad">
+                  <b className="flex items-center gap-1.5">
+                    <TriangleAlert className="size-4" aria-hidden /> Lessons clash
+                  </b>
+                  <ul className="m-0 pl-5">
+                    {result.clashes.map((c) => (
+                      <li key={c}>{c}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <ul className="m-0 list-none p-0">
+                {result.rows.map(({ module: m, offered, backups }) => (
+                  <li key={m.id} className="flex flex-col gap-0.5 border-b border-line py-2 text-[13px] last:border-0">
+                    <span className="flex items-baseline gap-2">
+                      <span className="min-w-0 flex-1">
+                        <b>{m.code}</b> <span className="text-muted">{m.title}</span>
+                      </span>
+                      {offered === null ? <Badge>Unknown</Badge> : offered ? <Badge tone="good">Offered</Badge> : <Badge tone="bad">Not offered in Sem {next.type}</Badge>}
+                    </span>
+                    {backups.length > 0 && (
+                      <span className="text-muted">
+                        {offered === false ? 'Swap for' : 'Backup'}: {backups.join(', ')}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <p className="m-0 text-xs text-muted">
+                {stale ? `Based on AY${result.acadYear}, as ${next.nusmodsYear} is not on NUSMods yet. ` : ''}No demand figures: NUSMods does not publish any. Confirm on CourseReg.
+              </p>
+            </>
+          )}
+        </div>
+      </details>
+    </Card>
+  );
+}

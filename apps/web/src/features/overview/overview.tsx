@@ -1,5 +1,5 @@
 import { requirementProgress } from '@plannerpromax/curriculum';
-import { checkPlan, cumulativeGpa, GRADE_POINTS, LETTER_GRADES, requiredAverage, semesterGpa, semesterUnits, suUsage, unitBreakdown } from '@plannerpromax/domain';
+import { checkPlan, cumulativeGpa, planHealth, GRADE_POINTS, LETTER_GRADES, requiredAverage, semesterGpa, semesterUnits, suUsage, unitBreakdown } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -9,10 +9,13 @@ import { useCourseFacts } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
-import { IssueMark, checksText, issueCounts, problemsText } from '@/features/plan/plan-items';
+import { FixButton, FixList, IssueMark, issueCounts, type FixItem } from '@/features/plan/plan-items';
 import { cn, formatGpa } from '@/lib/utils';
 import { CoursePicker } from '@/features/plan/course-picker';
+import { SafetyCard } from '@/features/install/safety-card';
 import { TimetableView } from '@/features/timetable/timetable-view';
+import { PlanHealthCard } from './plan-health-card';
+import { UpNext } from './up-next';
 import { breakdownHeadline, UnitBreakdownView } from './unit-breakdown';
 
 /** Used only when the plan has no degree set. */
@@ -57,14 +60,19 @@ export function Overview() {
     const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
     return u > 0 && (u < LOAD_MIN || u > LOAD_MAX);
   });
-  const todo = [
-    problems > 0 && { to: '/plan', text: `${problemsText(problems)} on your plan`, severity: 'error' },
-    checks > 0 && { to: '/plan', text: `${checksText(checks)} on your plan`, severity: 'warning' },
-    missingCore > 0 && { to: '/requirements', text: `${missingCore} compulsory course${missingCore > 1 ? 's' : ''} not in your plan` },
-    loadFlags.length > 0 && { to: '/plan', text: `${loadFlags.map((s) => s.label).join(', ')} outside ${LOAD_MIN} to ${LOAD_MAX} units` },
-    units.notPlaced > 0 && { to: '/plan', text: `${units.notPlaced}u not placed yet` },
-    su.overdrawn && { to: '/settings', text: 'S/U selections exceed your allowance' },
-  ].filter(Boolean) as { to: '/plan' | '/requirements' | '/settings'; text: string; severity?: 'error' | 'warning' }[];
+  const health = planHealth(plan, semesters, [...issues.values()].flat(), { missingCore, target });
+  const courseTodo: FixItem[] = [...issues.entries()]
+    .flatMap(([id, list]) => list.map((issue, n) => ({ id, issue, n })))
+    .sort((a, b) => Number(b.issue.severity === 'error') - Number(a.issue.severity === 'error'))
+    .map(({ id, issue, n }) => ({ key: `${id}:${n}`, severity: issue.severity, text: `${issue.code}: ${issue.message}`, href: `/plan?open=${encodeURIComponent(id)}` }));
+  const todo: FixItem[] = [
+    ...courseTodo,
+    ...(missingCore > 0 ? [{ key: 'core', severity: 'warning' as const, text: `${missingCore} compulsory course${missingCore > 1 ? 's' : ''} not in your plan`, href: '/requirements' }] : []),
+    ...loadFlags.map((s) => ({ key: `load:${s.id}`, severity: 'warning' as const, text: `${s.label} is outside ${LOAD_MIN} to ${LOAD_MAX} units`, href: `/plan?sem=${s.id}` })),
+    ...(units.notPlaced > 0 ? [{ key: 'unplaced', severity: 'warning' as const, text: `${units.notPlaced}u not placed yet`, href: '/plan?tray=1' }] : []),
+    ...(su.overdrawn ? [{ key: 'su', severity: 'warning' as const, text: 'S/U selections exceed your allowance', href: '/settings' }] : []),
+  ];
+  const hasProblem = todo.some((t) => t.severity === 'error');
 
   return (
     <div className="flex flex-col gap-5">
@@ -76,21 +84,16 @@ export function Overview() {
         {req && <p className="m-0 mt-1 text-[13px] text-muted">{req.degree.programmeName}</p>}
       </header>
 
+      <SafetyCard plan={plan} />
+
       {todo.length > 0 && (
-        <button
-          type="button"
-          onClick={() => document.getElementById('todo-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-          className={cn('flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 text-left text-[13px]', todo.some((t) => t.severity === 'error') ? 'bg-bad-soft' : 'bg-warn-soft')}
-        >
-          <IssueMark severity={todo.some((t) => t.severity === 'error') ? 'error' : 'warning'} />
-          <span className="min-w-0 flex-1 truncate">
-            <b>{todo.length} to sort out</b>
-            <span className="text-muted"> · {todo[0]!.text}</span>
-          </span>
-          <ArrowRight className="size-4 shrink-0 rotate-90 text-muted" aria-hidden />
-        </button>
+        <div role="status" className={cn('flex flex-col gap-1 rounded-xl px-3.5 py-2.5 text-[13px]', hasProblem ? 'bg-bad-soft' : 'bg-warn-soft')}>
+          <b>{todo.length} to sort out</b>
+          <FixList items={todo} limit={1} />
+        </div>
       )}
 
+      {current && <UpNext plan={plan} semester={current} />}
       <TimetableView plan={plan} semesters={semesters} onAddCourse={setPicker} />
       <CoursePicker
         plan={plan}
@@ -110,6 +113,8 @@ export function Overview() {
         <UnitBreakdownView b={units} />
       </Card>
 
+      <PlanHealthCard health={health} />
+
       <Card aria-labelledby="todo-title">
         <CardTitle id="todo-title" className="mb-2">
           To sort out
@@ -121,12 +126,10 @@ export function Overview() {
         ) : (
           <ul className="m-0 flex list-none flex-col p-0">
             {todo.map((t) => (
-              <li key={t.text}>
-                <Link to={t.to} className="flex min-h-11 items-center gap-2.5 border-b border-line text-[13px] text-ink no-underline last:border-0 hover:text-accent">
-                  <IssueMark severity={t.severity ?? 'warning'} />
-                  <span className="flex-1">{t.text}</span>
-                  <ArrowRight className="size-4 text-muted" aria-hidden />
-                </Link>
+              <li key={t.key} className="flex min-h-11 items-center gap-2.5 border-b border-line py-1 text-[13px] last:border-0">
+                <IssueMark severity={t.severity} />
+                <span className="flex-1">{t.text}</span>
+                <FixButton item={t} />
               </li>
             ))}
           </ul>

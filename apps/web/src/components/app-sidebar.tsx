@@ -1,24 +1,38 @@
-import { Link } from '@tanstack/react-router';
-import { Search, Settings } from 'lucide-react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { GitCompare, Search, Settings } from 'lucide-react';
+import { useState } from 'react';
 import type { Plan } from '@plannerpromax/domain';
 import { useAllPlans } from '@/lib/hooks';
 import { setNewPlanOpen } from '@/lib/new-plan';
 import { plans } from '@/lib/plans';
+import { copyShareLink } from '@/features/share/share-link';
 import { destinations } from './navigation';
 
 const linkClass = 'flex items-center gap-2.5 rounded-[9px] px-3 py-2.5 text-sm font-medium text-[#3f3f46] hover:bg-line/60 hover:text-ink [&.active]:bg-ink [&.active]:text-white';
 
 /** Switches between saved plans. Shared by the desktop sidebar and the mobile top bar. */
 const NEW = '__new__';
+const COMPARE = '__compare__';
+const SHARE = '__share__';
 
 export function PlanSwitcher({ plan, compact = false }: { plan: Plan; compact?: boolean }) {
   const all = useAllPlans() ?? [];
+  const navigate = useNavigate();
+  const [notice, setNotice] = useState('');
+  const act = async (value: string) => {
+    if (value === NEW) setNewPlanOpen(true);
+    else if (value === COMPARE) await navigate({ to: '/compare' });
+    else if (value === SHARE) {
+      setNotice(await copyShareLink(plan));
+      setTimeout(() => setNotice(''), 3000);
+    } else await plans.setActive(value);
+  };
   const select = (
     <select
       aria-label={compact ? 'Active plan' : undefined}
       className={compact ? 'min-h-10 min-w-0 max-w-[45vw] truncate bg-transparent text-base font-semibold' : '-mx-1 bg-transparent text-sm font-semibold'}
       value={plan.id}
-      onChange={(e) => (e.target.value === NEW ? setNewPlanOpen(true) : void plans.setActive(e.target.value))}
+      onChange={(e) => void act(e.target.value)}
     >
       {all.map((p) => (
         <option key={p.id} value={p.id}>
@@ -26,19 +40,36 @@ export function PlanSwitcher({ plan, compact = false }: { plan: Plan; compact?: 
         </option>
       ))}
       <option value={NEW}>+ New plan</option>
+      {all.length >= 2 && <option value={COMPARE}>Compare plans</option>}
+      <option value={SHARE}>Copy read-only link</option>
     </select>
   );
-  if (compact) return select;
+  const toast = notice && (
+    <p role="status" className="fixed bottom-20 left-1/2 z-50 m-0 -translate-x-1/2 rounded-lg bg-ink px-3 py-2 text-[13px] text-white md:bottom-6">
+      {notice}
+    </p>
+  );
+  if (compact)
+    return (
+      <>
+        {select}
+        {toast}
+      </>
+    );
   return (
-    <label className="flex flex-col gap-1 rounded-[9px] border border-line-strong bg-surface px-3 py-2">
-      <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">Plan</span>
-      {select}
-    </label>
+    <>
+      <label className="flex flex-col gap-1 rounded-[9px] border border-line-strong bg-surface px-3 py-2">
+        <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">Plan</span>
+        {select}
+      </label>
+      {toast}
+    </>
   );
 }
 
 /** Desktop navigation (md and up). Phones use MobileTopBar and MobileTabBar instead. */
 export function AppSidebar({ plan, onSearch }: { plan: Plan; onSearch: () => void }) {
+  const planCount = useAllPlans()?.length ?? 0;
   return (
     <nav aria-label="Main" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-4 border-r border-line bg-sidebar p-4 md:flex">
       <div className="flex items-center gap-2.5 px-1">
@@ -69,6 +100,12 @@ export function AppSidebar({ plan, onSearch }: { plan: Plan; onSearch: () => voi
           </span>
           <kbd className="text-xs text-muted">{shortcutLabel()}</kbd>
         </button>
+        {planCount >= 2 && (
+          <Link to="/compare" className={linkClass}>
+            <GitCompare className="size-4" aria-hidden />
+            Compare plans
+          </Link>
+        )}
         <Link to="/settings" className={linkClass}>
           <Settings className="size-4" aria-hidden />
           Settings and data

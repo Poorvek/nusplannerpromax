@@ -57,6 +57,7 @@ export function BoardDnd({ plan, semLabel, onMessage, children }: { plan: Plan; 
         x.placement = 'manual';
         x.placementNote = '';
         x.split = null;
+        delete x.assumed;
       });
       onMessage(`Moved ${m.code} to ${semLabel(target)}.`);
     } else {

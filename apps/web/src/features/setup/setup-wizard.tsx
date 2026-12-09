@@ -1,13 +1,16 @@
 import { buildDraftPlan, draftToPlanContent, resolveDegree } from '@plannerpromax/curriculum';
+import { buildSemesters } from '@plannerpromax/domain';
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { readJsonFile } from '@/lib/backup';
 import { useCurriculum } from '@/lib/curriculum';
+import { db } from '@/lib/db';
 import { plans } from '@/lib/plans';
 import { newId } from '@/lib/utils';
-import { fillAssumedHistory, initialAnswers, type Update, type WizardState } from './answers';
+import { startTourAfterSetup } from '@/features/tour/tour-store';
+import { fillAssumedHistory, initialAnswers, unreviewedSems, type Update, type WizardState } from './answers';
 import { StepPreview } from './preview';
 import { StepAway, StepDegree, StepHistory, StepNow, StepProgrammes } from './steps';
 
@@ -21,12 +24,31 @@ const STEPS = [
 ] as const;
 
 /** First-run setup: six short steps that end in a generated plan the student can accept and edit. */
+/** A second plan left as "My plan" becomes "My plan 2", so the plan switcher and Compare can tell them apart. */
+async function uniqueName(name: string): Promise<string> {
+  const taken = new Set((await db.plans.toArray()).map((p) => p.name));
+  let n = 2;
+  let candidate = name;
+  while (taken.has(candidate)) candidate = `${name} ${n++}`;
+  return candidate;
+}
+
 export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDone?: () => void }) {
   const curriculum = useCurriculum();
   const [a, setA] = useState<WizardState>(initialAnswers);
   const [step, setStep] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  /** Asking whether to check the semesters that still hold only guesses, before leaving the history step. */
+  const [askReview, setAskReview] = useState(false);
+  const [reviewLater, setReviewLater] = useState(false);
+  const reviewRef = useRef<HTMLButtonElement>(null);
+  // The prompt sits below the list; on phones the footer is sticky, so bring it into view.
+  useEffect(() => {
+    if (!askReview) return;
+    reviewRef.current?.scrollIntoView?.({ block: 'nearest' });
+    reviewRef.current?.focus({ preventScroll: true });
+  }, [askReview]);
   const set: Update = (change) =>
     setA((prev) => {
       const next = structuredClone(prev);
@@ -36,6 +58,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
 
   const data = curriculum.status === 'ready' ? curriculum.data : null;
   const draft = useMemo(() => (data && a.degreeId && step === STEPS.length - 1 ? buildDraftPlan(data, a) : null), [data, a, step]);
+  const unchecked = data && step === 4 ? unreviewedSems(a, buildSemesters(a.matricYear, resolveDegree(data, a.degreeId, a.matricYear)?.durationYears ?? 4)) : [];
   const canNext = step === 0 ? Boolean(data && a.degreeId && resolveDegree(data, a.degreeId, a.matricYear)) : true;
 
   async function create() {
@@ -45,7 +68,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
     try {
       const content = draftToPlanContent(data, a, draft, newId);
       await plans.create({
-        name: a.name.trim() || 'My plan',
+        name: await uniqueName(a.name.trim() || 'My plan'),
         matricYear: a.matricYear,
         currentSem: a.currentSem,
         entryQualified: a.entryQualified,
@@ -67,11 +90,22 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
         setupComplete: true,
         ...content,
       });
+      void startTourAfterSetup();
       onDone?.();
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
     }
+  }
+
+  /** Scrolls to the first semester still holding only guesses and puts focus on its "Looks right" button. */
+  function reviewNow() {
+    setAskReview(false);
+    const first = unchecked[0];
+    if (!first) return;
+    const section = document.getElementById(`history-${first.id}`);
+    section?.scrollIntoView?.({ block: 'start', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    section?.querySelector<HTMLElement>('[data-looks-right]')?.focus({ preventScroll: true });
   }
 
   async function importFile(file: File | undefined) {
@@ -138,6 +172,30 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
           </>
         )}
 
+        {askReview && unchecked.length > 0 && (
+          <div role="alert" className="flex flex-col gap-3 rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-[#6b3f00]">
+            <span>
+              <b>Some semesters are still our guesses.</b> {unchecked.length <= 3 ? unchecked.map((s) => s.label).join(', ') : `${unchecked.length} semesters`}{' '}
+              {unchecked.length === 1 ? 'hasn’t' : 'haven’t'} been checked. Your progress counts them as done.
+            </span>
+            <span className="flex flex-wrap gap-2">
+              <Button ref={reviewRef} size="sm" variant="primary" onClick={reviewNow}>
+                Review all years now
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setAskReview(false);
+                  setReviewLater(true);
+                  setStep(5);
+                }}
+              >
+                I’ll do it later
+              </Button>
+            </span>
+          </div>
+        )}
+
         {error && (
           <p role="alert" className="m-0 text-[13px] font-semibold text-bad">
             {error}
@@ -153,7 +211,13 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
               </label>
             </Button>
           ) : (
-            <Button variant="ghost" onClick={() => setStep(step - 1)}>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setAskReview(false);
+                setStep(step - 1);
+              }}
+            >
               <ArrowLeft aria-hidden /> Back
             </Button>
           )}
@@ -162,6 +226,9 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
               variant="primary"
               disabled={!canNext}
               onClick={() => {
+                // Leaving the history step with semesters nobody checked: ask once whether to check them now.
+                if (step === 4 && unchecked.length > 0 && !reviewLater) return setAskReview(true);
+                setAskReview(false);
                 // Entering the history step: fill past semesters with the usual courses, once per set of answers.
                 if (step + 1 === 4 && data) set((d) => fillAssumedHistory(data, d));
                 setStep(step + 1);

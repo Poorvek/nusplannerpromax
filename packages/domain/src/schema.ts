@@ -42,6 +42,8 @@ export const planModuleSchema = z.object({
   mappingStatus: z.enum(['', 'draft', 'submitted', 'approved', 'rejected']).default(''),
   /** Backup host course if the first choice is not approved or not offered. */
   hostFallback: z.string().max(1000).default(''),
+  /** A past course filled in by setup from the degree's usual schedule that the student has not checked yet. Missing means confirmed. */
+  assumed: z.boolean().optional(),
 });
 export type PlanModule = z.infer<typeof planModuleSchema>;
 

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { IssueBadge, PlacementBadge, resultLabel } from './plan-items';
+import { GuessBadge, IssueBadge, PlacementBadge, resultLabel } from './plan-items';
 
 type Filter = 'all' | 'problems' | 'to-pick' | 'done';
 type SortKey = 'sem' | 'code' | 'category';
@@ -129,6 +129,7 @@ export function PlanList({
                 <>
                   <IssueBadge issues={issues.get(r.id)} />
                   <PlacementBadge m={r.m} />
+                  <GuessBadge m={r.m} />
                   {resultLabel(r.m, plan.hideGpa) && <Badge>{resultLabel(r.m, plan.hideGpa)}</Badge>}
                 </>
               ) : r.s.kind === 'internship' ? null : (
