@@ -1,4 +1,4 @@
-import { RESULT_GRADES, type Internship, type Issue, type PlanModule, type ResultGrade, type Slot } from '@plannerpromax/domain';
+import { gradePoint, RESULT_GRADES, type Internship, type Issue, type PlanModule, type ResultGrade, type Slot } from '@plannerpromax/domain';
 import { AlertCircle, AlertTriangle, Plus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { useContext, useEffect, useRef, useState } from 'react';
@@ -10,6 +10,8 @@ import { useUnneededSlots } from '@/lib/unneeded';
 import { cn } from '@/lib/utils';
 
 export function resultLabel(m: PlanModule, hideGrades = false): string | null {
+  // A letter grade with S/U exercised shows as S (D or better) or U.
+  if (m.final && m.su && m.grade !== 'S' && m.grade !== 'U') return (gradePoint(m.grade) ?? 0) >= 1 ? 'S' : 'U';
   if (m.final) return hideGrades && !['S', 'U', 'CS', 'CU'].includes(m.grade) ? 'Done' : m.grade || 'Done';
   if (m.su) return 'S/U';
   if (m.predicted && !hideGrades) return `${m.predicted} target`;

@@ -326,7 +326,7 @@ export function PlanBoard() {
         initialSem={picker?.sem}
         slot={picker?.slot ?? null}
       />
-      <ModuleSheet plan={plan} semesters={semesters} module={open} issues={open ? (issues.get(open.id) ?? []) : []} onClose={() => setOpenId(null)} onMessage={setMessage} />
+      <ModuleSheet key={open?.id} plan={plan} semesters={semesters} module={open} issues={open ? (issues.get(open.id) ?? []) : []} onClose={() => setOpenId(null)} onMessage={setMessage} />
     </div>
   );
 }

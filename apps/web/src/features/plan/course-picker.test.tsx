@@ -64,8 +64,12 @@ describe('course category controls', () => {
     render(<ModuleSheet plan={p} semesters={buildSemesters(2025, 4)} module={m} issues={[]} onClose={() => {}} onMessage={() => {}} />);
     expect(screen.getByText('Minor: Management')).toBeTruthy();
     expect(m.category).toBe('UE');
-    fireEvent.click(screen.getByRole('button', { name: /Use suggested category/ }));
+    const counts = () => within(screen.getByRole('radiogroup', { name: 'Count towards' }));
+    // Only the likely choices show at first; the rest sit behind More.
+    expect(counts().queryByRole('radio', { name: 'GE · Communities & Engagement' })).toBeNull();
+    fireEvent.click(counts().getByRole('radio', { name: /suggested/ }));
     await waitFor(() => expect(m.category).toBe('CD'));
+    fireEvent.click(counts().getByRole('button', { name: 'More' }));
     fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Count towards' })).getByRole('radio', { name: 'GE · Communities & Engagement' }));
     await waitFor(() => expect(m.category).toBe('GE-CN'));
   });
@@ -103,5 +107,31 @@ describe('using a space for another requirement', () => {
     await waitFor(() => expect(p.modules[0]).toMatchObject({ code: 'MNO1706X', sem: 'Y2S2' }));
     expect(p.slots.find((x) => x.id === 'minor')?.sem).toBeNull();
     expect(p.slots.find((x) => x.id === 'major')?.sem).toBe('Y3S1');
+  });
+});
+
+describe('course sheet grades', () => {
+  const open = (m: ReturnType<typeof newModule>) => {
+    const p = makePlan();
+    p.modules = [m];
+    saved.plan = p;
+    render(<ModuleSheet plan={p} semesters={buildSemesters(2025, 4)} module={m} issues={[]} onClose={() => {}} onMessage={() => {}} />);
+  };
+
+  it('asks for a target on a course still to come', () => {
+    open(newModule({ id: 'a', code: 'IS4250', sem: 'Y4S1' }));
+    expect(screen.getByRole('radiogroup', { name: 'Target grade for IS4250' })).toBeTruthy();
+    expect(screen.queryByRole('radiogroup', { name: 'Final result for IS4250' })).toBeNull();
+  });
+
+  it('offers only CS and CU for a CS/CU course, and S/U for a letter grade', async () => {
+    open(newModule({ id: 'b', code: 'CFG1002', sem: 'Y1S1', grading: 'CSU', grade: 'CS', final: true }));
+    const results = within(screen.getByRole('radiogroup', { name: 'Final result for CFG1002' }));
+    expect(results.getAllByRole('radio').map((r) => r.textContent)).toEqual(['Not yet', 'CS', 'CU']);
+    cleanup();
+    const m = newModule({ id: 'c', code: 'BT1101', sem: 'Y1S2', grade: 'C+', final: true });
+    open(m);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'S/U this course' }));
+    await waitFor(() => expect(m.su).toBe(true));
   });
 });

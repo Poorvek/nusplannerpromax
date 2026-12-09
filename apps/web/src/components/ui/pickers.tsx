@@ -43,6 +43,7 @@ export function ChipGroup<T extends string | number>({
   label,
   size = 'md',
   className,
+  more,
 }: {
   options: Choice<T>[];
   value: T | null | undefined;
@@ -50,6 +51,8 @@ export function ChipGroup<T extends string | number>({
   label: string;
   size?: 'sm' | 'md';
   className?: string;
+  /** A last chip that reveals the rest of the options. */
+  more?: { label: string; onClick: () => void };
 }) {
   return (
     <div role="radiogroup" aria-label={label} className={cn('flex flex-wrap gap-1.5', className)}>
@@ -67,6 +70,11 @@ export function ChipGroup<T extends string | number>({
           {o.label}
         </button>
       ))}
+      {more && (
+        <button type="button" onClick={more.onClick} className={cn(chip(false, size), 'border-dashed text-muted')}>
+          {more.label}
+        </button>
+      )}
     </div>
   );
 }
@@ -81,6 +89,7 @@ export function SemesterPicker({
   label,
   allow = () => true,
   showSpecial = true,
+  fromYear,
 }: {
   semesters: readonly Semester[];
   value: string | null | undefined;
@@ -88,10 +97,19 @@ export function SemesterPicker({
   label: string;
   allow?: (s: Semester) => boolean;
   showSpecial?: boolean;
+  /** Hide years before this one behind an "Earlier" chip. */
+  fromYear?: number;
 }) {
-  const years = [...new Set(semesters.map((s) => s.year))];
+  const [earlier, setEarlier] = useState(false);
+  const all = [...new Set(semesters.map((s) => s.year))];
+  const years = earlier || fromYear === undefined ? all : all.filter((y) => y >= fromYear);
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-col gap-1.5">
+      {years.length < all.length && (
+        <button type="button" onClick={() => setEarlier(true)} className={cn(chip(false, 'sm'), 'self-start border-dashed text-muted')}>
+          Earlier years
+        </button>
+      )}
       {years.map((y) => {
         const row = semesters.filter((s) => s.year === y && (showSpecial || s.type !== 3));
         if (!row.some(allow)) return null;

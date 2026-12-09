@@ -1,11 +1,11 @@
 import { allocationCategories, suggestedCategory, requirementProgress } from '@plannerpromax/curriculum';
-import { LETTER_GRADES, RESULT_GRADES, type Issue, type Plan, type PlanModule, type Semester } from '@plannerpromax/domain';
+import { LETTER_GRADES, RESULT_GRADES, semesterIndex, studyYear, type Issue, type Plan, type PlanModule, type ResultGrade, type Semester } from '@plannerpromax/domain';
 import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Field, Input } from '@/components/ui/field';
+import { Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { useCurriculum } from '@/lib/curriculum';
 import { plans } from '@/lib/plans';
@@ -29,6 +29,9 @@ export function ModuleSheet({
   onMessage: (text: string) => void;
 }) {
   const [error, setError] = useState('');
+  const [allCategories, setAllCategories] = useState(false);
+  const [allGrades, setAllGrades] = useState(false);
+  const [gradeMode, setGradeMode] = useState<'target' | 'final' | null>(null);
   const curriculum = useCurriculum();
   const data = curriculum.status === 'ready' ? curriculum.data : null;
   if (!m) return null;
@@ -40,6 +43,23 @@ export function ModuleSheet({
         .map((p) => `${p.kind}: ${p.name}`) ?? [])
     : [];
   const programmes = [...new Set([...m.programmes, ...matches])];
+
+  // Grade: a target until results are due, then the final result. Choices fit how the course is graded.
+  const semAt = semesterIndex(semesters, m.sem);
+  const nowAt = semesterIndex(semesters, plan.currentSem);
+  const resultsDue = m.final || semAt < nowAt || (semAt === nowAt && plan.gradesOut);
+  const showFinal = plan.hideGpa || (gradeMode ?? (resultsDue ? 'final' : 'target')) === 'final';
+  const credited = m.exchange || m.grading === 'CSU';
+  const fitted: ResultGrade[] = credited ? ['', 'CS', 'CU'] : ['', ...LETTER_GRADES];
+  const current = m.final ? m.grade : '';
+  const expanded = allGrades || !fitted.includes(current);
+  const resultChoices: ResultGrade[] = expanded ? RESULT_GRADES.filter((g) => (m.exchange ? ['', 'CS', 'CU'].includes(g) : true)) : fitted;
+  const moreGrades = !expanded && !m.exchange;
+  const letterFinal = m.final && !credited && LETTER_GRADES.includes(m.grade as (typeof LETTER_GRADES)[number]);
+
+  // Count towards: this course's own category, the suggested one and unrestricted electives; the rest behind More.
+  const likely = [...new Set([m.category, suggested, 'UE'])].filter((id) => categories[id]);
+  const categoryChoices = allCategories ? Object.keys(categories) : likely;
 
   const change = async (reason: string, edit: (x: PlanModule) => void) => {
     try {
@@ -58,14 +78,36 @@ export function ModuleSheet({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent aria-describedby="sheet-desc">
+      <DialogContent
+        aria-describedby="sheet-desc"
+        className="outline-none"
+        // Focus the sheet, not the units box, so phones don't open the keyboard.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).focus();
+        }}
+      >
         <DialogTitle className="pr-10">
           {m.code} <span className="font-normal text-muted">{m.title}</span>
         </DialogTitle>
         <DialogDescription id="sheet-desc" className="flex flex-wrap items-center gap-2">
-          <span>
-            {m.units} units · counts as {m.category}
-          </span>
+          <label className="inline-flex items-center gap-1">
+            <Input
+              type="number"
+              min={0}
+              max={40}
+              inputMode="numeric"
+              aria-label="Units"
+              className="h-8 w-16 px-2 text-center"
+              defaultValue={m.units}
+              key={`${m.id}:${m.units}`}
+              onBlur={(e) => {
+                const v = Math.max(0, Number(e.target.value) || 0);
+                if (v !== m.units) void change(`Changed units for ${m.code}`, (x) => void (x.units = v));
+              }}
+            />
+            units
+          </label>
           <PlacementBadge m={m} showManual />
           <GuessBadge m={m} />
           {programmes.map((p) => (
@@ -107,35 +149,66 @@ export function ModuleSheet({
           )}
 
           <div className="flex flex-col gap-4">
-            <ChoiceField label="Count towards" hint={'Matching minors and second majors are tracked separately.\nDegree units count once.'}>
-              <ChipGroup
-                label="Count towards"
-                size="sm"
-                options={Object.entries(categories).map(([id, label]) => ({ value: id, label }))}
-                value={m.category}
-                onChange={(next) =>
-                  void change(`Changed category for ${m.code}`, (x) => {
-                    x.category = next;
-                  })
-                }
-              />
-            </ChoiceField>
-            {suggested !== m.category && suggested !== 'UE' && (
-              <Button
-                onClick={() =>
-                  void change(`Applied suggested category for ${m.code}`, (x) => {
-                    x.category = suggested;
-                  })
-                }
-              >
-                Use suggested category: {categories[suggested] ?? suggested}
-              </Button>
+            {showFinal ? (
+              <ChoiceField label="Final result">
+                <ChipGroup
+                  label={`Final result for ${m.code}`}
+                  size="sm"
+                  options={resultChoices.map((g) => ({ value: g, label: g || 'Not yet' }))}
+                  value={m.final ? m.grade : ''}
+                  onChange={(g) =>
+                    void change(`Recorded result for ${m.code}`, (x) => {
+                      const keepSu = x.su && LETTER_GRADES.includes(g as (typeof LETTER_GRADES)[number]);
+                      recordResult(x, g);
+                      if (keepSu) x.su = true;
+                    })
+                  }
+                  more={moreGrades ? { label: 'More', onClick: () => setAllGrades(true) } : undefined}
+                />
+                {letterFinal && (
+                  <label className="flex min-h-9 items-center gap-2 text-[13px]">
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-[var(--color-accent)]"
+                      checked={m.su}
+                      onChange={(e) => {
+                        const on = e.target.checked;
+                        void change(`${on ? 'S/U' : 'Kept the grade'} for ${m.code}`, (x) => {
+                          x.su = on;
+                          if (x.su) x.suEligible = true;
+                        });
+                      }}
+                    />
+                    S/U this course
+                  </label>
+                )}
+                {!plan.hideGpa && !m.final && (
+                  <button type="button" className="self-start text-[13px] text-accent" onClick={() => setGradeMode('target')}>
+                    Set a target instead
+                  </button>
+                )}
+              </ChoiceField>
+            ) : (
+              <ChoiceField label="Target grade">
+                <ChipGroup
+                  label={`Target grade for ${m.code}`}
+                  size="sm"
+                  options={[{ value: '' as PlanModule['predicted'], label: 'None' }, ...LETTER_GRADES.map((g) => ({ value: g, label: g }))]}
+                  value={m.predicted}
+                  onChange={(g) => void change(`Set target for ${m.code}`, (x) => void (x.predicted = g))}
+                />
+                <button type="button" className="self-start text-[13px] text-accent" onClick={() => setGradeMode('final')}>
+                  Results out? Record the final result
+                </button>
+              </ChoiceField>
             )}
+
             <ChoiceField label="Semester">
               <SemesterPicker
                 label={`Semester for ${m.code}`}
                 semesters={semesters}
                 value={m.split ? null : m.sem}
+                fromYear={Math.min(studyYear(plan.currentSem), studyYear(m.sem))}
                 onChange={(id) =>
                   void change(`Moved ${m.code}`, (x) => {
                     x.sem = id;
@@ -146,6 +219,25 @@ export function ModuleSheet({
                 }
               />
             </ChoiceField>
+
+            <ChoiceField label="Count towards" hint={allCategories ? 'Minors and second majors are tracked separately. Degree units count once.' : undefined}>
+              <ChipGroup
+                label="Count towards"
+                size="sm"
+                options={categoryChoices.map((id) => ({
+                  value: id,
+                  label: id === suggested && id !== m.category ? `${categories[id] ?? id} (suggested)` : (categories[id] ?? id),
+                }))}
+                value={m.category}
+                onChange={(next) =>
+                  void change(`Changed category for ${m.code}`, (x) => {
+                    x.category = next;
+                  })
+                }
+                more={categoryChoices.length < Object.keys(categories).length ? { label: 'More', onClick: () => setAllCategories(true) } : undefined}
+              />
+            </ChoiceField>
+
             {m.alternatives.some((c) => !plan.modules.some((x) => x.code === c)) && (
               <ChoiceField label="Swap for an alternative">
                 <ChipGroup
@@ -165,36 +257,6 @@ export function ModuleSheet({
                 />
               </ChoiceField>
             )}
-            {!m.final && !plan.hideGpa && (
-              <ChoiceField label="Target grade">
-                <ChipGroup
-                  label={`Target grade for ${m.code}`}
-                  size="sm"
-                  options={[{ value: '' as PlanModule['predicted'], label: 'None' }, ...LETTER_GRADES.map((g) => ({ value: g, label: g }))]}
-                  value={m.predicted}
-                  onChange={(g) => void change(`Set target for ${m.code}`, (x) => void (x.predicted = g))}
-                />
-              </ChoiceField>
-            )}
-            <ChoiceField label="Final result">
-              <ChipGroup
-                label={`Final result for ${m.code}`}
-                size="sm"
-                options={RESULT_GRADES.filter((g) => (m.exchange ? ['', 'CS', 'CU'].includes(g) : true)).map((g) => ({ value: g, label: g || 'Not yet' }))}
-                value={m.final ? m.grade : ''}
-                onChange={(g) => void change(`Recorded result for ${m.code}`, (x) => recordResult(x, g))}
-              />
-            </ChoiceField>
-            <Field label="Units">
-              <Input
-                type="number"
-                min={0}
-                max={40}
-                inputMode="numeric"
-                defaultValue={m.units}
-                onBlur={(e) => void change(`Changed units for ${m.code}`, (x) => void (x.units = Math.max(0, Number(e.target.value) || 0)))}
-              />
-            </Field>
           </div>
 
           {error && (
