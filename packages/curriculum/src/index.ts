@@ -5,3 +5,4 @@ export * from './slots';
 export * from './draft';
 export * from './requirements';
 export * from './whatif';
+export * from './allocation';

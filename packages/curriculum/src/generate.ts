@@ -1,3 +1,4 @@
+import { suggestedCategoryForDegree } from './allocation';
 import { type PrereqTree, type Semester } from '@plannerpromax/domain';
 import { courseInfo, officialTiming, requiredCategory, type ProgrammePart, type ResolvedDegree } from './resolve';
 import type { CurriculumData, RequiredGroup } from './types';
@@ -142,7 +143,7 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
       title: info?.t ?? p.group.name,
       units: info?.u ?? (p.group.codes.length === 1 && p.group.units != null ? p.group.units : 4),
       sem: null,
-      category,
+      category: category && category !== 'UE' ? category : suggestedCategoryForDegree(data, degree, p.code),
       placement: 'unplaced',
       reason: '',
       source: p.group.source ?? null,

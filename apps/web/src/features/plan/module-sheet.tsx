@@ -1,11 +1,13 @@
+import { allocationCategories, suggestedCategory, requirementProgress } from '@plannerpromax/curriculum';
 import { LETTER_GRADES, RESULT_GRADES, type Issue, type Plan, type PlanModule, type Semester } from '@plannerpromax/domain';
 import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Field, Input } from '@/components/ui/field';
+import { Field, Input, Select } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
+import { useCurriculum } from '@/lib/curriculum';
 import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 import { GuessBadge, IssueMark, PlacementBadge, recordResult } from './plan-items';
@@ -27,7 +29,13 @@ export function ModuleSheet({
   onMessage: (text: string) => void;
 }) {
   const [error, setError] = useState('');
+  const curriculum = useCurriculum();
+  const data = curriculum.status === 'ready' ? curriculum.data : null;
   if (!m) return null;
+  const categories = allocationCategories(data, plan);
+  const suggested = suggestedCategory(data, plan, m.code);
+  const matches = data ? requirementProgress(data, plan)?.parts.filter((p) => [...p.groups, ...p.baskets].some((g) => g.matched.includes(m.code))).map((p) => `${p.kind}: ${p.name}`) ?? [] : [];
+  const programmes = [...new Set([...m.programmes, ...matches])];
 
   const change = async (reason: string, edit: (x: PlanModule) => void) => {
     try {
@@ -56,7 +64,7 @@ export function ModuleSheet({
           </span>
           <PlacementBadge m={m} showManual />
           <GuessBadge m={m} />
-          {m.programmes.map((p) => (
+          {programmes.map((p) => (
             <Badge key={p}>{p}</Badge>
           ))}
         </DialogDescription>
@@ -95,6 +103,23 @@ export function ModuleSheet({
           )}
 
           <div className="flex flex-col gap-4">
+            <Field label="Count towards" hint="Matching minors and second majors are tracked separately; degree units count once.">
+              <Select
+                aria-label="Count towards"
+                value={m.category}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  void change(`Changed category for ${m.code}`, (x) => { x.category = next; });
+                }}
+              >
+                {Object.entries(categories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </Select>
+            </Field>
+            {suggested !== m.category && suggested !== 'UE' && (
+              <Button onClick={() => void change(`Applied suggested category for ${m.code}`, (x) => { x.category = suggested; })}>
+                Use suggested category: {categories[suggested] ?? suggested}
+              </Button>
+            )}
             <ChoiceField label="Semester">
               <SemesterPicker
                 label={`Semester for ${m.code}`}

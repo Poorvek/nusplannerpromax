@@ -246,17 +246,20 @@ export function UnitRow({ u, onFind }: { u: UnitLine; onFind: () => void }) {
   );
 }
 
-function GroupList({ groups, onAdd }: { groups: GroupLine[]; onAdd: (g: GroupLine) => void }) {
+export function GroupList({ groups, onAdd }: { groups: GroupLine[]; onAdd: (g: GroupLine) => void }) {
   const open = groups.filter((g) => g.status !== 'done');
   const done = groups.filter((g) => g.status === 'done');
   const row = (g: GroupLine) => (
     <li key={g.id} className="flex min-h-11 items-center gap-2.5 border-b border-line py-1.5 text-[13px] last:border-0">
-      <StatusIcon status={g.status} />
+      {g.status === 'missing' && g.matched.length > 0 ? (
+        <span className="text-accent" title="Partly planned"><Circle className="size-[18px]" aria-hidden /><span className="sr-only">Partly planned</span></span>
+      ) : <StatusIcon status={g.status} />}
       <span className="min-w-0 flex-1">
         <b>{g.matched[0] ?? (g.codes.length === 1 ? g.codes[0] : g.name)}</b>{' '}
         <span className="text-muted">
           {g.codes.length > 1 ? (g.choose > 1 ? `choose ${g.choose} of ${g.codes.length}` : `one of ${g.codes.slice(0, 4).join(', ')}${g.codes.length > 4 ? '...' : ''}`) : g.name}
         </span>
+        {g.choose > 1 && <span className="block text-xs text-muted">{g.matched.length} of {g.choose} picked{g.matched.length > 0 ? `: ${g.matched.join(', ')}` : ''}</span>}
       </span>
       {g.status === 'missing' && (
         <button type="button" onClick={() => onAdd(g)} className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg px-2 font-medium text-accent hover:bg-accent-soft">

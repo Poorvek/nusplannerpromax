@@ -1,4 +1,4 @@
-import { courseInfo } from '@plannerpromax/curriculum';
+import { allocationCategories, suggestedCategory, courseInfo } from '@plannerpromax/curriculum';
 import { checkCourse, newModule, type CourseFacts, type Issue, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
 import { searchModules, type ModuleSummary } from '@plannerpromax/nusmods';
 import { AlertCircle } from 'lucide-react';
@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/field';
+import { Field, Input, Select } from '@/components/ui/field';
 import { ChipGroup, SemesterPicker } from '@/components/ui/pickers';
 import { factsFromDetail } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
@@ -53,6 +53,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   const [busy, setBusy] = useState(false);
   const [filterIndex, setFilterIndex] = useState(0);
   const [showAll, setShowAll] = useState(false);
+  const [category, setCategory] = useState('');
+  const categories = allocationCategories(data, plan);
 
   const target = semesters.find((s) => s.id === sem) ?? semesters[0]!;
   const startYear = Number(target.nusmodsYear.slice(0, 4));
@@ -60,6 +62,9 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   const limited = Boolean(slot?.codes.length);
   const chosenFilter = filters?.[filterIndex] ?? null;
   const activeFilter = showAll ? null : chosenFilter;
+  // A primary-degree slot keeps its allocation; minor slots can share a listed primary requirement.
+  const defaultCategory = chosenFilter?.category ?? (slot && (slot.programme === 'Primary degree' || slot.kind === 'exchange' || slot.category !== 'UE') ? slot.category : null);
+  const categoryFor = (code: string) => category || defaultCategory || suggestedCategory(data, plan, code);
 
   useEffect(() => {
     if (!open) return;
@@ -69,6 +74,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     setPending(null);
     setFilterIndex(0);
     setShowAll(false);
+    setCategory('');
   }, [open, initialSem, slot, plan.currentSem]);
 
   useEffect(() => {
@@ -145,7 +151,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
 
   async function add(code: string, title: string, units: number) {
     if (onAdd) {
-      onAdd({ code, title, units, sem: target.id, category: chosenFilter?.category ?? slot?.category ?? 'UE', programmes: slot?.programme ? [slot.programme] : [] });
+      onAdd({ code, title, units, sem: target.id, category: categoryFor(code), programmes: slot?.programme ? [slot.programme] : [] });
       setPending(null);
       onOpenChange(false);
       return;
@@ -160,7 +166,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
             title,
             units,
             sem: target.id,
-            category: chosenFilter?.category ?? slot?.category ?? 'UE',
+            category: categoryFor(code),
             programmes: slot?.programme ? [slot.programme] : [],
             exchange: slot?.kind === 'exchange',
             grading: slot?.kind === 'exchange' ? 'EXCH' : 'G',
@@ -245,6 +251,12 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                 </button>
               </p>
             )}
+            <Field label="Count towards" hint="Minors and second majors also recognise matching courses automatically. Units count once in your degree total.">
+              <Select aria-label="Count towards" value={category} onChange={(e) => setCategory(e.target.value)}>
+                <option value="">{defaultCategory ? 'Use this requirement' : 'Suggest from my curriculum'}</option>
+                {Object.entries(categories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </Select>
+            </Field>
             <Input
               autoFocus
               value={query}
@@ -268,6 +280,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                           <b>{c.code}</b> <span className="text-muted">{c.title}</span>
                         </span>
                         {inPlan.has(c.code) && <Badge>In plan</Badge>}
+                        <span className="text-xs text-muted">{categoryFor(c.code)}</span>
                         {c.units != null && <span className="shrink-0 text-muted">{c.units}u</span>}
                       </span>
                       {issues.length > 0 && <span className={cn('text-xs', errors.length ? 'text-bad' : 'text-warn')}>{issues.map((i) => i.message).join(' ')}</span>}

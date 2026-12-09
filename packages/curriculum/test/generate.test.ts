@@ -48,6 +48,11 @@ function checkInvariants(modules: DraftModule[], semesters: ReturnType<typeof bu
 }
 
 describe('generatePlan', () => {
+  it('allocates a Management minor course to CD when the primary curriculum lists it', () => {
+    const { modules } = draft('soc-bais', 2025, { minors: ['minor-management'] });
+    expect(modules.find((m) => m.code === 'MNO1706X')).toMatchObject({ category: 'CD', programmes: ['Minor: Management'] });
+  });
+
   it('builds a BAIS AY2025/26 plan around exchange and an internship', () => {
     const blocked = ['Y3S1', 'Y3S2'];
     const { modules, semesters, degree } = draft('soc-bais', 2025, { current: 'Y1S1', blocked, minors: ['minor-entrepreneurship'] });
