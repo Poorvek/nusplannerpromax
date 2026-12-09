@@ -20,6 +20,8 @@ export interface SetupAnswers {
   pinned?: Record<string, string>;
   /** Past semesters the student has checked. Assumed courses in other semesters stay marked as guesses in the plan. */
   reviewedSems?: string[];
+  /** Courses the student picked for elective spaces during setup. Each fills a space of its category. */
+  picks?: { code: string; title: string; units: number; sem: string; category: string; programmes: string[] }[];
 }
 
 export interface DraftPlan {
@@ -82,11 +84,23 @@ export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan
     semesters,
     currentSem: a.currentSem,
     blockedSems: blocked,
-    existingCodes: a.history.map((h) => h.code),
+    existingCodes: [...a.history.map((h) => h.code), ...(a.picks ?? []).map((p) => p.code)],
     prefer: a.prefer,
     pinned: a.pinned,
   });
   const history = a.history.map((h) => ({ code: h.code, units: h.units, sem: h.sem, category: requiredCategory(data, degree, h.code).category || 'UE' }));
+  const picked: DraftModule[] = (a.picks ?? []).map((p) => ({
+    code: p.code,
+    title: p.title,
+    units: p.units,
+    sem: p.sem,
+    category: p.category,
+    placement: 'manual',
+    reason: 'You picked this in setup.',
+    source: null,
+    programmes: p.programmes,
+    choice: null,
+  }));
   const slots = generateSlots({
     degree,
     parts,
@@ -94,9 +108,9 @@ export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan
     currentSem: a.currentSem,
     exchangeSems: a.exchangeSems,
     internships: a.internships,
-    taken: [...history, ...modules.map((m) => ({ code: m.code, units: m.units, sem: m.sem, category: m.category }))],
+    taken: [...history, ...[...modules, ...picked].map((m) => ({ code: m.code, units: m.units, sem: m.sem, category: m.category }))],
   });
-  return { degree, parts, semesters, modules, slots };
+  return { degree, parts, semesters, modules: [...modules, ...picked], slots };
 }
 
 /** Turns the setup answers and their draft into plan modules and slots. Unplaced items go to the last semester's tray. */

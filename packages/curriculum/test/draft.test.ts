@@ -78,3 +78,20 @@ describe('draftToPlanContent', () => {
     expect(modules.filter((m) => m.sem === 'Y1S1').every((m) => !m.assumed)).toBe(true);
   });
 });
+
+describe('courses picked during setup', () => {
+  it('fill an elective space in their semester and become plan courses', () => {
+    const fresher: SetupAnswers = { ...senior, currentSem: 'Y1S1', exchangeSems: [], internships: [], history: [] };
+    const base = buildDraftPlan(data, fresher)!;
+    const sem = base.slots.find((s) => s.sem && s.category === 'UE' && s.units === 4)!.sem!;
+    const pick = { code: 'MKT1705X', title: 'Principles of Marketing', units: 4, sem, category: 'UE', programmes: [] };
+    const d = buildDraftPlan(data, { ...fresher, picks: [pick] })!;
+    const unitsIn = (x: typeof d, sem: string) => [...x.modules, ...x.slots].filter((m) => m.sem === sem).reduce((n, m) => n + m.units, 0);
+    const ueUnits = (x: typeof d) => x.slots.filter((s) => s.category === 'UE').reduce((n, s) => n + s.units, 0);
+    expect(ueUnits(d)).toBe(ueUnits(base) - 4);
+    expect(unitsIn(d, sem)).toBe(unitsIn(base, sem));
+    expect(d.modules.find((m) => m.code === 'MKT1705X')).toMatchObject({ sem, placement: 'manual' });
+    const content = draftToPlanContent(data, { ...fresher, picks: [pick] }, d, () => Math.random().toString(36));
+    expect(content.modules.find((m) => m.code === 'MKT1705X')).toMatchObject({ sem, category: 'UE', placement: 'manual' });
+  });
+});

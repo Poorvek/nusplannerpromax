@@ -223,7 +223,11 @@ export function PlanBoard() {
                       const exchange = plan.exchangeSems.includes(s.id);
                       const internship = plan.internships.find((i) => i.sem === s.id);
                       const regular = s.type !== 3 && !exchange && !internship;
-                      const loadFlag = regular && !isPast && units > 0 && (units < LOAD_MIN || units > LOAD_MAX);
+                      // Heavy only counts courses already picked: open slots can still move to another semester.
+                      const picked = semesterUnits(plan, s.id);
+                      const light = units > 0 && units < LOAD_MIN;
+                      const heavy = picked > LOAD_MAX;
+                      const loadFlag = regular && !isPast && (light || heavy);
                       if (s.type === 3 && !mods.length && !slots.length) {
                         return (
                           <DropSemester key={s.id} id={s.id} label={s.label} className="col-span-full flex rounded-xl border border-dashed border-line">
@@ -256,7 +260,7 @@ export function PlanBoard() {
                               {internship && ` · ${internship.name}`}
                             </b>
                             <span className={cn('text-[13px]', loadFlag ? 'font-semibold text-warn' : 'text-muted')}>
-                              {units}u{loadFlag && (units < LOAD_MIN ? ' · light' : ` · above the usual ${LOAD_MAX}u`)}
+                              {units}u{loadFlag && (heavy ? ` · above the usual ${LOAD_MAX}u` : ' · light')}
                             </span>
                           </div>
                           <ul className="m-0 flex list-none flex-col gap-1.5 p-0">

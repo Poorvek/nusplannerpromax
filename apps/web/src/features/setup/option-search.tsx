@@ -2,6 +2,7 @@ import type { AdditionalProgramme } from '@plannerpromax/curriculum';
 import { Check, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/field';
+import { abbreviations } from '@/lib/abbreviations';
 import { cn } from '@/lib/utils';
 
 /** Search-and-tick list for second majors and minors. Works the same with touch and keyboard. */
@@ -23,7 +24,7 @@ export function ProgrammeSearch({
   const show = browse || query.trim().length > 0;
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q ? options.filter((o) => `${o.name} ${o.faculty ?? ''}`.toLowerCase().includes(q)) : options;
+    const list = q ? options.filter((o) => `${o.name} ${o.faculty ?? ''} ${abbreviations(o.name).join(' ')}`.toLowerCase().includes(q)) : options;
     return list.slice(0, 40);
   }, [options, query]);
   const chosen = options.filter((o) => selected.includes(o.id));
@@ -51,7 +52,7 @@ export function ProgrammeSearch({
       <Input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder={`Search ${options.length} options by name or faculty`}
+        placeholder={`Search ${options.length} options by name, short name or faculty`}
         aria-label={`Search ${label.toLowerCase()}`}
       />
       {!show && (

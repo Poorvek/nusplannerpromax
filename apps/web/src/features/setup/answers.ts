@@ -61,7 +61,7 @@ export function initialAnswers(): WizardState {
   };
 }
 
-/** Moves the current semester and drops answers that no longer make sense: past exchange and internships, future history. */
+/** Moves the current semester and drops answers that no longer make sense: past exchange, internships and picks, future history. */
 export function moveCurrentSem(d: WizardState, semesters: readonly Semester[], id: string) {
   d.currentSem = id;
   const now = semesters.findIndex((s) => s.id === id);
@@ -69,6 +69,7 @@ export function moveCurrentSem(d: WizardState, semesters: readonly Semester[], i
   d.exchangeSems = d.exchangeSems.filter((s) => !past(s));
   d.internships = d.internships.filter((i) => !past(i.sem));
   d.history = d.history.filter((h) => past(h.sem));
+  if (d.picks) d.picks = d.picks.filter((p) => !past(p.sem));
 }
 
 /** Re-guesses the current semester after the matriculation year or degree changes, unless the student picked one. */

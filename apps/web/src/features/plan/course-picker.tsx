@@ -33,6 +33,8 @@ interface CoursePickerProps {
   slot?: Slot | null;
   /** Requirement being filled: limits the search to what counts, and decides the category the course is tagged with. */
   filters?: CategoryFilter[];
+  /** Takes the pick instead of saving it to the plan, e.g. during setup before the plan exists. */
+  onAdd?: (pick: { code: string; title: string; units: number; sem: string; category: string; programmes: string[] }) => void;
 }
 
 /**
@@ -40,7 +42,7 @@ interface CoursePickerProps {
  * prerequisites, offering in that semester, preclusions and exam clashes. Problems are shown, never hidden,
  * and the student can still add with one more tap when they know better (for example a waiver).
  */
-export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initialSem, slot, filters }: CoursePickerProps) {
+export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initialSem, slot, filters, onAdd }: CoursePickerProps) {
   const curriculum = useCurriculum();
   const data = curriculum.status === 'ready' ? curriculum.data : null;
   const [sem, setSem] = useState(initialSem ?? plan.currentSem);
@@ -80,6 +82,22 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     };
   }, [open, startYear, limited]);
 
+  // Basket courses missing from the bundled catalogue: fetch their title and units from NUSMods.
+  const [looked, setLooked] = useState<Record<string, { title: string; units: number }>>({});
+  useEffect(() => {
+    if (!open || !limited || !slot) return;
+    let cancelled = false;
+    const missing = slot.codes.filter((c) => !looked[c] && !(data && courseInfo(data, c, startYear)));
+    for (const code of missing)
+      getModule(startYear, code)
+        .then(({ value }) => !cancelled && setLooked((m) => ({ ...m, [code]: { title: value.title, units: value.moduleCredit } })))
+        .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch only when the slot or year changes
+  }, [open, limited, slot, startYear, data]);
+
   const candidates: Candidate[] = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (limited && slot) {
@@ -87,14 +105,14 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
         .filter((c) => !inPlan.has(c))
         .map((code) => {
           const info = data ? courseInfo(data, code, startYear) : null;
-          return { code, title: info?.t ?? '', units: info?.u ?? null };
+          return { code, title: info?.t ?? looked[code]?.title ?? '', units: info?.u ?? looked[code]?.units ?? null };
         })
         .filter((c) => !q || `${c.code} ${c.title}`.toLowerCase().includes(q));
     }
     if (list && chosenFilter && !showAll) return filterModules(list, chosenFilter, query, inPlan).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     if (list) return searchModules(list, query, { limit: 30 }).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     return [];
-  }, [limited, slot, inPlan, data, startYear, list, query, chosenFilter, showAll]);
+  }, [limited, slot, inPlan, data, startYear, list, query, chosenFilter, showAll, looked]);
 
   const issuesFor = (code: string) => checkCourse(plan, semesters, code, target.id, facts, { exchange: slot?.kind === 'exchange' });
   const ranked = useMemo(() => {
@@ -126,6 +144,12 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   }
 
   async function add(code: string, title: string, units: number) {
+    if (onAdd) {
+      onAdd({ code, title, units, sem: target.id, category: chosenFilter?.category ?? slot?.category ?? 'UE', programmes: slot?.programme ? [slot.programme] : [] });
+      setPending(null);
+      onOpenChange(false);
+      return;
+    }
     setBusy(true);
     try {
       await plans.update(plan.id, slot ? `Picked ${code} for ${slot.label}` : `Added ${code} to ${target.label}`, (draft) => {

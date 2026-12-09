@@ -1,8 +1,13 @@
-import type { DraftPlan } from '@plannerpromax/curriculum';
-import { AlertTriangle } from 'lucide-react';
+import { draftToPlanContent, type DraftPlan } from '@plannerpromax/curriculum';
+import { emptyPlan, type Slot } from '@plannerpromax/domain';
+import { AlertTriangle, Plus, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { PopoverPicker } from '@/components/ui/pickers';
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+import { CoursePicker } from '@/features/plan/course-picker';
+import { catalogueFacts, useCurriculum } from '@/lib/curriculum';
+import { cn, newId } from '@/lib/utils';
 import type { Update, WizardState } from './answers';
 
 const placementTone = { official: 'good', suggested: 'accent', manual: 'neutral', unplaced: 'warn' } as const;
@@ -22,6 +27,26 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
   // Mirrors draftToPlanContent: unplaced courses go to the last regular semester; unplaced electives stay in the tray.
   const last = [...semesters].reverse().find((s) => s.type !== 3);
 
+  // Picking courses for elective spaces now is optional; the picker checks them against this preview of the plan.
+  const curriculum = useCurriculum();
+  const data = curriculum.status === 'ready' ? curriculum.data : null;
+  const [pick, setPick] = useState<Slot | null>(null);
+  const preview = useMemo(
+    () =>
+      data
+        ? {
+            ...emptyPlan({ id: 'setup-preview', name: '', matricYear: a.matricYear }),
+            currentSem: a.currentSem,
+            degreeId: a.degreeId,
+            ...draftToPlanContent(data, a, draft, newId),
+          }
+        : null,
+    [data, a, draft],
+  );
+  const facts = useMemo(() => (code: string) => (data ? catalogueFacts(data, code) : undefined), [data]);
+  const picked = new Set((a.picks ?? []).map((p) => p.code));
+  const canPick = (sem: string | null) => !!sem && movable.some((x) => x.id === sem);
+
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-3 gap-3 text-center">
@@ -36,9 +61,13 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
           </div>
         ))}
       </div>
-      <p className="m-0 text-[13px] text-muted">
-        <Badge tone="good">Official</Badge> NUS sample schedule. <Badge tone="accent">Suggested</Badge> placed by prerequisites and offerings. Dashed spaces are electives.
-      </p>
+      <div className="flex flex-col gap-1 text-[13px] text-muted">
+        <p className="m-0">
+          <Badge tone="good">Official</Badge> NUS sample schedule. <Badge tone="accent">Suggested</Badge> placed by prerequisites and offerings.
+        </p>
+        <p className="m-0">Dashed spaces are electives.</p>
+        <p className="m-0">Tap one to pick a course now, or leave it for later.</p>
+      </div>
 
       {(unplacedModules.length > 0 || unplacedSlots.length > 0) && (
         <div role="alert" className="flex gap-2 rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-warn">
@@ -105,24 +134,76 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
                     columns={3}
                     options={movable.map((x) => ({ value: x.id, label: x.id.replace(/^Y(\d)S(\d)$/, 'Y$1 S$2').replace(/^Y(\d)ST$/, 'Y$1 ST') }))}
                     value={m.sem ?? ''}
-                    onChange={(id) => set((d) => void (d.pinned = { ...d.pinned, [m.code]: id }))}
+                    onChange={(id) =>
+                      set((d) => {
+                        const p = d.picks?.find((x) => x.code === m.code);
+                        if (p) p.sem = id;
+                        else d.pinned = { ...d.pinned, [m.code]: id };
+                      })
+                    }
                     className="min-w-0 px-2"
                   />
+                  {picked.has(m.code) && (
+                    <Button variant="ghost" size="icon" aria-label={`Remove ${m.code}`} onClick={() => set((d) => void (d.picks = d.picks?.filter((x) => x.code !== m.code)))}>
+                      <X aria-hidden />
+                    </Button>
+                  )}
                 </li>
               ))}
               {sl.map((x, i) => (
-                <li
-                  key={`${x.label}-${i}`}
-                  className={cn('flex items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-[13px] text-muted')}
-                >
-                  <span className="min-w-0 flex-1">{x.label}</span>
-                  <span>{x.units}u</span>
+                <li key={`${x.label}-${i}`}>
+                  {canPick(x.sem) && preview && (x.kind === 'elective' || x.kind === 'basket') ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPick({
+                          id: `setup-${i}`,
+                          sem: x.sem!,
+                          units: x.units,
+                          category: x.category,
+                          label: x.label,
+                          detail: x.detail,
+                          programme: x.programme,
+                          codes: x.codes,
+                          kind: x.kind,
+                        })
+                      }
+                      className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
+                    >
+                      <Plus className="size-4 shrink-0" aria-hidden />
+                      <span className="min-w-0 flex-1">
+                        <span className="font-medium">Pick:</span> {x.label}
+                      </span>
+                      <span>{x.units}u</span>
+                    </button>
+                  ) : (
+                    <div className={cn('flex items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-[13px] text-muted')}>
+                      <span className="min-w-0 flex-1">{x.label}</span>
+                      <span>{x.units}u</span>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
           </section>
         );
       })}
+
+      {preview && (
+        <CoursePicker
+          plan={preview}
+          semesters={semesters}
+          facts={facts}
+          open={pick !== null}
+          onOpenChange={(o) => !o && setPick(null)}
+          slot={pick}
+          onAdd={(p) =>
+            set((d) => {
+              d.picks = [...(d.picks ?? []).filter((x) => x.code !== p.code), p];
+            })
+          }
+        />
+      )}
 
       {degree.manualChecks.length > 0 && (
         <details className="rounded-xl border border-line p-3 text-[13px]">

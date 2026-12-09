@@ -3,6 +3,7 @@ import type { Semester } from '@plannerpromax/domain';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { abbreviations } from '@/lib/abbreviations';
 
 /**
  * Tap-friendly replacements for native dropdowns: every option is visible (chips) or one tap away (popover),
@@ -201,14 +202,18 @@ export function SearchPicker<T extends string>({
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState(false);
   const chosen = options.find((o) => o.value === value);
+  // Abbreviations such as SoC, FASS or BAIS match too; an exact abbreviation is listed first.
+  const short = useMemo(() => new Map(options.map((o) => [o.value, abbreviations(typeof o.label === 'string' ? o.label : String(o.value))])), [options]);
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const words = q.split(/\s+/).filter(Boolean);
-    return options.filter((o) => {
-      const text = `${o.search ?? ''} ${typeof o.label === 'string' ? o.label : ''} ${o.hint ?? ''}`.toLowerCase();
+    const found = options.filter((o) => {
+      const text = `${o.search ?? ''} ${typeof o.label === 'string' ? o.label : ''} ${o.hint ?? ''} ${short.get(o.value)!.join(' ')}`.toLowerCase();
       return words.every((w) => text.includes(w));
     });
-  }, [options, query]);
+    const exact = (o: (typeof options)[number]) => (short.get(o.value)!.includes(q) ? 0 : 1);
+    return q ? [...found].sort((a, b) => exact(a) - exact(b)) : found;
+  }, [options, query, short]);
 
   if (chosen && !editing) {
     return (

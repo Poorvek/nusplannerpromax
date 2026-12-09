@@ -22,6 +22,10 @@ interface StepProps {
 
 const ay = (y: number) => `AY${y}/${String(y + 1).slice(2)}`;
 
+/** Faculties offered in setup. SCALE (continuing education) is left out; plans already using its degrees still load. */
+const HIDDEN_FACULTIES = new Set(['scale']);
+const facultyOptions = (data: CurriculumData) => data.catalogue.faculties.filter((f) => !HIDDEN_FACULTIES.has(f.id)).map((f) => ({ value: f.id, label: f.name }));
+
 export function StepDegree({ data, a, set }: StepProps) {
   const first = data.catalogue.supportedFrom;
   const years = Array.from({ length: data.catalogue.latestResearchedCohort + 2 - first }, (_, i) => first + i);
@@ -48,7 +52,7 @@ export function StepDegree({ data, a, set }: StepProps) {
         <SearchPicker
           label="Faculty or school"
           placeholder="Search faculties"
-          options={data.catalogue.faculties.map((f) => ({ value: f.id, label: f.name }))}
+          options={facultyOptions(data)}
           value={a.facultyId}
           onChange={(id) =>
             set((d) => {
@@ -118,7 +122,7 @@ export function StepProgrammes({ data, a, set }: StepProps) {
             <SearchPicker
               label="Second degree faculty"
               placeholder="Search faculties"
-              options={data.catalogue.faculties.map((f) => ({ value: f.id, label: f.name }))}
+              options={facultyOptions(data)}
               value={a.secondFacultyId}
               onChange={(id) =>
                 set((d) => {
@@ -323,7 +327,8 @@ export function StepHistory({ data, a, set }: StepProps) {
   const past = semesters.filter((s) => s.index < now);
   const regular = past.filter((s) => s.type !== 3);
   const [code, setCode] = useState('');
-  const [sem, setSem] = useState(regular.at(-1)?.id ?? past.at(-1)?.id ?? '');
+  // A single added course goes to the latest semester; its Move menu changes that.
+  const sem = regular.at(-1)?.id ?? past.at(-1)?.id ?? '';
   const [link, setLink] = useState('');
   const [linkSem, setLinkSem] = useState('');
   const [message, setMessage] = useState('');
@@ -571,13 +576,13 @@ export function StepHistory({ data, a, set }: StepProps) {
             <Field label="Or add one course">
               <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="For example GEA1000" autoCapitalize="characters" autoComplete="off" />
             </Field>
-            <ChoiceField label="Semester" className="sm:col-span-2 sm:row-start-2">
-              <ChipGroup label="Semester taken" size="sm" options={past.map((s) => ({ value: s.id, label: s.label }))} value={sem} onChange={setSem} />
-            </ChoiceField>
             <Button type="submit">
               <Plus aria-hidden /> Add
             </Button>
           </form>
+          {past.length > 1 && (
+            <p className="-mt-2 mb-0 whitespace-pre-line text-xs text-muted">{`Added to ${semesters.find((x) => x.id === sem)?.label}.\nMove it with its semester menu.`}</p>
+          )}
           <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">
             {message}
           </p>
