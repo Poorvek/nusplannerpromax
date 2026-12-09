@@ -45,9 +45,13 @@ describe('app', () => {
     expect(await screen.findByRole('heading', { name: /not placed yet|of electives to pick|Every unit is planned/ }, { timeout: 10_000 })).toBeTruthy();
     // Desktop sidebar and phone tab bar both render; CSS decides which one shows.
     expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: 'Home' }).length).toBeGreaterThan(0);
+    // The timetable lives on Home, not on the plan board.
+    expect(screen.getByRole('radiogroup', { name: 'Timetable semester' })).toBeTruthy();
 
     fireEvent.click(screen.getAllByRole('link', { name: 'Plan' })[0]!);
     expect(await screen.findByRole('heading', { name: 'Semester board' })).toBeTruthy();
     await waitFor(() => expect(screen.getAllByText('IS2109').length).toBeGreaterThan(0));
+    expect(screen.queryByRole('button', { name: 'Timetable' })).toBeNull();
   }, 30_000);
 });

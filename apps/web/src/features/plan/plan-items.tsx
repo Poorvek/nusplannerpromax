@@ -1,12 +1,14 @@
 import type { Issue, PlanModule, Slot } from '@plannerpromax/domain';
 import { AlertCircle, AlertTriangle } from 'lucide-react';
+import { useContext } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { PlanContext } from '@/lib/plan-context';
 import { cn } from '@/lib/utils';
 
-export function resultLabel(m: PlanModule): string | null {
-  if (m.final) return m.grade || 'Done';
+export function resultLabel(m: PlanModule, hideGrades = false): string | null {
+  if (m.final) return hideGrades && !['S', 'U', 'CS', 'CU'].includes(m.grade) ? 'Done' : m.grade || 'Done';
   if (m.su) return 'S/U';
-  if (m.predicted) return `${m.predicted} target`;
+  if (m.predicted && !hideGrades) return `${m.predicted} target`;
   return null;
 }
 
@@ -70,7 +72,7 @@ export function IssueBadge({ issues }: { issues: Issue[] | undefined }) {
 
 /** One course as a tappable row. Opens its sheet for details, moves and swaps. */
 export function ModuleRow({ m, units, issues, onOpen }: { m: PlanModule; units: number; issues?: Issue[]; onOpen: () => void }) {
-  const result = resultLabel(m);
+  const result = resultLabel(m, useContext(PlanContext)?.plan.hideGpa);
   return (
     <button
       type="button"

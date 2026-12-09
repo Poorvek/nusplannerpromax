@@ -59,3 +59,23 @@ describe('plan repository', () => {
     await expect(repo.importBackup({ hello: 'world' })).rejects.toThrow(/not an NUS PlannerProMax backup/);
   });
 });
+
+describe('database rename', () => {
+  it('copies plans from the old PlannerMax database once, and leaves the old one in place', async () => {
+    const legacy = new PlannerDatabase(`legacy-${++n}`, null);
+    const plan = await createPlanRepository(legacy).create({ name: 'Old', matricYear: 2024, currentSem: 'Y3S1' });
+    legacy.close();
+
+    const renamed = new PlannerDatabase(`renamed-${n}`, legacy.name);
+    open.push(renamed, legacy);
+    expect((await renamed.plans.get(plan.id))?.name).toBe('Old');
+    expect(await renamed.meta.get('activePlanId')).toEqual({ key: 'activePlanId', value: plan.id });
+
+    // A second open does not copy again over newer work.
+    await renamed.plans.update(plan.id, { name: 'New' });
+    renamed.close();
+    const again = new PlannerDatabase(renamed.name, legacy.name);
+    open.push(again);
+    expect((await again.plans.get(plan.id))?.name).toBe('New');
+  });
+});

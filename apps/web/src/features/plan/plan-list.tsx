@@ -129,7 +129,7 @@ export function PlanList({
                 <>
                   <IssueBadge issues={issues.get(r.id)} />
                   <PlacementBadge m={r.m} />
-                  {resultLabel(r.m) && <Badge>{resultLabel(r.m)}</Badge>}
+                  {resultLabel(r.m, plan.hideGpa) && <Badge>{resultLabel(r.m, plan.hideGpa)}</Badge>}
                 </>
               ) : r.s.kind === 'internship' ? null : (
                 <Badge tone="accent">Pick</Badge>

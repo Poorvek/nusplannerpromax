@@ -31,14 +31,35 @@ export class PlannerDatabase extends Dexie {
   meta!: EntityTable<MetaEntry, 'key'>;
   cache!: EntityTable<CacheEntry, 'key'>;
 
-  constructor(name = 'plannermax') {
+  constructor(name = 'plannerpromax', legacyName: string | null = 'plannermax') {
     super(name);
-    this.version(1).stores({
-      plans: 'id, updatedAt',
-      snapshots: '++id, planId, createdAt, [planId+createdAt]',
-      meta: 'key',
-      cache: 'key, fetchedAt',
+    this.version(1).stores(STORES);
+    // The app used to be called PlannerMax. Copy plans from its database once, so nobody loses their work.
+    // The old database is left in place as a fallback.
+    if (legacyName) this.on('ready', () => copyLegacy(this, legacyName));
+  }
+}
+
+const STORES = {
+  plans: 'id, updatedAt',
+  snapshots: '++id, planId, createdAt, [planId+createdAt]',
+  meta: 'key',
+  cache: 'key, fetchedAt',
+};
+
+async function copyLegacy(target: PlannerDatabase, legacyName: string): Promise<void> {
+  if ((await target.plans.count()) > 0 || !(await Dexie.exists(legacyName))) return;
+  const old = new Dexie(legacyName);
+  old.version(1).stores(STORES);
+  try {
+    const [plans, snapshots, meta] = await Promise.all([old.table('plans').toArray(), old.table('snapshots').toArray(), old.table('meta').toArray()]);
+    await target.transaction('rw', target.plans, target.snapshots, target.meta, async () => {
+      await target.plans.bulkPut(plans);
+      await target.snapshots.bulkPut(snapshots);
+      await target.meta.bulkPut(meta);
     });
+  } finally {
+    old.close();
   }
 }
 

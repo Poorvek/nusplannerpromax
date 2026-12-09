@@ -1,5 +1,5 @@
 import { checkPlan, semesterUnits, type PlanModule, type Slot } from '@plannerpromax/domain';
-import { CalendarDays, ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
+import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -15,19 +15,18 @@ import { ModuleSheet } from './module-sheet';
 import { checksText, IssueMark, issueCounts, ModuleRow, problemsText, SlotRow } from './plan-items';
 import { PlanList } from './plan-list';
 import { UnplacedTray } from './unplaced-tray';
-import { TimetableView } from '@/features/timetable/timetable-view';
 
 /** Soft load band from the spreadsheet: under 18 or over 23 units in a regular semester gets a flag. */
 const LOAD_MIN = 18;
 const LOAD_MAX = 23;
 
-export type PlanView = 'blocks' | 'list' | 'timetable';
+export type PlanView = 'blocks' | 'list';
 
 export function PlanBoard() {
   const { plan, semesters } = usePlan();
   const facts = useCourseFacts(plan, semesters);
   const stored = useMeta('planView');
-  const view: PlanView = stored === 'list' || stored === 'timetable' ? stored : 'blocks';
+  const view: PlanView = stored === 'list' ? 'list' : 'blocks';
   const [picker, setPicker] = useState<{ sem?: string; slot?: Slot } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
@@ -66,7 +65,6 @@ export function PlanBoard() {
               [
                 ['blocks', 'Blocks', LayoutGrid],
                 ['list', 'List', List],
-                ['timetable', 'Timetable', CalendarDays],
               ] as const
             ).map(([value, label, Icon]) => (
               <button
@@ -112,9 +110,7 @@ export function PlanBoard() {
         {message}
       </p>
 
-      {view === 'timetable' ? (
-        <TimetableView plan={plan} semesters={semesters} />
-      ) : view === 'list' ? (
+      {view === 'list' ? (
         <>
           <UnplacedTray plan={plan} semesters={semesters} onPick={pickSlot} onMessage={setMessage} />
           <PlanList plan={plan} semesters={semesters} issues={issues} onOpen={setOpenId} onPick={(slot) => setPicker({ slot })} />

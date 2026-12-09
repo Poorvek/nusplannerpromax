@@ -101,6 +101,18 @@ export function SettingsPage() {
               onChange={(v) => void save('Changed entry qualification', (d) => void (d.entryQualified = v === 'yes'))}
             />
           </ChoiceField>
+          <ChoiceField label="Show GPA and grades?" hint="Hide them if you'd rather plan without the numbers. Your grades stay saved." className="sm:col-span-2">
+            <ChipGroup
+              label="Show GPA and grades"
+              size="sm"
+              options={[
+                { value: 'show', label: 'Show' },
+                { value: 'hide', label: 'Hide' },
+              ]}
+              value={plan.hideGpa ? 'hide' : 'show'}
+              onChange={(v) => void save(v === 'hide' ? 'Hid GPA' : 'Showed GPA', (d) => void (d.hideGpa = v === 'hide'))}
+            />
+          </ChoiceField>
           <Field label="Total S/U units" hint="Normally 32, including the 12 flexible units. Check your own entitlement.">
             <Input type="number" min={0} max={200} defaultValue={plan.suTotal} onBlur={(e) => void save('Changed S/U total', (d) => void (d.suTotal = Number(e.target.value)))} />
           </Field>

@@ -2,7 +2,7 @@ import { CalendarDays, ClipboardCheck, Globe2, Home, LayoutGrid } from 'lucide-r
 
 /** The five top-level destinations. `short` is used where space is tight (the mobile tab bar). */
 export const destinations = [
-  { to: '/', label: 'Overview', short: 'Overview', icon: Home },
+  { to: '/', label: 'Home', short: 'Home', icon: Home },
   { to: '/plan', label: 'Plan', short: 'Plan', icon: LayoutGrid },
   { to: '/requirements', label: 'Degree', short: 'Degree', icon: ClipboardCheck },
   { to: '/exchange', label: 'Exchange and internships', short: 'Exchange', icon: Globe2 },

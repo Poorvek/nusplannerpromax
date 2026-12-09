@@ -41,7 +41,7 @@ function toIcs(tasks: Task[], planName: string): string {
     const next = new Date(`${t.date}T00:00:00Z`);
     next.setUTCDate(next.getUTCDate() + 1);
     const end = next.toISOString().slice(0, 10).replace(/-/g, '');
-    return ['BEGIN:VEVENT', `UID:${t.id}@plannermax`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${end}`, `SUMMARY:${esc(t.title)}`, 'END:VEVENT'].join(
+    return ['BEGIN:VEVENT', `UID:${t.id}@plannerpromax`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${end}`, `SUMMARY:${esc(t.title)}`, 'END:VEVENT'].join(
       '\r\n',
     );
   });

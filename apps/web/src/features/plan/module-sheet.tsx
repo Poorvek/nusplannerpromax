@@ -117,7 +117,7 @@ export function ModuleSheet({
                 />
               </ChoiceField>
             )}
-            {!m.final && (
+            {!m.final && !plan.hideGpa && (
               <ChoiceField label="Target grade">
                 <ChipGroup
                   label={`Target grade for ${m.code}`}
