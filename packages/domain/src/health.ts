@@ -30,7 +30,7 @@ export interface PlanHealth {
  *   - prereq / preclusion / not offered errors: 8 each, up to 40
  *   - warnings (checks to confirm): 2 each, up to 10
  *   - units the plan doesn't cover at all: 1 per 4u, up to 25
- *   - upcoming semesters outside 18 to 23 units: 4 each, up to 16
+ *   - semesters ahead under 18 units: 4 each, up to 16
  *   - S/U selections over the allowance: 10
  *   - compulsory courses missing from the plan (opts.missingCore): 3 each, up to 15
  * Fixes are the three biggest deductions.
@@ -63,7 +63,8 @@ export function planHealth(plan: Plan, semesters: readonly Semester[], issues: r
 
   const current = semesterIndex(semesters, plan.currentSem);
   const off = semesters.filter((s) => {
-    if (s.index < current || s.type === 3 || plan.exchangeSems.includes(s.id) || plan.internships.some((i) => i.sem === s.id)) return false;
+    // Only semesters ahead: the current one is already registered.
+    if (s.index <= current || s.type === 3 || plan.exchangeSems.includes(s.id) || plan.internships.some((i) => i.sem === s.id)) return false;
     const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
     // Taking more than the usual load is allowed, so only light semesters cost points.
     return u > 0 && u < HEALTH_LOAD_MIN;

@@ -1,5 +1,5 @@
 import { requirementProgress } from '@plannerpromax/curriculum';
-import { checkPlan, cumulativeGpa, planHealth, GRADE_POINTS, LETTER_GRADES, requiredAverage, semesterGpa, semesterUnits, suUsage, unitBreakdown } from '@plannerpromax/domain';
+import { checkPlan, cumulativeGpa, gpaTrend, planHealth, GRADE_POINTS, LETTER_GRADES, requiredAverage, semesterUnits, suUsage, unitBreakdown } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -11,6 +11,7 @@ import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
 import { FixList, issueCounts, type FixItem } from '@/features/plan/plan-items';
 import { cn, formatGpa } from '@/lib/utils';
+import { GpaChart } from './gpa-chart';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { SafetyCard } from '@/features/install/safety-card';
 import { TimetableView } from '@/features/timetable/timetable-view';
@@ -37,24 +38,31 @@ export function Overview() {
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   const units = unitBreakdown(plan, semesters, target);
   const gpaNow = cumulativeGpa(plan, semesters, 'current');
-  const gpaProjected = cumulativeGpa(plan, semesters, 'projected');
   const su = suUsage(plan, semesters);
   const [picker, setPicker] = useState<string | null>(null);
 
-  // Units still to be graded: everything up to the degree total that has no final result, less S/U and credit-only work.
-  const ungradedLeft = Math.max(0, target - units.done - su.available - plan.modules.filter((m) => !m.final && m.grading !== 'G').reduce((n, m) => n + m.units, 0));
+  // Units still to be graded: everything up to the degree total that has no final result, less S/U and credit-only work:
+  // CS/CU and exchange courses, exchange spaces still to map, and internships without a letter grade.
+  const gradedInternship = (sem: string | null) => plan.internships.some((i) => i.sem === sem && GRADE_POINTS[i.grade as keyof typeof GRADE_POINTS] !== undefined);
+  const creditOnly =
+    plan.modules.filter((m) => !m.final && m.grading !== 'G').reduce((n, m) => n + m.units, 0) +
+    plan.slots
+      .filter(
+        (x) => (x.kind === 'exchange' || (x.kind === 'internship' && !gradedInternship(x.sem))) && (x.sem === null || semesters.findIndex((s) => s.id === x.sem) >= currentIndex),
+      )
+      .reduce((n, x) => n + x.units, 0);
+  const ungradedLeft = Math.max(0, target - units.done - su.available - creditOnly);
   const needed = requiredAverage(gpaNow, plan.targetGpa, ungradedLeft);
 
-  const trend = semesters
-    .filter((s) => s.index <= currentIndex)
-    .map((s) => ({ s, gpa: semesterGpa(plan, semesters, s.id, 'current') }))
-    .filter((x) => x.gpa !== null);
+  const trend = gpaTrend(plan, semesters);
+  // The same projection the graph ends on: results so far, then target grades to graduation.
+  const projected = trend.at(-1)?.projected ? trend.at(-1)!.cumulative : null;
 
   const issues = useMemo(() => checkPlan(plan, semesters, facts), [plan, semesters, facts]);
   const { problems, checks } = issueCounts([...issues.values()].flat());
   const missingCore = req?.compulsory.filter((g) => g.status === 'missing').length ?? 0;
   const loadFlags = semesters.filter((s) => {
-    if (s.index < currentIndex || s.type === 3 || plan.exchangeSems.includes(s.id) || plan.internships.some((i) => i.sem === s.id)) return false;
+    if (s.index <= currentIndex || s.type === 3 || plan.exchangeSems.includes(s.id) || plan.internships.some((i) => i.sem === s.id)) return false;
     const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
     // A heavy semester is the student's call, so only light ones go on the to-do list; the board notes heavy ones.
     return u > 0 && u < LOAD_MIN;
@@ -138,24 +146,11 @@ export function Overview() {
               </div>
               <div>
                 <div className="text-[13px] text-muted">With target grades</div>
-                <b className="text-[34px] tracking-tight text-accent">{formatGpa(gpaProjected.gpa)}</b>
+                <b className="text-[34px] tracking-tight text-accent">{formatGpa(projected)}</b>
               </div>
             </div>
 
-            {trend.length > 0 && (
-              <figure className="m-0">
-                <figcaption className="mb-2 text-[13px] text-muted">By semester</figcaption>
-                <div className="flex h-24 items-end gap-2" role="img" aria-label={trend.map((t) => `${t.s.label} ${formatGpa(t.gpa)}`).join(', ')}>
-                  {trend.map((t) => (
-                    <div key={t.s.id} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                      <span className="text-[11px] font-semibold">{formatGpa(t.gpa)}</span>
-                      <div className="w-full max-w-10 rounded-t bg-ink" style={{ height: `${((t.gpa ?? 0) / 5) * 64}px` }} />
-                      <span className="truncate text-[11px] text-muted">{t.s.label.replace('Sem ', 'S').replace(' ', '')}</span>
-                    </div>
-                  ))}
-                </div>
-              </figure>
-            )}
+            {trend.length > 0 && <GpaChart points={trend} target={plan.targetGpa} />}
 
             <div className="flex flex-col gap-2 rounded-xl bg-canvas p-3">
               <label className="flex items-center justify-between gap-3 text-[13px] font-medium">
@@ -168,7 +163,7 @@ export function Overview() {
                   inputMode="decimal"
                   className="w-24"
                   defaultValue={plan.targetGpa || ''}
-                  key={plan.id}
+                  key={`${plan.id}:${plan.targetGpa}`}
                   onBlur={(e) => {
                     const v = Math.max(0, Math.min(5, Number(e.target.value) || 0));
                     if (v !== plan.targetGpa) void plans.update(plan.id, 'Set target GPA', (d) => void (d.targetGpa = v));

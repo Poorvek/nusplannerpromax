@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cumulativeGpa, requiredAverage, semesterGpa } from '../src';
+import { cumulativeGpa, gpaTrend, requiredAverage, semesterGpa } from '../src';
 import { mod, plan, sems } from './fixtures';
 
 // Mirrors the person's Year 1: four S/U'd modules and two CS/CU modules are excluded.
@@ -60,5 +60,27 @@ describe('internship grades', () => {
   it('CS/CU or no grade carries no grade point', () => {
     expect(cumulativeGpa(internship('CS'), sems(), 'current').units).toBe(4);
     expect(cumulativeGpa(internship(), sems(), 'current').units).toBe(4);
+  });
+});
+
+describe('gpaTrend', () => {
+  it('shows results so far, then target grades ahead, with a running cumulative', () => {
+    const p = plan({ currentSem: 'Y2S1', modules: [...year1, ...year2] });
+    const t = gpaTrend(p, sems());
+    expect(t.map((x) => [x.sem, x.projected])).toEqual([
+      ['Y1S1', false],
+      ['Y1S2', false],
+      ['Y2S1', true],
+      ['Y2S2', true],
+    ]);
+    expect(t[0]!.semester).toBe(5);
+    expect(t[1]!.cumulative).toBeCloseTo(26 / 6, 5);
+    expect(t[2]!.semester).toBeCloseTo(4, 5);
+    expect(t[3]!.cumulative).toBeCloseTo((26 * 4 + 5 * 4 + 3 * 4 + 5 * 4) / 36, 5);
+  });
+
+  it('uses results, not targets, once the current semester has them', () => {
+    const p = plan({ currentSem: 'Y1S2', modules: [...year1, mod({ code: 'X1000', sem: 'Y1S2', predicted: 'F' })] });
+    expect(gpaTrend(p, sems()).at(-1)).toMatchObject({ sem: 'Y1S2', projected: false });
   });
 });

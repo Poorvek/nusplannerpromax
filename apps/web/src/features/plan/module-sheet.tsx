@@ -170,7 +170,7 @@ export function ModuleSheet({
                 <ChipGroup
                   label={`Target grade for ${m.code}`}
                   size="sm"
-                  options={[{ value: '' as PlanModule['predicted'], label: 'None' }, ...LETTER_GRADES.filter((g) => g !== 'A+').map((g) => ({ value: g, label: g }))]}
+                  options={[{ value: '' as PlanModule['predicted'], label: 'None' }, ...LETTER_GRADES.map((g) => ({ value: g, label: g }))]}
                   value={m.predicted}
                   onChange={(g) => void change(`Set target for ${m.code}`, (x) => void (x.predicted = g))}
                 />

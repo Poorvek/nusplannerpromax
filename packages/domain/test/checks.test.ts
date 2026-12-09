@@ -67,3 +67,14 @@ describe('entry qualifications', () => {
     expect(checkCourse(plan, semesters, 'MA2001', 'Y1S1', bridging).map((i) => i.kind)).toEqual(['prereq']);
   });
 });
+
+describe('checkPlan and history', () => {
+  it('does not second-guess past courses, graded or not', () => {
+    const facts = (c: string): CourseFacts | undefined => (c === 'CS2040' ? { prereqTree: 'CS1010', offered: [2] } : undefined);
+    const p = emptyPlan({ id: 'p', name: 'P', matricYear: 2025, currentSem: 'Y2S1' });
+    p.modules = [newModule({ id: 'past', code: 'CS2040', sem: 'Y1S1' })];
+    expect(checkPlan(p, buildSemesters(2025, 4), facts).size).toBe(0);
+    p.modules = [newModule({ id: 'ahead', code: 'CS2040', sem: 'Y2S1' })];
+    expect(checkPlan(p, buildSemesters(2025, 4), facts).get('ahead')?.map((i) => i.kind)).toEqual(['prereq', 'not-offered']);
+  });
+});

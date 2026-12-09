@@ -63,3 +63,10 @@ describe('planHealth', () => {
     expect(planHealth(p, sems(), [], { target: null }).fixes.some((f) => f.href === '/requirements')).toBe(false);
   });
 });
+
+describe('planHealth load', () => {
+  it('does not flag the current semester as light, only semesters ahead', () => {
+    const p = plan({ currentSem: 'Y1S2', modules: [mod({ code: 'CS1000', sem: 'Y1S2', units: 4 })] });
+    expect(planHealth(p, sems(), [], { target: null }).score).toBe(100);
+  });
+});

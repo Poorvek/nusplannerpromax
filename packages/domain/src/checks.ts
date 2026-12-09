@@ -1,6 +1,7 @@
 import { evaluatePrereq, type PrereqTree } from './prereq';
 import type { Plan } from './schema';
-import { parseSemesterId, type Semester } from './semesters';
+import { resultSemester } from './lifecycle';
+import { parseSemesterId, semesterIndex, type Semester } from './semesters';
 
 /** What we know about a course from NUSMods or the bundled catalogue. Missing fields mean "unknown", never "fine". */
 export interface CourseFacts {
@@ -86,11 +87,12 @@ export function checkCourse(
   return issues;
 }
 
-/** Issues for every module in the plan that is not yet a final result. Completed history is not second-guessed. */
+/** Issues for every module still to come. Completed history, graded or not, is not second-guessed. */
 export function checkPlan(plan: Plan, semesters: readonly Semester[], facts: (code: string) => CourseFacts | undefined): Map<string, Issue[]> {
   const out = new Map<string, Issue[]>();
+  const now = semesterIndex(semesters, plan.currentSem);
   for (const m of plan.modules) {
-    if (m.final) continue;
+    if (m.final || semesterIndex(semesters, resultSemester(m, semesters)) < now) continue;
     const issues = checkCourse(plan, semesters, m.code, m.sem, facts, { exchange: m.exchange });
     if (issues.length) out.set(m.id, issues);
   }

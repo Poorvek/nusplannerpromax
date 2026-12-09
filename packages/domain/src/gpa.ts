@@ -71,3 +71,38 @@ export function requiredAverage(current: GpaResult, targetGpa: number, remaining
   if (remainingGradedUnits <= 0) return null;
   return (targetGpa * (current.units + remainingGradedUnits) - current.points) / remainingGradedUnits;
 }
+
+export interface GpaPoint {
+  sem: string;
+  label: string;
+  /** This semester's GPA. */
+  semester: number;
+  /** Cumulative GPA after this semester. */
+  cumulative: number;
+  /** True when it uses target grades: a later semester, or the current one before results are out. */
+  projected: boolean;
+}
+
+/**
+ * GPA by semester for a chart: results so far, then target grades ahead.
+ * Semesters with nothing graded (S/U, CS/CU, exchange, no target) are skipped.
+ */
+export function gpaTrend(plan: Plan, semesters: readonly Semester[]): GpaPoint[] {
+  const now = semesterIndex(semesters, plan.currentSem);
+  const mods = withInternships(plan);
+  const out: GpaPoint[] = [];
+  let points = 0;
+  let units = 0;
+  for (const s of semesters) {
+    const here = mods.filter((m) => resultSemester(m, semesters) === s.id);
+    const actual = accumulate(here, 'current');
+    // Past semesters show results only. The current one shows results once any are in, else targets.
+    const projected = s.index > now || (s.index === now && actual.units === 0);
+    const r = projected ? accumulate(here, 'projected') : actual;
+    if (r.gpa === null) continue;
+    points += r.points;
+    units += r.units;
+    out.push({ sem: s.id, label: s.label, semester: r.gpa, cumulative: points / units, projected });
+  }
+  return out;
+}
