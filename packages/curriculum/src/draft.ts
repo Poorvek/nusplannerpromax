@@ -1,4 +1,4 @@
-import { buildSemesters, newModule, type ResultGrade, type PlanCombination, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
+import { BEFORE_NUS, buildSemesters, newModule, type ResultGrade, type PlanCombination, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
 import { generatePlan, type DraftModule } from './generate';
 import { additionalParts, courseInfo, emptyCombination, requiredCategory, resolveDegree, type ProgrammePart, type ResolvedDegree } from './resolve';
 import { generateSlots, type DraftSlot } from './slots';
@@ -20,6 +20,8 @@ export interface SetupAnswers {
   pinned?: Record<string, string>;
   /** Past semesters the student has checked. Assumed courses in other semesters stay marked as guesses in the plan. */
   reviewedSems?: string[];
+  /** Polytechnic advanced placement credits: the 20-unit UE exemption, and course exemptions for the diploma. */
+  apc?: { ue: boolean; courses: { code: string; title: string; units: number }[] };
   /** Courses the student picked for elective spaces during setup. Each fills a space of its category. */
   picks?: { code: string; title: string; units: number; sem: string; category: string; programmes: string[] }[];
 }
@@ -71,6 +73,18 @@ export function assumedHistory(data: CurriculumData, a: SetupAnswers): { code: s
     .map((m) => ({ code: m.code, title: m.title, units: m.units, sem: m.sem! }));
 }
 
+/** The 20-unit UE block's code. */
+export const APC_UE_CODE = 'APC-UE';
+
+/** Advanced placement credits as courses taken before NUS. */
+export function apcCourses(a: SetupAnswers): { code: string; title: string; units: number; sem: string; category?: string }[] {
+  if (!a.apc) return [];
+  return [
+    ...(a.apc.ue ? [{ code: APC_UE_CODE, title: 'Advanced placement credits (polytechnic)', units: 20, sem: BEFORE_NUS, category: 'UE' }] : []),
+    ...a.apc.courses.map((c) => ({ ...c, sem: BEFORE_NUS })),
+  ];
+}
+
 export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan | null {
   const frame = draftFrame(data, a);
   if (!frame) return null;
@@ -84,11 +98,16 @@ export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan
     semesters,
     currentSem: a.currentSem,
     blockedSems: blocked,
-    existingCodes: [...a.history.map((h) => h.code), ...(a.picks ?? []).map((p) => p.code)],
+    existingCodes: [...a.history.map((h) => h.code), ...(a.picks ?? []).map((p) => p.code), ...apcCourses(a).map((c) => c.code)],
     prefer: a.prefer,
     pinned: a.pinned,
   });
-  const history = a.history.map((h) => ({ code: h.code, units: h.units, sem: h.sem, category: h.category || requiredCategory(data, degree, h.code).category || 'UE' }));
+  const history = [...apcCourses(a), ...a.history].map((h) => ({
+    code: h.code,
+    units: h.units,
+    sem: h.sem,
+    category: ('category' in h && h.category) || requiredCategory(data, degree, h.code).category || 'UE',
+  }));
   const picked: DraftModule[] = (a.picks ?? []).map((p) => ({
     code: p.code,
     title: p.title,
@@ -133,6 +152,21 @@ export function draftToPlanContent(data: CurriculumData, a: SetupAnswers, draft:
       ...(h.assumed && !a.reviewedSems?.includes(h.sem) ? { assumed: true } : {}),
     }),
   );
+  const apc = apcCourses(a).map((c) =>
+    newModule({
+      id: newId(),
+      code: c.code,
+      sem: c.sem,
+      title: c.title,
+      units: c.units,
+      category: c.category || requiredCategory(data, draft.degree, c.code).category || 'UE',
+      grading: 'CSU',
+      grade: 'CS',
+      final: true,
+      suEligible: false,
+      note: 'Exempted with your polytechnic diploma (advanced placement credit).',
+    }),
+  );
   const generated = draft.modules.map((d) => {
     const info = courseInfo(data, d.code, lookupYear(d.sem ?? lastOpen));
     return newModule({
@@ -162,5 +196,5 @@ export function draftToPlanContent(data: CurriculumData, a: SetupAnswers, draft:
     codes: s.codes,
     kind: s.kind,
   }));
-  return { modules: [...history, ...generated], slots, durationYears: draft.semesters.length / 3 };
+  return { modules: [...apc, ...history, ...generated], slots, durationYears: draft.semesters.length / 3 };
 }

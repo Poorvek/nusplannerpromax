@@ -1,4 +1,4 @@
-import { checkPlan, semesterUnits, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { BEFORE_NUS, checkPlan, semesterUnits, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -37,7 +37,9 @@ export function PlanBoard() {
   const { problems, checks } = issueCounts([...issues.values()].flat());
   const open = plan.modules.find((m) => m.id === openId) ?? null;
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
-  const semLabel = (id: string) => semesters.find((s) => s.id === id)?.label ?? id;
+  const semLabel = (id: string) => (id === BEFORE_NUS ? 'Before NUS' : (semesters.find((s) => s.id === id)?.label ?? id));
+  // Exemptions such as polytechnic advanced placement credits sit before the first semester.
+  const beforeNus = plan.modules.filter((m) => m.sem === BEFORE_NUS);
   const [flash, setFlash] = useState<string | null>(null);
   const [scrollTo, setScrollTo] = useState<{ sem?: string; tray?: boolean } | null>(null);
   const search = useSearch({ strict: false }) as { open?: string; sem?: string; tray?: number };
@@ -165,6 +167,22 @@ export function PlanBoard() {
       </p>
 
       <CourseRegPanel plan={plan} semesters={semesters} facts={facts} />
+
+      {beforeNus.length > 0 && (
+        <Card aria-labelledby="before-nus" className="flex flex-col gap-2">
+          <h2 id="before-nus" className="m-0 flex items-baseline justify-between text-xs font-semibold uppercase tracking-wider text-muted">
+            <span>Before NUS · exemptions</span>
+            <span className="normal-case">{beforeNus.reduce((n, m) => n + m.units, 0)}u</span>
+          </h2>
+          <ul className="m-0 grid list-none gap-1.5 p-0 sm:grid-cols-2">
+            {beforeNus.map((m) => (
+              <li key={m.id}>
+                <ModuleRow m={m} units={m.units} onOpen={() => setOpenId(m.id)} />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {view === 'list' ? (
         <>

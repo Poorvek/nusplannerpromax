@@ -13,6 +13,8 @@ export interface WizardState extends SetupAnswers {
   currentSemManual: boolean;
   /** Has A-level H2 Math or an equivalent. */
   entryQualified: boolean;
+  /** How the student entered NUS; a polytechnic diploma brings advanced placement credits. */
+  entryPath: '' | 'alevel' | 'poly' | 'ib' | 'nushs' | 'other';
   /** What the assumed history was derived from, so it is filled in once and redone only when that changes. */
   assumedFrom: string;
   /** Every course that was assumed, ticked or not, so an unticked one can be ticked again in the same place. */
@@ -55,6 +57,7 @@ export function initialAnswers(): WizardState {
     prefer: [],
     pinned: {},
     entryQualified: true,
+    entryPath: '',
     assumedFrom: '',
     assumedPool: [],
     reviewedSems: [],

@@ -72,6 +72,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
         matricYear: a.matricYear,
         currentSem: a.currentSem,
         entryQualified: a.entryQualified,
+        entryPath: a.entryPath,
         degreeId: a.degreeId,
         combination: a.combination,
         exchangeSems: a.exchangeSems,

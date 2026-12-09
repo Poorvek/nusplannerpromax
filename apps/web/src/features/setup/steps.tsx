@@ -327,6 +327,24 @@ const GRADES: ResultGrade[] = [...LETTER_GRADES, 'S', 'U', 'CS', 'CU'];
 /** "Y1S2" to "Y1 S2", as on the preview's Move picker. */
 const semShortId = (id: string) => id.replace(/^Y(\d+)S(\d)$/, 'Y$1 S$2').replace(/^Y(\d+)ST$/, 'Y$1 ST');
 
+const ENTRY_PATHS: { value: WizardState['entryPath'] & string; label: string }[] = [
+  { value: 'alevel', label: 'A-level' },
+  { value: 'poly', label: 'Polytechnic diploma' },
+  { value: 'ib', label: 'IB' },
+  { value: 'nushs', label: 'NUS High' },
+  { value: 'other', label: 'Other' },
+];
+
+/** Where a polytechnic student finds their diploma's exemptions: the faculty's list where we know it, else NUS admissions. */
+const exemptionsLink = (degreeId: string) =>
+  degreeId.startsWith('soc-')
+    ? 'https://www.comp.nus.edu.sg/programmes/ug/exemptions/'
+    : degreeId.startsWith('biz-')
+      ? 'https://bba.nus.edu.sg/course-registration-information/'
+      : /(^|-)fos-/.test(degreeId)
+        ? 'https://www.science.nus.edu.sg/undergraduates/admissions/advanced-placement-credits-for-polytechnic-diploma-holders/'
+        : 'https://www.askadmissions.nus.edu.sg/app/answers/detail/a_id/67/';
+
 export function StepHistory({ data, a, set }: StepProps) {
   const semesters = studySemesters(data, a);
   const now = semesters.findIndex((s) => s.id === a.currentSem);
@@ -339,6 +357,8 @@ export function StepHistory({ data, a, set }: StepProps) {
   const [link, setLink] = useState('');
   const [linkSem, setLinkSem] = useState('');
   const [message, setMessage] = useState('');
+  const [exemptCode, setExemptCode] = useState('');
+  const [exemptMsg, setExemptMsg] = useState('');
 
   const assumed = a.assumedPool;
   const entered = (s: string) => a.history.some((h) => h.sem === s && !h.assumed);
@@ -393,8 +413,107 @@ export function StepHistory({ data, a, set }: StepProps) {
       d.history = on ? d.history.filter((x) => x.code !== h.code) : [...d.history, { code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '', assumed: true }];
     });
 
+  const addExemption = async () => {
+    const upper = exemptCode.trim().toUpperCase();
+    if (!/^[A-Z]{2,4}\d{4}[A-Z]{0,3}$/.test(upper)) return setExemptMsg('Enter a full course code, for example IS2101.');
+    if (a.apc?.courses.some((c) => c.code === upper)) return setExemptMsg(`${upper} is already listed.`);
+    setExemptCode('');
+    const info = await lookup(upper, semesters[0]?.id ?? '');
+    set((d) => {
+      d.apc = { ue: d.apc?.ue ?? true, courses: [...(d.apc?.courses ?? []), { code: upper, title: info.title, units: info.units }] };
+      // An exempted course is not also taken in a semester.
+      d.history = d.history.filter((h) => h.code !== upper);
+    });
+    setExemptMsg(info.found ? `Added ${upper}.` : `${upper} not found, so added as 4 units.`);
+  };
+
   return (
     <div className="flex flex-col gap-5">
+      <ChoiceField label="How did you get into NUS?">
+        <ChipGroup
+          label="How did you get into NUS"
+          size="sm"
+          options={ENTRY_PATHS}
+          value={a.entryPath}
+          onChange={(v) =>
+            set((d) => {
+              d.entryPath = v;
+              if (v === 'poly') d.apc ??= { ue: true, courses: [] };
+              else delete d.apc;
+            })
+          }
+        />
+      </ChoiceField>
+
+      {a.entryPath === 'poly' && a.apc && (
+        <section aria-labelledby="apc-title" className="flex flex-col gap-3 rounded-xl border border-line p-3">
+          <h3 id="apc-title" className="m-0 text-sm font-semibold">
+            Polytechnic exemptions
+          </h3>
+          <ChoiceField label="20u of unrestricted electives exempted?" hint={'NUS gives this to approved Singapore polytechnic diplomas.\nCheck your offer letter or EduRec.'}>
+            <ChipGroup
+              label="20 units of unrestricted electives exempted"
+              size="sm"
+              options={[
+                { value: 'yes', label: 'Yes' },
+                { value: 'no', label: 'No' },
+              ]}
+              value={a.apc.ue ? 'yes' : 'no'}
+              onChange={(v) => set((d) => void (d.apc!.ue = v === 'yes'))}
+            />
+          </ChoiceField>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[13px] font-medium">Course exemptions</span>
+            <span className="text-xs text-muted">Up to 20u more, depending on your diploma.</span>
+            <a href={exemptionsLink(a.degreeId)} target="_blank" rel="noreferrer" className="text-xs text-accent">
+              Find your diploma’s list
+            </a>
+            {a.apc.courses.length > 0 && (
+              <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                {a.apc.courses.map((c) => (
+                  <li key={c.code} className="flex items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-1.5 text-[13px]">
+                    <span className="min-w-0 flex-1">
+                      <b>{c.code}</b> <span className="text-muted">{c.title}</span>
+                    </span>
+                    <span className="text-muted">{c.units}u</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove ${c.code}`}
+                      onClick={() => set((d) => void (d.apc!.courses = d.apc!.courses.filter((x) => x.code !== c.code)))}
+                    >
+                      <Trash2 aria-hidden />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <form
+              className="flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void addExemption();
+              }}
+            >
+              <Input
+                value={exemptCode}
+                onChange={(e) => setExemptCode(e.target.value)}
+                placeholder="Course code, e.g. IS2101"
+                aria-label="Exempted course code"
+                autoCapitalize="characters"
+                autoComplete="off"
+              />
+              <Button type="submit" disabled={!exemptCode.trim()}>
+                <Plus aria-hidden /> Add
+              </Button>
+            </form>
+            <p role="status" aria-live="polite" className="m-0 min-h-4 text-xs text-muted">
+              {exemptMsg}
+            </p>
+          </div>
+        </section>
+      )}
+
       <ChoiceField label="A-level H2 Math or equivalent?" hint="Lets us skip bridging course warnings.">
         <ChipGroup
           label="A-level H2 Math or equivalent"

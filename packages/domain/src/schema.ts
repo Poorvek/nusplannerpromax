@@ -133,6 +133,8 @@ export const planSchema = z
     slots: z.array(slotSchema).max(500).default([]),
     /** Has A-level H2 Math or an equivalent, so entry-level bridging prerequisites are met. Missing means yes. */
     entryQualified: z.boolean().optional(),
+    /** How the student entered NUS: A-level, polytechnic diploma, IB, NUS High or other. Empty when not asked. */
+    entryPath: z.enum(['', 'alevel', 'poly', 'ib', 'nushs', 'other']).optional(),
     /** Hide GPA, target grades and letter grades on cards, for students who'd rather not see them. Missing means shown. */
     hideGpa: z.boolean().optional(),
     /** Whether the setup flow was completed; plans made before it existed count as done. */

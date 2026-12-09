@@ -95,3 +95,25 @@ describe('courses picked during setup', () => {
     expect(content.modules.find((m) => m.code === 'MKT1705X')).toMatchObject({ sem, category: 'UE', placement: 'manual' });
   });
 });
+
+describe('polytechnic advanced placement credits', () => {
+  const fresher: SetupAnswers = { ...senior, currentSem: 'Y1S1', exchangeSems: [], internships: [], history: [] };
+  const ue = (d: ReturnType<typeof buildDraftPlan>) => d!.slots.filter((s) => s.category === 'UE').reduce((n, s) => n + s.units, 0);
+
+  it('take 20 units off the unrestricted elective spaces', () => {
+    const base = buildDraftPlan(data, fresher)!;
+    const poly = buildDraftPlan(data, { ...fresher, apc: { ue: true, courses: [] } })!;
+    expect(ue(poly)).toBe(ue(base) - 20);
+    expect(poly.slots.some((s) => s.sem === 'Y0S1')).toBe(false);
+  });
+
+  it('become finished, ungraded courses before Y1 Sem 1', () => {
+    const answers = { ...fresher, apc: { ue: true, courses: [{ code: 'CS1231S', title: 'Discrete Structures', units: 4 }] } };
+    const d = buildDraftPlan(data, answers)!;
+    expect(d.modules.some((m) => m.code === 'CS1231S')).toBe(false);
+    const content = draftToPlanContent(data, answers, d, () => Math.random().toString(36));
+    const apc = content.modules.filter((m) => m.sem === 'Y0S1');
+    expect(apc.map((m) => m.code).sort()).toEqual(['APC-UE', 'CS1231S']);
+    expect(apc.every((m) => m.final && m.grade === 'CS' && m.grading === 'CSU')).toBe(true);
+  });
+});

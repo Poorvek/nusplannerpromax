@@ -52,6 +52,9 @@ export function buildSemesters(matricYear: number, durationYears = 4): Semester[
 }
 
 /** Index lookup that tolerates unknown ids (returns -1). */
+/** Where credit from before NUS sits, such as polytechnic advanced placement credits. It comes before every semester. */
+export const BEFORE_NUS = 'Y0S1';
+
 export function semesterIndex(semesters: readonly Semester[], id: string): number {
   return semesters.findIndex((s) => s.id === id);
 }
