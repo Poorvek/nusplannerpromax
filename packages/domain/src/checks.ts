@@ -12,6 +12,8 @@ export interface CourseFacts {
   preclusions?: readonly string[];
   /** Exam start time (ISO) by NUSMods semester number. */
   exams?: Readonly<Record<number, string>>;
+  /** Whether the course can be S/U'd, when NUSMods says. */
+  su?: boolean;
 }
 
 export type IssueKind = 'prereq' | 'prereq-unknown' | 'not-offered' | 'precluded' | 'exam-clash';

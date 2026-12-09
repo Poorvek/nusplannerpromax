@@ -14,6 +14,7 @@ export function factsFromDetail(detail: ModuleDetail, base?: CourseFacts): Cours
     offered: detail.semesterData.length ? detail.semesterData.map((s) => s.semester) : base?.offered,
     preclusions: detail.preclusion ? codesInText(detail.preclusion, detail.moduleCode) : base?.preclusions,
     exams,
+    su: detail.attributes ? detail.attributes.su === true : undefined,
   };
 }
 
@@ -44,11 +45,15 @@ export function useCourseFacts(plan: Plan, semesters: readonly Semester[]) {
     const worker = async () => {
       for (let next = queue.shift(); next && !cancelled; next = queue.shift()) {
         const [code, year] = next;
-        try {
-          const { value } = await getModule(year, code);
-          if (!cancelled) setLive((prev) => ({ ...prev, [code]: factsFromDetail(value, data ? catalogueFacts(data, code) : undefined) }));
-        } catch {
-          // offline or unknown on NUSMods: the catalogue facts stand
+        // Future years are not on NUSMods yet: fall back to the latest year that is.
+        for (const y of [year, year - 1, year - 2]) {
+          try {
+            const { value } = await getModule(y, code);
+            if (!cancelled) setLive((prev) => ({ ...prev, [code]: factsFromDetail(value, data ? catalogueFacts(data, code) : undefined) }));
+            break;
+          } catch {
+            // offline or unknown on NUSMods for this year: try an earlier one, else the catalogue facts stand
+          }
         }
       }
     };

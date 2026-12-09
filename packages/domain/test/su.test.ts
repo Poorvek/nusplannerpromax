@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { suUsage } from '../src';
+import { suggestSu, suUsage } from '../src';
 import { mod, plan, sems } from './fixtures';
 
 // Ported from tests/su-allowance.cjs in the single-file planner.
@@ -74,5 +74,45 @@ describe('S/U allowance', () => {
     const p = fixture(2025, 'Y3S1', 0);
     p.modules = [mod({ code: 'DEMO2000', sem: 'Y2S2', split: { Y2S2: 2, Y3S1: 2 }, su: true, suEligible: true, final: true, grade: 'B' })];
     expect(suUsage(p, sems(2025))).toMatchObject({ usedEarly: 0, usedLate: 4, expiringLeft: 0, flexibleLeft: 8 });
+  });
+});
+
+describe('suggestSu', () => {
+  const graded = (code: string, sem: string, predicted: 'A' | 'B' | 'C' | 'C+', units = 4) => mod({ code, units, sem, predicted, grading: 'G' });
+  const p = () =>
+    plan({
+      matricYear: 2025,
+      currentSem: 'Y2S1',
+      suTotal: 32,
+      suCarryCap: 12,
+      modules: [graded('AA1001', 'Y2S1', 'A'), graded('BB1002', 'Y2S1', 'C'), graded('CC1003', 'Y2S2', 'B'), graded('EE2005', 'Y2S2', 'C+')],
+    });
+
+  it('S/Us the lowest targets below the GPA and raises it', () => {
+    const r = suggestSu(p(), sems(2025), (m) => m.code !== 'EE2005');
+    expect(r.picks.map((m) => m.code)).toEqual(['BB1002', 'CC1003']);
+    expect(r.after!).toBeGreaterThan(r.before!);
+  });
+
+  it('stops at the allowance', () => {
+    const tight = { ...p(), suTotal: 4, suCarryCap: 0 };
+    expect(suggestSu(tight, sems(2025), () => true).picks.map((m) => m.code)).toEqual(['BB1002']);
+  });
+});
+
+describe('suggestSu timing', () => {
+  it('leaves past semesters alone', () => {
+    const p = plan({
+      matricYear: 2025,
+      currentSem: 'Y2S2',
+      suTotal: 32,
+      suCarryCap: 12,
+      modules: [
+        mod({ code: 'OLD1001', units: 4, sem: 'Y2S1', predicted: 'C', grading: 'G' }),
+        mod({ code: 'NOW1001', units: 4, sem: 'Y2S2', predicted: 'C', grading: 'G' }),
+        mod({ code: 'TOP1001', units: 4, sem: 'Y2S2', predicted: 'A', grading: 'G' }),
+      ],
+    });
+    expect(suggestSu(p, sems(2025), () => true).picks.map((m) => m.code)).toEqual(['NOW1001']);
   });
 });

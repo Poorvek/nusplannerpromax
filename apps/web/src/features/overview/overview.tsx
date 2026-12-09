@@ -1,8 +1,21 @@
 import { requirementProgress } from '@plannerpromax/curriculum';
-import { checkPlan, cumulativeGpa, gpaTrend, planHealth, GRADE_POINTS, LETTER_GRADES, requiredAverage, semesterUnits, suUsage, unitBreakdown } from '@plannerpromax/domain';
+import {
+  checkPlan,
+  cumulativeGpa,
+  gpaTrend,
+  planHealth,
+  GRADE_POINTS,
+  LETTER_GRADES,
+  requiredAverage,
+  semesterUnits,
+  suggestSu,
+  suUsage,
+  unitBreakdown,
+} from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/field';
 import { useCourseFacts } from '@/lib/course-facts';
@@ -40,6 +53,10 @@ export function Overview() {
   const units = unitBreakdown(plan, semesters, target, skip);
   const gpaNow = cumulativeGpa(plan, semesters, 'current');
   const su = suUsage(plan, semesters);
+  // NUSMods says which courses allow S/U; without it, assume only Level 1000 courses do.
+  const canSu = (code: string) => facts(code)?.su ?? /^[A-Z]+1\d{3}/.test(code);
+  const suBest = useMemo(() => suggestSu(plan, semesters, (m) => canSu(m.code)), [plan, semesters, facts]);
+  const suGuessed = suBest.picks.some((m) => facts(m.code)?.su === undefined);
   const [picker, setPicker] = useState<string | null>(null);
 
   // Units still to be graded: everything up to the degree total that has no final result, less S/U and credit-only work:
@@ -202,6 +219,48 @@ export function Overview() {
             <p role="alert" className="mb-0 mt-2 text-[13px] font-semibold text-bad">
               Over your allowance. See <Link to="/settings">Settings</Link>.
             </p>
+          )}
+          {!plan.hideGpa && su.projectedExpiring + su.projectedFlexible > 0 && (
+            <div className="mt-4 flex flex-col gap-2 rounded-xl bg-canvas p-3">
+              <p className="m-0 text-[13px] font-medium">Best use of what's left</p>
+              {suBest.before === null ? (
+                <p className="m-0 text-[13px] text-muted">Add target grades to see which courses to S/U.</p>
+              ) : suBest.picks.length === 0 ? (
+                <p className="m-0 text-[13px] text-muted">No S/U would raise your projected GPA.</p>
+              ) : (
+                <>
+                  <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                    {suBest.picks.map((m) => (
+                      <li key={m.id} className="flex items-center justify-between gap-2 text-[13px]">
+                        <span className="font-medium">{m.code}</span>
+                        <span className="text-muted">
+                          Target {m.predicted} · {m.units}u
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="m-0 text-[13px]">
+                    Projected GPA {formatGpa(suBest.before)} → <b className="text-accent">{formatGpa(suBest.after)}</b>
+                  </p>
+                  {suGuessed && <p className="m-0 text-xs text-muted">Check on NUSMods that each course allows S/U.</p>}
+                  <Button
+                    size="sm"
+                    className="self-start"
+                    onClick={() =>
+                      void plans.update(plan.id, 'S/U for the best projected GPA', (d) => {
+                        for (const m of d.modules)
+                          if (suBest.picks.some((p) => p.id === m.id)) {
+                            m.su = true;
+                            m.suEligible = true;
+                          }
+                      })
+                    }
+                  >
+                    S/U these
+                  </Button>
+                </>
+              )}
+            </div>
           )}
         </Card>
       </div>
