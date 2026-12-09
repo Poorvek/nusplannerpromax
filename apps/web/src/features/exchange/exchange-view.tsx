@@ -1,9 +1,10 @@
 import { newModule, semesterExchangeSummary, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { Check, Copy, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { ChipGroup, ChoiceField } from '@/components/ui/pickers';
 import { UniversityInput } from '@/components/university-input';
 import { CoursePicker } from '@/features/plan/course-picker';
@@ -26,6 +27,27 @@ export function ExchangeView() {
   const facts = useCourseFacts(plan, semesters);
   const [pick, setPick] = useState<Slot | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  // After a course is picked for a semester, its details open in a popup so the student sees it was added.
+  const [details, setDetails] = useState<string | null>(null);
+  const [awaiting, setAwaiting] = useState<Set<string> | null>(null);
+  const openedWith = useRef<Set<string>>(new Set());
+  const openPick = (s: Slot) => {
+    openedWith.current = new Set(plan.modules.map((m) => m.id));
+    // Degree slots shown here are filled by host courses, so the pick is always an exchange course.
+    setPick({ ...s, kind: 'exchange' });
+  };
+  useEffect(() => {
+    if (!awaiting) return;
+    const added = plan.modules.find((m) => m.exchange && !awaiting.has(m.id));
+    if (added) {
+      setDetails(added.id);
+      setAwaiting(null);
+      return;
+    }
+    // Nothing was picked: stop waiting so a later change doesn't pop this up.
+    const t = setTimeout(() => setAwaiting(null), 3000);
+    return () => clearTimeout(t);
+  }, [plan, awaiting]);
   // Changing a row's NUS course: the picker adds the new course, then the host details move over to it.
   const [swap, setSwap] = useState<{ fromId: string; before: Set<string> } | null>(null);
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
@@ -60,7 +82,10 @@ export function ExchangeView() {
 
   function closePicker() {
     setPick(null);
-    if (!swap) return;
+    if (!swap) {
+      setAwaiting(openedWith.current);
+      return;
+    }
     setSwap(null);
     plans
       .update(plan.id, 'Changed NUS course', (d) => {
@@ -131,8 +156,62 @@ export function ExchangeView() {
     setTimeout(() => setCopied(null), 2000);
   }
 
+  function rateFor(sem: string) {
+    const credit = creditFor(plan, sem);
+    const system = systemById(credit.system);
+    const sep = findSep(plan.exchangeHosts[sem] ?? '', faculty);
+    const unitLabel = credit.system === SEP_SYSTEM && sep ? sep.unit : system.id === 'Other' ? 'credits' : system.label;
+    return { credit, system, sep, unitLabel };
+  }
+
+  function mappedRow(m: PlanModule, focusHost = false) {
+    const { credit, system, sep } = rateFor(m.sem);
+    return (
+      <MappedCourseRow
+        key={m.id}
+        m={m}
+        rate={credit.hostCredits > 0 && credit.nusUnits > 0 ? credit : null}
+        systemLabel={credit.system === SEP_SYSTEM && sep ? sep.unit : system.id === 'Other' ? 'host' : system.label}
+        categories={categories}
+        focusHost={focusHost}
+        edit={(reason, fn) => editModule(m.id, reason, fn)}
+        onRemove={() => {
+          setDetails(null);
+          update(`Removed ${m.mappedAs || m.code}`, (d) => void (d.modules = d.modules.filter((x) => x.id !== m.id)));
+        }}
+        onChangeCourse={() => {
+          setDetails(null);
+          changeCourse(m);
+        }}
+      />
+    );
+  }
+
+  const added = details ? plan.modules.find((m) => m.id === details) : undefined;
+  // Fields save on blur, so blur first: closing with Esc or the X still keeps what was typed.
+  const closeDetails = () => {
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    setDetails(null);
+  };
+
   return (
     <div className="flex flex-col gap-5">
+      <Dialog open={!!added} onOpenChange={(o) => !o && closeDetails()}>
+        {added && (
+          <DialogContent aria-describedby="added-desc">
+            <DialogTitle>
+              Added {added.mappedAs || added.code} to {label(added.sem)}
+            </DialogTitle>
+            <DialogDescription id="added-desc">Fill in the host side now, or later from this page.</DialogDescription>
+            <ul className="m-0 mt-4 flex list-none flex-col p-0">{mappedRow(added, true)}</ul>
+            <div className="mt-4 flex justify-end">
+              <Button variant="primary" onClick={closeDetails}>
+                Done
+              </Button>
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
       <header>
         <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Away</p>
         <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">Exchange and internships</h1>
@@ -177,10 +256,7 @@ export function ExchangeView() {
       {plan.exchangeSems.map((sem) => {
         const rows = plan.modules.filter((m) => m.sem === sem && m.exchange);
         const spaces = plan.slots.filter((s) => s.sem === sem);
-        const credit = creditFor(plan, sem);
-        const system = systemById(credit.system);
-        const sep = findSep(plan.exchangeHosts[sem] ?? '', faculty);
-        const unitLabel = credit.system === SEP_SYSTEM && sep ? sep.unit : system.id === 'Other' ? 'credits' : system.label;
+        const { credit, system, sep, unitLabel } = rateFor(sem);
         const summary = semesterExchangeSummary(plan, sem, credit);
         const { approvedUnits: approved, totalUnits: total } = summary;
         return (
@@ -230,9 +306,7 @@ export function ExchangeView() {
                 <p className="m-0 flex flex-wrap items-center gap-1.5">
                   Planned: {fmt(summary.comparedUnits)}u {summary.mismatch && <Badge tone="warn">Check units</Badge>}
                 </p>
-                {summary.converted && summary.converted.rounded > 24 && (
-                  <p className="m-0 text-warn">Most faculties transfer at most 20 to 24u a semester.</p>
-                )}
+                {summary.converted && summary.converted.rounded > 24 && <p className="m-0 text-warn">Most faculties transfer at most 20 to 24u a semester.</p>}
                 {summary.missingCredits > 0 && <p className="m-0 text-muted">{summary.missingCredits} without host credits.</p>}
               </div>
             )}
@@ -240,23 +314,12 @@ export function ExchangeView() {
             {rows.length === 0 && spaces.length === 0 && <p className="m-0 text-[13px] text-muted">No courses mapped yet.</p>}
 
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {rows.map((m) => (
-                <MappedCourseRow
-                  key={m.id}
-                  m={m}
-                  rate={credit.hostCredits > 0 && credit.nusUnits > 0 ? credit : null}
-                  systemLabel={credit.system === SEP_SYSTEM && sep ? sep.unit : system.id === 'Other' ? 'host' : system.label}
-                  categories={categories}
-                  edit={(reason, fn) => editModule(m.id, reason, fn)}
-                  onRemove={() => update(`Removed ${m.mappedAs || m.code}`, (d) => void (d.modules = d.modules.filter((x) => x.id !== m.id)))}
-                  onChangeCourse={() => changeCourse(m)}
-                />
-              ))}
+              {rows.map((m) => mappedRow(m))}
               {spaces.map((s) => (
                 <li key={s.id}>
                   <button
                     type="button"
-                    onClick={() => setPick(s)}
+                    onClick={() => openPick(s)}
                     className="flex min-h-11 w-full items-center gap-2 rounded-xl border-[1.5px] border-dashed border-line-strong px-3 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
                   >
                     <Plus className="size-4" aria-hidden />
@@ -269,7 +332,7 @@ export function ExchangeView() {
             <div className="flex flex-wrap gap-1">
               <Button
                 variant="ghost"
-                onClick={() => setPick({ id: `ex-${sem}`, sem, units: 4, category: 'UE', label: 'Exchange course', detail: '', programme: '', codes: [], kind: 'exchange' })}
+                onClick={() => openPick({ id: `ex-${sem}`, sem, units: 4, category: 'UE', label: 'Exchange course', detail: '', programme: '', codes: [], kind: 'exchange' })}
               >
                 <Plus aria-hidden /> Map another course
               </Button>

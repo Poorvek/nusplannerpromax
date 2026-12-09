@@ -1,4 +1,6 @@
+import { emptyPlan } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
+import { creditFor } from './credit-systems';
 import { findSep, guessSepFaculty, sepCredit, sepUniversitiesFor } from './sep';
 
 describe('NUS SEP calculator data', () => {
@@ -20,5 +22,20 @@ describe('NUS SEP calculator data', () => {
     const ubc = findSep('university of british columbia', 'other')!;
     expect(sepCredit(ubc)).toEqual({ system: 'SEP', hostCredits: 15, nusUnits: 20 });
     expect(findSep('Not A Real University', 'SoC')).toBeNull();
+  });
+});
+
+
+describe('semester rate with a calculator partner', () => {
+  const base = () => ({ ...emptyPlan({ id: 'p', name: 'P', matricYear: 2024, currentSem: 'Y3S1' }), degreeId: 'soc-cs', exchangeSems: ['Y3S2'], exchangeHosts: { Y3S2: 'University of British Columbia' } });
+
+  it('uses the calculator rate over an untouched typical rate', () => {
+    const p = { ...base(), exchangeCredit: { Y3S2: { system: 'ECTS', hostCredits: 30, nusUnits: 20 } } };
+    expect(creditFor(p, 'Y3S2')).toMatchObject({ system: 'SEP', hostCredits: 15, nusUnits: 20 });
+  });
+
+  it('keeps a rate the student set', () => {
+    const p = { ...base(), exchangeCredit: { Y3S2: { system: 'Other', hostCredits: 12, nusUnits: 20 } } };
+    expect(creditFor(p, 'Y3S2')).toMatchObject({ system: 'Other', hostCredits: 12, saved: true });
   });
 });

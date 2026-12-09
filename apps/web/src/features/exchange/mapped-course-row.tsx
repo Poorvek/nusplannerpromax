@@ -29,11 +29,14 @@ export function MappedCourseRow({
   edit,
   onRemove,
   onChangeCourse,
+  focusHost,
 }: {
   m: PlanModule;
   /** The semester's conversion rate, or null when none is entered yet. */
   rate: CreditRate | null;
   systemLabel: string;
+  /** Put the cursor in the host course field, e.g. right after the course was added. */
+  focusHost?: boolean;
   /** "Counts as" choices: UE and the categories in this plan. */
   categories: string[];
   edit: (reason: string, fn: (m: PlanModule) => void) => void;
@@ -71,6 +74,7 @@ export function MappedCourseRow({
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_140px]">
         <Field label="Host course">
           <Input
+            autoFocus={focusHost}
             defaultValue={m.hostCourse}
             placeholder="Code and title"
             onBlur={(e) => e.target.value.trim() !== m.hostCourse && edit(`Set host course for ${name}`, (x) => void (x.hostCourse = e.target.value.trim()))}
