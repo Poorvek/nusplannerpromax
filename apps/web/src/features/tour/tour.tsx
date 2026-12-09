@@ -21,7 +21,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: 'Plan',
-    body: 'Every semester side by side.\nDrag a course, or use its Move button.\nAnything that doesn’t fit waits in “Not placed yet”.',
+    body: 'Every semester side by side.\nDrag a course, or use its Move button.\nAnything without a semester waits in “No semester yet”.',
     anchors: ['a[href="/plan"]'],
   },
   {

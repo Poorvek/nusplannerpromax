@@ -62,7 +62,7 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
           <span>
             <b>{unplacedUnits} units don’t fit</b> under the 23-unit cap. Already taken some? Add them in the previous step, or use a special term.
             {unplacedModules.length > 0 && ` For now, ${unplacedModules.map((m) => m.code).join(', ')} go${unplacedModules.length === 1 ? 'es' : ''} in ${last?.label}.`}
-            {unplacedSlots.length > 0 && ` ${unplacedSlots.reduce((n, x) => n + x.units, 0)}u of electives wait in “Not placed yet”.`}
+            {unplacedSlots.length > 0 && ` ${unplacedSlots.reduce((n, x) => n + x.units, 0)}u of requirements have no semester yet; that’s fine.`}
           </span>
         </div>
       )}

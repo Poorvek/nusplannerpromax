@@ -582,13 +582,21 @@ export function StepHistory({ data, a, set }: StepProps) {
                             off && 'border-dashed bg-transparent',
                           )}
                         >
-                          {h.assumed && (
+                          {
                             <button
                               type="button"
                               role="checkbox"
                               aria-checked={!off}
                               aria-label={`Took ${h.code}`}
-                              onClick={() => toggleAssumed(h, !off)}
+                              onClick={() => {
+                                if (h.assumed) return toggleAssumed(h, !off);
+                                // A course you added has nothing to fall back to, so unticking removes it.
+                                set((d) => {
+                                  d.history = d.history.filter((x) => x.code !== h.code);
+                                  markReviewed(d, s.id);
+                                });
+                                setMessage(`Removed ${h.code}.`);
+                              }}
                               className={cn(
                                 'flex size-6 shrink-0 items-center justify-center rounded-md border',
                                 off ? 'border-line-strong bg-surface' : 'border-accent bg-accent text-inverse',
@@ -596,11 +604,14 @@ export function StepHistory({ data, a, set }: StepProps) {
                             >
                               {!off && <Check className="size-4" aria-hidden />}
                             </button>
-                          )}
+                          }
                           <span className={cn('min-w-0 flex-1', off && 'text-muted line-through')}>
                             <b>{h.code}</b> <span className="text-muted">{h.title}</span>
                           </span>
-                          {h.assumed && <Badge tone="neutral">Assumed</Badge>}
+                          {/* Kept, unseen, on courses you entered so every row's columns line up. */}
+                          <Badge tone="neutral" className={cn(!h.assumed && 'invisible')} aria-hidden={!h.assumed || undefined}>
+                            Assumed
+                          </Badge>
                           <span className="text-muted">{h.units}u</span>
                           {!off && (
                             <PopoverPicker
@@ -630,21 +641,6 @@ export function StepHistory({ data, a, set }: StepProps) {
                               }}
                               className="min-w-0 px-2"
                             />
-                          )}
-                          {!h.assumed && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              aria-label={`Remove ${h.code}`}
-                              onClick={() =>
-                                set((d) => {
-                                  d.history = d.history.filter((x) => x.code !== h.code);
-                                  markReviewed(d, s.id);
-                                })
-                              }
-                            >
-                              <Trash2 aria-hidden />
-                            </Button>
                           )}
                         </li>
                       );

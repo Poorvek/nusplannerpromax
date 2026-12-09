@@ -25,7 +25,7 @@ export function PlanList({
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<SortKey>('sem');
   const semIndex = (id: string | null) => (id ? semesters.findIndex((s) => s.id === id) : 999);
-  const label = (id: string | null) => (id === BEFORE_NUS ? 'Before NUS' : id ? (semesters.find((s) => s.id === id)?.label ?? id) : 'Not placed');
+  const label = (id: string | null) => (id === BEFORE_NUS ? 'Before NUS' : id ? (semesters.find((s) => s.id === id)?.label ?? id) : 'No semester');
   const now = semIndex(plan.currentSem);
   const gradeDue = (sem: string | null) => !plan.hideGpa && sem !== null && (semIndex(sem) < now || (semIndex(sem) === now && plan.gradesOut));
 

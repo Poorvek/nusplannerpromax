@@ -186,14 +186,16 @@ export function whatIfSide(data: CurriculumData, plan: Plan, facts: (code: strin
     const units = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
     if (units > 0 && (!heaviest || units > heaviest.units)) heaviest = { sem: s.id, label: s.label, units };
   }
+  const unscheduled = plan.slots.filter((x) => x.sem === null).reduce((n, x) => n + x.units, 0);
   const problems = [...checkPlan(plan, semesters, facts).values()].flat().filter((i) => i.severity === 'error').length;
   return {
     graduation: grad?.id ?? null,
     graduationLabel: grad?.label ?? 'No courses yet',
     semesterCount: grad ? semesters.filter((s) => s.index <= grad.index && s.type !== 3).length : 0,
-    placed: b.done + b.thisSem + b.planned + b.toPick - forced,
+    // What-ifs are about fitting into semesters, so spaces with no semester count as not fitting here.
+    placed: b.done + b.thisSem + b.planned + b.toPick - forced - unscheduled,
     target,
-    notPlaced: b.notPlaced + forced,
+    notPlaced: b.notPlaced + forced + unscheduled,
     freeElectives: plan.slots.filter((s) => s.category === 'UE' && s.programme === 'Primary degree' && s.kind !== 'internship').reduce((n, s) => n + s.units, 0),
     heaviest,
     problems,

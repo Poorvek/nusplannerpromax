@@ -7,7 +7,7 @@ import { Draggable, justDragged } from './board-dnd';
 import { SlotRow } from './plan-items';
 
 /**
- * Spaces that fit no semester yet. Tap one to choose a course for it, or "Place" to give it a semester
+ * Requirement spaces with no semester yet. They still count; only when is undecided. Tap one to choose a course for it, or "Place" to give it a semester
  * (on the board it can also be dragged into one). Renders nothing when there are none.
  */
 export function UnplacedTray({
@@ -27,7 +27,6 @@ export function UnplacedTray({
   const slots = plan.slots.filter((s) => s.sem === null);
   if (slots.length === 0) return null;
   const units = slots.reduce((n, s) => n + s.units, 0);
-
   async function place(id: string, sem: string) {
     const slot = plan.slots.find((s) => s.id === id);
     if (!slot) return;
@@ -41,11 +40,17 @@ export function UnplacedTray({
 
   return (
     <Card aria-labelledby="unplaced-title" className="flex flex-col gap-2 border-dashed p-3 sm:p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <CardTitle id="unplaced-title">Not placed yet</CardTitle>
-        <span className="text-[13px] text-muted">
-          {units}u · {draggable ? 'Drag to a semester, or tap Place.' : 'Tap Place to choose a semester.'}
-        </span>
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <CardTitle id="unplaced-title">No semester yet</CardTitle>
+          <span className="text-[13px] text-muted">{units}u</span>
+        </div>
+        <p className="m-0 whitespace-pre-line text-[13px] text-muted">
+          {[
+            'These count toward your degree whenever you take them.',
+            draggable ? 'Drag one into a semester when you decide, or tap Place.' : 'Tap Place when you decide on a semester.',
+          ].join('\n')}
+        </p>
       </div>
       <ul className="m-0 grid list-none gap-1.5 p-0 sm:grid-cols-2">
         {slots.map((s) => {

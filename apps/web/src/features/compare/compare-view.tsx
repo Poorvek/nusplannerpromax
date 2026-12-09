@@ -62,7 +62,7 @@ function useMetrics(plan: Plan | undefined): Metrics | null {
 const ROWS: { label: string; show: (m: Metrics) => string }[] = [
   { label: 'Graduation semester', show: (m) => m.graduation },
   { label: 'Units placed', show: (m) => m.placed },
-  { label: 'Not placed', show: (m) => `${m.notPlaced}u` },
+  { label: 'Not covered', show: (m) => `${m.notPlaced}u` },
   { label: 'Projected GPA', show: (m) => m.gpa },
   { label: 'S/U left', show: (m) => `${m.suLeft}u` },
   { label: 'Exchange and internships', show: (m) => m.abroad },

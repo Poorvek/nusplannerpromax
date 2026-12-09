@@ -70,7 +70,7 @@ export function Overview() {
       ? [{ key: 'core', severity: 'warning' as const, text: `${missingCore} compulsory course${missingCore > 1 ? 's' : ''} not in your plan`, href: '/requirements' }]
       : []),
     ...loadFlags.map((s) => ({ key: `load:${s.id}`, severity: 'warning' as const, text: `${s.label} is under ${LOAD_MIN} units`, href: `/plan?sem=${s.id}` })),
-    ...(units.notPlaced > 0 ? [{ key: 'unplaced', severity: 'warning' as const, text: `${units.notPlaced}u not placed yet`, href: '/plan?tray=1' }] : []),
+    ...(units.notPlaced > 0 ? [{ key: 'unplaced', severity: 'warning' as const, text: `Your plan is ${units.notPlaced}u short of your degree`, href: '/requirements' }] : []),
     ...(su.overdrawn ? [{ key: 'su', severity: 'warning' as const, text: 'S/U selections exceed your allowance', href: '/settings' }] : []),
   ];
   const hasProblem = todo.some((t) => t.severity === 'error');

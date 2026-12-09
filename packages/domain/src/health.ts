@@ -29,7 +29,7 @@ export interface PlanHealth {
  * issue type cannot zero the score.
  *   - prereq / preclusion / not offered errors: 8 each, up to 40
  *   - warnings (checks to confirm): 2 each, up to 10
- *   - units not placed anywhere: 1 per 4u, up to 25
+ *   - units the plan doesn't cover at all: 1 per 4u, up to 25
  *   - upcoming semesters outside 18 to 23 units: 4 each, up to 16
  *   - S/U selections over the allowance: 10
  *   - compulsory courses missing from the plan (opts.missingCore): 3 each, up to 15
@@ -58,7 +58,8 @@ export function planHealth(plan: Plan, semesters: readonly Semester[], issues: r
 
   const target = opts.target === undefined ? (plan.combination?.totalUnits ?? null) : opts.target;
   const { notPlaced } = unitBreakdown(plan, semesters, target);
-  add(Math.min(25, Math.floor(notPlaced / 4)), { label: `Place ${notPlaced}u`, why: 'These units are not in any semester yet.', href: '/plan?tray=1' });
+  // Only units the plan doesn't cover at all count; when a requirement is taken is up to the student.
+  add(Math.min(25, Math.floor(notPlaced / 4)), { label: `Cover ${notPlaced}u`, why: 'Your plan is short of the units your degree needs.', href: '/requirements' });
 
   const current = semesterIndex(semesters, plan.currentSem);
   const off = semesters.filter((s) => {

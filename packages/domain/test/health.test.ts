@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planHealth, type Issue } from '../src';
+import { planHealth, slotSchema, type Issue } from '../src';
 import { mod, plan, sems } from './fixtures';
 
 const err = (code: string): Issue => ({ code, sem: 'Y2S1', kind: 'prereq', severity: 'error', message: 'x' });
@@ -23,12 +23,12 @@ describe('planHealth', () => {
     expect(h.fixes[0]).toEqual({ label: 'Fix IS2109', why: issue.message, href: `/plan?open=${m.id}` });
   });
 
-  it('deep links checks, unplaced units and unbalanced semesters', () => {
+  it('deep links checks, uncovered units and unbalanced semesters', () => {
     const m = mod({ code: 'CS2030', sem: 'Y1S2', units: 4 });
     const warn: Issue = { code: 'CS2030', sem: 'Y1S2', kind: 'prereq-unknown', severity: 'warning', message: 'Check it.' };
     const h = planHealth(plan({ currentSem: 'Y1S1', modules: [m] }), sems(), [warn], { target: 160 });
     const byLabel = Object.fromEntries(h.fixes.map((f) => [f.label.split(' ')[0], f.href]));
-    expect(byLabel.Place).toBe('/plan?tray=1');
+    expect(byLabel.Cover).toBe('/requirements');
     expect(byLabel.Check).toBe(`/plan?open=${m.id}`);
     expect(h.fixes.length).toBe(3);
     expect(planHealth(plan({ currentSem: 'Y1S1', modules: [m] }), sems(), [], { target: null }).fixes[0]!.href).toBe('/plan?sem=Y1S2');
@@ -52,9 +52,14 @@ describe('planHealth', () => {
     expect(h.fixes[0]!.label).toContain('Y1 Sem 2');
   });
 
-  it('counts missing compulsory courses and unplaced units, returning the top 3 fixes by size', () => {
+  it('counts missing compulsory courses and uncovered units, returning the top 3 fixes by size', () => {
     const h = planHealth(plan({ currentSem: 'Y1S1' }), sems(), [err('A')], { target: 160, missingCore: 2 });
     expect(h.score).toBe(100 - 8 - 25 - 6);
-    expect(h.fixes.map((f) => f.href)).toEqual(['/plan?tray=1', '/plan', '/requirements']);
+    expect(h.fixes.map((f) => f.href)).toEqual(['/requirements', '/plan', '/requirements']);
+  });
+
+  it('does not mark down a requirement space just because it has no semester', () => {
+    const p = plan({ currentSem: 'Y1S1', slots: [slotSchema.parse({ id: 's1', sem: null, units: 8, category: 'MAJ', label: 'Major' })] });
+    expect(planHealth(p, sems(), [], { target: null }).fixes.some((f) => f.href === '/requirements')).toBe(false);
   });
 });

@@ -42,8 +42,8 @@ describe('setup history step', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Move IS1108/ }));
     fireEvent.click(await screen.findByRole('radio', { name: 'Y1 ST' }));
     await waitFor(() => expect(within(section('Y1ST')!).getByText('IS1108')).toBeTruthy());
-    // moved, so no longer a guess: still listed, without the Assumed tick box
-    expect(screen.queryByRole('checkbox', { name: 'Took IS1108' })).toBeNull();
+    // moved, so no longer a guess: still listed and ticked
+    expect(screen.getByRole('checkbox', { name: 'Took IS1108' }).getAttribute('aria-checked')).toBe('true');
     expect(within(section(from)!).queryByText('IS1108')).toBeNull();
     expect(screen.getByRole('status').textContent).toMatch(/Moved IS1108 to Y1 Special term/);
     // the semester it left counts as checked

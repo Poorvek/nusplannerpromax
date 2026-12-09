@@ -43,9 +43,9 @@ export interface UnitBreakdown {
   thisSem: number;
   /** Courses and internships in later semesters. */
   planned: number;
-  /** Elective spaces in a later semester with no course chosen yet. */
+  /** Requirement spaces still to take: in a later semester, or with no semester yet. Only the total matters, not when. */
   toPick: number;
-  /** Everything else: spaces not in any semester, and units with no space yet. */
+  /** Units the degree needs that no course or space in the plan covers. */
   notPlaced: number;
 }
 
@@ -54,7 +54,7 @@ export const UNIT_BUCKETS = [
   { key: 'thisSem', label: 'This semester' },
   { key: 'planned', label: 'Planned' },
   { key: 'toPick', label: 'To pick' },
-  { key: 'notPlaced', label: 'Not placed' },
+  { key: 'notPlaced', label: 'Not covered' },
 ] as const satisfies readonly { key: keyof Omit<UnitBreakdown, 'target'>; label: string }[];
 
 export function unitBreakdown(plan: Plan, semesters: readonly Semester[], target: number | null): UnitBreakdown {
@@ -68,11 +68,10 @@ export function unitBreakdown(plan: Plan, semesters: readonly Semester[], target
   const pastSlots = slotUnits((s) => at(s) !== null && at(s)! < current);
   const nowSlots = slotUnits((s) => at(s) === current);
   const internships = slotUnits((s) => at(s) !== null && at(s)! > current && s.kind === 'internship');
-  const toPick = slotUnits((s) => at(s) !== null && at(s)! > current && s.kind !== 'internship');
+  const toPick = slotUnits((s) => (at(s) === null || at(s)! > current) && s.kind !== 'internship');
   const done = moduleDone + pastSlots;
   const thisSem = moduleNow + nowSlots;
   const planned = Math.max(0, covered - moduleDone - moduleNow) + internships;
-  const unplacedSlots = slotUnits((s) => s.sem === null);
-  const notPlaced = target === null ? unplacedSlots : Math.max(0, target - done - thisSem - planned - toPick);
+  const notPlaced = target === null ? 0 : Math.max(0, target - done - thisSem - planned - toPick);
   return { target, done, thisSem, planned, toPick, notPlaced };
 }

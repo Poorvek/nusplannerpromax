@@ -69,7 +69,7 @@ export const ROWS: Row[] = [
   { label: 'Graduation', show: (s) => s.graduationLabel },
   { label: 'Semesters', show: (s) => String(s.semesterCount) },
   { label: 'Units placed', show: (s) => (s.target === null ? `${s.placed}u` : `${s.placed} of ${s.target}u`) },
-  { label: 'Not placed', show: (s) => `${s.notPlaced}u` },
+  { label: 'Not covered', show: (s) => `${s.notPlaced}u` },
   { label: 'Free electives', show: (s) => `${s.freeElectives}u` },
   { label: 'Heaviest semester', show: (s) => (s.heaviest ? `${s.heaviest.units}u (${s.heaviest.label})` : '–') },
   { label: 'Problems', show: (s) => String(s.problems) },

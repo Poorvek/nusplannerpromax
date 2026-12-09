@@ -11,13 +11,13 @@ describe('unitBreakdown', () => {
     mod({ code: 'C1000', sem: 'Y2S2', units: 4 }),
   ];
 
-  it('splits units into done, this semester, planned, to pick and not placed', () => {
+  it('splits units into done, this semester, planned, to pick and not covered', () => {
     const p = plan({
       modules,
       slots: [slot({ sem: 'Y3S1', units: 8 }), slot({ sem: 'Y3S2', units: 12, kind: 'internship' }), slot({ sem: null, units: 4 })],
     });
     const u = unitBreakdown(p, sems(), 100);
-    expect(u).toEqual({ target: 100, done: 20, thisSem: 8, planned: 16, toPick: 8, notPlaced: 48 });
+    expect(u).toEqual({ target: 100, done: 20, thisSem: 8, planned: 16, toPick: 12, notPlaced: 44 });
     expect(u.done + u.thisSem + u.planned + u.toPick + u.notPlaced).toBe(100);
   });
 
@@ -31,8 +31,8 @@ describe('unitBreakdown', () => {
     expect(u.notPlaced).toBe(0);
   });
 
-  it('counts only unplaced spaces as not placed without a target', () => {
+  it('counts a space with no semester as still to pick, not as a problem', () => {
     const u = unitBreakdown(plan({ modules, slots: [slot({ sem: null, units: 4 })] }), sems(), null);
-    expect(u.notPlaced).toBe(4);
+    expect(u).toMatchObject({ toPick: 4, notPlaced: 0 });
   });
 });

@@ -55,9 +55,9 @@ export function UnitBreakdownView({ b, className }: { b: UnitBreakdown; classNam
   );
 }
 
-/** One-line status for headlines: only spaces that fit no semester need action; elective spaces are just choices to make. */
+/** One-line status for headlines: only units the plan doesn't cover need action; spaces are just choices to make, whenever. */
 export function breakdownHeadline(b: UnitBreakdown): string {
-  if (b.notPlaced > 0) return `${b.notPlaced}u not placed yet`;
-  if (b.toPick > 0) return `${b.toPick}u of electives to pick`;
+  if (b.notPlaced > 0) return `${b.notPlaced}u short of your degree`;
+  if (b.toPick > 0) return `${b.toPick}u of courses to pick`;
   return 'Every unit is planned';
 }
