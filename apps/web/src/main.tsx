@@ -1,6 +1,7 @@
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { registerSW } from 'virtual:pwa-register';
 import { requestPersistentStorage } from './lib/persistence';
 import { routeTree } from './routeTree.gen';
 import './styles.css';
@@ -12,6 +13,10 @@ declare module '@tanstack/react-router' {
     router: typeof router;
   }
 }
+
+// Take a new version as soon as it is ready and reload once, so no browser keeps serving an old cached copy.
+// Plans are saved on every change, so the reload loses nothing.
+registerSW({ immediate: true });
 
 // ask early so the browser keeps plans across restarts; harmless if refused
 void requestPersistentStorage();
