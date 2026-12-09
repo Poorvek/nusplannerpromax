@@ -1,5 +1,5 @@
 import { requirementProgress } from '@plannerpromax/curriculum';
-import { buildSemesters, checkPlan, cumulativeGpa, emptyPlan, suUsage, unitBreakdown, type Plan } from '@plannerpromax/domain';
+import { buildSemesters, checkPlan, cumulativeGpa, emptyPlan, gpaTrend, suUsage, unitBreakdown, type Plan } from '@plannerpromax/domain';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -16,7 +16,7 @@ const PLACEHOLDER = emptyPlan({ id: 'none', name: '', matricYear: 2025 });
 
 interface Metrics {
   graduation: string;
-  placed: string;
+  inPlan: string;
   notPlaced: number;
   gpa: string;
   suLeft: number;
@@ -41,6 +41,7 @@ function useMetrics(plan: Plan | undefined): Metrics | null {
     Object.keys(m.split ?? {}).forEach((s) => used.add(s));
   }
   plan.slots.forEach((s) => s.sem && used.add(s.sem));
+  plan.internships.forEach((i) => used.add(i.sem));
   const last = [...semesters].reverse().find((s) => used.has(s.id));
   const su = suUsage(plan, semesters);
   const label = (id: string) => semesters.find((s) => s.id === id)?.label ?? id;
@@ -50,9 +51,10 @@ function useMetrics(plan: Plan | undefined): Metrics | null {
   ];
   return {
     graduation: last ? last.label : 'No courses yet',
-    placed: `${b.done + b.thisSem + b.planned + b.toPick} of ${target}u`,
+    inPlan: `${b.done + b.thisSem + b.planned + b.toPick} of ${target}u`,
     notPlaced: b.notPlaced,
-    gpa: plan.hideGpa ? '' : formatGpa(cumulativeGpa(plan, semesters, 'projected').gpa),
+    // Same projection as Home: results so far, then target grades to graduation.
+    gpa: plan.hideGpa ? '' : formatGpa(gpaTrend(plan, semesters).at(-1)?.cumulative ?? cumulativeGpa(plan, semesters, 'current').gpa),
     suLeft: su.projectedExpiring + su.projectedFlexible,
     abroad: abroad.join('; ') || 'None',
     problems: issueCounts([...issues.values()].flat()).problems,
@@ -61,7 +63,7 @@ function useMetrics(plan: Plan | undefined): Metrics | null {
 
 const ROWS: { label: string; show: (m: Metrics) => string }[] = [
   { label: 'Graduation semester', show: (m) => m.graduation },
-  { label: 'Units placed', show: (m) => m.placed },
+  { label: 'Units in plan', show: (m) => m.inPlan },
   { label: 'Not covered', show: (m) => `${m.notPlaced}u` },
   { label: 'Projected GPA', show: (m) => m.gpa },
   { label: 'S/U left', show: (m) => `${m.suLeft}u` },

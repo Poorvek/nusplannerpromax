@@ -111,3 +111,12 @@ describe('whatIf', () => {
     expect(r.plan.modules.some((m) => m.programmes.every((p) => p.startsWith('Minor:')) && m.programmes.length > 0)).toBe(false);
   });
 });
+
+describe('answersFromPlan keeps categories', () => {
+  it('keeps what a past course counts towards', () => {
+    const p = structuredClone(plan);
+    const past = p.modules.find((m) => m.sem === 'Y1S1')!;
+    past.category = 'GE-CE';
+    expect(answersFromPlan(data, p).history.find((h) => h.code === past.code)?.category).toBe('GE-CE');
+  });
+});

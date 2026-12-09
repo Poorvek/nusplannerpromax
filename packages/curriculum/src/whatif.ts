@@ -102,7 +102,10 @@ export function answersFromPlan(_data: CurriculumData, plan: Plan): SetupAnswers
     currentSem: plan.currentSem,
     exchangeSems: [...plan.exchangeSems],
     internships: plan.internships.map((i) => ({ sem: i.sem, name: i.name, units: internshipUnits(plan, i), ...(i.code ? { code: i.code } : {}) })),
-    history: plan.modules.filter(past).map((m) => ({ code: m.code, title: m.title, units: m.units, sem: m.sem, grade: m.grade, ...(m.assumed ? { assumed: true } : {}) })),
+    // Keep what each past course counts towards, so a GE or elective pick is not re-derived as something else.
+    history: plan.modules
+      .filter(past)
+      .map((m) => ({ code: m.code, title: m.title, units: m.units, sem: m.sem, grade: m.grade, category: m.category, ...(m.assumed ? { assumed: true } : {}) })),
     prefer: plan.modules.map((m) => m.code),
     pinned: Object.fromEntries(plan.modules.filter((m) => !past(m)).map((m) => [m.code, m.sem])),
     reviewedSems: [],
@@ -132,7 +135,7 @@ function scenarioDraft(data: CurriculumData, a: SetupAnswers, fixed: readonly Fi
     prefer: a.prefer,
     pinned: a.pinned,
   });
-  const history = a.history.map((h) => ({ code: h.code, units: h.units, sem: h.sem, category: requiredCategory(data, degree, h.code).category || 'UE' }));
+  const history = a.history.map((h) => ({ code: h.code, units: h.units, sem: h.sem, category: h.category || requiredCategory(data, degree, h.code).category || 'UE' }));
   const slots = generateSlots({
     degree,
     parts,

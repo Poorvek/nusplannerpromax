@@ -30,3 +30,23 @@ describe('requirementProgress', () => {
     expect(minor.baskets[0]).toMatchObject({ choose: 2, matched: ['BSP1702'], status: 'missing' });
   });
 });
+
+describe('requirement progress edge cases', () => {
+  const base = () => emptyPlan({ id: 'p', name: 'P', matricYear: 2025, degreeId: 'soc-bais', currentSem: 'Y2S1' });
+
+  it('does not count a failed course as done or planned', () => {
+    const plan = base();
+    plan.modules = [newModule({ id: 'f', code: 'CS1010A', sem: 'Y1S1', units: 4, category: 'CORE', final: true, grade: 'F' })];
+    const r = requirementProgress(data, plan)!;
+    expect(r.total).toMatchObject({ done: 0, planned: 0 });
+    expect(r.compulsory.find((g) => g.codes.includes('CS1010A'))?.status).toBe('missing');
+  });
+
+  it('counts spaces wherever they are: past as done, internships as planned, the rest as to pick', () => {
+    const plan = base();
+    const slot = (id: string, sem: string | null, kind: 'elective' | 'internship') => ({ id, sem, units: 4, category: 'UE', label: 'UE', detail: '', programme: 'Primary degree', codes: [], kind });
+    plan.slots = [slot('past', 'Y1S2', 'elective'), slot('later', 'Y3S1', 'elective'), slot('none', null, 'elective'), slot('intern', 'Y3S2', 'internship')];
+    const r = requirementProgress(data, plan)!;
+    expect(r.total).toMatchObject({ done: 4, planned: 4, toPick: 8 });
+  });
+});

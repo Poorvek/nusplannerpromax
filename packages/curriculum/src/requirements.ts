@@ -1,4 +1,4 @@
-import { buildSemesters, isDone, type Plan, type PlanModule } from '@plannerpromax/domain';
+import { buildSemesters, FAILING_RESULTS, isDone, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { additionalParts, resolveDegree, type ResolvedDegree } from './resolve';
 import { basketCount } from './slots';
 import { listCategory, type CurriculumData, type ManualCheck, type Requirement, type Source } from './types';
@@ -105,28 +105,38 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
   if (!plan.degreeId) return null;
   const degree = resolveDegree(data, plan.degreeId, plan.matricYear);
   if (!degree) return null;
-  const byCode = new Map(plan.modules.map((m) => [m.code, m]));
+  // A failed course fills nothing: it has to be retaken (or replaced), so it is not even planned.
+  const modules = plan.modules.filter((m) => !(m.final && FAILING_RESULTS.has(m.grade)));
+  const byCode = new Map(modules.map((m) => [m.code, m]));
   const semesters = buildSemesters(plan.matricYear, plan.durationYears);
   const isPassed = (m: PlanModule) => isDone(m, plan, semesters);
-  const placedSlots = plan.slots.filter((s) => s.sem !== null);
+  // Spaces count wherever they sit, or with no semester: past ones were taken, internships are planned, the rest are to pick.
+  const now = semesterIndex(semesters, plan.currentSem);
+  const slotDone = (s: Slot) => s.sem !== null && semesterIndex(semesters, s.sem) >= 0 && semesterIndex(semesters, s.sem) < now;
+  const doneSlots = plan.slots.filter(slotDone);
+  const plannedSlots = plan.slots.filter((s) => !slotDone(s) && s.kind === 'internship');
+  const pickSlots = plan.slots.filter((s) => !slotDone(s) && s.kind !== 'internship');
+  const inReq = (cats: readonly string[]) => (s: Slot) => cats.includes(s.category);
 
   const units: UnitLine[] = degree.requirements
     .filter((r) => r.units)
     .map((r) => {
-      const mods = plan.modules.filter((m) => r.categories.includes(m.category));
-      const done = sum(mods.filter(isPassed));
+      const mods = modules.filter((m) => r.categories.includes(m.category));
+      const doneMods = sum(mods.filter(isPassed));
+      const done = doneMods + sum(doneSlots.filter(inReq(r.categories)));
       return {
         id: r.id,
         name: r.name,
         target: r.units!,
         done,
-        planned: sum(mods) - done,
-        toPick: sum(placedSlots.filter((s) => r.categories.includes(s.category))),
+        planned: sum(mods) - doneMods + sum(plannedSlots.filter(inReq(r.categories))),
+        toPick: sum(pickSlots.filter(inReq(r.categories))),
         issues: countIssues(r, mods),
       };
     });
 
-  const done = sum(plan.modules.filter(isPassed));
+  const doneMods = sum(modules.filter(isPassed));
+  const done = doneMods + sum(doneSlots);
   const combination = plan.combination;
   const parts = combination
     ? additionalParts(
@@ -141,8 +151,8 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
     total: {
       target: combination?.totalUnits ?? degree.totalUnits,
       done,
-      planned: sum(plan.modules) - done,
-      toPick: sum(placedSlots),
+      planned: sum(modules) - doneMods + sum(plannedSlots),
+      toPick: sum(pickSlots),
     },
     units,
     compulsory: degree.requiredCourses.map((g) => groupLine(byCode, g, isPassed)),
@@ -155,7 +165,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
         return { name: b.name, detail: b.detail ?? '', codes, choose, matched: matched.map((m) => m.code), status: statusOf(matched, choose ?? 1, isPassed) };
       });
       const codes = new Set([...p.required.flatMap((g) => g.codes), ...p.baskets.flatMap((b) => b.codes ?? [])]);
-      const mods = plan.modules.filter((m) => codes.has(m.code) || m.programmes.some((x) => x.includes(p.name)));
+      const mods = modules.filter((m) => codes.has(m.code) || m.programmes.some((x) => x.includes(p.name)));
       const doneUnits = sum(mods.filter(isPassed));
       return { key: p.key, kind: p.kind, name: p.name, units: p.units, doneUnits, plannedUnits: sum(mods) - doneUnits, groups, baskets, notes: p.notes, sources: p.sources };
     }),
