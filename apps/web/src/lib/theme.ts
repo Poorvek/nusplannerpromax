@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 export type ThemeChoice = 'light' | 'dark' | 'system';
 
 /**
- * Kept in localStorage rather than IndexedDB so the inline script in index.html can read it before first paint.
+ * Kept in localStorage rather than IndexedDB so public/theme-init.js can read it before first paint.
  * Keep the key and the colours below in step with that script.
  */
 export const THEME_KEY = 'plannerpromax:theme';
@@ -45,6 +45,9 @@ export function setTheme(choice: ThemeChoice) {
   apply(choice);
   listeners.forEach((l) => l());
 }
+
+// Apply the saved choice on load too, in case public/theme-init.js did not run.
+if (typeof document !== 'undefined') apply(read());
 
 // Follow the device when the choice is System.
 darkQuery()?.addEventListener('change', () => {

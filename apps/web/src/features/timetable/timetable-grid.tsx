@@ -17,7 +17,7 @@ export interface GridProps {
 
 const HOUR_H = 52; // vertical: pixels per hour
 const HOUR_W = 84; // horizontal: pixels per hour
-const LANE_H = 46; // horizontal: pixels per lane
+const LANE_H = 58; // horizontal: pixels per lane, room for three lines
 const LABEL_W = 52; // horizontal: day label column
 
 const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
@@ -30,6 +30,7 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
     <button
       type="button"
       onClick={() => grid.onLesson(p)}
+      title={`${p.code} ${abbreviate(p.lessonType)} [${p.classNo}]${p.venue ? ` · ${p.venue}` : ''}`}
       aria-label={`${p.code} ${p.lessonType} class ${p.classNo}, ${p.day} ${p.startTime} to ${p.endTime}${p.venue ? `, ${p.venue}` : ''}${p.selected ? '' : '. Choose this class'}${isClash ? '. Clashes' : ''}`}
       className={cn(
         'absolute overflow-hidden rounded-md px-1 py-0.5 text-left text-[10px] leading-tight sm:text-[11px]',
@@ -45,8 +46,12 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
         color: p.selected ? undefined : `color-mix(in srgb, ${p.colour} 65%, var(--color-ink))`,
       }}
     >
-      <b className="block">{p.code}</b>
-      {abbreviate(p.lessonType)} [{p.classNo}]<span className="hidden sm:block">{p.venue}</span>
+      {/* One line each, cut with an ellipsis rather than wrapping out of the block. The label above has it all. */}
+      <b className="block truncate">{p.code}</b>
+      <span className="block truncate">
+        {abbreviate(p.lessonType)} [{p.classNo}]
+      </span>
+      {p.venue && <span className="hidden truncate sm:block">{p.venue}</span>}
     </button>
   );
 }
@@ -108,7 +113,8 @@ export function HorizontalGrid(grid: GridProps) {
         <div className="sticky left-0 z-20 shrink-0 bg-surface" style={{ width: LABEL_W }} />
         <div className="relative h-5 shrink-0" style={{ width }}>
           {hours.map((h, i) => (
-            <span key={h} className="absolute -translate-x-1/2 text-[10px] text-muted" style={{ left: i * HOUR_W }}>
+            // The first label starts at the edge so the day column does not hide half of it.
+            <span key={h} className={cn('absolute text-[10px] text-muted', i > 0 && '-translate-x-1/2')} style={{ left: i * HOUR_W }}>
               {pad(h)}
             </span>
           ))}

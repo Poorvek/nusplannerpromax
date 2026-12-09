@@ -6,19 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Plan NUS modules, degree requirements, exchange and GPA in one place. Unofficial; not affiliated with NUS." />
     <meta name="theme-color" content="#fbfbf9" />
-    <script>
-      // Apply the saved theme before first paint. Keep in step with src/lib/theme.ts.
-      (function () {
-        try {
-          var t = localStorage.getItem('plannerpromax:theme');
-          var d = t === 'dark' || (t !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          var r = document.documentElement;
-          if (d) r.classList.add('dark');
-          r.style.colorScheme = d ? 'dark' : 'light';
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', d ? '#151517' : '#fbfbf9');
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
     <title>NUS PlannerProMax</title>
   </head>
   <body>
