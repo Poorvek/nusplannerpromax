@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { assumedHistory, buildDraftPlan, HARD_CAP, type SetupAnswers } from '../src';
+import { loadConfig } from './load';
+
+const data = loadConfig();
+
+// The walkthrough: Y3 CS student, AY2024/25 intake, Math minor, exchange Y3S2, ATAP Y4S1, one past course entered.
+const senior: SetupAnswers = {
+  matricYear: 2024,
+  degreeId: 'soc-cs',
+  combination: { secondDegree: null, secondMajors: [], minors: ['minor-mathematics'], totalUnits: null },
+  currentSem: 'Y3S1',
+  exchangeSems: ['Y3S2'],
+  internships: [{ sem: 'Y4S1', name: 'ATAP', units: 12, code: 'CP3880' }],
+  history: [{ code: 'CS1101S', title: 'Programming Methodology', units: 4, sem: 'Y1S1', grade: '' }],
+  prefer: [],
+};
+
+describe('assumedHistory', () => {
+  const assumed = assumedHistory(data, senior);
+
+  it('fills past semesters with the courses the degree would have placed there', () => {
+    expect(assumed.length).toBeGreaterThan(5);
+    expect(assumed.every((h) => ['Y1S1', 'Y1S2', 'Y1ST', 'Y2S1', 'Y2S2', 'Y2ST'].includes(h.sem))).toBe(true);
+    // the course the student entered is not repeated
+    expect(assumed.some((h) => h.code === 'CS1101S')).toBe(false);
+  });
+
+  it('is empty in the first semester', () => {
+    expect(assumedHistory(data, { ...senior, currentSem: 'Y1S1', history: [] })).toEqual([]);
+  });
+
+  it('keeps the senior plan within the load cap once assumed courses count as done', () => {
+    const before = buildDraftPlan(data, senior)!;
+    const after = buildDraftPlan(data, { ...senior, history: [...senior.history, ...assumed.map((h) => ({ ...h, grade: '' as const, assumed: true }))] })!;
+    const overflow = (d: typeof before) => d.modules.filter((m) => !m.sem).length;
+    expect(overflow(after)).toBeLessThanOrEqual(overflow(before));
+    const load = new Map<string, number>();
+    for (const m of after.modules) if (m.sem && m.placement !== 'manual') load.set(m.sem, (load.get(m.sem) ?? 0) + m.units);
+    for (const units of load.values()) expect(units).toBeLessThanOrEqual(HARD_CAP);
+    // nothing from Y1 and Y2 is crammed into the current semester
+    expect(after.modules.filter((m) => m.sem === 'Y3S1').reduce((n, m) => n + m.units, 0)).toBeLessThan(
+      before.modules.filter((m) => m.sem === 'Y3S1').reduce((n, m) => n + m.units, 0) + 1,
+    );
+  });
+});
+
+describe('elective spaces in past semesters', () => {
+  it('counts them as done instead of leaving them unplaced for a Y3S1 student', () => {
+    const assumed = assumedHistory(data, senior).map((h) => ({ ...h, grade: '' as const, assumed: true }));
+    const d = buildDraftPlan(data, { ...senior, history: [...senior.history, ...assumed] })!;
+    const past = ['Y1S1', 'Y1S2', 'Y2S1', 'Y2S2'];
+    const pastSlots = d.slots.filter((s) => s.sem && past.includes(s.sem));
+    expect(pastSlots.length).toBeGreaterThan(0);
+    expect(d.slots.filter((s) => !s.sem && s.kind === 'elective').reduce((n, s) => n + s.units, 0)).toBeLessThanOrEqual(8);
+    for (const sem of past) {
+      const units = [...assumed.filter((h) => h.sem === sem), ...pastSlots.filter((s) => s.sem === sem)].reduce((n, x) => n + x.units, 0);
+      expect(units).toBeLessThanOrEqual(23);
+    }
+  });
+});

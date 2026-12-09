@@ -1,4 +1,4 @@
-import { newModule } from '@plannermax/domain';
+import { newModule } from '@plannerpromax/domain';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PlannerDatabase } from './db';
 import { createPlanRepository, PlanValidationError, SNAPSHOT_LIMIT } from './plans';
@@ -56,6 +56,6 @@ describe('plan repository', () => {
     expect(imported.id).not.toBe(plan.id);
     expect(imported.name).toBe('Main');
     expect(await repo.activePlanId()).toBe(imported.id);
-    await expect(repo.importBackup({ hello: 'world' })).rejects.toThrow(/not a PlannerMax backup/);
+    await expect(repo.importBackup({ hello: 'world' })).rejects.toThrow(/not an NUS PlannerProMax backup/);
   });
 });

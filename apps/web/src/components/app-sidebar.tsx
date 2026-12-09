@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { Search, Settings } from 'lucide-react';
-import type { Plan } from '@plannermax/domain';
+import type { Plan } from '@plannerpromax/domain';
 import { useAllPlans } from '@/lib/hooks';
 import { setNewPlanOpen } from '@/lib/new-plan';
 import { plans } from '@/lib/plans';
@@ -45,7 +45,7 @@ export function AppSidebar({ plan, onSearch }: { plan: Plan; onSearch: () => voi
         <div aria-hidden className="flex size-7 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-white">
           P
         </div>
-        <b className="text-[15px]">PlannerMax</b>
+        <b className="text-[15px]">NUS PlannerProMax</b>
       </div>
 
       <PlanSwitcher plan={plan} />
@@ -65,7 +65,7 @@ export function AppSidebar({ plan, onSearch }: { plan: Plan; onSearch: () => voi
         <button type="button" onClick={onSearch} className="flex min-h-9 items-center justify-between rounded-[9px] border border-line-strong bg-surface px-3 text-[13px]">
           <span className="flex items-center gap-2">
             <Search className="size-4" aria-hidden />
-            Search modules
+            Search courses
           </span>
           <kbd className="text-xs text-muted">{shortcutLabel()}</kbd>
         </button>

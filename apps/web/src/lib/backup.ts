@@ -1,4 +1,4 @@
-import type { Plan } from '@plannermax/domain';
+import type { Plan } from '@plannerpromax/domain';
 import { db } from './db';
 
 /** Days after which an unexported plan triggers a gentle backup reminder. */
@@ -10,7 +10,7 @@ export async function exportPlanFile(plan: Plan): Promise<void> {
   const a = document.createElement('a');
   const safeName = plan.name.replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '') || 'plan';
   a.href = url;
-  a.download = `plannermax-${safeName}-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `plannerpromax-${safeName}-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   await db.meta.put({ key: 'lastExportAt', value: new Date().toISOString() });

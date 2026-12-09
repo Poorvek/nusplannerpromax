@@ -113,6 +113,8 @@ export const planSchema = z
     internships: z.array(internshipSchema),
     modules: z.array(planModuleSchema).max(5000),
     slots: z.array(slotSchema).max(500).default([]),
+    /** Has A-level H2 Math or an equivalent, so entry-level bridging prerequisites are met. Missing means yes. */
+    entryQualified: z.boolean().optional(),
     /** Whether the setup flow was completed; plans made before it existed count as done. */
     setupComplete: z.boolean().default(true),
     timetable: timetableSchema,

@@ -1,6 +1,6 @@
-import { courseInfo } from '@plannermax/curriculum';
-import { checkCourse, newModule, type CourseFacts, type Issue, type Plan, type Semester, type Slot } from '@plannermax/domain';
-import { searchModules, type ModuleSummary } from '@plannermax/nusmods';
+import { courseInfo } from '@plannerpromax/curriculum';
+import { checkCourse, newModule, type CourseFacts, type Issue, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
+import { searchModules, type ModuleSummary } from '@plannerpromax/nusmods';
 import { AlertCircle } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -33,7 +33,7 @@ interface CoursePickerProps {
 }
 
 /**
- * Adds a module, or fills an elective space, and checks the pick before it lands:
+ * Adds a course, or fills an elective space, and checks the pick before it lands:
  * prerequisites, offering in that semester, preclusions and exam clashes. Problems are shown, never hidden,
  * and the student can still add with one more tap when they know better (for example a waiver).
  */
@@ -154,7 +154,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent aria-describedby="picker-desc">
-        <DialogTitle>{slot ? `Pick: ${slot.label}` : 'Add a module'}</DialogTitle>
+        <DialogTitle>{slot ? `Pick: ${slot.label}` : 'Add a course'}</DialogTitle>
         <DialogDescription id="picker-desc">
           {slot?.detail || (limited ? 'Choose from this programme’s courses.' : 'Search NUSMods by code or title.')} Each option is checked against your plan.
         </DialogDescription>
@@ -195,8 +195,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={limited ? `Filter ${slot!.codes.length} courses` : list ? 'For example IS3150 or digital marketing' : 'Loading the NUSMods module list...'}
-              aria-label="Search modules"
+              placeholder={limited ? `Filter ${slot!.codes.length} courses` : list ? 'For example IS3150 or digital marketing' : 'Loading the NUSMods course list...'}
+              aria-label="Search courses"
             />
             <ul className="m-0 max-h-[50dvh] list-none overflow-y-auto p-0 sm:max-h-[45vh]" aria-label="Results">
               {ranked.map(({ c, issues }) => {

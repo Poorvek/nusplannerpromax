@@ -59,9 +59,11 @@ export function checkCourse(
     const without = { ...plan, modules: others };
     const r = evaluatePrereq(f.prereqTree, without, semesters, sem);
     // Level-1000 courses usually list bridging modules as the alternative to A-level or equivalent entry
-    // qualifications, which a plan cannot see. Flag those for checking instead of as errors.
+    // qualifications, which a plan cannot see. Students with those (the default) need no warning; others get one to check.
     const entryLevel = /^[A-Z]+1\d{3}/.test(code);
-    if (r.status === 'unmet' && entryLevel) add('prereq-unknown', 'warning', `Needs ${r.missing.join('; ')}, or an equivalent (e.g. A-level).`);
+    if (r.status === 'unmet' && entryLevel) {
+      if (plan.entryQualified === false) add('prereq-unknown', 'warning', `Needs ${r.missing.join('; ')}, or an equivalent (e.g. A-level).`);
+    }
     else if (r.status === 'unmet') add('prereq', 'error', `Prerequisites not met by ${semLabel(semesters, sem)}: ${r.missing.join('; ')}.`);
     else if (r.status === 'unknown') add('prereq-unknown', 'warning', `Check the prerequisite grade: ${r.missing.join('; ')}.`);
   }

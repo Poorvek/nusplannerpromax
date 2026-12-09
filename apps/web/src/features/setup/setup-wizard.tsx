@@ -1,4 +1,4 @@
-import { buildDraftPlan, draftToPlanContent, resolveDegree } from '@plannermax/curriculum';
+import { buildDraftPlan, draftToPlanContent, resolveDegree } from '@plannerpromax/curriculum';
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -7,7 +7,7 @@ import { readJsonFile } from '@/lib/backup';
 import { useCurriculum } from '@/lib/curriculum';
 import { plans } from '@/lib/plans';
 import { newId } from '@/lib/utils';
-import { initialAnswers, type Update, type WizardState } from './answers';
+import { fillAssumedHistory, initialAnswers, type Update, type WizardState } from './answers';
 import { StepPreview } from './preview';
 import { StepAway, StepDegree, StepHistory, StepNow, StepProgrammes } from './steps';
 
@@ -48,6 +48,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
         name: a.name.trim() || 'My plan',
         matricYear: a.matricYear,
         currentSem: a.currentSem,
+        entryQualified: a.entryQualified,
         degreeId: a.degreeId,
         combination: a.combination,
         exchangeSems: a.exchangeSems,
@@ -56,7 +57,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
           id: newId(),
           sem: i.sem,
           name: i.name || 'Internship',
-          code: '',
+          code: i.code ?? '',
           period: '',
           credit: i.units ? `${i.units} units` : '',
           notes: '',
@@ -83,6 +84,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
   }
 
   const current = STEPS[step]!;
+  const lead = step === 4 && a.history.some((h) => h.assumed) ? 'Untick anything you didn’t take.' : '';
   return (
     <main className="flex min-h-dvh flex-col items-center gap-6 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-5 sm:pt-10">
       <div className="flex w-full max-w-2xl items-center justify-between gap-3">
@@ -90,7 +92,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
           <div aria-hidden className="flex size-7 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-white">
             P
           </div>
-          <b className="text-[15px]">PlannerMax</b>
+          <b className="text-[15px]">NUS PlannerProMax</b>
         </div>
         {onCancel && (
           <Button variant="ghost" size="sm" onClick={onCancel}>
@@ -116,7 +118,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
             Step {step + 1} of {STEPS.length}
           </p>
           <h1 className="m-0 mt-1 text-2xl font-semibold tracking-tight">{step === 0 ? 'Plan your whole degree in one place' : current.title}</h1>
-          {(step === 0 || current.lead) && <p className="mb-0 mt-1.5 text-muted">{step === 0 ? 'A few questions, then your full plan.' : current.lead}</p>}
+          {(step === 0 || current.lead || lead) && <p className="mb-0 mt-1.5 text-muted">{step === 0 ? 'A few questions, then your full plan.' : lead || current.lead}</p>}
         </div>
 
         {curriculum.status === 'loading' && <p className="m-0 text-muted">Loading degree data...</p>}
@@ -156,7 +158,15 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
             </Button>
           )}
           {step < STEPS.length - 1 ? (
-            <Button variant="primary" disabled={!canNext} onClick={() => setStep(step + 1)}>
+            <Button
+              variant="primary"
+              disabled={!canNext}
+              onClick={() => {
+                // Entering the history step: fill past semesters with the usual courses, once per set of answers.
+                if (step + 1 === 4 && data) set((d) => fillAssumedHistory(data, d));
+                setStep(step + 1);
+              }}
+            >
               {step === 1 || step === 3 || step === 4 ? 'Next' : 'Continue'} <ArrowRight aria-hidden />
             </Button>
           ) : (

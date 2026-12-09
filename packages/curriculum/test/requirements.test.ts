@@ -1,4 +1,4 @@
-import { emptyPlan, newModule } from '@plannermax/domain';
+import { emptyPlan, newModule } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
 import { requirementProgress } from '../src';
 import { loadConfig } from './load';

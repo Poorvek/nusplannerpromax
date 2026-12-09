@@ -1,4 +1,4 @@
-import { academicYear, createNusmodsClient, currentAcademicYearStart, NusmodsError, type ModuleDetail, type ModuleSummary } from '@plannermax/nusmods';
+import { academicYear, createNusmodsClient, currentAcademicYearStart, NusmodsError, type ModuleDetail, type ModuleSummary } from '@plannerpromax/nusmods';
 import { db } from './db';
 
 export const nusmods = createNusmodsClient();

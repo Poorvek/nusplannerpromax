@@ -1,4 +1,4 @@
-import { buildSemesters } from '@plannermax/domain';
+import { buildSemesters } from '@plannerpromax/domain';
 import { useNavigate } from '@tanstack/react-router';
 import { Download, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -72,7 +72,7 @@ export function SettingsPage() {
           />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <ChoiceField label="Matriculation year" hint="Changes the calendar labels; your modules stay where they are." className="sm:col-span-2">
+          <ChoiceField label="Matriculation year" hint="Changes the calendar labels; your courses stay where they are." className="sm:col-span-2">
             <ChipGroup
               label="Matriculation year"
               size="sm"
@@ -87,6 +87,18 @@ export function SettingsPage() {
               semesters={buildSemesters(plan.matricYear, plan.durationYears)}
               value={plan.currentSem}
               onChange={(id) => void save('Changed current semester', (d) => void (d.currentSem = id))}
+            />
+          </ChoiceField>
+          <ChoiceField label="A-level H2 Math or equivalent?" hint="If yes, warnings about bridging courses are hidden." className="sm:col-span-2">
+            <ChipGroup
+              label="A-level H2 Math or equivalent"
+              size="sm"
+              options={[
+                { value: 'yes', label: 'Yes' },
+                { value: 'no', label: 'No' },
+              ]}
+              value={plan.entryQualified === false ? 'no' : 'yes'}
+              onChange={(v) => void save('Changed entry qualification', (d) => void (d.entryQualified = v === 'yes'))}
             />
           </ChoiceField>
           <Field label="Total S/U units" hint="Normally 32, including the 12 flexible units. Check your own entitlement.">

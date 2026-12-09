@@ -1,4 +1,4 @@
-import { emptyPlan } from '@plannermax/domain';
+import { emptyPlan } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
 import { needsBackupReminder } from './backup';
 

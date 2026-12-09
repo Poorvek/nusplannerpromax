@@ -1,4 +1,4 @@
-import type { Issue, Plan, Semester, Slot } from '@plannermax/domain';
+import type { Issue, Plan, Semester, Slot } from '@plannerpromax/domain';
 import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
@@ -8,7 +8,7 @@ import { IssueBadge, PlacementBadge, resultLabel } from './plan-items';
 type Filter = 'all' | 'problems' | 'to-pick' | 'done';
 type SortKey = 'sem' | 'code' | 'category';
 
-/** Every module and open space as one sortable, filterable list. Rows stack into cards on phones. */
+/** Every course and open space as one sortable, filterable list. Rows stack into cards on phones. */
 export function PlanList({
   plan,
   semesters,
@@ -33,7 +33,7 @@ export function PlanList({
       .map((m) => ({ kind: 'module' as const, id: m.id, code: m.code, title: m.title, sem: m.sem, units: m.units, category: m.category, m }));
     const slots =
       filter === 'all' || filter === 'to-pick'
-        ? plan.slots.map((s) => ({ kind: 'slot' as const, id: s.id, code: '', title: s.label, sem: s.sem, units: s.units, category: s.category, s }))
+        ? plan.slots.filter((s) => filter === 'all' || s.kind !== 'internship').map((s) => ({ kind: 'slot' as const, id: s.id, code: '', title: s.label, sem: s.sem, units: s.units, category: s.category, s }))
         : [];
     const all = [...mods, ...slots];
     return all.sort((a, b) =>
@@ -49,7 +49,7 @@ export function PlanList({
   const filters: [Filter, string, number][] = [
     ['all', 'All', plan.modules.length + plan.slots.length],
     ['problems', 'Problems', issues.size],
-    ['to-pick', 'To pick', plan.slots.length],
+    ['to-pick', 'To pick', plan.slots.filter((s) => s.kind !== 'internship').length],
     ['done', 'Completed', plan.modules.filter((m) => m.final).length],
   ];
 
@@ -86,7 +86,7 @@ export function PlanList({
         </label>
       </div>
 
-      <div role="table" aria-label="Modules" className="flex flex-col">
+      <div role="table" aria-label="Courses" className="flex flex-col">
         <div
           role="row"
           className="hidden grid-cols-[110px_minmax(0,1fr)_110px_70px_90px_120px] gap-3 border-b border-line px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-muted md:grid"
@@ -103,14 +103,14 @@ export function PlanList({
             key={r.id}
             role="row"
             type="button"
-            onClick={() => (r.kind === 'module' ? onOpen(r.id) : onPick(r.s))}
+            onClick={() => (r.kind === 'module' ? onOpen(r.id) : r.s.kind !== 'internship' && onPick(r.s))}
             className={cn(
               'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 border-b border-line px-2 py-2.5 text-left text-[13px] last:border-0 hover:bg-canvas md:grid-cols-[110px_minmax(0,1fr)_110px_70px_90px_120px] md:items-center',
               r.kind === 'slot' && 'text-muted',
             )}
           >
             <span role="cell" className="font-semibold text-ink">
-              {r.kind === 'slot' ? 'To pick' : r.code}
+              {r.kind === 'slot' ? (r.s.kind === 'internship' ? 'Internship' : 'To pick') : r.code}
             </span>
             <span role="cell" className="col-start-1 row-start-2 min-w-0 truncate md:col-auto md:row-auto">
               {r.title}
@@ -131,7 +131,7 @@ export function PlanList({
                   <PlacementBadge m={r.m} />
                   {resultLabel(r.m) && <Badge>{resultLabel(r.m)}</Badge>}
                 </>
-              ) : (
+              ) : r.s.kind === 'internship' ? null : (
                 <Badge tone="accent">Pick</Badge>
               )}
             </span>

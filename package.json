@@ -1,5 +1,5 @@
 {
-  "name": "plannermax",
+  "name": "plannerpromax",
   "private": true,
   "version": "0.1.0",
   "description": "Degree planner for NUS students: semester plan, requirements, timetable, GPA and exchange in one place.",
@@ -9,9 +9,9 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @plannermax/web",
-    "build": "npm run build -w @plannermax/web",
-    "preview": "npm run preview -w @plannermax/web",
+    "dev": "npm run dev -w @plannerpromax/web",
+    "build": "npm run build -w @plannerpromax/web",
+    "preview": "npm run preview -w @plannerpromax/web",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "npm run typecheck --workspaces --if-present"

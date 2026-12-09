@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeChoice, defaultChoice, findClashes, parseShareUrl, resolveSharedChoice, shareUrl, type PlacedLesson } from '../src';
+import { completeChoice, defaultChoice, findClashes, parseShareUrl, solveChoices, resolveSharedChoice, shareUrl, type PlacedLesson } from '../src';
 import type { Lesson } from '../src';
 
 const lesson = (lessonType: string, classNo: string, day: string, startTime: string, endTime: string, weeks: number[] = [1, 2, 3]): Lesson => ({
@@ -34,5 +34,65 @@ describe('timetable', () => {
     const indexed = parseShareUrl('https://nusmods.com/timetable/sem-1/share?IS1108=TUT:(2)');
     expect(resolveSharedChoice(lessons, indexed!.modules.IS1108!)).toEqual({ Lecture: '1', Tutorial: '02' });
     expect(parseShareUrl('https://example.com/timetable/sem-1/share?A=1')).toBeNull();
+  });
+
+  describe('solveChoices', () => {
+    const lec = lesson('Lecture', '1', 'Monday', '0900', '1000');
+    const tut = (no: string, day: string, start: string, end: string, weeks?: number[]) => lesson('Tutorial', no, day, start, end, weeks);
+    const clashCount = (mods: { code: string; lessons: Lesson[] }[], c: Record<string, Record<string, string>>) =>
+      findClashes(
+        mods.flatMap((m) => m.lessons.filter((l) => c[m.code]![l.lessonType] === l.classNo).map((l) => ({ ...l, code: m.code }))),
+      ).length;
+
+    it('avoids a clash the first-class default would hit', () => {
+      const mods = [
+        { code: 'A', lessons: [lec] },
+        { code: 'B', lessons: [tut('01', 'Monday', '0900', '1000'), tut('02', 'Tuesday', '0900', '1000')] },
+      ];
+      const out = solveChoices(mods, {});
+      expect(out.B).toEqual({ Tutorial: '02' });
+      expect(clashCount(mods, out)).toBe(0);
+    });
+
+    it('backtracks when an early choice blocks a later one', () => {
+      const mods = [
+        { code: 'A', lessons: [tut('01', 'Monday', '0900', '1000'), tut('02', 'Tuesday', '0900', '1000'), tut('03', 'Friday', '0900', '1000')] },
+        { code: 'B', lessons: [tut('01', 'Monday', '0900', '1000'), tut('02', 'Tuesday', '0900', '1000')] },
+        { code: 'C', lessons: [tut('01', 'Monday', '0900', '1000'), tut('02', 'Wednesday', '0900', '1000')] },
+      ];
+      expect(clashCount(mods, solveChoices(mods, {}))).toBe(0);
+    });
+
+    it('ignores lessons that do not share weeks', () => {
+      const mods = [
+        { code: 'A', lessons: [lec] },
+        { code: 'B', lessons: [tut('01', 'Monday', '0900', '1000', [7, 8]), tut('02', 'Tuesday', '0900', '1000')] },
+      ];
+      expect(solveChoices(mods, {}).B).toEqual({ Tutorial: '01' });
+    });
+
+    it('falls back to the first class when everything clashes', () => {
+      const mods = [
+        { code: 'A', lessons: [lec] },
+        { code: 'B', lessons: [tut('01', 'Monday', '0900', '1000'), tut('02', 'Monday', '0930', '1030')] },
+      ];
+      const out = solveChoices(mods, {});
+      expect(out.B).toEqual({ Tutorial: '01' });
+      expect(clashCount(mods, out)).toBe(1);
+    });
+
+    it('keeps manual choices, even clashing ones, and plans around them', () => {
+      const mods = [
+        { code: 'A', lessons: [tut('01', 'Monday', '0900', '1000'), tut('02', 'Tuesday', '0900', '1000')] },
+        { code: 'B', lessons: [tut('01', 'Monday', '0900', '1000'), tut('02', 'Tuesday', '0900', '1000')] },
+      ];
+      expect(solveChoices(mods, { A: { Tutorial: '01' } })).toEqual({ A: { Tutorial: '01' }, B: { Tutorial: '02' } });
+      expect(solveChoices(mods, { A: { Tutorial: '01' }, B: { Tutorial: '01' } }).B).toEqual({ Tutorial: '01' });
+    });
+
+    it('stops at the node limit and still returns a full choice', () => {
+      const mods = [{ code: 'A', lessons: [tut('01', 'Monday', '0900', '1000'), tut('02', 'Tuesday', '0900', '1000')] }];
+      expect(solveChoices(mods, {}, 0)).toEqual({ A: { Tutorial: '01' } });
+    });
   });
 });

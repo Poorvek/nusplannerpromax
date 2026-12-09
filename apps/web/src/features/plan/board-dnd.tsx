@@ -1,5 +1,5 @@
 import { DndContext, DragOverlay, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
-import type { Plan } from '@plannermax/domain';
+import type { Plan } from '@plannerpromax/domain';
 import { GripVertical } from 'lucide-react';
 import { useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { plans } from '@/lib/plans';

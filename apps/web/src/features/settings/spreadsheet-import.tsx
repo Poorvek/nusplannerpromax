@@ -1,5 +1,5 @@
-import { courseInfo, requiredCategory, resolveDegree } from '@plannermax/curriculum';
-import { newModule, parseModuleCsv, type CsvParseResult, type PlanModule } from '@plannermax/domain';
+import { courseInfo, requiredCategory, resolveDegree } from '@plannerpromax/curriculum';
+import { newModule, parseModuleCsv, type CsvParseResult, type PlanModule } from '@plannerpromax/domain';
 import { FileSpreadsheet } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -46,7 +46,7 @@ export function SpreadsheetImport({ onMessage }: { onMessage: (m: string) => voi
   async function apply() {
     const data = curriculum.status === 'ready' ? curriculum.data : null;
     const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear) : null;
-    await plans.update(plan.id, `Imported ${rows.length} modules from a spreadsheet`, (d) => {
+    await plans.update(plan.id, `Imported ${rows.length} courses from a spreadsheet`, (d) => {
       for (const r of rows) {
         let m = d.modules.find((x) => x.code === r.code);
         if (!m) {
@@ -68,14 +68,14 @@ export function SpreadsheetImport({ onMessage }: { onMessage: (m: string) => voi
         applyGrade(m, r.grade);
       }
     });
-    onMessage(`Imported ${rows.length} modules (${added} new).`);
+    onMessage(`Imported ${rows.length} courses (${added} new).`);
     read('');
   }
 
   return (
     <Card aria-labelledby="sheet-title" className="flex flex-col gap-3">
       <CardTitle id="sheet-title">Import from a spreadsheet</CardTitle>
-      <p className="m-0 text-[13px] text-muted">Columns: module code and semester (e.g. Y1S1). Units and grade are optional.</p>
+      <p className="m-0 text-[13px] text-muted">Columns: course code and semester (e.g. Y1S1). Units and grade are optional.</p>
       <textarea
         value={text}
         onChange={(e) => read(e.target.value)}
@@ -99,7 +99,7 @@ export function SpreadsheetImport({ onMessage }: { onMessage: (m: string) => voi
         <div className="text-[13px]" role="status">
           {rows.length > 0 && (
             <p className="m-0">
-              {rows.length} modules: {added} new, {rows.length - added} updated.
+              {rows.length} courses: {added} new, {rows.length - added} updated.
             </p>
           )}
           {outOfRange > 0 && <p className="m-0 text-warn">{outOfRange} rows are outside this plan’s semesters and will be skipped.</p>}

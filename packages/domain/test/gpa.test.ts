@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cumulativeGpa, requiredAverage, semesterGpa, unitProgress } from '../src';
+import { cumulativeGpa, requiredAverage, semesterGpa } from '../src';
 import { mod, plan, sems } from './fixtures';
 
 // Mirrors the person's Year 1: four S/U'd modules and two CS/CU modules are excluded.
@@ -43,10 +43,5 @@ describe('GPA', () => {
     const current = cumulativeGpa(p, sems(), 'current');
     expect(requiredAverage(current, 4.5, 24)).toBeCloseTo((4.5 * 48 - current.points) / 24, 5);
     expect(requiredAverage(current, 4.5, 0)).toBeNull();
-  });
-
-  it('splits unit progress into completed, this semester and later', () => {
-    const u = unitProgress(p, sems(), 160);
-    expect(u).toEqual({ target: 160, completed: 30, inProgress: 8, planned: 4, remaining: 118 });
   });
 });

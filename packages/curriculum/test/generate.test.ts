@@ -1,4 +1,4 @@
-import { buildSemesters, type PrereqTree } from '@plannermax/domain';
+import { buildSemesters, type PrereqTree } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
 import { additionalParts, courseInfo, emptyCombination, generatePlan, HARD_CAP, resolveDegree, type DraftModule } from '../src';
 import { loadConfig } from './load';

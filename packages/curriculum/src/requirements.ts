@@ -1,4 +1,4 @@
-import { buildSemesters, isDone, type Plan, type PlanModule } from '@plannermax/domain';
+import { buildSemesters, isDone, type Plan, type PlanModule } from '@plannerpromax/domain';
 import { additionalParts, resolveDegree, type ResolvedDegree } from './resolve';
 import { basketCount } from './slots';
 import type { CurriculumData, ManualCheck, Source } from './types';

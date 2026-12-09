@@ -1,4 +1,4 @@
-import type { Semester } from '@plannermax/domain';
+import type { Semester } from '@plannerpromax/domain';
 import { HARD_CAP, type DraftModule } from './generate';
 import type { ProgrammePart, ResolvedDegree } from './resolve';
 
@@ -124,6 +124,15 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
   for (const s of slots) if (s.sem) load.set(s.sem, (load.get(s.sem) ?? 0) + s.units);
   const ahead = semesters.filter((s) => s.index >= current.index && s.type !== 3);
   const pool = () => slots.filter((s) => s.sem === null && s.kind !== 'basket');
+  // Semesters already behind the student: their elective spaces were done, so spread them over those semesters' spare room.
+  const past = semesters.filter((s) => s.index < current.index && s.type !== 3 && !exchangeSems.includes(s.id));
+  for (const s of pool()) {
+    const fit = (cap: number) => [...past].filter((o) => (load.get(o.id) ?? 0) + s.units <= cap).sort((x, y) => (load.get(x.id) ?? 0) - (load.get(y.id) ?? 0) || x.index - y.index)[0];
+    const sem = fit(TARGET_LOAD) ?? fit(HARD_CAP);
+    if (!sem) break;
+    s.sem = sem.id;
+    load.set(sem.id, (load.get(sem.id) ?? 0) + s.units);
+  }
   for (const sem of ahead.filter((s) => exchangeSems.includes(s.id))) {
     // Unrestricted electives transfer most easily, then programme electives; GE pillars last.
     const order = (s: DraftSlot) => (s.category === electiveCategory ? 0 : s.category.startsWith('GE') ? 2 : 1);

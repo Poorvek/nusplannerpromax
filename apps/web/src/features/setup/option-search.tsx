@@ -1,4 +1,4 @@
-import type { AdditionalProgramme } from '@plannermax/curriculum';
+import type { AdditionalProgramme } from '@plannerpromax/curriculum';
 import { Check, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/field';

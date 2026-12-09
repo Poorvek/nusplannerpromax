@@ -31,7 +31,8 @@ describe('app', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Y3 Sem 2' }));
     next();
 
-    fireEvent.click(await screen.findByRole('button', { name: /IS1108/ }));
+    // Y1 courses are pre-filled as assumed done; the student only unticks what they didn't take.
+    expect((await screen.findByRole('checkbox', { name: 'Took IS1108' })).getAttribute('aria-checked')).toBe('true');
     next();
 
     expect(await screen.findByRole('heading', { name: 'Your plan' })).toBeTruthy();
@@ -41,12 +42,12 @@ describe('app', () => {
     expect(await screen.findByText('Your pick')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 
-    expect(await screen.findByRole('heading', { name: /units still to plan|Every unit is planned/ }, { timeout: 10_000 })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /not placed yet|of electives to pick|Every unit is planned/ }, { timeout: 10_000 })).toBeTruthy();
     // Desktop sidebar and phone tab bar both render; CSS decides which one shows.
     expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(2);
 
     fireEvent.click(screen.getAllByRole('link', { name: 'Plan' })[0]!);
     expect(await screen.findByRole('heading', { name: 'Semester board' })).toBeTruthy();
-    await waitFor(() => expect(screen.getAllByText('IS2101').length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.getAllByText('IS2109').length).toBeGreaterThan(0));
   }, 30_000);
 });

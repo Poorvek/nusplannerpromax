@@ -1,4 +1,4 @@
-import type { Plan } from '@plannermax/domain';
+import type { Plan } from '@plannerpromax/domain';
 import Dexie, { type EntityTable } from 'dexie';
 
 export interface Snapshot {

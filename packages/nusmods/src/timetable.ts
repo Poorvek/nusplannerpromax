@@ -58,17 +58,87 @@ export interface PlacedLesson extends Lesson {
   code: string;
 }
 
+const sameClass = (a: PlacedLesson, b: PlacedLesson) => a.code === b.code && a.lessonType === b.lessonType && a.classNo === b.classNo;
+
+function clashes(a: PlacedLesson, b: PlacedLesson): boolean {
+  if (sameClass(a, b) || a.day !== b.day) return false;
+  return minutes(a.startTime) < minutes(b.endTime) && minutes(b.startTime) < minutes(a.endTime) && weeksOverlap(a.weeks, b.weeks);
+}
+
 /** Pairs of chosen lessons that meet at the same time on the same day in at least one shared week. */
 export function findClashes(lessons: readonly PlacedLesson[]): [PlacedLesson, PlacedLesson][] {
   const out: [PlacedLesson, PlacedLesson][] = [];
   for (let i = 0; i < lessons.length; i++) {
-    for (let j = i + 1; j < lessons.length; j++) {
-      const a = lessons[i]!;
-      const b = lessons[j]!;
-      if (a.code === b.code && a.lessonType === b.lessonType && a.classNo === b.classNo) continue;
-      if (a.day !== b.day) continue;
-      if (minutes(a.startTime) < minutes(b.endTime) && minutes(b.startTime) < minutes(a.endTime) && weeksOverlap(a.weeks, b.weeks)) out.push([a, b]);
+    for (let j = i + 1; j < lessons.length; j++) if (clashes(lessons[i]!, lessons[j]!)) out.push([lessons[i]!, lessons[j]!]);
+  }
+  return out;
+}
+
+interface Slot {
+  code: string;
+  type: string;
+  /** Candidate classes, each with its lessons. */
+  options: { classNo: string; lessons: PlacedLesson[] }[];
+}
+
+/**
+ * Picks a class for every lesson type of every module. Classes in `manual` stay as they are; the rest are chosen
+ * so that nothing clashes when possible (fewest-options-first backtracking, first class wins ties).
+ * When no clash-free combination exists, or the search hits `nodeLimit`, falls back to the fewest clashes.
+ */
+export function solveChoices(
+  modules: readonly { code: string; lessons: readonly Lesson[] }[],
+  manual: Record<string, ClassChoice | undefined> = {},
+  nodeLimit = 20_000,
+): Record<string, ClassChoice> {
+  const out: Record<string, ClassChoice> = {};
+  const fixed: PlacedLesson[] = [];
+  const free: Slot[] = [];
+  for (const { code, lessons } of modules) {
+    out[code] = {};
+    for (const [type, classes] of Object.entries(lessonGroups(lessons))) {
+      const options = Object.keys(classes)
+        .sort(naturalSort)
+        .map((classNo) => ({ classNo, lessons: classes[classNo]!.map((l) => ({ ...l, code })) }));
+      const wanted = manual[code]?.[type];
+      const pinned = options.find((o) => o.classNo === wanted) ?? (options.length === 1 ? options[0] : undefined);
+      if (pinned) {
+        out[code]![type] = pinned.classNo;
+        fixed.push(...pinned.lessons);
+      } else free.push({ code, type, options });
     }
+  }
+  free.sort((a, b) => a.options.length - b.options.length);
+
+  const assigned = [...fixed];
+  const count = (ls: PlacedLesson[]) => ls.reduce((n, l) => n + assigned.filter((a) => clashes(l, a)).length, 0);
+  let nodes = 0;
+  const search = (i: number): boolean => {
+    if (i === free.length) return true;
+    const slot = free[i]!;
+    for (const o of slot.options) {
+      if (++nodes > nodeLimit) return false;
+      if (count(o.lessons) > 0) continue;
+      assigned.push(...o.lessons);
+      out[slot.code]![slot.type] = o.classNo;
+      if (search(i + 1)) return true;
+      assigned.length -= o.lessons.length;
+      if (nodes > nodeLimit) return false;
+    }
+    return false;
+  };
+  if (search(0)) return out;
+
+  assigned.length = fixed.length;
+  for (const slot of free) {
+    let best = slot.options[0]!;
+    let bestCount = Infinity;
+    for (const o of slot.options) {
+      const n = count(o.lessons);
+      if (n < bestCount) [best, bestCount] = [o, n];
+    }
+    out[slot.code]![slot.type] = best.classNo;
+    assigned.push(...best.lessons);
   }
   return out;
 }

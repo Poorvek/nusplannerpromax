@@ -1,6 +1,6 @@
-import type { CurriculumData } from '@plannermax/curriculum';
-import { codesInText, type CourseFacts, type Plan, type PrereqTree, type Semester } from '@plannermax/domain';
-import type { ModuleDetail } from '@plannermax/nusmods';
+import type { CurriculumData } from '@plannerpromax/curriculum';
+import { codesInText, type CourseFacts, type Plan, type PrereqTree, type Semester } from '@plannerpromax/domain';
+import type { ModuleDetail } from '@plannerpromax/nusmods';
 import { useEffect, useMemo, useState } from 'react';
 import { catalogueFacts, useCurriculum } from './curriculum';
 import { getModule } from './nusmods';

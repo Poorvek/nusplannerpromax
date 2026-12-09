@@ -15,8 +15,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'PlannerMax: NUS degree planner',
-        short_name: 'PlannerMax',
+        name: 'NUS PlannerProMax: degree planner',
+        short_name: 'PlannerProMax',
         description: 'Plan modules, requirements, exchange and GPA in one place. Unofficial; not affiliated with NUS.',
         theme_color: '#18181b',
         background_color: '#f6f6f3',

@@ -34,25 +34,45 @@ export function inProgressUnits(plan: Plan, semesters: readonly Semester[]): num
   return sum(plan.modules.filter((m) => !m.final && semesterIndex(semesters, resultSemester(m, semesters)) === current));
 }
 
-export interface UnitProgress {
+/** The one set of unit buckets every page uses. They add up to `target` (or to the plan's units when there is no target). */
+export interface UnitBreakdown {
   target: number | null;
-  completed: number;
-  inProgress: number;
+  /** Passed, plus elective spaces in past semesters. */
+  done: number;
+  /** In the current semester, no result yet (courses and elective spaces). */
+  thisSem: number;
+  /** Courses and internships in later semesters. */
   planned: number;
-  remaining: number | null;
+  /** Elective spaces in a later semester with no course chosen yet. */
+  toPick: number;
+  /** Everything else: spaces not in any semester, and units with no space yet. */
+  notPlaced: number;
 }
 
-/** The progress bar on Overview: completed, this semester, later, and what is still unplanned. */
-export function unitProgress(plan: Plan, semesters: readonly Semester[], target: number | null): UnitProgress {
-  const completed = completedUnits(plan, semesters);
-  const inProgress = inProgressUnits(plan, semesters);
-  const covered = Math.max(completed, coveredUnits(plan));
-  const planned = Math.max(0, covered - completed - inProgress);
-  return {
-    target,
-    completed,
-    inProgress,
-    planned,
-    remaining: target === null ? null : Math.max(0, target - covered),
-  };
+export const UNIT_BUCKETS = [
+  { key: 'done', label: 'Done' },
+  { key: 'thisSem', label: 'This semester' },
+  { key: 'planned', label: 'Planned' },
+  { key: 'toPick', label: 'To pick' },
+  { key: 'notPlaced', label: 'Not placed' },
+] as const satisfies readonly { key: keyof Omit<UnitBreakdown, 'target'>; label: string }[];
+
+export function unitBreakdown(plan: Plan, semesters: readonly Semester[], target: number | null): UnitBreakdown {
+  const moduleDone = completedUnits(plan, semesters);
+  const moduleNow = inProgressUnits(plan, semesters);
+  const covered = Math.max(moduleDone, coveredUnits(plan));
+  const current = semesterIndex(semesters, plan.currentSem);
+  const slotUnits = (pick: (s: Plan['slots'][number]) => boolean) => plan.slots.filter(pick).reduce((n, s) => n + s.units, 0);
+  // An elective space in a past semester was taken; one in the current semester is being taken.
+  const at = (s: Plan['slots'][number]) => (s.sem === null ? null : semesterIndex(semesters, s.sem));
+  const pastSlots = slotUnits((s) => at(s) !== null && at(s)! < current);
+  const nowSlots = slotUnits((s) => at(s) === current);
+  const internships = slotUnits((s) => at(s) !== null && at(s)! > current && s.kind === 'internship');
+  const toPick = slotUnits((s) => at(s) !== null && at(s)! > current && s.kind !== 'internship');
+  const done = moduleDone + pastSlots;
+  const thisSem = moduleNow + nowSlots;
+  const planned = Math.max(0, covered - moduleDone - moduleNow) + internships;
+  const unplacedSlots = slotUnits((s) => s.sem === null);
+  const notPlaced = target === null ? unplacedSlots : Math.max(0, target - done - thisSem - planned - toPick);
+  return { target, done, thisSem, planned, toPick, notPlaced };
 }

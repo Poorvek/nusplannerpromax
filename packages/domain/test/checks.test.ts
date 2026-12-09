@@ -50,3 +50,20 @@ describe('cohort conditions in prerequisite trees', () => {
     expect(checkCourse(plan, semesters, 'XX2000', 'Y2S1', () => ({ prereqTree: old })).map((i) => i.kind)).toEqual(['prereq']);
   });
 });
+
+describe('entry qualifications', () => {
+  const bridging = () => ({ prereqTree: { or: ['MA1301X:D', 'MA1301:D'] } });
+  it('skips the bridging warning for level-1000 courses by default and when qualified', () => {
+    expect(checkCourse(plan, semesters, 'MA1521', 'Y1S1', bridging)).toEqual([]);
+    expect(checkCourse({ ...plan, entryQualified: true }, semesters, 'MA1521', 'Y1S1', bridging)).toEqual([]);
+  });
+
+  it('warns when the student has no A-level or equivalent', () => {
+    const issues = checkCourse({ ...plan, entryQualified: false }, semesters, 'MA1521', 'Y1S1', bridging);
+    expect(issues.map((i) => [i.kind, i.severity])).toEqual([['prereq-unknown', 'warning']]);
+  });
+
+  it('still errors on unmet prerequisites above level 1000', () => {
+    expect(checkCourse(plan, semesters, 'MA2001', 'Y1S1', bridging).map((i) => i.kind)).toEqual(['prereq']);
+  });
+});

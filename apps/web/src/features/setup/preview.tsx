@@ -1,4 +1,4 @@
-import type { DraftPlan } from '@plannermax/curriculum';
+import type { DraftPlan } from '@plannerpromax/curriculum';
 import { AlertTriangle } from 'lucide-react';
 import { PopoverPicker } from '@/components/ui/pickers';
 import { Badge } from '@/components/ui/badge';
@@ -19,14 +19,16 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
   const unplacedModules = modules.filter((m) => !m.sem);
   const unplacedSlots = slots.filter((s) => !s.sem);
   const unplacedUnits = [...unplacedModules, ...unplacedSlots].reduce((n, x) => n + x.units, 0);
+  // Mirrors draftToPlanContent: unplaced courses go to the last regular semester; unplaced electives stay in the tray.
+  const last = [...semesters].reverse().find((s) => s.type !== 3);
 
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-3 gap-3 text-center">
         {[
-          ['Compulsory courses', modules.length],
+          ['Compulsory left', modules.length],
           ['Elective spaces', slots.length],
-          ['Units planned', `${total}${degree.totalUnits ? ` of ${degree.totalUnits}` : ''}`],
+          ['Units placed', `${total - unplacedSlots.reduce((n, x) => n + x.units, 0)}${degree.totalUnits ? ` of ${degree.totalUnits}` : ''}`],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl bg-canvas px-2 py-3">
             <b className="block text-xl">{value}</b>
@@ -42,7 +44,9 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
         <div role="alert" className="flex gap-2 rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-[#6b3f00]">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
-            <b>{unplacedUnits} units don’t fit</b> under the 23-unit cap. Check your history, or use a special term. They’ll wait in “Not placed yet”.
+            <b>{unplacedUnits} units don’t fit</b> under the 23-unit cap. Already taken some? Add them in the previous step, or use a special term.
+            {unplacedModules.length > 0 && ` For now, ${unplacedModules.map((m) => m.code).join(', ')} go${unplacedModules.length === 1 ? 'es' : ''} in ${last?.label}.`}
+            {unplacedSlots.length > 0 && ` ${unplacedSlots.reduce((n, x) => n + x.units, 0)}u of electives wait in “Not placed yet”.`}
           </span>
         </div>
       )}
@@ -70,7 +74,7 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
                 {away && ` · ${away}`}
                 {a.exchangeHosts[s.id] && ` (${a.exchangeHosts[s.id]})`}
               </span>
-              <span>{units}u</span>
+              <span className="normal-case">{units}u</span>
             </h3>
             <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
               {mods.map((m) => (

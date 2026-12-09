@@ -1,4 +1,4 @@
-import type { Plan, Semester } from '@plannermax/domain';
+import type { Plan, Semester } from '@plannerpromax/domain';
 import { useCourseFacts } from '@/lib/course-facts';
 import { CoursePicker } from './course-picker';
 

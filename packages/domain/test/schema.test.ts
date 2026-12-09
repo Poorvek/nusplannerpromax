@@ -7,6 +7,12 @@ describe('plan schema', () => {
     expect(planSchema.safeParse(plan({ modules: [mod({ code: 'IS3150', sem: 'Y2S2' })] })).success).toBe(true);
   });
 
+  it('keeps entryQualified optional so older saved plans still load', () => {
+    const old = planSchema.parse(plan({}));
+    expect(old.entryQualified).toBeUndefined();
+    expect(planSchema.parse({ ...plan({}), entryQualified: false }).entryQualified).toBe(false);
+  });
+
   it.each([
     ['duplicate codes', [mod({ code: 'IS3150', sem: 'Y2S2' }), mod({ code: 'IS3150', sem: 'Y3S1' })], /Duplicate/],
     ['final without grade', [mod({ code: 'IS3150', sem: 'Y1S1', final: true })], /needs a grade/],

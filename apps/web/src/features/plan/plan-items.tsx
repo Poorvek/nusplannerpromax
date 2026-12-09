@@ -1,4 +1,4 @@
-import type { Issue, PlanModule, Slot } from '@plannermax/domain';
+import type { Issue, PlanModule, Slot } from '@plannerpromax/domain';
 import { AlertCircle, AlertTriangle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -10,29 +10,65 @@ export function resultLabel(m: PlanModule): string | null {
   return null;
 }
 
-export function PlacementBadge({ m }: { m: PlanModule }) {
-  if (m.final || m.placement === 'manual') return null;
+/** Where a course came from. Cards show a quiet dot for suggestions only; the sheet and list name every kind. */
+export function PlacementBadge({ m, card, showManual }: { m: PlanModule; card?: boolean; showManual?: boolean }) {
+  if (m.final || (m.placement === 'manual' && !showManual)) return null;
+  if (card) {
+    return m.placement === 'suggested' ? (
+      <span className="size-1.5 shrink-0 rounded-full bg-accent/50" title={m.placementNote || 'Suggested semester'} role="img" aria-label="Suggested semester" />
+    ) : null;
+  }
+  const label = m.placement === 'official' ? 'Official' : m.placement === 'manual' ? 'Your pick' : 'Suggested';
   return (
-    <Badge tone={m.placement === 'official' ? 'good' : 'accent'} title={m.placementNote}>
-      {m.placement === 'official' ? 'Official' : 'Suggested'}
+    <Badge tone={m.placement === 'official' ? 'good' : m.placement === 'manual' ? 'neutral' : 'accent'} title={m.placementNote}>
+      {label}
     </Badge>
   );
 }
 
+/** One marker per meaning, used on cards, the list, the banner and the sheet: red circle = problem, yellow triangle = check. */
+export function IssueMark({ severity, className }: { severity: Issue['severity']; className?: string }) {
+  const Icon = severity === 'error' ? AlertCircle : AlertTriangle;
+  return <Icon className={cn('size-4 shrink-0', severity === 'error' ? 'text-bad' : 'text-warn', className)} aria-hidden />;
+}
+
+export function issueCounts(issues: Iterable<Issue>): { problems: number; checks: number } {
+  let problems = 0;
+  let checks = 0;
+  for (const i of issues) {
+    if (i.severity === 'error') problems++;
+    else checks++;
+  }
+  return { problems, checks };
+}
+
+export const problemsText = (n: number) => `${n} problem${n === 1 ? '' : 's'}`;
+export const checksText = (n: number) => `${n} to check`;
+
 export function IssueBadge({ issues }: { issues: Issue[] | undefined }) {
   if (!issues?.length) return null;
-  const errors = issues.filter((i) => i.severity === 'error').length;
-  const Icon = errors ? AlertCircle : AlertTriangle;
+  const { problems, checks } = issueCounts(issues);
   return (
-    <span className={cn('inline-flex items-center gap-1 text-xs font-semibold', errors ? 'text-bad' : 'text-warn')} title={issues.map((i) => i.message).join('\n')}>
-      <Icon className="size-4" aria-hidden />
-      <span className="sr-only">{errors ? `${errors} problem${errors > 1 ? 's' : ''}` : 'Check'}</span>
-      {issues.length > 1 && <span aria-hidden>{issues.length}</span>}
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold" title={issues.map((i) => i.message).join('\n')}>
+      {problems > 0 && (
+        <span className="inline-flex items-center gap-0.5 text-bad">
+          <IssueMark severity="error" />
+          <span className="sr-only">{problemsText(problems)}</span>
+          {problems > 1 && <span aria-hidden>{problems}</span>}
+        </span>
+      )}
+      {checks > 0 && (
+        <span className="inline-flex items-center gap-0.5 text-warn">
+          <IssueMark severity="warning" />
+          <span className="sr-only">{checksText(checks)}</span>
+          {checks > 1 && <span aria-hidden>{checks}</span>}
+        </span>
+      )}
     </span>
   );
 }
 
-/** One module as a tappable row. Opens its sheet for details, moves and swaps. */
+/** One course as a tappable row. Opens its sheet for details, moves and swaps. */
 export function ModuleRow({ m, units, issues, onOpen }: { m: PlanModule; units: number; issues?: Issue[]; onOpen: () => void }) {
   const result = resultLabel(m);
   return (
@@ -41,22 +77,31 @@ export function ModuleRow({ m, units, issues, onOpen }: { m: PlanModule; units: 
       onClick={onOpen}
       className={cn(
         'flex min-h-11 w-full items-center gap-2 rounded-[10px] border bg-surface px-2.5 py-2 text-left text-[13px] hover:border-line-strong',
-        issues?.some((i) => i.severity === 'error') ? 'border-bad/50' : 'border-line',
+        issues?.some((i) => i.severity === 'error') ? 'border-bad/50' : issues?.length ? 'border-warn/50' : 'border-line',
       )}
     >
       <span className="min-w-0 flex-1">
         <b>{m.code}</b> <span className="text-muted">{m.title}</span>
       </span>
       <IssueBadge issues={issues} />
-      <PlacementBadge m={m} />
+      <PlacementBadge m={m} card />
       {result && <Badge>{result}</Badge>}
       <span className="shrink-0 text-muted">{units}u</span>
     </button>
   );
 }
 
-/** An elective or basket space still to be filled. */
+/** An elective or basket space still to be filled. Internship credit is fixed, so it shows as a plain row. */
 export function SlotRow({ slot, onPick }: { slot: Slot; onPick: () => void }) {
+  if (slot.kind === 'internship') {
+    return (
+      <div className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-2 text-[13px]">
+        <span className="min-w-0 flex-1 font-medium">{slot.label}</span>
+        <Badge>Internship</Badge>
+        <span className="shrink-0 text-muted">{slot.units}u</span>
+      </div>
+    );
+  }
   return (
     <button
       type="button"

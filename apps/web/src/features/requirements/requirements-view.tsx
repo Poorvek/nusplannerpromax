@@ -1,11 +1,11 @@
-import { requirementProgress, type BasketLine, type GroupLine, type ItemStatus, type ProgrammeProgress, type UnitLine } from '@plannermax/curriculum';
-import type { Slot } from '@plannermax/domain';
+import { requirementProgress, type BasketLine, type GroupLine, type ItemStatus, type ProgrammeProgress, type UnitLine } from '@plannerpromax/curriculum';
+import { semesterUnits, unitBreakdown, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
 import { CheckCircle2, ChevronDown, Circle, CircleDashed, ExternalLink, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardTitle } from '@/components/ui/card';
-import { StackedProgress } from '@/components/ui/progress';
+import { BreakdownBar, UnitBreakdownView } from '@/features/overview/unit-breakdown';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { useCourseFacts } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
@@ -29,8 +29,22 @@ function StatusIcon({ status }: { status: ItemStatus }) {
 }
 
 /** Builds a temporary pick space so the course picker limits its choice to a requirement's courses. */
-function pickFor(label: string, codes: string[], programme: string, category = 'UE'): Slot {
-  return { id: `req-${label}`, sem: null, units: 4, category, label, detail: '', programme, codes, kind: 'basket' };
+function pickFor(label: string, codes: string[], programme: string, category = 'UE', units = 4): Slot {
+  return { id: `req-${label}`, sem: null, units, category, label, detail: '', programme, codes, kind: 'basket' };
+}
+
+/** The first regular semester from now on with room left, so a quick add lands somewhere sensible. */
+function nextOpenSem(plan: Plan, semesters: Semester[]): string {
+  const from = semesters.findIndex((s) => s.id === plan.currentSem);
+  const open = semesters.filter(
+    (s) =>
+      s.index >= from &&
+      s.type !== 3 &&
+      !plan.exchangeSems.includes(s.id) &&
+      !plan.internships.some((i) => i.sem === s.id) &&
+      semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0) < 20,
+  );
+  return (open[0] ?? semesters.find((s) => s.id === plan.currentSem) ?? semesters[0]!).id;
 }
 
 export function RequirementsView() {
@@ -42,7 +56,7 @@ export function RequirementsView() {
 
   const header = (
     <header>
-      <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Requirements</p>
+      <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Degree requirements</p>
       <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">{progress ? progress.degree.programmeName : 'Degree requirements'}</h1>
       {progress && (
         <p className="m-0 mt-1 text-[13px] text-muted">
@@ -79,8 +93,8 @@ export function RequirementsView() {
     );
 
   const { total } = progress;
-  const target = total.target ?? 160;
-  const left = Math.max(0, target - total.done - total.planned - total.toPick);
+  const target = total.target ?? plan.combination?.totalUnits ?? 160;
+  const breakdown = unitBreakdown(plan, semesters, target);
   const missing = progress.compulsory.filter((g) => g.status === 'missing').length;
 
   return (
@@ -90,25 +104,9 @@ export function RequirementsView() {
       <Card aria-labelledby="total-title" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <CardTitle id="total-title">Total units</CardTitle>
-          <span className="text-[13px] text-muted">
-            <b className="text-ink">{total.done}</b> done · <b className="text-ink">{total.planned}</b> planned · {total.toPick} to pick · {left} left of {target}
-          </span>
+          <span className="text-[13px] text-muted">{target}u total</span>
         </div>
-        <StackedProgress target={target} done={total.done} planned={total.planned} toPick={total.toPick} className="h-3" />
-        <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted">
-          <li className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-ink" />
-            Done
-          </li>
-          <li className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-accent" />
-            Planned
-          </li>
-          <li className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[#c9d3f5]" />
-            Elective space to pick
-          </li>
-        </ul>
+        <UnitBreakdownView b={breakdown} />
       </Card>
 
       <div className="grid gap-5 lg:grid-cols-2">
@@ -117,7 +115,14 @@ export function RequirementsView() {
             By category
           </CardTitle>
           {progress.units.map((u) => (
-            <UnitRow key={u.id} u={u} />
+            <UnitRow
+              key={u.id}
+              u={u}
+              onFind={() => {
+                const cats = progress.degree.requirements.find((q) => q.id === u.id)?.categories ?? [];
+                setPick(pickFor(u.name, [], 'Primary degree', cats[0] ?? 'UE', Math.min(4, Math.max(1, u.target - u.done - u.planned - u.toPick))));
+              }}
+            />
           ))}
         </Card>
 
@@ -166,19 +171,19 @@ export function RequirementsView() {
 
       <p className="m-0 text-xs text-muted">Unofficial. Confirm on EduRec before you register.</p>
 
-      <CoursePicker plan={plan} semesters={semesters} facts={facts} open={pick !== null} onOpenChange={(o) => !o && setPick(null)} slot={pick} initialSem={plan.currentSem} />
+      <CoursePicker plan={plan} semesters={semesters} facts={facts} open={pick !== null} onOpenChange={(o) => !o && setPick(null)} slot={pick} initialSem={nextOpenSem(plan, semesters)} />
     </div>
   );
 }
 
-function UnitRow({ u }: { u: UnitLine }) {
+function UnitRow({ u, onFind }: { u: UnitLine; onFind: () => void }) {
   const covered = u.done + u.planned + u.toPick;
   const short = Math.max(0, u.target - covered);
   const tone = u.done >= u.target ? 'good' : covered >= u.target ? 'accent' : 'bad';
-  return (
-    <div className="flex flex-col gap-1.5 border-b border-line py-2.5 last:border-0">
+  const body = (
+    <>
       <div className="flex items-baseline justify-between gap-3 text-[13px]">
-        <span className="min-w-0 font-medium">{u.name}</span>
+        <span className="min-w-0 text-left font-medium">{u.name}</span>
         <span className="flex shrink-0 items-center gap-2">
           <span className="text-muted">
             {Math.min(covered, 999)}/{u.target}u
@@ -186,8 +191,22 @@ function UnitRow({ u }: { u: UnitLine }) {
           <Badge tone={tone}>{tone === 'good' ? 'Met' : tone === 'accent' ? 'Planned' : `${short}u short`}</Badge>
         </span>
       </div>
-      <StackedProgress target={u.target} done={u.done} planned={u.planned} toPick={u.toPick} />
-    </div>
+      <BreakdownBar target={u.target} values={{ done: u.done, planned: u.planned, toPick: u.toPick }} />
+    </>
+  );
+  if (short === 0) return <div className="flex flex-col gap-1.5 border-b border-line py-2.5 last:border-0">{body}</div>;
+  return (
+    <button
+      type="button"
+      onClick={onFind}
+      aria-label={`${u.name}: ${short}u short. Find a course`}
+      className="flex min-h-11 w-full flex-col gap-1.5 border-b border-line py-2.5 text-left last:border-0 hover:bg-canvas"
+    >
+      {body}
+      <span className="flex items-center gap-1 text-[13px] font-medium text-accent">
+        <Plus className="size-4" aria-hidden /> Find a course
+      </span>
+    </button>
   );
 }
 
@@ -268,7 +287,7 @@ function ProgrammeCard({ p, onAdd }: { p: ProgrammeProgress; onAdd: (label: stri
           {covered}/{target}u
         </span>
       </div>
-      <StackedProgress target={target} done={p.doneUnits} planned={p.plannedUnits} />
+      <BreakdownBar target={target} values={{ done: p.doneUnits, planned: p.plannedUnits }} />
       {p.groups.length > 0 && <GroupList groups={p.groups} onAdd={(g) => onAdd(g.name, g.codes)} />}
       {p.baskets.length > 0 && (
         <ul className="m-0 list-none p-0">

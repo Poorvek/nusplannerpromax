@@ -1,5 +1,5 @@
-import type { CatalogueCourse, CourseBundle, CurriculumData, FacultyFramework } from '@plannermax/curriculum';
-import { codesInText, type CourseFacts, type PrereqTree } from '@plannermax/domain';
+import type { CatalogueCourse, CourseBundle, CurriculumData, FacultyFramework } from '@plannerpromax/curriculum';
+import { codesInText, type CourseFacts, type PrereqTree } from '@plannerpromax/domain';
 import { useEffect, useState } from 'react';
 
 /**

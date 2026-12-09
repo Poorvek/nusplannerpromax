@@ -1,4 +1,4 @@
-# PlannerMax
+# NUS PlannerProMax
 
 A degree planner for NUS students. Plan every semester, track requirements, build your timetable, project your GPA and map exchange courses in one place.
 
@@ -14,7 +14,7 @@ Data stays in your browser. Nothing is uploaded.
 - **Timeline**: deadlines per semester with suggested tasks and calendar export.
 - **Import and backup**: paste from a spreadsheet, export and import plan backups, keep several plans side by side.
 
-Module information comes from the [NUSMods API](https://api.nusmods.com/v2). PlannerMax is unofficial and not affiliated with NUS. Confirm requirements on EduRec.
+Module information comes from the [NUSMods API](https://api.nusmods.com/v2). NUS PlannerProMax is unofficial and not affiliated with NUS. Confirm requirements on EduRec.
 
 ## Development
 

@@ -1,4 +1,4 @@
-import { buildSemesters } from '@plannermax/domain';
+import { buildSemesters } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
 import { additionalParts, basketCount, emptyCombination, generatePlan, generateSlots, HARD_CAP, resolveDegree, takenFromDrafts } from '../src';
 import { loadConfig } from './load';
@@ -70,7 +70,7 @@ describe('generateSlots', () => {
 describe('draftToPlanContent', () => {
   it('produces a plan that passes validation, with history kept as final results', async () => {
     const { buildDraftPlan, draftToPlanContent } = await import('../src');
-    const { emptyPlan, planSchema } = await import('@plannermax/domain');
+    const { emptyPlan, planSchema } = await import('@plannerpromax/domain');
     const answers = {
       matricYear: 2025,
       degreeId: 'soc-bais',

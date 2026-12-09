@@ -1,4 +1,4 @@
-import { type PrereqTree, type Semester } from '@plannermax/domain';
+import { type PrereqTree, type Semester } from '@plannerpromax/domain';
 import { courseInfo, officialTiming, requiredCategory, type ProgrammePart, type ResolvedDegree } from './resolve';
 import type { CurriculumData, RequiredGroup } from './types';
 
@@ -214,13 +214,15 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
       d.reason = open.length === 0 ? 'No free semester left.' : 'No semester fits. Place it yourself.';
       continue;
     }
+    const usual = t.sem ? (semesters.find((s) => s.id === t.sem)?.label ?? t.sem) : null;
     const why = [
-      official ? `official ${t.sem} is ${official.index <= after ? 'before its prerequisites' : 'full'}` : null,
-      t.sem && !official ? `official ${t.sem} unavailable` : null,
-      prereqs.length ? `after ${prereqs.join(', ')}` : null,
-      offered.length === 1 ? `Sem ${offered[0]} only` : null,
+      official && official.index <= after ? `Moved from ${usual} to come after its prerequisites` : null,
+      official && official.index > after ? `Moved from ${usual} (no space)` : null,
+      usual && !official ? `Moved from ${usual} (${(semesters.find((s) => s.id === t.sem)?.index ?? 99) < current.index ? 'already past' : 'not free'})` : null,
+      prereqs.length ? `Placed after ${prereqs.join(', ')}` : null,
+      offered.length === 1 ? `Only offered in Sem ${offered[0]}` : null,
     ].filter(Boolean);
-    place(d, sem, 'suggested', `Suggested${why.length ? `: ${why.join('; ')}` : ''}.`, null);
+    place(d, sem, 'suggested', why.length ? `${why.join('. ')}.` : 'Placed where it fits.', null);
   }
 
   return [...drafts.values()].sort((a, b) => {

@@ -1,4 +1,4 @@
-import type { Plan, Semester } from '@plannermax/domain';
+import type { Plan, Semester } from '@plannerpromax/domain';
 import { CalendarPlus, Check, ChevronDown, Download, ExternalLink, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -45,7 +45,7 @@ function toIcs(tasks: Task[], planName: string): string {
       '\r\n',
     );
   });
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PlannerMax//EN', `X-WR-CALNAME:${esc(planName)}`, ...events, 'END:VCALENDAR'].join('\r\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PlannerProMax//EN', `X-WR-CALNAME:${esc(planName)}`, ...events, 'END:VCALENDAR'].join('\r\n');
 }
 
 export function TimelineView() {

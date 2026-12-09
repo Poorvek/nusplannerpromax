@@ -1,7 +1,7 @@
-import { requirementProgress } from '@plannermax/curriculum';
-import { checkPlan, cumulativeGpa, GRADE_POINTS, LETTER_GRADES, requiredAverage, semesterGpa, semesterUnits, suUsage, unitProgress } from '@plannermax/domain';
+import { requirementProgress } from '@plannerpromax/curriculum';
+import { checkPlan, cumulativeGpa, GRADE_POINTS, LETTER_GRADES, requiredAverage, semesterGpa, semesterUnits, suUsage, unitBreakdown } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
-import { AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/field';
@@ -9,7 +9,9 @@ import { useCourseFacts } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
-import { cn, formatGpa } from '@/lib/utils';
+import { IssueMark, checksText, issueCounts, problemsText } from '@/features/plan/plan-items';
+import { formatGpa } from '@/lib/utils';
+import { breakdownHeadline, UnitBreakdownView } from './unit-breakdown';
 
 /** Used only when the plan has no degree set. */
 const FALLBACK_TARGET_UNITS = 160;
@@ -30,16 +32,13 @@ export function Overview() {
   const target = req?.total.target ?? plan.combination?.totalUnits ?? FALLBACK_TARGET_UNITS;
   const current = semesters.find((s) => s.id === plan.currentSem);
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
-  const units = unitProgress(plan, semesters, target);
-  const slotUnits = plan.slots.filter((s) => s.sem !== null).reduce((n, s) => n + s.units, 0);
-  const remaining = Math.max(0, (units.remaining ?? 0) - slotUnits);
+  const units = unitBreakdown(plan, semesters, target);
   const gpaNow = cumulativeGpa(plan, semesters, 'current');
   const gpaProjected = cumulativeGpa(plan, semesters, 'projected');
   const su = suUsage(plan, semesters);
-  const pct = (n: number) => `${Math.min(100, (n / target) * 100)}%`;
 
   // Units still to be graded: everything up to the degree total that has no final result, less S/U and credit-only work.
-  const ungradedLeft = Math.max(0, target - units.completed - su.available - plan.modules.filter((m) => !m.final && m.grading !== 'G').reduce((n, m) => n + m.units, 0));
+  const ungradedLeft = Math.max(0, target - units.done - su.available - plan.modules.filter((m) => !m.final && m.grading !== 'G').reduce((n, m) => n + m.units, 0));
   const needed = requiredAverage(gpaNow, plan.targetGpa, ungradedLeft);
 
   const trend = semesters
@@ -48,7 +47,7 @@ export function Overview() {
     .filter((x) => x.gpa !== null);
 
   const issues = useMemo(() => checkPlan(plan, semesters, facts), [plan, semesters, facts]);
-  const errorCount = [...issues.values()].flat().filter((i) => i.severity === 'error').length;
+  const { problems, checks } = issueCounts([...issues.values()].flat());
   const missingCore = req?.compulsory.filter((g) => g.status === 'missing').length ?? 0;
   const loadFlags = semesters.filter((s) => {
     if (s.index < currentIndex || s.type === 3 || plan.exchangeSems.includes(s.id) || plan.internships.some((i) => i.sem === s.id)) return false;
@@ -56,12 +55,13 @@ export function Overview() {
     return u > 0 && (u < LOAD_MIN || u > LOAD_MAX);
   });
   const todo = [
-    errorCount > 0 && { to: '/plan', text: `${errorCount} module problem${errorCount > 1 ? 's' : ''} on your plan` },
+    problems > 0 && { to: '/plan', text: `${problemsText(problems)} on your plan`, severity: 'error' },
+    checks > 0 && { to: '/plan', text: `${checksText(checks)} on your plan`, severity: 'warning' },
     missingCore > 0 && { to: '/requirements', text: `${missingCore} compulsory course${missingCore > 1 ? 's' : ''} not in your plan` },
     loadFlags.length > 0 && { to: '/plan', text: `${loadFlags.map((s) => s.label).join(', ')} outside ${LOAD_MIN} to ${LOAD_MAX} units` },
-    remaining > 0 && { to: '/plan', text: `${remaining} units not planned yet` },
+    units.notPlaced > 0 && { to: '/plan', text: `${units.notPlaced}u not placed yet` },
     su.overdrawn && { to: '/settings', text: 'S/U selections exceed your allowance' },
-  ].filter(Boolean) as { to: '/plan' | '/requirements' | '/settings'; text: string }[];
+  ].filter(Boolean) as { to: '/plan' | '/requirements' | '/settings'; text: string; severity?: 'error' | 'warning' }[];
 
   return (
     <div className="flex flex-col gap-5">
@@ -69,41 +69,16 @@ export function Overview() {
         <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
           {plan.name} · Now: {current?.label} ({current?.academicLabel})
         </p>
-        <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">{remaining === 0 ? 'Every unit is planned' : `${remaining} units still to plan`}</h1>
+        <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">{breakdownHeadline(units)}</h1>
         {req && <p className="m-0 mt-1 text-[13px] text-muted">{req.degree.programmeName}</p>}
       </header>
 
       <Card aria-labelledby="progress-title" className="flex flex-col gap-3.5">
         <div className="flex flex-wrap justify-between gap-2">
           <CardTitle id="progress-title">Degree progress</CardTitle>
-          <span className="text-muted">{target} units</span>
+          <span className="text-muted">{target}u total</span>
         </div>
-        <div aria-hidden className="flex h-3.5 overflow-hidden rounded-full bg-line">
-          <div className="bg-ink" style={{ width: pct(units.completed) }} />
-          <div className="bg-accent" style={{ width: pct(units.inProgress) }} />
-          <div className="bg-[#7f96e4]" style={{ width: pct(units.planned) }} />
-          <div className="bg-[#c9d3f5]" style={{ width: pct(slotUnits) }} />
-        </div>
-        <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {(
-            [
-              ['Completed', units.completed, 'bg-ink'],
-              ['This semester', units.inProgress, 'bg-accent'],
-              ['Planned later', units.planned + slotUnits, 'bg-[#7f96e4]'],
-              ['Not planned', remaining, 'bg-line'],
-            ] as const
-          ).map(([label, value, dot]) => (
-            <div key={label}>
-              <dt className="flex items-center gap-1.5 text-[13px] text-muted">
-                <span className={cn('size-2.5 rounded-full', dot)} aria-hidden />
-                {label}
-              </dt>
-              <dd className="m-0">
-                <b className="text-[22px]">{value}</b> <span className="text-muted">units</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <UnitBreakdownView b={units} />
       </Card>
 
       <Card aria-labelledby="todo-title">
@@ -119,7 +94,7 @@ export function Overview() {
             {todo.map((t) => (
               <li key={t.text}>
                 <Link to={t.to} className="flex min-h-11 items-center gap-2.5 border-b border-line text-[13px] text-ink no-underline last:border-0 hover:text-accent">
-                  <AlertCircle className="size-4 shrink-0 text-warn" aria-hidden />
+                  <IssueMark severity={t.severity ?? 'warning'} />
                   <span className="flex-1">{t.text}</span>
                   <ArrowRight className="size-4 text-muted" aria-hidden />
                 </Link>

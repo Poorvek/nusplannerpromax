@@ -1,4 +1,4 @@
-import { buildSemesters, newModule, type ResultGrade, type PlanCombination, type PlanModule, type Semester, type Slot } from '@plannermax/domain';
+import { buildSemesters, newModule, type ResultGrade, type PlanCombination, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
 import { generatePlan, type DraftModule } from './generate';
 import { additionalParts, courseInfo, emptyCombination, requiredCategory, resolveDegree, type ProgrammePart, type ResolvedDegree } from './resolve';
 import { generateSlots, type DraftSlot } from './slots';
@@ -11,9 +11,9 @@ export interface SetupAnswers {
   combination: PlanCombination;
   currentSem: string;
   exchangeSems: string[];
-  internships: { sem: string; name: string; units: number }[];
-  /** Modules already taken, with their results. */
-  history: { code: string; title: string; units: number; sem: string; grade: ResultGrade }[];
+  internships: { sem: string; name: string; units: number; code?: string }[];
+  /** Courses already taken, with their results. `assumed` marks ones filled in from the usual schedule, not entered by the student. */
+  history: { code: string; title: string; units: number; sem: string; grade: ResultGrade; assumed?: boolean }[];
   /** Preferred options in choice groups. */
   prefer: string[];
   /** Semesters the student picked for courses in the preview. */
@@ -28,13 +28,49 @@ export interface DraftPlan {
   slots: DraftSlot[];
 }
 
-export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan | null {
+/** The degree, its add-on programmes and every semester of study, long enough for a second degree. */
+function draftFrame(data: CurriculumData, a: SetupAnswers): { degree: ResolvedDegree; parts: ProgrammePart[]; semesters: Semester[] } | null {
   const degree = resolveDegree(data, a.degreeId, a.matricYear);
   if (!degree) return null;
   const parts = additionalParts(data, { ...emptyCombination(), ...a.combination }, a.matricYear);
   const second = parts.find((p) => p.type === 'degree');
   const years = Math.max(degree.durationYears, second ? (resolveDegree(data, second.id, a.matricYear)?.durationYears ?? 4) : 1);
-  const semesters = buildSemesters(a.matricYear, years);
+  return { degree, parts, semesters: buildSemesters(a.matricYear, years) };
+}
+
+/**
+ * Courses the degree and add-ons would normally have placed before the current semester: a starting
+ * history for students who are not in their first semester. Codes already in `a.history` are left out,
+ * and courses the student entered themselves count towards choice groups.
+ */
+export function assumedHistory(data: CurriculumData, a: SetupAnswers): { code: string; title: string; units: number; sem: string }[] {
+  const frame = draftFrame(data, a);
+  if (!frame) return [];
+  const { degree, parts, semesters } = frame;
+  const now = semesters.findIndex((s) => s.id === a.currentSem);
+  if (now <= 0) return [];
+  const entered = a.history.filter((h) => !h.assumed).map((h) => h.code);
+  const modules = generatePlan({
+    data,
+    degree,
+    parts,
+    matricYear: a.matricYear,
+    semesters,
+    currentSem: semesters[0]!.id,
+    blockedSems: [],
+    existingCodes: entered,
+    prefer: a.prefer,
+  });
+  const has = new Set(a.history.map((h) => h.code));
+  return modules
+    .filter((m) => m.sem && (m.placement === 'official' || m.placement === 'suggested') && semesters.findIndex((s) => s.id === m.sem) < now && !has.has(m.code))
+    .map((m) => ({ code: m.code, title: m.title, units: m.units, sem: m.sem! }));
+}
+
+export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan | null {
+  const frame = draftFrame(data, a);
+  if (!frame) return null;
+  const { degree, parts, semesters } = frame;
   const blocked = [...a.exchangeSems, ...a.internships.map((i) => i.sem)];
   const modules = generatePlan({
     data,

@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { slotSchema, unitBreakdown, type Slot } from '../src';
+import { mod, plan, sems } from './fixtures';
+
+const slot = (init: Partial<Slot>): Slot => slotSchema.parse({ id: `s${Math.random()}`, sem: null, units: 4, category: 'UE', label: 'Elective', ...init });
+
+describe('unitBreakdown', () => {
+  const modules = [
+    mod({ code: 'A1000', sem: 'Y1S1', grade: 'A', final: true, units: 20 }),
+    mod({ code: 'B1000', sem: 'Y2S1', units: 8 }),
+    mod({ code: 'C1000', sem: 'Y2S2', units: 4 }),
+  ];
+
+  it('splits units into done, this semester, planned, to pick and not placed', () => {
+    const p = plan({
+      modules,
+      slots: [slot({ sem: 'Y3S1', units: 8 }), slot({ sem: 'Y3S2', units: 12, kind: 'internship' }), slot({ sem: null, units: 4 })],
+    });
+    const u = unitBreakdown(p, sems(), 100);
+    expect(u).toEqual({ target: 100, done: 20, thisSem: 8, planned: 16, toPick: 8, notPlaced: 48 });
+    expect(u.done + u.thisSem + u.planned + u.toPick + u.notPlaced).toBe(100);
+  });
+
+  it('counts elective spaces in past semesters as done and in the current semester as this semester', () => {
+    const u = unitBreakdown(plan({ modules, slots: [slot({ sem: 'Y1S2', units: 4 }), slot({ sem: 'Y2S1', units: 4 })] }), sems(), 100);
+    expect(u).toMatchObject({ done: 24, thisSem: 12, toPick: 0 });
+  });
+
+  it('never goes negative when the plan is over target', () => {
+    const u = unitBreakdown(plan({ modules, slots: [slot({ sem: 'Y3S1', units: 8 })] }), sems(), 20);
+    expect(u.notPlaced).toBe(0);
+  });
+
+  it('counts only unplaced spaces as not placed without a target', () => {
+    const u = unitBreakdown(plan({ modules, slots: [slot({ sem: null, units: 4 })] }), sems(), null);
+    expect(u.notPlaced).toBe(4);
+  });
+});

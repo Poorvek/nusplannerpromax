@@ -1,5 +1,5 @@
-import { checkPlan, semesterUnits, type PlanModule, type Slot } from '@plannermax/domain';
-import { AlertCircle, CalendarDays, ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
+import { checkPlan, semesterUnits, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { CalendarDays, ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -12,8 +12,9 @@ import { cn } from '@/lib/utils';
 import { BoardDnd, Draggable, DropSemester, justDragged } from './board-dnd';
 import { CoursePicker } from './course-picker';
 import { ModuleSheet } from './module-sheet';
-import { ModuleRow, SlotRow } from './plan-items';
+import { checksText, IssueMark, issueCounts, ModuleRow, problemsText, SlotRow } from './plan-items';
 import { PlanList } from './plan-list';
+import { UnplacedTray } from './unplaced-tray';
 import { TimetableView } from '@/features/timetable/timetable-view';
 
 /** Soft load band from the spreadsheet: under 18 or over 23 units in a regular semester gets a flag. */
@@ -32,11 +33,15 @@ export function PlanBoard() {
   const [message, setMessage] = useState('');
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   const issues = useMemo(() => checkPlan(plan, semesters, facts), [plan, semesters, facts]);
-  const errorCount = [...issues.values()].flat().filter((i) => i.severity === 'error').length;
+  const { problems, checks } = issueCounts([...issues.values()].flat());
   const open = plan.modules.find((m) => m.id === openId) ?? null;
-  const unplacedUnits = plan.slots.filter((s) => s.sem === null).reduce((n, s) => n + s.units, 0);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const semLabel = (id: string) => semesters.find((s) => s.id === id)?.label ?? id;
+
+  const pickSlot = (id: string) => {
+    const slot = plan.slots.find((x) => x.id === id);
+    if (slot) setPicker({ slot });
+  };
 
   async function undo() {
     const reason = await plans.undo(plan.id);
@@ -50,13 +55,13 @@ export function PlanBoard() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div>
-          <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Plan</p>
+          <p className="m-0 mb-1 hidden text-xs font-semibold uppercase tracking-wider text-muted md:block">Plan</p>
           <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">Semester board</h1>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <div role="group" aria-label="Show modules as" className="flex rounded-[9px] border border-line-strong bg-surface p-0.5">
+        <div className="flex w-full items-center gap-2 md:w-auto">
+          <div role="group" aria-label="Show courses as" className="flex rounded-[9px] border border-line-strong bg-surface p-0.5">
             {(
               [
                 ['blocks', 'Blocks', LayoutGrid],
@@ -68,48 +73,55 @@ export function PlanBoard() {
                 key={value}
                 type="button"
                 aria-pressed={view === value}
+                aria-label={label}
                 onClick={() => void db.meta.put({ key: 'planView', value })}
                 className={cn(
-                  'flex min-h-10 items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium md:min-h-8',
+                  'flex min-h-10 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium sm:px-3 md:min-h-8',
                   view === value ? 'bg-ink text-white' : 'text-muted hover:text-ink',
                 )}
               >
-                <Icon className="size-4" aria-hidden /> {label}
+                <Icon className="size-4" aria-hidden /> <span className="hidden sm:inline">{label}</span>
               </button>
             ))}
           </div>
-          <Button onClick={() => void undo()}>
-            <Undo2 aria-hidden /> Undo
+          <Button onClick={() => void undo()} aria-label="Undo" className="ml-auto max-sm:px-2.5">
+            <Undo2 aria-hidden /> <span className="hidden sm:inline">Undo</span>
           </Button>
           <Button variant="primary" onClick={() => setPicker({ sem: plan.currentSem })}>
-            <Plus aria-hidden /> Add module
+            <Plus aria-hidden /> Add course
           </Button>
         </div>
       </header>
 
-      {errorCount > 0 && (
-        <div role="status" className="flex items-start gap-2 rounded-xl bg-bad-soft px-4 py-3 text-[13px] text-bad">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
-            <b>
-              {errorCount} problem{errorCount > 1 ? 's' : ''} to look at.
-            </b>{' '}
-            Tap a red module to see why.
-          </span>
+      {problems + checks > 0 && (
+        <div role="status" className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-3.5 py-2.5 text-[13px]', problems ? 'bg-bad-soft' : 'bg-warn-soft')}>
+          {problems > 0 && (
+            <b className="flex items-center gap-1.5 text-bad">
+              <IssueMark severity="error" /> {problemsText(problems)}
+            </b>
+          )}
+          {checks > 0 && (
+            <b className="flex items-center gap-1.5 text-warn">
+              <IssueMark severity="warning" /> {checksText(checks)}
+            </b>
+          )}
+          <span className="text-muted">Tap a marked course for details.</span>
         </div>
       )}
       <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted empty:hidden">
         {message}
       </p>
 
-      {unplacedUnits > 0 && view !== 'timetable' && <p className="m-0 text-[13px] text-muted">{unplacedUnits} units not placed yet. Add modules to any semester.</p>}
-
       {view === 'timetable' ? (
         <TimetableView plan={plan} semesters={semesters} />
       ) : view === 'list' ? (
-        <PlanList plan={plan} semesters={semesters} issues={issues} onOpen={setOpenId} onPick={(slot) => setPicker({ slot })} />
+        <>
+          <UnplacedTray plan={plan} semesters={semesters} onPick={pickSlot} onMessage={setMessage} />
+          <PlanList plan={plan} semesters={semesters} issues={issues} onOpen={setOpenId} onPick={(slot) => setPicker({ slot })} />
+        </>
       ) : (
         <BoardDnd plan={plan} semLabel={semLabel} onMessage={setMessage}>
+          <UnplacedTray plan={plan} semesters={semesters} onPick={pickSlot} onMessage={setMessage} draggable />
           {years.map((year) => {
             const yearSems = semesters.filter((s) => s.year === year);
             const done = yearSems.every((s) => s.index < currentIndex);
@@ -120,7 +132,7 @@ export function PlanBoard() {
                 <div className={cn('flex items-center justify-between gap-2', open && 'mb-3')}>
                   <h2 id={`year-${year}`} className="m-0 text-xs font-semibold uppercase tracking-wider text-muted">
                     Year {year} · {yearSems[0]?.academicLabel.split(' ')[0]}
-                    {done && ` · ${yearUnits} units done`}
+                    {done && <span className="normal-case"> · {yearUnits}u done</span>}
                   </h2>
                   {done && (
                     <button
@@ -204,9 +216,9 @@ export function PlanBoard() {
                               type="button"
                               onClick={() => setPicker({ sem: s.id })}
                               className="min-h-11 rounded-[10px] px-2 py-2 text-[12.5px] text-muted hover:text-accent md:min-h-0"
-                              aria-label={`Add a module to ${s.label}`}
+                              aria-label={`Add a course to ${s.label}`}
                             >
-                              + Add a module
+                              + Add a course
                             </button>
                           }
                         </DropSemester>

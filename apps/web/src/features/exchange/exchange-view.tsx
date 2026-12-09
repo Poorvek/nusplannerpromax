@@ -1,4 +1,4 @@
-import type { Internship, PlanModule, Slot } from '@plannermax/domain';
+import type { Internship, PlanModule, Slot } from '@plannerpromax/domain';
 import { Check, Copy, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';

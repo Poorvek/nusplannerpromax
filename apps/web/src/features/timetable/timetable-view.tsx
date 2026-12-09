@@ -1,21 +1,22 @@
-import type { Plan, Semester } from '@plannermax/domain';
+import type { Plan, Semester } from '@plannerpromax/domain';
 import {
   abbreviate,
-  completeChoice,
   findClashes,
   lessonGroups,
   minutes,
   parseShareUrl,
   resolveSharedChoice,
   shareUrl,
+  solveChoices,
   type ClassChoice,
   type Lesson,
   type ModuleDetail,
   type PlacedLesson,
-} from '@plannermax/nusmods';
-import { newModule } from '@plannermax/domain';
-import { AlertCircle, Link2, Upload } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+} from '@plannerpromax/nusmods';
+import { newModule } from '@plannerpromax/domain';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
+import { AlertCircle, Link2, Share2, Upload } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/field';
@@ -39,6 +40,11 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
   const now = semesters.find((s) => s.id === plan.currentSem);
   const [semId, setSemId] = useState(() => choosable.find((s) => s.index >= (now?.index ?? 0))?.id ?? choosable[0]?.id ?? plan.currentSem);
   const sem = semesters.find((s) => s.id === semId)!;
+  // On phones the semester chips scroll sideways: bring the selected one into view.
+  const chipRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    chipRow.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [semId]);
   const startYear = Number(sem.nusmodsYear.slice(0, 4));
   const codes = useMemo(() => plan.modules.filter((m) => m.sem === semId && !m.exchange).map((m) => m.code), [plan.modules, semId]);
   const [loaded, setLoaded] = useState<Record<string, Loaded>>({});
@@ -64,13 +70,17 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
   }, [codes.join(','), startYear, semId]);
 
   const saved = plan.timetable[semId]?.modules ?? {};
-  const choices: Record<string, ClassChoice> = {};
+  const ready = codes.flatMap((code) => {
+    const l = loaded[code];
+    return l?.status === 'ready' && l.lessons.length > 0 ? [{ code, lessons: l.lessons }] : [];
+  });
+  // Classes the student has not picked are chosen so that nothing clashes, when that is possible.
+  const choices = useMemo(() => solveChoices(ready, saved), [loaded, saved, codes.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const placed: (PlacedLesson & { colour: string; selected: boolean; options: number })[] = [];
   codes.forEach((code, i) => {
     const l = loaded[code];
     if (l?.status !== 'ready' || l.lessons.length === 0) return;
-    const choice = completeChoice(l.lessons, saved[code]);
-    choices[code] = choice;
+    const choice = choices[code]!;
     const groups = lessonGroups(l.lessons);
     for (const [type, classes] of Object.entries(groups)) {
       const options = Object.keys(classes).length;
@@ -85,6 +95,7 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
   const chosen = placed.filter((p) => p.selected);
   const clashes = findClashes(chosen);
   const clashing = new Set(clashes.flat());
+  const clashPairs = [...new Set(clashes.map(([a, b]) => `${a.code} ${abbreviate(a.lessonType)} and ${b.code} ${abbreviate(b.lessonType)}`))];
 
   const exams = codes
     .map((code) => {
@@ -109,7 +120,7 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
   async function choose(code: string, type: string, cls: string) {
     await plans.update(plan.id, `Changed ${code} ${type.toLowerCase()} to ${cls}`, (draft) => {
       const entry = (draft.timetable[semId] ??= { modules: {} });
-      entry.modules[code] = { ...choices[code], [type]: cls };
+      entry.modules[code] = { ...saved[code], [type]: cls };
     });
     setPicking(null);
   }
@@ -147,7 +158,7 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
     setImportText('');
     setMessage(
       [
-        `Imported ${Object.keys(resolved).length} module(s).`,
+        `Imported ${Object.keys(resolved).length} course(s).`,
         added.length ? `Added to your plan: ${added.join(', ')}. Open them to check units and what they count as.` : '',
         parsed.semester !== nusmodsSem(sem) ? `The link was for Semester ${parsed.semester}; it was applied to ${sem.label}.` : '',
         ...problems,
@@ -169,43 +180,46 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
 
   return (
     <div className="flex flex-col gap-4">
-      <Card className="flex flex-col gap-3 p-3 sm:p-4">
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="flex min-w-48 flex-1 flex-col gap-1.5">
-            <span className="text-[13px] font-medium">Semester</span>
-            <ChipGroup
-              label="Timetable semester"
-              size="sm"
-              options={choosable.map((s) => ({ value: s.id, label: s.label, hint: s.academicLabel }))}
-              value={semId}
-              onChange={(id) => {
-                setSemId(id);
-                setPicking(null);
-              }}
-            />
-          </div>
-          <Button onClick={() => void copyLink()} disabled={Object.keys(choices).length === 0}>
-            <Link2 aria-hidden /> Copy NUSMods link
-          </Button>
-        </div>
-        <form
-          className="flex flex-wrap gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void importLink();
-          }}
-        >
-          <Input
-            className="min-w-0 flex-1"
-            value={importText}
-            onChange={(e) => setImportText(e.target.value)}
-            placeholder="Paste a NUSMods share link to import it"
-            aria-label="NUSMods share link"
+      <Card className="flex flex-col gap-2 p-3 sm:p-4">
+        <div ref={chipRow} className="flex items-center gap-2">
+          <ChipGroup
+            label="Timetable semester"
+            size="sm"
+            className="-mx-3 min-w-0 flex-1 flex-nowrap overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap"
+            options={choosable.map((s) => ({ value: s.id, label: s.label, hint: s.academicLabel }))}
+            value={semId}
+            onChange={(id) => {
+              setSemId(id);
+              setPicking(null);
+            }}
           />
-          <Button type="submit" disabled={!importText.trim()}>
-            <Upload aria-hidden /> Import
-          </Button>
-        </form>
+          <PopoverPrimitive.Root>
+            <PopoverPrimitive.Trigger asChild>
+              <Button className="shrink-0">
+                <Share2 aria-hidden /> <span className="sr-only sm:not-sr-only">Share / import</span>
+              </Button>
+            </PopoverPrimitive.Trigger>
+            <PopoverPrimitive.Portal>
+              <PopoverPrimitive.Content align="end" sideOffset={6} collisionPadding={12} className="z-[60] flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-xl border border-line bg-surface p-3 shadow-lg">
+                <Button onClick={() => void copyLink()} disabled={Object.keys(choices).length === 0}>
+                  <Link2 aria-hidden /> Copy NUSMods link
+                </Button>
+                <form
+                  className="flex flex-col gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void importLink();
+                  }}
+                >
+                  <Input value={importText} onChange={(e) => setImportText(e.target.value)} placeholder="Paste a NUSMods link" aria-label="NUSMods share link" />
+                  <Button type="submit" disabled={!importText.trim()}>
+                    <Upload aria-hidden /> Import
+                  </Button>
+                </form>
+              </PopoverPrimitive.Content>
+            </PopoverPrimitive.Portal>
+          </PopoverPrimitive.Root>
+        </div>
         <p className="m-0 text-[13px] text-muted">Tap a lesson to switch classes.</p>
         <p role="status" aria-live="polite" className="m-0 text-[13px] text-muted empty:hidden">
           {message}
@@ -216,10 +230,8 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
         <div role="alert" className="flex items-start gap-2 rounded-xl bg-bad-soft px-4 py-3 text-[13px] text-bad">
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <ul className="m-0 flex flex-col gap-0.5 p-0 [list-style:none]">
-            {clashes.map(([a, b], i) => (
-              <li key={i}>
-                <b>Clash:</b> {a.code} {abbreviate(a.lessonType)} and {b.code} {abbreviate(b.lessonType)} on {a.day} at {a.startTime.slice(0, 2)}:{a.startTime.slice(2)}.
-              </li>
+            {clashPairs.map((pair) => (
+              <li key={pair}>No clash-free option for {pair}.</li>
             ))}
           </ul>
         </div>
@@ -300,7 +312,7 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="flex flex-col gap-2 p-3 sm:p-4">
-          <h2 className="m-0 text-sm font-semibold">Modules this semester</h2>
+          <h2 className="m-0 text-sm font-semibold">Courses this semester</h2>
           <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px]">
             {codes.map((code, i) => {
               const l = loaded[code];
@@ -316,7 +328,7 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
                 </li>
               );
             })}
-            {codes.length === 0 && <li className="text-muted">No modules planned for this semester yet.</li>}
+            {codes.length === 0 && <li className="text-muted">No courses planned for this semester yet.</li>}
           </ul>
         </Card>
         <Card className="flex flex-col gap-2 p-3 sm:p-4">
@@ -333,7 +345,7 @@ export function TimetableView({ plan, semesters }: { plan: Plan; semesters: Seme
                 </span>
               </li>
             ))}
-            {exams.length === 0 && <li className="text-muted">No exam dates listed for these modules.</li>}
+            {exams.length === 0 && <li className="text-muted">No exam dates listed for these courses.</li>}
           </ul>
         </Card>
       </div>

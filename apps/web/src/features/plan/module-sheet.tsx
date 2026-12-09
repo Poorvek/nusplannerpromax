@@ -1,4 +1,4 @@
-import { LETTER_GRADES, RESULT_GRADES, type Issue, type Plan, type PlanModule, type Semester } from '@plannermax/domain';
+import { LETTER_GRADES, RESULT_GRADES, type Issue, type Plan, type PlanModule, type Semester } from '@plannerpromax/domain';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +7,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { plans } from '@/lib/plans';
-import { PlacementBadge } from './plan-items';
+import { cn } from '@/lib/utils';
+import { IssueMark, PlacementBadge } from './plan-items';
 
 /** Everything about one module in one place: why it is here, problems, and the edits students make most. */
 export function ModuleSheet({
@@ -50,7 +51,7 @@ export function ModuleSheet({
           <span>
             {m.units} units · counts as {m.category}
           </span>
-          <PlacementBadge m={m} />
+          <PlacementBadge m={m} showManual />
           {m.programmes.map((p) => (
             <Badge key={p}>{p}</Badge>
           ))}
@@ -58,9 +59,15 @@ export function ModuleSheet({
 
         <div className="mt-4 flex flex-col gap-4">
           {issues.length > 0 && (
-            <ul role="alert" className="m-0 flex flex-col gap-1 rounded-xl bg-bad-soft py-3 pl-8 pr-4 text-[13px] text-bad">
+            <ul role="alert" className="m-0 flex list-none flex-col gap-1.5 rounded-xl bg-canvas p-3 text-[13px]">
               {issues.map((i) => (
-                <li key={i.message}>{i.message}</li>
+                <li key={i.message} className={cn('flex items-start gap-2', i.severity === 'error' ? 'text-bad' : 'text-warn')}>
+                  <IssueMark severity={i.severity} className="mt-0.5" />
+                  <span>
+                    <b>{i.severity === 'error' ? 'Problem: ' : 'Check: '}</b>
+                    {i.message}
+                  </span>
+                </li>
               ))}
             </ul>
           )}

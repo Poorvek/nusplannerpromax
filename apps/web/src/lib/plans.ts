@@ -1,4 +1,4 @@
-import { emptyPlan, planSchema, PLAN_SCHEMA_VERSION, type Plan } from '@plannermax/domain';
+import { emptyPlan, planSchema, PLAN_SCHEMA_VERSION, type Plan } from '@plannerpromax/domain';
 import { db, type PlannerDatabase } from './db';
 import { newId } from './utils';
 
@@ -86,7 +86,7 @@ export function createPlanRepository(database: PlannerDatabase = db) {
     /** Import a backup file exported from this app. Always adds a new plan. */
     async importBackup(raw: unknown, fallbackName = 'Imported plan'): Promise<Plan> {
       const ok = typeof raw === 'object' && raw !== null && (raw as { schemaVersion?: unknown }).schemaVersion === PLAN_SCHEMA_VERSION;
-      if (!ok) throw new PlanValidationError(['This file is not a PlannerMax backup.']);
+      if (!ok) throw new PlanValidationError(['This file is not an NUS PlannerProMax backup.']);
       const plan = validate({ ...(raw as Plan), id: newId(), name: (raw as Plan).name || fallbackName, updatedAt: new Date().toISOString() });
       await database.transaction('rw', database.plans, database.meta, async () => {
         await database.plans.add(plan);

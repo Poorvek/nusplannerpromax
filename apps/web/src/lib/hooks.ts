@@ -1,4 +1,4 @@
-import { buildSemesters, planSchema, type Plan, type Semester } from '@plannermax/domain';
+import { buildSemesters, planSchema, type Plan, type Semester } from '@plannerpromax/domain';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
 import { db } from './db';

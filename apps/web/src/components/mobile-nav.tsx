@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { Search, Settings } from 'lucide-react';
-import type { Plan } from '@plannermax/domain';
+import type { Plan } from '@plannerpromax/domain';
 import { PlanSwitcher } from './app-sidebar';
 import { destinations } from './navigation';
 
@@ -11,7 +11,7 @@ export function MobileTopBar({ plan, onSearch }: { plan: Plan; onSearch: () => v
       <div aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-white">P</div>
       <PlanSwitcher plan={plan} compact />
       <span className="ml-auto flex">
-        <button type="button" onClick={onSearch} aria-label="Search modules" className="flex size-11 items-center justify-center rounded-[9px] text-ink hover:bg-line/60">
+        <button type="button" onClick={onSearch} aria-label="Search courses" className="flex size-11 items-center justify-center rounded-[9px] text-ink hover:bg-line/60">
           <Search className="size-5" aria-hidden />
         </button>
         <Link to="/settings" aria-label="Settings and data" className="flex size-11 items-center justify-center rounded-[9px] text-ink hover:bg-line/60 [&.active]:text-accent">
