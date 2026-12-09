@@ -127,7 +127,7 @@ export function PlanBoard() {
                 onClick={() => void db.meta.put({ key: 'planView', value })}
                 className={cn(
                   'flex min-h-10 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium sm:px-3 md:min-h-8',
-                  view === value ? 'bg-ink text-white' : 'text-muted hover:text-ink',
+                  view === value ? 'bg-ink text-inverse' : 'text-muted hover:text-ink',
                 )}
               >
                 <Icon className="size-4" aria-hidden /> <span className="hidden sm:inline">{label}</span>
@@ -188,11 +188,7 @@ export function PlanBoard() {
                     {done && <span className="normal-case"> · {yearUnits}u done</span>}
                   </h2>
                   {guesses.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => void confirmGuesses(guesses)}
-                      className="min-h-9 rounded-lg px-2 text-[13px] font-medium text-muted hover:text-ink"
-                    >
+                    <button type="button" onClick={() => void confirmGuesses(guesses)} className="min-h-9 rounded-lg px-2 text-[13px] font-medium text-muted hover:text-ink">
                       {guesses.length} {guesses.length === 1 ? 'guess' : 'guesses'} · <span className="text-accent">Confirm all</span>
                     </button>
                   )}
@@ -222,6 +218,8 @@ export function PlanBoard() {
                       const units = unitsIn(s.id);
                       const isCurrent = s.id === plan.currentSem;
                       const isPast = s.index < currentIndex;
+                      // Grades are due for finished semesters, and for this one once results are out.
+                      const gradeDue = !plan.hideGpa && (isPast || (s.index === currentIndex && plan.gradesOut));
                       const exchange = plan.exchangeSems.includes(s.id);
                       const internship = plan.internships.find((i) => i.sem === s.id);
                       const regular = s.type !== 3 && !exchange && !internship;
@@ -246,7 +244,7 @@ export function PlanBoard() {
                           label={s.label}
                           className={cn(
                             'flex flex-col gap-1.5 rounded-xl border p-2.5',
-                            isCurrent ? 'border-accent bg-accent-soft/50' : 'border-line bg-[#fafaf7]',
+                            isCurrent ? 'border-accent bg-accent-soft/50' : 'border-line bg-surface-alt',
                             flash === s.id && 'ring-2 ring-accent',
                           )}
                         >
@@ -258,14 +256,14 @@ export function PlanBoard() {
                               {internship && ` · ${internship.name}`}
                             </b>
                             <span className={cn('text-[13px]', loadFlag ? 'font-semibold text-warn' : 'text-muted')}>
-                              {units}u{loadFlag && (units < LOAD_MIN ? ' · light' : ' · heavy')}
+                              {units}u{loadFlag && (units < LOAD_MIN ? ' · light' : ` · above the usual ${LOAD_MAX}u`)}
                             </span>
                           </div>
                           <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                             {mods.map((m) => (
                               <li key={m.id}>
                                 <Draggable id={`module:${m.id}`} disabled={!!m.split}>
-                                  <ModuleRow m={m} units={unitsFor(m, s.id)} issues={issues.get(m.id)} onOpen={() => !justDragged() && setOpenId(m.id)} />
+                                  <ModuleRow m={m} units={unitsFor(m, s.id)} issues={issues.get(m.id)} onOpen={() => !justDragged() && setOpenId(m.id)} needsGrade={gradeDue} />
                                 </Draggable>
                               </li>
                             ))}

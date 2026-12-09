@@ -4,9 +4,7 @@
     {
       "fromYear": 2023,
       "referenceYear": 2023,
-      "verifiedCohorts": [
-        2023
-      ],
+      "verifiedCohorts": [2023],
       "config": {
         "schemaVersion": 1,
         "id": "cnm-2023",
@@ -23,9 +21,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 60,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -33,9 +29,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 60,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -43,21 +37,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "CNM cohorts2021–2024 graduation requirements",
-            "https://fass.nus.edu.sg/cnm/undergraduate-major/"
-          ]
-        ],
+        "sources": [["CNM cohorts2021–2024 graduation requirements", "https://fass.nus.edu.sg/cnm/undergraduate-major/"]],
         "notes": [
           "Cohort2023 uses the published2021–2024 CNM rules.52 CHS units plus8-unit NM3550C project requirement form60 COMMON units;60major units exclude that internship;40 UE. NM2105 is not compulsory for this cohort.",
           "Planning framework only: check elective baskets, level limits, minimum grades, residency, approved sharing and official graduation audit."
@@ -74,9 +61,7 @@
     {
       "fromYear": 2024,
       "referenceYear": 2024,
-      "verifiedCohorts": [
-        2024
-      ],
+      "verifiedCohorts": [2024],
       "config": {
         "schemaVersion": 1,
         "id": "cnm-2024",
@@ -93,9 +78,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 60,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -103,9 +86,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 60,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -113,21 +94,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "CNM cohort graduation requirements",
-            "https://fass.nus.edu.sg/cnm/undergraduate-major/"
-          ]
-        ],
+        "sources": [["CNM cohort graduation requirements", "https://fass.nus.edu.sg/cnm/undergraduate-major/"]],
         "notes": [
           "Common/faculty60 includes CHS52 plus 8-unit NM3550C internship/project, not part of major 60.",
           "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
@@ -144,9 +118,7 @@
     {
       "fromYear": 2025,
       "referenceYear": 2025,
-      "verifiedCohorts": [
-        2025
-      ],
+      "verifiedCohorts": [2025],
       "config": {
         "schemaVersion": 1,
         "id": "cnm-2025",
@@ -163,9 +135,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 60,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -173,9 +143,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 60,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -183,21 +151,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "CNM cohort graduation requirements",
-            "https://fass.nus.edu.sg/cnm/undergraduate-major/"
-          ]
-        ],
+        "sources": [["CNM cohort graduation requirements", "https://fass.nus.edu.sg/cnm/undergraduate-major/"]],
         "notes": [
           "Common/faculty60 includes CHS52 plus 8-unit NM3550C internship/project, not part of major 60.",
           "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
@@ -231,9 +192,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 60,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -241,9 +200,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 60,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -251,21 +208,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "CNM cohort graduation requirements",
-            "https://fass.nus.edu.sg/cnm/undergraduate-major/"
-          ]
-        ],
+        "sources": [["CNM cohort graduation requirements", "https://fass.nus.edu.sg/cnm/undergraduate-major/"]],
         "notes": [
           "Common/faculty60 includes standard CHS52 plus compulsory8-unit NM3550C internship/project; this internship is not part of the60-unit major.",
           "The department explicitly has cohort 2021-2024 and 2025 sections; applying unchanged bucket totals to2026 is a current published baseline, not a separately dated2026 certification.",

@@ -110,7 +110,7 @@ export function KeyDates({ plan, semesters, update }: { plan: Plan; semesters: S
             aria-pressed={d.done}
             aria-label={`Mark ${d.title} ${d.done ? 'not done' : 'done'}`}
             onClick={() => update(d.done ? 'Reopened task' : 'Completed task', (p) => void (p.tasks.find((x) => x.id === d.id)!.done = !d.done))}
-            className={cn('flex size-6 shrink-0 items-center justify-center rounded-md border', d.done ? 'border-good bg-good text-white' : 'border-line-strong')}
+            className={cn('flex size-6 shrink-0 items-center justify-center rounded-md border', d.done ? 'border-good bg-good text-inverse' : 'border-line-strong')}
           >
             {d.done && <Check className="size-3.5" aria-hidden />}
           </button>

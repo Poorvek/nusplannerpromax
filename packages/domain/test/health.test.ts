@@ -35,7 +35,14 @@ describe('planHealth', () => {
   });
 
   it('caps error deductions at 40', () => {
-    expect(planHealth(plan(), sems(), Array.from({ length: 9 }, () => err('A')), { target: null }).score).toBe(60);
+    expect(
+      planHealth(
+        plan(),
+        sems(),
+        Array.from({ length: 9 }, () => err('A')),
+        { target: null },
+      ).score,
+    ).toBe(60);
   });
 
   it('flags upcoming semesters outside 18 to 23 units', () => {

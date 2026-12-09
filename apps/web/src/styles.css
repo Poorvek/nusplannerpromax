@@ -1,14 +1,23 @@
 @import 'tailwindcss';
 
+/* Dark mode follows a .dark class on <html>, set by index.html and src/lib/theme.ts. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Design tokens shared with the mockups. Colours pass WCAG AA on their usual backgrounds. */
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --color-canvas: #f6f6f3;
   --color-surface: #ffffff;
+  /* Semester columns and other panels sitting on a surface. */
+  --color-surface-alt: #fafaf7;
   --color-sidebar: #fbfbf9;
   --color-line: #e4e4df;
   --color-line-strong: #d6d6d0;
+  /* Dashed outlines of empty spaces. */
+  --color-line-dashed: #c9c9c2;
   --color-ink: #18181b;
+  /* Text on solid ink, accent and good fills. */
+  --color-inverse: #ffffff;
   --color-muted: #5f5f66;
   --color-accent: #2b4acb;
   --color-accent-soft: #eaeefc;
@@ -18,7 +27,32 @@
   --color-warn-soft: #fdf3e1;
   --color-bad: #b42318;
   --color-bad-soft: #fdecea;
+  /* Units that fit no semester yet. Fill only, never text. */
+  --color-amber: #e9a23b;
   --radius-card: 14px;
+}
+
+/* Dark palette. Text tokens pass WCAG AA on canvas, surface and their soft backgrounds. */
+.dark {
+  --color-canvas: #111113;
+  --color-surface: #1a1a1d;
+  --color-surface-alt: #161619;
+  --color-sidebar: #151517;
+  --color-line: #2c2c31;
+  --color-line-strong: #3d3d44;
+  --color-line-dashed: #55555e;
+  --color-ink: #ececef;
+  --color-inverse: #111113;
+  --color-muted: #a1a1aa;
+  --color-accent: #8fa3ff;
+  --color-accent-soft: #232a4a;
+  --color-good: #5cc98a;
+  --color-good-soft: #15291e;
+  --color-warn: #f0b45a;
+  --color-warn-soft: #2e2412;
+  --color-bad: #ff8a80;
+  --color-bad-soft: #351816;
+  --color-amber: #d9963a;
 }
 
 @layer base {
@@ -26,6 +60,9 @@
     color-scheme: light;
     /* Never scroll the page sideways (Safari showed the sidebar half off-screen). clip, unlike hidden, keeps the sticky sidebar working. */
     overflow-x: clip;
+  }
+  html.dark {
+    color-scheme: dark;
   }
   body {
     @apply bg-canvas text-ink font-sans antialiased;

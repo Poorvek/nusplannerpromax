@@ -56,7 +56,9 @@ export function useCurriculum(): CurriculumState {
 
 /** Facts about a course from the bundled catalogue, newest year first. Exam dates come from NUSMods later. */
 export function catalogueFacts(data: CurriculumData, code: string): CourseFacts | undefined {
-  const years = Object.keys(data.courses ?? {}).sort().reverse();
+  const years = Object.keys(data.courses ?? {})
+    .sort()
+    .reverse();
   for (const y of years) {
     const c = data.courses?.[y]?.[code] as RawCourse | undefined;
     if (c) return { prereqTree: (c.prereqTree as PrereqTree | null) ?? null, offered: c.s, preclusions: codesInText(c.rawPreclusion, code) };

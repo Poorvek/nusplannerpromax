@@ -144,9 +144,7 @@
                     "name": "Faculty / common curriculum",
                     "group": "Curriculum unit targets",
                     "units": 60,
-                    "categories": [
-                      "COMMON"
-                    ],
+                    "categories": ["COMMON"],
                     "codes": []
                   },
                   {
@@ -154,9 +152,7 @@
                     "name": "Major / programme requirements",
                     "group": "Curriculum unit targets",
                     "units": 60,
-                    "categories": [
-                      "CORE"
-                    ],
+                    "categories": ["CORE"],
                     "codes": []
                   },
                   {
@@ -164,9 +160,7 @@
                     "name": "Unrestricted electives",
                     "group": "Curriculum unit targets",
                     "units": 40,
-                    "categories": [
-                      "UE"
-                    ],
+                    "categories": ["UE"],
                     "codes": []
                   }
                 ]
@@ -181,9 +175,7 @@
                     "name": "Faculty / common curriculum",
                     "group": "Curriculum unit targets",
                     "units": 52,
-                    "categories": [
-                      "COMMON"
-                    ],
+                    "categories": ["COMMON"],
                     "codes": []
                   },
                   {
@@ -191,9 +183,7 @@
                     "name": "Major / programme requirements",
                     "group": "Curriculum unit targets",
                     "units": 60,
-                    "categories": [
-                      "CORE"
-                    ],
+                    "categories": ["CORE"],
                     "codes": []
                   },
                   {
@@ -201,9 +191,7 @@
                     "name": "Unrestricted electives",
                     "group": "Curriculum unit targets",
                     "units": 48,
-                    "categories": [
-                      "UE"
-                    ],
+                    "categories": ["UE"],
                     "codes": []
                   }
                 ]
@@ -292,9 +280,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://chs.nus.edu.sg/programmes/ppe/",
-          "notes": [
-            "Direct-admission cross-disciplinary programme; use its own major requirements."
-          ],
+          "notes": ["Direct-admission cross-disciplinary programme; use its own major requirements."],
           "courseProgrammeId": "fass-ppe"
         },
         {
@@ -304,9 +290,7 @@
           "startYear": 2026,
           "years": 4,
           "source": "https://fass.nus.edu.sg/news/2026/03/08/nus-to-offer-asias-first-bachelors-level-geospatial-intelligence-programme/",
-          "notes": [
-            "CHS cross-disciplinary programme led by FASS Geography with School of Computing; not in AY2024/25 or AY2025/26."
-          ],
+          "notes": ["CHS cross-disciplinary programme led by FASS Geography with School of Computing; not in AY2024/25 or AY2025/26."],
           "courseProgrammeId": "fass-gix"
         },
         {
@@ -407,9 +391,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://chs.nus.edu.sg/programmes/dse/",
-          "notes": [
-            "Cross-disciplinary programme; do not assume the standard 60-unit primary-major block without checking programme requirements."
-          ],
+          "notes": ["Cross-disciplinary programme; do not assume the standard 60-unit primary-major block without checking programme requirements."],
           "courseProgrammeId": "fos-dse"
         },
         {
@@ -419,9 +401,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://chs.nus.edu.sg/programmes/bes/",
-          "notes": [
-            "Joint FASS/FoS cross-disciplinary degree; grouped here for a single catalogue entry."
-          ],
+          "notes": ["Joint FASS/FoS cross-disciplinary degree; grouped here for a single catalogue entry."],
           "courseProgrammeId": "fos-bes"
         }
       ]
@@ -552,9 +532,7 @@
                     "name": "Faculty / common curriculum",
                     "group": "Curriculum unit targets",
                     "units": 60,
-                    "categories": [
-                      "COMMON"
-                    ],
+                    "categories": ["COMMON"],
                     "codes": []
                   },
                   {
@@ -562,9 +540,7 @@
                     "name": "Major / programme requirements",
                     "group": "Curriculum unit targets",
                     "units": 60,
-                    "categories": [
-                      "CORE"
-                    ],
+                    "categories": ["CORE"],
                     "codes": []
                   },
                   {
@@ -572,9 +548,7 @@
                     "name": "Unrestricted electives",
                     "group": "Curriculum unit targets",
                     "units": 40,
-                    "categories": [
-                      "UE"
-                    ],
+                    "categories": ["UE"],
                     "codes": []
                   }
                 ]
@@ -589,9 +563,7 @@
                     "name": "Faculty / common curriculum",
                     "group": "Curriculum unit targets",
                     "units": 52,
-                    "categories": [
-                      "COMMON"
-                    ],
+                    "categories": ["COMMON"],
                     "codes": []
                   },
                   {
@@ -599,9 +571,7 @@
                     "name": "Major / programme requirements",
                     "group": "Curriculum unit targets",
                     "units": 60,
-                    "categories": [
-                      "CORE"
-                    ],
+                    "categories": ["CORE"],
                     "codes": []
                   },
                   {
@@ -609,9 +579,7 @@
                     "name": "Unrestricted electives",
                     "group": "Curriculum unit targets",
                     "units": 48,
-                    "categories": [
-                      "UE"
-                    ],
+                    "categories": ["UE"],
                     "codes": []
                   }
                 ]
@@ -692,9 +660,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://chs.nus.edu.sg/programmes/ppe/",
-          "notes": [
-            "Direct-admission cross-disciplinary programme; use its own major requirements."
-          ]
+          "notes": ["Direct-admission cross-disciplinary programme; use its own major requirements."]
         },
         {
           "id": "fass-gix",
@@ -703,9 +669,7 @@
           "startYear": 2026,
           "years": 4,
           "source": "https://fass.nus.edu.sg/news/2026/03/08/nus-to-offer-asias-first-bachelors-level-geospatial-intelligence-programme/",
-          "notes": [
-            "CHS cross-disciplinary programme led by FASS Geography with School of Computing; not in AY2024/25 or AY2025/26."
-          ]
+          "notes": ["CHS cross-disciplinary programme led by FASS Geography with School of Computing; not in AY2024/25 or AY2025/26."]
         }
       ]
     },
@@ -802,9 +766,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://chs.nus.edu.sg/programmes/dse/",
-          "notes": [
-            "Cross-disciplinary programme; do not assume the standard 60-unit primary-major block without checking programme requirements."
-          ]
+          "notes": ["Cross-disciplinary programme; do not assume the standard 60-unit primary-major block without checking programme requirements."]
         },
         {
           "id": "fos-bes",
@@ -813,9 +775,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://chs.nus.edu.sg/programmes/bes/",
-          "notes": [
-            "Joint FASS/FoS cross-disciplinary degree; grouped here for a single catalogue entry."
-          ]
+          "notes": ["Joint FASS/FoS cross-disciplinary degree; grouped here for a single catalogue entry."]
         },
         {
           "id": "fos-pharmacy",
@@ -824,9 +784,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/",
-          "notes": [
-            "Outside CHS; healthcare common curriculum. Verified AY2026/27 total 160 units: CCHPE 20, major 116, UE24."
-          ]
+          "notes": ["Outside CHS; healthcare common curriculum. Verified AY2026/27 total 160 units: CCHPE 20, major 116, UE24."]
         }
       ]
     },
@@ -860,9 +818,7 @@
                     "name": "GE · Digital Literacy",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "GE-DL"
-                    ],
+                    "categories": ["GE-DL"],
                     "codes": []
                   },
                   {
@@ -870,9 +826,7 @@
                     "name": "GE · Critique & Expression",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "GE-CE"
-                    ],
+                    "categories": ["GE-CE"],
                     "codes": []
                   },
                   {
@@ -880,9 +834,7 @@
                     "name": "GE · Cultures & Connections",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "GE-CC"
-                    ],
+                    "categories": ["GE-CC"],
                     "codes": []
                   },
                   {
@@ -890,9 +842,7 @@
                     "name": "GE · Data Literacy",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "GE-DA"
-                    ],
+                    "categories": ["GE-DA"],
                     "codes": []
                   },
                   {
@@ -900,9 +850,7 @@
                     "name": "GE · Singapore Studies",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "GE-SS"
-                    ],
+                    "categories": ["GE-SS"],
                     "codes": []
                   },
                   {
@@ -910,9 +858,7 @@
                     "name": "GE · Communities & Engagement",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "GE-CN"
-                    ],
+                    "categories": ["GE-CN"],
                     "codes": []
                   },
                   {
@@ -920,9 +866,7 @@
                     "name": "Computing Ethics",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "ETH"
-                    ],
+                    "categories": ["ETH"],
                     "codes": []
                   },
                   {
@@ -930,22 +874,15 @@
                     "name": "Interdisciplinary & Cross-disciplinary",
                     "group": "Curriculum unit targets",
                     "units": 12,
-                    "categories": [
-                      "ID",
-                      "CD"
-                    ],
+                    "categories": ["ID", "CD"],
                     "codes": [],
                     "constraints": [
                       {
-                        "categories": [
-                          "ID"
-                        ],
+                        "categories": ["ID"],
                         "minCount": 2
                       },
                       {
-                        "categories": [
-                          "CD"
-                        ],
+                        "categories": ["CD"],
                         "maxCount": 1
                       }
                     ]
@@ -955,10 +892,7 @@
                     "name": "Major / programme requirements",
                     "group": "Curriculum unit targets",
                     "units": 84,
-                    "categories": [
-                      "CORE",
-                      "PE"
-                    ],
+                    "categories": ["CORE", "PE"],
                     "codes": []
                   },
                   {
@@ -966,9 +900,7 @@
                     "name": "Unrestricted electives",
                     "group": "Curriculum unit targets",
                     "units": 36,
-                    "categories": [
-                      "UE"
-                    ],
+                    "categories": ["UE"],
                     "codes": []
                   }
                 ]
@@ -983,9 +915,7 @@
                     "name": "GE · Digital Literacy",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "GE-DL"
-                    ],
+                    "categories": ["GE-DL"],
                     "codes": []
                   },
                   {
@@ -993,9 +923,7 @@
                     "name": "GE · Critique & Expression",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "GE-CE"
-                    ],
+                    "categories": ["GE-CE"],
                     "codes": []
                   },
                   {
@@ -1003,9 +931,7 @@
                     "name": "GE · Cultures & Connections",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "GE-CC"
-                    ],
+                    "categories": ["GE-CC"],
                     "codes": []
                   },
                   {
@@ -1013,9 +939,7 @@
                     "name": "GE · Data Literacy",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "GE-DA"
-                    ],
+                    "categories": ["GE-DA"],
                     "codes": []
                   },
                   {
@@ -1023,9 +947,7 @@
                     "name": "GE · Singapore Studies",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "GE-SS"
-                    ],
+                    "categories": ["GE-SS"],
                     "codes": []
                   },
                   {
@@ -1033,9 +955,7 @@
                     "name": "GE · Communities & Engagement",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "GE-CN"
-                    ],
+                    "categories": ["GE-CN"],
                     "codes": []
                   },
                   {
@@ -1043,9 +963,7 @@
                     "name": "Computing Ethics",
                     "group": "Curriculum unit targets",
                     "units": 4,
-                    "categories": [
-                      "ETH"
-                    ],
+                    "categories": ["ETH"],
                     "codes": []
                   },
                   {
@@ -1053,22 +971,15 @@
                     "name": "Interdisciplinary & Cross-disciplinary",
                     "group": "Curriculum unit targets",
                     "units": 12,
-                    "categories": [
-                      "ID",
-                      "CD"
-                    ],
+                    "categories": ["ID", "CD"],
                     "codes": [],
                     "constraints": [
                       {
-                        "categories": [
-                          "ID"
-                        ],
+                        "categories": ["ID"],
                         "minCount": 2
                       },
                       {
-                        "categories": [
-                          "CD"
-                        ],
+                        "categories": ["CD"],
                         "maxCount": 1
                       }
                     ]
@@ -1078,10 +989,7 @@
                     "name": "Major / programme requirements",
                     "group": "Curriculum unit targets",
                     "units": 80,
-                    "categories": [
-                      "CORE",
-                      "PE"
-                    ],
+                    "categories": ["CORE", "PE"],
                     "codes": []
                   },
                   {
@@ -1089,9 +997,7 @@
                     "name": "Unrestricted electives",
                     "group": "Curriculum unit targets",
                     "units": 40,
-                    "categories": [
-                      "UE"
-                    ],
+                    "categories": ["UE"],
                     "codes": []
                   }
                 ]
@@ -1115,9 +1021,7 @@
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-computing/undergraduate-education/",
           "endYear": 2024,
-          "notes": [
-            "AY2024/25 students may retain IS or opt into BAIS; use the exact official cohort curriculum."
-          ]
+          "notes": ["AY2024/25 students may retain IS or opt into BAIS; use the exact official cohort curriculum."]
         },
         {
           "id": "soc-bais",
@@ -1126,9 +1030,7 @@
           "startYear": 2024,
           "years": 4,
           "source": "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-24-25/",
-          "notes": [
-            "2024 cohort is an opt-in route for Information Systems students. Standard new BAIS intake starts 2025."
-          ],
+          "notes": ["2024 cohort is an opt-in route for Information Systems students. Standard new BAIS intake starts 2025."],
           "versions": [
             {
               "fromYear": 2024,
@@ -1155,9 +1057,7 @@
           "startYear": 2024,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-computing/undergraduate-education/",
-          "notes": [
-            "Joint CDE/Computing programme; uses the same CDE framework through either faculty selection."
-          ],
+          "notes": ["Joint CDE/Computing programme; uses the same CDE framework through either faculty selection."],
           "courseProgrammeId": "cde-computer-engineering"
         }
       ]
@@ -1250,9 +1150,7 @@
                     "name": "Faculty / common curriculum",
                     "group": "Curriculum unit targets",
                     "units": 56,
-                    "categories": [
-                      "COMMON"
-                    ],
+                    "categories": ["COMMON"],
                     "codes": []
                   },
                   {
@@ -1260,9 +1158,7 @@
                     "name": "Major / programme requirements",
                     "group": "Curriculum unit targets",
                     "units": 60,
-                    "categories": [
-                      "CORE"
-                    ],
+                    "categories": ["CORE"],
                     "codes": []
                   },
                   {
@@ -1270,9 +1166,7 @@
                     "name": "Unrestricted electives",
                     "group": "Curriculum unit targets",
                     "units": 44,
-                    "categories": [
-                      "UE"
-                    ],
+                    "categories": ["UE"],
                     "codes": []
                   }
                 ]
@@ -1287,9 +1181,7 @@
                     "name": "Faculty / common curriculum",
                     "group": "Curriculum unit targets",
                     "units": 60,
-                    "categories": [
-                      "COMMON"
-                    ],
+                    "categories": ["COMMON"],
                     "codes": []
                   },
                   {
@@ -1297,9 +1189,7 @@
                     "name": "Major / programme requirements",
                     "group": "Curriculum unit targets",
                     "units": 60,
-                    "categories": [
-                      "CORE"
-                    ],
+                    "categories": ["CORE"],
                     "codes": []
                   },
                   {
@@ -1307,9 +1197,7 @@
                     "name": "Unrestricted electives",
                     "group": "Curriculum unit targets",
                     "units": 40,
-                    "categories": [
-                      "UE"
-                    ],
+                    "categories": ["UE"],
                     "codes": []
                   }
                 ]
@@ -1504,9 +1392,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-dentistry/undergraduate-education/",
-          "notes": [
-            "Professional four-year curriculum; no conventional modular total verified. Do not assume a 160-unit/GPA scheme."
-          ]
+          "notes": ["Professional four-year curriculum; no conventional modular total verified. Do not assume a 160-unit/GPA scheme."]
         }
       ]
     },
@@ -1540,9 +1426,7 @@
           "startYear": 2023,
           "years": 5,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/",
-          "notes": [
-            "Five-year phase-based professional curriculum; do not invent a160-unit graduation target or generic GPA audit."
-          ]
+          "notes": ["Five-year phase-based professional curriculum; do not invent a160-unit graduation target or generic GPA audit."]
         }
       ]
     },
@@ -1558,9 +1442,7 @@
           "startYear": 2023,
           "years": 3,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/",
-          "notes": [
-            "Three-year basic degree and optional fourth-year Honours route must not share an unchecked graduation total."
-          ]
+          "notes": ["Three-year basic degree and optional fourth-year Honours route must not share an unchecked graduation total."]
         },
         {
           "id": "nursing-bsc-hons",
@@ -1577,9 +1459,7 @@
           "startYear": 2023,
           "years": 3,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/",
-          "notes": [
-            "Post-registration diploma pathway; verified programme curriculum80 units."
-          ]
+          "notes": ["Post-registration diploma pathway; verified programme curriculum80 units."]
         }
       ]
     },
@@ -1595,9 +1475,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ]
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."]
         },
         {
           "id": "music-violin",
@@ -1606,9 +1484,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1618,9 +1494,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1630,9 +1504,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1642,9 +1514,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1654,9 +1524,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1666,9 +1534,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1678,9 +1544,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1690,9 +1554,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1702,9 +1564,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1714,9 +1574,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1726,9 +1584,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1738,9 +1594,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1750,9 +1604,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1762,9 +1614,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ],
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."],
           "courseProgrammeId": "music-orchestral"
         },
         {
@@ -1774,9 +1624,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ]
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."]
         },
         {
           "id": "music-voice",
@@ -1785,9 +1633,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ]
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."]
         },
         {
           "id": "music-composition",
@@ -1796,9 +1642,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ]
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."]
         },
         {
           "id": "music-audio",
@@ -1807,9 +1651,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ]
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."]
         },
         {
           "id": "music-society",
@@ -1818,9 +1660,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ]
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."]
         },
         {
           "id": "music-production",
@@ -1829,9 +1669,7 @@
           "startYear": 2023,
           "years": 4,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
-          "notes": [
-            "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
-          ]
+          "notes": ["20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."]
         }
       ]
     },
@@ -1847,9 +1685,7 @@
           "startYear": 2024,
           "years": 3,
           "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-continuing-lifelong-education/undergraduate-education/",
-          "notes": [
-            "Flexible/part-time workload, offered with SoC; maximum candidature differs from nominal study duration."
-          ]
+          "notes": ["Flexible/part-time workload, offered with SoC; maximum candidature differs from nominal study duration."]
         },
         {
           "id": "scale-btech-chemical-engineering",

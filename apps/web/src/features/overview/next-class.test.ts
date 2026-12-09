@@ -21,7 +21,15 @@ describe('nextClass', () => {
 
 describe('examCountdown', () => {
   it('counts days in Singapore time', () => {
-    expect(examCountdown([{ code: 'CS2040S', date: '2026-12-21T05:00:00Z' }, { code: 'X', date: '2026-12-01T05:00:00Z' }], now)).toBe('CS2040S exam in 12 days · Mon 21 Dec, 1:00 pm');
+    expect(
+      examCountdown(
+        [
+          { code: 'CS2040S', date: '2026-12-21T05:00:00Z' },
+          { code: 'X', date: '2026-12-01T05:00:00Z' },
+        ],
+        now,
+      ),
+    ).toBe('CS2040S exam in 12 days · Mon 21 Dec, 1:00 pm');
   });
   it('is null when all exams are past', () => {
     expect(examCountdown([{ code: 'X', date: '2026-12-01T05:00:00Z' }], now)).toBeNull();

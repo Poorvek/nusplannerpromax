@@ -21,7 +21,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: 'Plan',
-    body: 'Every semester side by side. Drag a course or use its Move button. Anything that doesn’t fit waits in “Not placed yet”.',
+    body: 'Every semester side by side.\nDrag a course, or use its Move button.\nAnything that doesn’t fit waits in “Not placed yet”.',
     anchors: ['a[href="/plan"]'],
   },
   {
@@ -31,17 +31,17 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: 'Explore',
-    body: 'Key NUS dates for your semesters, and a sandbox to try a minor, exchange or finishing early.',
+    body: 'Key NUS dates for your semesters.\nTry a minor, exchange or finishing early without changing your plan.',
     anchors: ['a[href="/explore"]'],
   },
   {
     title: 'Search courses',
-    body: 'Find any NUS course and add it to a semester. On a computer, press Ctrl K or ⌘K.',
+    body: 'Find any NUS course and add it to a semester.\nShortcut: Ctrl K or ⌘K.',
     anchors: ['button[aria-label="Search courses"]', 'nav[aria-label="Main"] button:has(kbd)'],
   },
   {
     title: 'Settings and data',
-    body: 'Your plan is saved in this browser only. Export a backup here now and then.',
+    body: 'Your plan is saved in this browser only.\nExport a backup here now and then.',
     anchors: ['a[href="/settings"]'],
   },
 ];
@@ -195,11 +195,11 @@ function TourOverlay() {
             width: box.width + PAD * 2,
             height: box.height + PAD * 2,
             // Viewport units: Chrome drops very large pixel spreads.
-            boxShadow: '0 0 0 200vmax rgb(24 24 27 / 0.5)',
+            boxShadow: '0 0 0 200vmax rgb(0 0 0 / 0.5)',
           }}
         />
       ) : (
-        <div aria-hidden className="absolute inset-0 bg-ink/50" />
+        <div aria-hidden className="absolute inset-0 bg-black/50" />
       )}
       <div
         ref={cardRef}
@@ -214,7 +214,7 @@ function TourOverlay() {
             {index + 1} of {TOUR_STEPS.length}
           </span>
         </div>
-        <p id={bodyId} className="m-0 text-[13px] text-muted">
+        <p id={bodyId} className="m-0 whitespace-pre-line text-[13px] text-muted">
           {step.body}
         </p>
         <div aria-hidden className="flex gap-1">

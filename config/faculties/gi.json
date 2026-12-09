@@ -4,9 +4,7 @@
     {
       "fromYear": 2026,
       "referenceYear": 2026,
-      "verifiedCohorts": [
-        2026
-      ],
+      "verifiedCohorts": [2026],
       "config": {
         "schemaVersion": 1,
         "id": "gi-2026",
@@ -23,9 +21,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 32,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -33,9 +29,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 92,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -43,21 +37,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 36,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "Geospatial Intelligence XDP curriculum",
-            "https://chs.nus.edu.sg/programmes/gi/"
-          ]
-        ],
+        "sources": [["Geospatial Intelligence XDP curriculum", "https://chs.nus.edu.sg/programmes/gi/"]],
         "notes": [
           "New Geospatial Intelligence XDP has 32 common+92 major+36 UE. Major: Geography36, Computing36, Integrated Problem-Solving20. Do not offer before its2026 introduction.",
           "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."

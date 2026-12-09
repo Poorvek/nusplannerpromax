@@ -123,7 +123,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
     <main className="flex min-h-dvh flex-col items-center gap-6 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-5 sm:pt-10">
       <div className="flex w-full max-w-2xl items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div aria-hidden className="flex size-7 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-white">
+          <div aria-hidden className="flex size-7 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-inverse">
             P
           </div>
           <b className="text-[15px]">NUS PlannerProMax</b>
@@ -173,7 +173,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
         )}
 
         {askReview && unchecked.length > 0 && (
-          <div role="alert" className="flex flex-col gap-3 rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-[#6b3f00]">
+          <div role="alert" className="flex flex-col gap-3 rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-warn">
             <span>
               <b>Some semesters are still our guesses.</b> {unchecked.length <= 3 ? unchecked.map((s) => s.label).join(', ') : `${unchecked.length} semesters`}{' '}
               {unchecked.length === 1 ? 'hasn’t' : 'haven’t'} been checked. Your progress counts them as done.
@@ -243,7 +243,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
           )}
         </div>
       </Card>
-      <p className="m-0 max-w-xl text-center text-xs text-muted">Unofficial. Confirm requirements on EduRec.</p>
+      <p className="m-0 max-w-xl text-center text-xs text-muted">Unofficial: confirm requirements on EduRec.</p>
     </main>
   );
 }

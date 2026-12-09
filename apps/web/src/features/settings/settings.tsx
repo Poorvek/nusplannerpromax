@@ -12,18 +12,20 @@ import { useMeta } from '@/lib/hooks';
 import { requestPersistentStorage, type PersistenceState } from '@/lib/persistence';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
+import { setTheme, THEME_OPTIONS, useTheme } from '@/lib/theme';
 import { SpreadsheetImport } from './spreadsheet-import';
 
 const persistenceText: Record<PersistenceState, string> = {
-  persistent: 'Your browser has agreed to keep this data. It stays when you close and reopen the browser.',
-  'best-effort': 'Your browser may clear this data if storage runs low or, on Safari, after about a week without a visit. Installing the app and exporting a backup both help.',
-  unsupported: 'This browser cannot promise to keep data. Export a backup after big changes.',
+  persistent: 'Your browser has agreed to keep this data.\nIt stays when you close and reopen the browser.',
+  'best-effort': 'Your browser may clear this data if storage runs low or, on Safari, after about a week without a visit.\nInstalling the app and exporting a backup both help.',
+  unsupported: 'This browser cannot promise to keep data.\nExport a backup after big changes.',
 };
 
 export function SettingsPage() {
   const { plan, semesters } = usePlan();
   const navigate = useNavigate();
   const lastExport = useMeta('lastExportAt');
+  const theme = useTheme();
   const [persistence, setPersistence] = useState<PersistenceState | null>(null);
   const [message, setMessage] = useState('');
 
@@ -127,15 +129,21 @@ export function SettingsPage() {
             />
           </Field>
         </div>
-        <p className="m-0 text-xs text-muted">{semesters.length / 3}-year programme. Unofficial planner: confirm requirements on EduRec and with your faculty.</p>
+        <div className="flex flex-col gap-0.5 text-xs text-muted">
+          <p className="m-0">{semesters.length / 3}-year programme.</p>
+          <p className="m-0">Confirm requirements on EduRec and with your faculty.</p>
+        </div>
       </Card>
 
       <SpreadsheetImport onMessage={setMessage} />
 
       <Card aria-labelledby="data-settings" className="flex flex-col gap-4">
         <CardTitle id="data-settings">Your data</CardTitle>
-        <p className="m-0">Plans are stored in this browser on this device. Nothing is uploaded.</p>
-        {persistence && <p className="m-0 text-[13px] text-muted">{persistenceText[persistence]}</p>}
+        <div>
+          <p className="m-0">Plans are stored in this browser on this device.</p>
+          <p className="m-0">Nothing is uploaded.</p>
+        </div>
+        {persistence && <p className="m-0 whitespace-pre-line text-[13px] text-muted">{persistenceText[persistence]}</p>}
         <p className="m-0 text-[13px] text-muted">{lastExport ? `Last backup: ${new Date(lastExport).toLocaleString()}.` : 'No backup exported yet.'}</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" onClick={() => void exportPlanFile(plan).then(() => setMessage('Backup downloaded.'))}>
@@ -152,6 +160,13 @@ export function SettingsPage() {
           </Button>
         </div>
         <p className="m-0 text-xs text-muted">An import is added as a new plan.</p>
+      </Card>
+
+      <Card aria-labelledby="appearance-settings" className="flex flex-col gap-3">
+        <CardTitle id="appearance-settings">Appearance</CardTitle>
+        <ChoiceField label="Theme" hint="System follows your device.">
+          <ChipGroup label="Theme" size="sm" options={THEME_OPTIONS} value={theme} onChange={setTheme} />
+        </ChoiceField>
       </Card>
 
       <Card aria-labelledby="help-settings" className="flex flex-col gap-3">

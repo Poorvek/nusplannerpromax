@@ -30,9 +30,9 @@ describe('plan repository', () => {
     open.push(database);
     const plan = await repo.create({ name: 'Main', matricYear: 2025, currentSem: 'Y2S1' });
     await repo.update(plan.id, 'Added IS3150', (d) => void d.modules.push(newModule({ id: 'a', code: 'IS3150', sem: 'Y2S2' })));
-    await expect(
-      repo.update(plan.id, 'Added a duplicate', (d) => void d.modules.push(newModule({ id: 'b', code: 'IS3150', sem: 'Y3S1' }))),
-    ).rejects.toBeInstanceOf(PlanValidationError);
+    await expect(repo.update(plan.id, 'Added a duplicate', (d) => void d.modules.push(newModule({ id: 'b', code: 'IS3150', sem: 'Y3S1' })))).rejects.toBeInstanceOf(
+      PlanValidationError,
+    );
     expect((await database.plans.get(plan.id))?.modules).toHaveLength(1);
   });
 

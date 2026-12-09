@@ -142,7 +142,7 @@ export function RequirementsView() {
             {missing > 0 ? <Badge tone="bad">{missing} not in plan</Badge> : <Badge tone="good">All in plan</Badge>}
           </div>
           {progress.compulsory.length === 0 ? (
-            <p className="m-0 text-[13px] text-muted">No verified course list for this programme yet. See the checks below.</p>
+            <p className="m-0 text-[13px] text-muted">No verified course list for this programme yet.</p>
           ) : (
             <GroupList groups={progress.compulsory} onAdd={(g) => setPick(pickFor(g.name, g.codes, 'Primary degree', 'CORE'))} />
           )}
@@ -179,7 +179,7 @@ export function RequirementsView() {
         </Card>
       )}
 
-      <p className="m-0 text-xs text-muted">Unofficial. Confirm on EduRec before you register.</p>
+      <p className="m-0 text-xs text-muted">Unofficial: confirm on EduRec before you register.</p>
 
       <CoursePicker
         plan={plan}
@@ -325,7 +325,7 @@ function ProgrammeCard({ p, onAdd }: { p: ProgrammeProgress; onAdd: (label: stri
           ))}
         </ul>
       )}
-      {p.groups.length === 0 && p.baskets.length === 0 && <p className="m-0 text-[13px] text-muted">No course list on file. Check the programme page.</p>}
+      {p.groups.length === 0 && p.baskets.length === 0 && <p className="m-0 text-[13px] text-muted">No course list on file yet.</p>}
       {p.sources[0] && (
         <a href={p.sources[0][1]} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 self-start text-[13px] text-accent">
           Programme page <ExternalLink className="size-3" aria-hidden />

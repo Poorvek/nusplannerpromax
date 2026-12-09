@@ -4,9 +4,7 @@
     {
       "fromYear": 2023,
       "referenceYear": 2023,
-      "verifiedCohorts": [
-        2023
-      ],
+      "verifiedCohorts": [2023],
       "config": {
         "schemaVersion": 1,
         "id": "pharmacy-2023",
@@ -23,9 +21,7 @@
             "name": "Healthcare common curriculum",
             "group": "Curriculum unit targets",
             "units": 20,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -33,9 +29,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 116,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -43,9 +37,7 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 24,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
@@ -53,10 +45,7 @@
         "minors": {},
         "prereq": {},
         "sources": [
-          [
-            "BPharm graduation requirements:cohorts2023/24 and2024/25",
-            "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
-          ]
+          ["BPharm graduation requirements:cohorts2023/24 and2024/25", "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"]
         ],
         "notes": [
           "CohortAY2023/24 has116 major units,20 CCHP units and24 UE units. CCHP replaces GE.",
@@ -75,11 +64,7 @@
     {
       "fromYear": 2024,
       "referenceYear": 2024,
-      "verifiedCohorts": [
-        2024,
-        2025,
-        2026
-      ],
+      "verifiedCohorts": [2024, 2025, 2026],
       "config": {
         "schemaVersion": 1,
         "id": "pharmacy-2024",
@@ -96,9 +81,7 @@
             "name": "Healthcare common curriculum",
             "group": "Curriculum unit targets",
             "units": 20,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -106,9 +89,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 116,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -116,9 +97,7 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 24,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
@@ -126,18 +105,9 @@
         "minors": {},
         "prereq": {},
         "sources": [
-          [
-            "Pharmacy programme requirements from AY2023/24",
-            "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2024/09/Cohort-2023-24_BPharm-Prog-Grad-Reqts-20Sep2024.pdf"
-          ],
-          [
-            "Pharmacy cohort AY2025/26 onward",
-            "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_25_26.pdf"
-          ],
-          [
-            "Science bulletin",
-            "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/"
-          ]
+          ["Pharmacy programme requirements from AY2023/24", "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2024/09/Cohort-2023-24_BPharm-Prog-Grad-Reqts-20Sep2024.pdf"],
+          ["Pharmacy cohort AY2025/26 onward", "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_25_26.pdf"],
+          ["Science bulletin", "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/"]
         ],
         "notes": [
           "Pharmacy belongs to Faculty of Science but does not follow CHS. Healthcare common curriculum 20, pharmacy major 116 and UE 24 total 160.",

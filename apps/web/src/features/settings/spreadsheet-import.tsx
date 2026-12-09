@@ -75,7 +75,8 @@ export function SpreadsheetImport({ onMessage }: { onMessage: (m: string) => voi
   return (
     <Card aria-labelledby="sheet-title" className="flex flex-col gap-3">
       <CardTitle id="sheet-title">Import from a spreadsheet</CardTitle>
-      <p className="m-0 text-[13px] text-muted">Columns: course code and semester (e.g. Y1S1). Units and grade are optional.</p>
+      <p className="m-0 text-[13px] text-muted">Columns: course code and semester (e.g. Y1S1).</p>
+      <p className="m-0 text-[13px] text-muted">Units and grade are optional.</p>
       <textarea
         value={text}
         onChange={(e) => read(e.target.value)}

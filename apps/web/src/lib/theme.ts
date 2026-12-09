@@ -1,0 +1,63 @@
+import { useSyncExternalStore } from 'react';
+
+export type ThemeChoice = 'light' | 'dark' | 'system';
+
+/**
+ * Kept in localStorage rather than IndexedDB so the inline script in index.html can read it before first paint.
+ * Keep the key and the colours below in step with that script.
+ */
+export const THEME_KEY = 'plannerpromax:theme';
+const THEME_COLOR = { light: '#fbfbf9', dark: '#151517' };
+
+const listeners = new Set<() => void>();
+const darkQuery = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null);
+
+function read(): ThemeChoice {
+  try {
+    const v = localStorage.getItem(THEME_KEY);
+    return v === 'light' || v === 'dark' ? v : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+function apply(choice: ThemeChoice) {
+  const dark = choice === 'dark' || (choice === 'system' && !!darkQuery()?.matches);
+  const root = document.documentElement;
+  root.classList.toggle('dark', dark);
+  root.style.colorScheme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? THEME_COLOR.dark : THEME_COLOR.light);
+}
+
+export function setTheme(choice: ThemeChoice) {
+  try {
+    if (choice === 'system') localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, choice);
+  } catch {
+    // private mode: still switch for this visit
+  }
+  apply(choice);
+  listeners.forEach((l) => l());
+}
+
+// Follow the device when the choice is System.
+darkQuery()?.addEventListener('change', () => {
+  if (read() === 'system') apply('system');
+});
+
+export function useTheme(): ThemeChoice {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    read,
+    () => 'system',
+  );
+}
+
+export const THEME_OPTIONS: { value: ThemeChoice; label: string }[] = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'system', label: 'System' },
+];

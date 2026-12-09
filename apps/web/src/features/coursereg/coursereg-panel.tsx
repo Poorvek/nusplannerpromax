@@ -31,6 +31,9 @@ const when = (l: PlacedLesson) => `${l.code} ${abbreviate(l.lessonType)} ${l.day
  * A short list to work through before CourseReg opens for the next semester: is each planned course offered,
  * do the lessons clash, and what could replace it. NUSMods has no demand or bidding data, so none is shown.
  */
+/** "2026-2027" or "2026/2027" as "AY2026/27". */
+const ay = (y: string) => `AY${y.slice(0, 4)}/${y.slice(-2)}`;
+
 export function CourseRegPanel({ plan, semesters, facts }: { plan: Plan; semesters: Semester[]; facts: (code: string) => CourseFacts | undefined }) {
   const curriculum = useCurriculum();
   const data = curriculum.status === 'ready' ? curriculum.data : null;
@@ -156,9 +159,16 @@ export function CourseRegPanel({ plan, semesters, facts }: { plan: Plan; semeste
                   </li>
                 ))}
               </ul>
-              <p className="m-0 text-xs text-muted">
-                {stale ? `Based on AY${result.acadYear}, as ${next.nusmodsYear} is not on NUSMods yet. ` : ''}No demand figures: NUSMods does not publish any. Confirm on CourseReg.
-              </p>
+              <div className="flex flex-col gap-0.5 text-xs text-muted">
+                {stale && (
+                  <>
+                    <p className="m-0">Using {ay(result.acadYear ?? '')} data.</p>
+                    <p className="m-0">{ay(next.nusmodsYear)} isn’t on NUSMods yet.</p>
+                  </>
+                )}
+                <p className="m-0">NUSMods has no demand figures.</p>
+                <p className="m-0">Confirm on CourseReg.</p>
+              </div>
             </>
           )}
         </div>

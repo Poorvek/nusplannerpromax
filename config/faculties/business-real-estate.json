@@ -4,9 +4,7 @@
     {
       "fromYear": 2023,
       "referenceYear": 2023,
-      "verifiedCohorts": [
-        2023
-      ],
+      "verifiedCohorts": [2023],
       "config": {
         "schemaVersion": 1,
         "id": "business-real-estate-2023",
@@ -23,9 +21,7 @@
             "name": "General Education — six pillars",
             "group": "Curriculum unit targets",
             "units": 24,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -33,9 +29,7 @@
             "name": "Programme requirements including honours",
             "group": "Curriculum unit targets",
             "units": 108,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -43,9 +37,7 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 28,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
@@ -53,10 +45,7 @@
         "minors": {},
         "prereq": {},
         "sources": [
-          [
-            "NUS BSc Real Estate cohort 2023",
-            "https://bschool.nus.edu.sg/real-estate/bba/curriculum/"
-          ],
+          ["NUS BSc Real Estate cohort 2023", "https://bschool.nus.edu.sg/real-estate/bba/curriculum/"],
           [
             "BSc Real Estate AY2023/24 curriculum and prerequisite roadmap",
             "https://bschool.nus.edu.sg/real-estate/wp-content/uploads/sites/70/2023/09/BScRE-Curriculum-Structure-Cohort-2023.pdf"
@@ -81,9 +70,7 @@
     {
       "fromYear": 2024,
       "referenceYear": 2024,
-      "verifiedCohorts": [
-        2024
-      ],
+      "verifiedCohorts": [2024],
       "config": {
         "schemaVersion": 1,
         "id": "business-real-estate-2024",
@@ -100,9 +87,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 52,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -110,9 +95,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 64,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -120,21 +103,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 44,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "Business curriculum AY2024/25 and AY2025/26",
-            "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
-          ]
-        ],
+        "sources": [["Business curriculum AY2024/25 and AY2025/26", "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"]],
         "notes": [
           "Common52 includes GE 24, Business Environment20, Field Service Project8; WEM and GEM are additional zero-unit graduation milestones.",
           "AY2024/25-2025/26: if DAO1704 is counted in GEI as well as business requirements, an extra4 UE units is required to maintain160 actual units.",
@@ -152,9 +128,7 @@
     {
       "fromYear": 2025,
       "referenceYear": 2025,
-      "verifiedCohorts": [
-        2025
-      ],
+      "verifiedCohorts": [2025],
       "config": {
         "schemaVersion": 1,
         "id": "business-real-estate-2025",
@@ -171,9 +145,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 52,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -181,9 +153,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 64,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -191,21 +161,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 44,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "Business curriculum AY2024/25 and AY2025/26",
-            "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
-          ]
-        ],
+        "sources": [["Business curriculum AY2024/25 and AY2025/26", "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"]],
         "notes": [
           "Common52 includes GE 24, Business Environment20, Field Service Project8; WEM and GEM are additional zero-unit graduation milestones.",
           "AY2024/25-2025/26: if DAO1704 is counted in GEI as well as business requirements, an extra4 UE units is required to maintain160 actual units.",
@@ -223,9 +186,7 @@
     {
       "fromYear": 2026,
       "referenceYear": 2026,
-      "verifiedCohorts": [
-        2026
-      ],
+      "verifiedCohorts": [2026],
       "config": {
         "schemaVersion": 1,
         "id": "business-real-estate-2026",
@@ -242,9 +203,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 52,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -252,9 +211,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 64,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -262,21 +219,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 44,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "Business curriculum AY2026/27 onward",
-            "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
-          ]
-        ],
+        "sources": [["Business curriculum AY2026/27 onward", "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"]],
         "notes": [
           "Common52 includes GE 24, Business Environment20, Field Service Project8; WEM and GEM are zero-unit milestones.",
           "AY2026/27 changes RE1707(2)/MNO2707(2) to RE1708(4)/MNO2708(4). DAO1704 fulfils GEI; Business Environment20 excludes its4 units.",

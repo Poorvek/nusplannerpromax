@@ -4,30 +4,20 @@
     "versions": [
       {
         "fromYear": 2023,
-        "verifiedCohorts": [
-          2023
-        ],
+        "verifiedCohorts": [2023],
         "sources": [
           [
             "Official curriculum explicitly covering the2023 admission cohort",
             "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
           ],
-          [
-            "AY2023/24 official SDE Bulletin",
-            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/school-of-design-and-environment/undergraduate-education/"
-          ],
-          [
-            "Department curriculum index: cohort AY2021/22 onward",
-            "https://cde.nus.edu.sg/dd/undergraduate/curriculum-and-programme-structure/"
-          ]
+          ["AY2023/24 official SDE Bulletin", "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/school-of-design-and-environment/undergraduate-education/"],
+          ["Department curriculum index: cohort AY2021/22 onward", "https://cde.nus.edu.sg/dd/undergraduate/curriculum-and-programme-structure/"]
         ],
         "required": [
           {
             "id": "id1114",
             "name": "Design Fundamentals A",
-            "codes": [
-              "ID1114"
-            ],
+            "codes": ["ID1114"],
             "units": 2,
             "choose": 1,
             "category": "CORE",
@@ -36,9 +26,7 @@
           {
             "id": "id1115",
             "name": "Design Fundamentals B",
-            "codes": [
-              "ID1115"
-            ],
+            "codes": ["ID1115"],
             "units": 2,
             "choose": 1,
             "category": "CORE",
@@ -47,9 +35,7 @@
           {
             "id": "id1116",
             "name": "Design Fundamentals C",
-            "codes": [
-              "ID1116"
-            ],
+            "codes": ["ID1116"],
             "units": 2,
             "choose": 1,
             "category": "CORE",
@@ -58,9 +44,7 @@
           {
             "id": "id1117",
             "name": "Design Fundamentals D",
-            "codes": [
-              "ID1117"
-            ],
+            "codes": ["ID1117"],
             "units": 2,
             "choose": 1,
             "category": "CORE",
@@ -69,9 +53,7 @@
           {
             "id": "id1118",
             "name": "Design Fundamentals E",
-            "codes": [
-              "ID1118"
-            ],
+            "codes": ["ID1118"],
             "units": 2,
             "choose": 1,
             "category": "CORE",
@@ -80,9 +62,7 @@
           {
             "id": "id1119",
             "name": "Design Fundamentals F",
-            "codes": [
-              "ID1119"
-            ],
+            "codes": ["ID1119"],
             "units": 2,
             "choose": 1,
             "category": "CORE",
@@ -91,9 +71,7 @@
           {
             "id": "id2107",
             "name": "Design Platforms A",
-            "codes": [
-              "ID2107"
-            ],
+            "codes": ["ID2107"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -102,9 +80,7 @@
           {
             "id": "id2108",
             "name": "Design Platforms B",
-            "codes": [
-              "ID2108"
-            ],
+            "codes": ["ID2108"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -113,9 +89,7 @@
           {
             "id": "id2109",
             "name": "Design Platforms C",
-            "codes": [
-              "ID2109"
-            ],
+            "codes": ["ID2109"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -124,9 +98,7 @@
           {
             "id": "id2110",
             "name": "Design Platforms D",
-            "codes": [
-              "ID2110"
-            ],
+            "codes": ["ID2110"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -135,9 +107,7 @@
           {
             "id": "id3107",
             "name": "Design Platforms E",
-            "codes": [
-              "ID3107"
-            ],
+            "codes": ["ID3107"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -146,9 +116,7 @@
           {
             "id": "id3108",
             "name": "Design Platforms F",
-            "codes": [
-              "ID3108"
-            ],
+            "codes": ["ID3108"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -157,9 +125,7 @@
           {
             "id": "id3109",
             "name": "Design Platforms G",
-            "codes": [
-              "ID3109"
-            ],
+            "codes": ["ID3109"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -168,9 +134,7 @@
           {
             "id": "id3110",
             "name": "Design Platforms H",
-            "codes": [
-              "ID3110"
-            ],
+            "codes": ["ID3110"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -179,9 +143,7 @@
           {
             "id": "id4107",
             "name": "Design Platforms I",
-            "codes": [
-              "ID4107"
-            ],
+            "codes": ["ID4107"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -190,9 +152,7 @@
           {
             "id": "id1121",
             "name": "Human-Centred Design",
-            "codes": [
-              "ID1121"
-            ],
+            "codes": ["ID1121"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -201,9 +161,7 @@
           {
             "id": "id1223",
             "name": "Principles and Approaches to Design",
-            "codes": [
-              "ID1223"
-            ],
+            "codes": ["ID1223"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -212,9 +170,7 @@
           {
             "id": "id2322",
             "name": "Materials and Production",
-            "codes": [
-              "ID2322"
-            ],
+            "codes": ["ID2322"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -223,9 +179,7 @@
           {
             "id": "id3111",
             "name": "Discourse in Contemporary Design and Culture",
-            "codes": [
-              "ID3111"
-            ],
+            "codes": ["ID3111"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -234,9 +188,7 @@
           {
             "id": "id4122",
             "name": "Design Entrepreneurship and Creative Leadership",
-            "codes": [
-              "ID4122"
-            ],
+            "codes": ["ID4122"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -245,9 +197,7 @@
           {
             "id": "id1300",
             "name": "Introduction to Prototyping",
-            "codes": [
-              "ID1300"
-            ],
+            "codes": ["ID1300"],
             "units": 2,
             "choose": 1,
             "category": "CORE",
@@ -256,9 +206,7 @@
           {
             "id": "cde2000",
             "name": "Creating Narratives",
-            "codes": [
-              "CDE2000"
-            ],
+            "codes": ["CDE2000"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -267,9 +215,7 @@
           {
             "id": "dtk1234",
             "name": "Design Thinking",
-            "codes": [
-              "DTK1234"
-            ],
+            "codes": ["DTK1234"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -278,9 +224,7 @@
           {
             "id": "eg1311",
             "name": "Design and Make",
-            "codes": [
-              "EG1311"
-            ],
+            "codes": ["EG1311"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -289,9 +233,7 @@
           {
             "id": "gea1000",
             "name": "Quantitative Reasoning with Data",
-            "codes": [
-              "GEA1000"
-            ],
+            "codes": ["GEA1000"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -300,9 +242,7 @@
           {
             "id": "pf1101",
             "name": "Fundamentals of Project Management",
-            "codes": [
-              "PF1101"
-            ],
+            "codes": ["PF1101"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -311,9 +251,7 @@
           {
             "id": "ie2141",
             "name": "Systems Thinking and Dynamics",
-            "codes": [
-              "IE2141"
-            ],
+            "codes": ["IE2141"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -322,9 +260,7 @@
           {
             "id": "cde2212",
             "name": "AI for Design",
-            "codes": [
-              "CDE2212"
-            ],
+            "codes": ["CDE2212"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -333,9 +269,7 @@
           {
             "id": "id2116",
             "name": "Computing for Design",
-            "codes": [
-              "ID2116"
-            ],
+            "codes": ["ID2116"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -344,9 +278,7 @@
           {
             "id": "cde2501",
             "name": "Liveable Cities",
-            "codes": [
-              "CDE2501"
-            ],
+            "codes": ["CDE2501"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -379,26 +311,16 @@
     "versions": [
       {
         "fromYear": 2023,
-        "verifiedCohorts": [
-          2023
-        ],
+        "verifiedCohorts": [2023],
         "sources": [
-          [
-            "Official curriculum explicitly covering the2023 admission cohort",
-            "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
-          ],
-          [
-            "AY2023/24 official SDE Bulletin",
-            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/school-of-design-and-environment/undergraduate-education/"
-          ]
+          ["Official curriculum explicitly covering the2023 admission cohort", "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"],
+          ["AY2023/24 official SDE Bulletin", "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/school-of-design-and-environment/undergraduate-education/"]
         ],
         "required": [
           {
             "id": "lad1003",
             "name": "Introduction to Landscape Architecture",
-            "codes": [
-              "LAD1003"
-            ],
+            "codes": ["LAD1003"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -407,9 +329,7 @@
           {
             "id": "lad1005",
             "name": "Design 2",
-            "codes": [
-              "LAD1005"
-            ],
+            "codes": ["LAD1005"],
             "units": 8,
             "choose": 1,
             "category": "CORE",
@@ -418,9 +338,7 @@
           {
             "id": "lad2003",
             "name": "Landscape Construction I",
-            "codes": [
-              "LAD2003"
-            ],
+            "codes": ["LAD2003"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -429,9 +347,7 @@
           {
             "id": "lad2004",
             "name": "Planting Design and Horticulture",
-            "codes": [
-              "LAD2004"
-            ],
+            "codes": ["LAD2004"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -440,9 +356,7 @@
           {
             "id": "lad2005",
             "name": "Introduction to GIS for Landscape Architecture",
-            "codes": [
-              "LAD2005"
-            ],
+            "codes": ["LAD2005"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -451,9 +365,7 @@
           {
             "id": "lad2006",
             "name": "Design 3",
-            "codes": [
-              "LAD2006"
-            ],
+            "codes": ["LAD2006"],
             "units": 8,
             "choose": 1,
             "category": "CORE",
@@ -462,9 +374,7 @@
           {
             "id": "lad2007",
             "name": "Design 4",
-            "codes": [
-              "LAD2007"
-            ],
+            "codes": ["LAD2007"],
             "units": 8,
             "choose": 1,
             "category": "CORE",
@@ -473,9 +383,7 @@
           {
             "id": "lad3001",
             "name": "Design 5",
-            "codes": [
-              "LAD3001"
-            ],
+            "codes": ["LAD3001"],
             "units": 8,
             "choose": 1,
             "category": "CORE",
@@ -484,9 +392,7 @@
           {
             "id": "lad3002",
             "name": "Design 6",
-            "codes": [
-              "LAD3002"
-            ],
+            "codes": ["LAD3002"],
             "units": 8,
             "choose": 1,
             "category": "COMMON",
@@ -495,9 +401,7 @@
           {
             "id": "lad1001",
             "name": "Design 1",
-            "codes": [
-              "LAD1001"
-            ],
+            "codes": ["LAD1001"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -506,9 +410,7 @@
           {
             "id": "lad1004",
             "name": "History and Theory of Landscape Architecture",
-            "codes": [
-              "LAD1004"
-            ],
+            "codes": ["LAD1004"],
             "units": 4,
             "choose": 1,
             "category": "CORE",
@@ -517,9 +419,7 @@
           {
             "id": "cde2000",
             "name": "Creating Narratives",
-            "codes": [
-              "CDE2000"
-            ],
+            "codes": ["CDE2000"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -528,9 +428,7 @@
           {
             "id": "cde2212",
             "name": "AI for Design",
-            "codes": [
-              "CDE2212"
-            ],
+            "codes": ["CDE2212"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -539,9 +437,7 @@
           {
             "id": "dtk1234a",
             "name": "Design Thinking",
-            "codes": [
-              "DTK1234A"
-            ],
+            "codes": ["DTK1234A"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -550,9 +446,7 @@
           {
             "id": "eg1311",
             "name": "Design and Make",
-            "codes": [
-              "EG1311"
-            ],
+            "codes": ["EG1311"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -561,9 +455,7 @@
           {
             "id": "cde2501",
             "name": "Liveable Cities",
-            "codes": [
-              "CDE2501"
-            ],
+            "codes": ["CDE2501"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -572,9 +464,7 @@
           {
             "id": "ie2141",
             "name": "Systems Thinking and Dynamics",
-            "codes": [
-              "IE2141"
-            ],
+            "codes": ["IE2141"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -583,9 +473,7 @@
           {
             "id": "pf1101",
             "name": "Fundamentals of Project Management",
-            "codes": [
-              "PF1101"
-            ],
+            "codes": ["PF1101"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -594,9 +482,7 @@
           {
             "id": "ar2524",
             "name": "Spatial Computational Thinking",
-            "codes": [
-              "AR2524"
-            ],
+            "codes": ["AR2524"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",
@@ -605,9 +491,7 @@
           {
             "id": "gea1000",
             "name": "Quantitative Reasoning with Data",
-            "codes": [
-              "GEA1000"
-            ],
+            "codes": ["GEA1000"],
             "units": 4,
             "choose": 1,
             "category": "COMMON",

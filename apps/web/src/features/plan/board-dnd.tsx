@@ -114,7 +114,10 @@ export function Draggable({ id, disabled, children }: { id: DragId; disabled?: b
       title="Drag to another semester"
       className={cn('group/drag relative cursor-grab touch-manipulation select-none active:cursor-grabbing', isDragging && 'opacity-40')}
     >
-      <GripVertical aria-hidden className="pointer-events-none absolute -left-3 top-1/2 hidden size-3.5 -translate-y-1/2 text-muted opacity-0 transition-opacity group-hover/drag:opacity-100 md:block" />
+      <GripVertical
+        aria-hidden
+        className="pointer-events-none absolute -left-3 top-1/2 hidden size-3.5 -translate-y-1/2 text-muted opacity-0 transition-opacity group-hover/drag:opacity-100 md:block"
+      />
       {children}
     </div>
   );

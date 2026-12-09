@@ -46,9 +46,7 @@ function leafMatches(pattern: string, code: string): boolean {
  */
 export function evaluatePrereq(tree: PrereqTree, plan: Plan, semesters: readonly Semester[], targetSem: string): PrereqResult {
   const before = semesterIndex(semesters, targetSem);
-  const earlier = plan.modules.filter(
-    (m) => semesterIndex(semesters, resultSemester(m, semesters)) < before && !(m.final && FAILING_RESULTS.has(m.grade)),
-  );
+  const earlier = plan.modules.filter((m) => semesterIndex(semesters, resultSemester(m, semesters)) < before && !(m.final && FAILING_RESULTS.has(m.grade)));
   return evaluate(tree, earlier, plan.matricYear);
 }
 

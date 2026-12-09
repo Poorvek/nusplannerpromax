@@ -4,8 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { academicYear, createNusmodsClient, currentAcademicYearStart, NusmodsError, searchModules } from '../src';
 
 const is3150 = JSON.parse(readFileSync(fileURLToPath(new URL('./IS3150.json', import.meta.url)), 'utf8'));
-const respond = (body: unknown, status = 200) =>
-  vi.fn(async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }));
+const respond = (body: unknown, status = 200) => vi.fn(async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }));
 
 describe('NUSMods client', () => {
   it('parses a real module detail response', async () => {
@@ -29,7 +28,11 @@ describe('NUSMods client', () => {
   });
 
   it('turns network failures into a readable error', async () => {
-    const client = createNusmodsClient({ fetch: vi.fn(async () => { throw new TypeError('Failed to fetch'); }) });
+    const client = createNusmodsClient({
+      fetch: vi.fn(async () => {
+        throw new TypeError('Failed to fetch');
+      }),
+    });
     await expect(client.moduleList('2026-2027')).rejects.toMatchObject({ kind: 'network' });
   });
 

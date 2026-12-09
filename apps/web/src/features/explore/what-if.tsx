@@ -251,7 +251,7 @@ export function WhatIf({ plan }: { plan: Plan }) {
       )}
 
       {kind === 'addInternship' && (
-        <ChoiceField label="Units it counts for" hint={picks.internship === 'ATAP' ? undefined : 'Units vary. Check with your faculty.'}>
+        <ChoiceField label="Units it counts for" hint={picks.internship === 'ATAP' ? undefined : 'Units vary: check with your faculty.'}>
           <ChipGroup
             label="Internship units"
             size="sm"

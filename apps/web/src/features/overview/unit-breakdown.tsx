@@ -9,8 +9,8 @@ const BUCKET_DOT: Record<BucketKey, string> = {
   done: 'bg-good',
   thisSem: 'bg-accent',
   planned: 'bg-accent/45',
-  toPick: 'bg-accent/15',
-  notPlaced: 'bg-[#e9a23b]',
+  toPick: 'bg-accent/15 dark:bg-accent/30',
+  notPlaced: 'bg-amber',
 };
 
 /** Stacked bar in bucket order. Pass only the buckets you have; the rest of the bar stays empty. */

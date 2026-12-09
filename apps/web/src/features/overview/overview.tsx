@@ -9,19 +9,17 @@ import { useCourseFacts } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
-import { FixButton, FixList, IssueMark, issueCounts, type FixItem } from '@/features/plan/plan-items';
+import { FixList, issueCounts, type FixItem } from '@/features/plan/plan-items';
 import { cn, formatGpa } from '@/lib/utils';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { SafetyCard } from '@/features/install/safety-card';
 import { TimetableView } from '@/features/timetable/timetable-view';
-import { PlanHealthCard } from './plan-health-card';
 import { UpNext } from './up-next';
 import { breakdownHeadline, UnitBreakdownView } from './unit-breakdown';
 
 /** Used only when the plan has no degree set. */
 const FALLBACK_TARGET_UNITS = 160;
 const LOAD_MIN = 18;
-const LOAD_MAX = 23;
 
 /** The lowest letter grade whose grade point reaches `value`. */
 function gradeFor(value: number): string {
@@ -58,7 +56,8 @@ export function Overview() {
   const loadFlags = semesters.filter((s) => {
     if (s.index < currentIndex || s.type === 3 || plan.exchangeSems.includes(s.id) || plan.internships.some((i) => i.sem === s.id)) return false;
     const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
-    return u > 0 && (u < LOAD_MIN || u > LOAD_MAX);
+    // A heavy semester is the student's call, so only light ones go on the to-do list; the board notes heavy ones.
+    return u > 0 && u < LOAD_MIN;
   });
   const health = planHealth(plan, semesters, [...issues.values()].flat(), { missingCore, target });
   const courseTodo: FixItem[] = [...issues.entries()]
@@ -67,8 +66,10 @@ export function Overview() {
     .map(({ id, issue, n }) => ({ key: `${id}:${n}`, severity: issue.severity, text: `${issue.code}: ${issue.message}`, href: `/plan?open=${encodeURIComponent(id)}` }));
   const todo: FixItem[] = [
     ...courseTodo,
-    ...(missingCore > 0 ? [{ key: 'core', severity: 'warning' as const, text: `${missingCore} compulsory course${missingCore > 1 ? 's' : ''} not in your plan`, href: '/requirements' }] : []),
-    ...loadFlags.map((s) => ({ key: `load:${s.id}`, severity: 'warning' as const, text: `${s.label} is outside ${LOAD_MIN} to ${LOAD_MAX} units`, href: `/plan?sem=${s.id}` })),
+    ...(missingCore > 0
+      ? [{ key: 'core', severity: 'warning' as const, text: `${missingCore} compulsory course${missingCore > 1 ? 's' : ''} not in your plan`, href: '/requirements' }]
+      : []),
+    ...loadFlags.map((s) => ({ key: `load:${s.id}`, severity: 'warning' as const, text: `${s.label} is under ${LOAD_MIN} units`, href: `/plan?sem=${s.id}` })),
     ...(units.notPlaced > 0 ? [{ key: 'unplaced', severity: 'warning' as const, text: `${units.notPlaced}u not placed yet`, href: '/plan?tray=1' }] : []),
     ...(su.overdrawn ? [{ key: 'su', severity: 'warning' as const, text: 'S/U selections exceed your allowance', href: '/settings' }] : []),
   ];
@@ -86,12 +87,25 @@ export function Overview() {
 
       <SafetyCard plan={plan} />
 
-      {todo.length > 0 && (
-        <div role="status" className={cn('flex flex-col gap-1 rounded-xl px-3.5 py-2.5 text-[13px]', hasProblem ? 'bg-bad-soft' : 'bg-warn-soft')}>
-          <b>{todo.length} to sort out</b>
-          <FixList items={todo} limit={1} />
+      {/* One place for what needs attention, with the plan health score beside it. */}
+      <div
+        role="status"
+        className={cn('flex flex-col gap-1 rounded-xl px-3.5 py-2.5 text-[13px]', todo.length === 0 ? 'bg-good-soft' : hasProblem ? 'bg-bad-soft' : 'bg-warn-soft')}
+      >
+        <div className="flex items-center justify-between gap-2">
+          {todo.length === 0 ? (
+            <span className="flex items-center gap-2 font-semibold text-good">
+              <CheckCircle2 className="size-4" aria-hidden /> Nothing to sort out
+            </span>
+          ) : (
+            <b>{todo.length} to sort out</b>
+          )}
+          <span className="shrink-0 text-muted">
+            Plan health <b className={health.score >= 80 ? 'text-good' : health.score >= 50 ? 'text-warn' : 'text-bad'}>{health.score}</b>/100
+          </span>
         </div>
-      )}
+        {todo.length > 0 && <FixList items={todo} limit={1} />}
+      </div>
 
       {current && <UpNext plan={plan} semester={current} semesters={semesters} />}
       <TimetableView plan={plan} semesters={semesters} onAddCourse={setPicker} />
@@ -111,29 +125,6 @@ export function Overview() {
           <span className="text-muted">{target}u total</span>
         </div>
         <UnitBreakdownView b={units} />
-      </Card>
-
-      <PlanHealthCard health={health} />
-
-      <Card aria-labelledby="todo-title">
-        <CardTitle id="todo-title" className="mb-2">
-          To sort out
-        </CardTitle>
-        {todo.length === 0 ? (
-          <p className="m-0 flex items-center gap-2 text-[13px] text-good">
-            <CheckCircle2 className="size-4" aria-hidden /> Nothing right now.
-          </p>
-        ) : (
-          <ul className="m-0 flex list-none flex-col p-0">
-            {todo.map((t) => (
-              <li key={t.key} className="flex min-h-11 items-center gap-2.5 border-b border-line py-1 text-[13px] last:border-0">
-                <IssueMark severity={t.severity} />
-                <span className="flex-1">{t.text}</span>
-                <FixButton item={t} />
-              </li>
-            ))}
-          </ul>
-        )}
       </Card>
 
       <div className="grid gap-5 md:grid-cols-2">

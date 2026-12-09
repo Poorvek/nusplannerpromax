@@ -75,11 +75,17 @@ export function StepDegree({ data, a, set }: StepProps) {
         </ChoiceField>
       )}
       {degree && (
-        <div role="status" className={cn('rounded-xl px-4 py-3 text-[13px]', degree.cohortStatus === 'published' ? 'bg-good-soft text-good' : 'bg-warn-soft text-[#6b3f00]')}>
-          <b>{degree.cohortStatus === 'published' ? `Published requirements for ${ay(a.matricYear)}.` : `No published requirements for ${ay(a.matricYear)} yet.`}</b>{' '}
+        <div
+          role="status"
+          className={cn(
+            'flex flex-col gap-0.5 whitespace-pre-line rounded-xl px-4 py-3 text-[13px]',
+            degree.cohortStatus === 'published' ? 'bg-good-soft text-good' : 'bg-warn-soft text-warn',
+          )}
+        >
+          <b>{degree.cohortStatus === 'published' ? `Published requirements for ${ay(a.matricYear)}.` : `No published requirements for ${ay(a.matricYear)} yet.`}</b>
           {degree.cohortStatus === 'published'
             ? `${degree.requiredCourses.length} compulsory course groups and ${degree.totalUnits ?? 'unknown'} units in total.`
-            : `Using the ${ay(degree.sourceCohort)} requirements as a starting point. Check changes with your faculty.`}
+            : `Using the ${ay(degree.sourceCohort)} requirements as a starting point.\nCheck changes with your faculty.`}
         </div>
       )}
     </div>
@@ -185,8 +191,8 @@ export function StepNow({ data, a, set }: StepProps) {
 /** Common internships. Units are filled in only where the course catalogue confirms them. */
 const INTERNSHIPS = [
   { label: 'ATAP', name: 'ATAP', code: 'CP3880', units: 12, hint: 'Advanced Technology Attachment Programme, CP3880, 12 units' },
-  { label: 'SIP', name: 'SIP', code: '', units: 0, hint: 'Student Internship Programme. Units vary by faculty.' },
-  { label: 'NOC', name: 'NOC', code: '', units: 0, hint: 'NUS Overseas Colleges. Units vary by programme.' },
+  { label: 'SIP', name: 'SIP', code: '', units: 0, hint: 'Student Internship Programme\nUnits vary by faculty' },
+  { label: 'NOC', name: 'NOC', code: '', units: 0, hint: 'NUS Overseas Colleges\nUnits vary by programme' },
   { label: 'Other', name: '', code: '', units: 0, hint: 'Any other internship' },
 ];
 
@@ -216,7 +222,7 @@ export function StepAway({ data, a, set }: StepProps) {
                     if (!on) d.internships = d.internships.filter((i) => i.sem !== s.id);
                   })
                 }
-                className={cn('min-h-10 rounded-full border px-3.5 text-[13px] font-medium', on ? 'border-accent bg-accent text-white' : 'border-line-strong bg-surface')}
+                className={cn('min-h-10 rounded-full border px-3.5 text-[13px] font-medium', on ? 'border-accent bg-accent text-inverse' : 'border-line-strong bg-surface')}
               >
                 {s.label}
               </button>
@@ -284,7 +290,7 @@ export function StepAway({ data, a, set }: StepProps) {
             </button>
           ))}
         </div>
-        {a.internships.some((i) => !i.units) && <p className="m-0 text-xs text-muted">Units vary for SIP and NOC. Check yours with your faculty.</p>}
+        {a.internships.some((i) => !i.units) && <p className="m-0 text-xs text-muted">SIP and NOC units vary: check with your faculty.</p>}
       </section>
 
       {a.exchangeSems.length > 0 && (
@@ -460,7 +466,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                               onClick={() => toggleAssumed(h, !off)}
                               className={cn(
                                 'flex size-6 shrink-0 items-center justify-center rounded-md border',
-                                off ? 'border-line-strong bg-surface' : 'border-accent bg-accent text-white',
+                                off ? 'border-line-strong bg-surface' : 'border-accent bg-accent text-inverse',
                               )}
                             >
                               {!off && <Check className="size-4" aria-hidden />}

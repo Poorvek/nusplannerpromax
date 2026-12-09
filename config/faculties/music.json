@@ -4,9 +4,7 @@
     {
       "fromYear": 2023,
       "referenceYear": 2023,
-      "verifiedCohorts": [
-        2023
-      ],
+      "verifiedCohorts": [2023],
       "config": {
         "schemaVersion": 1,
         "id": "music-2023",
@@ -23,9 +21,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 52,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -33,9 +29,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 68,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -43,21 +37,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "AY2023/24 official NUS Bulletin",
-            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
-          ]
-        ],
+        "sources": [["AY2023/24 official NUS Bulletin", "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"]],
         "notes": [
           "AY2023/24 structure: 68 major units, 28 Music Studies, 24 General Education and 40 UE, totalling160. The app groups the 28+24 as52 common units.",
           "Select the actual music major to load its specific requirements. Elective baskets, six semesters of noon-recital attendance, ensembles, conditional English courses and capstone grades remain manual checks.",
@@ -75,11 +62,7 @@
     {
       "fromYear": 2024,
       "referenceYear": 2024,
-      "verifiedCohorts": [
-        2024,
-        2025,
-        2026
-      ],
+      "verifiedCohorts": [2024, 2025, 2026],
       "config": {
         "schemaVersion": 1,
         "id": "music-2024",
@@ -96,9 +79,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 52,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -106,9 +87,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 68,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -116,9 +95,7 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
@@ -126,10 +103,7 @@
         "minors": {},
         "prereq": {},
         "sources": [
-          [
-            "YST curriculum, admissions from AY2023/24",
-            "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
-          ]
+          ["YST curriculum, admissions from AY2023/24", "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"]
         ],
         "notes": [
           "Common52 comprises Music Studies28 plus General Education24; major 68 and UE 40 complete160.",

@@ -23,7 +23,10 @@ describe('share link', () => {
     const res = await decodeSharedPlan(text);
     if (!res.ok) throw new Error(res.error);
     expect(res.plan.name).toBe('With exchange');
-    expect(res.plan.modules.map((m) => [m.code, m.sem, m.units])).toEqual([['CS1010', 'Y1S1', 4], ['CS2030', 'Y1S2', 4]]);
+    expect(res.plan.modules.map((m) => [m.code, m.sem, m.units])).toEqual([
+      ['CS1010', 'Y1S1', 4],
+      ['CS2030', 'Y1S2', 4],
+    ]);
     expect(res.plan.exchangeHosts).toEqual({ Y3S1: 'NTU' });
     expect(res.plan.slots).toHaveLength(1);
   });

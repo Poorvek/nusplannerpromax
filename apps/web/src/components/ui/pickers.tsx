@@ -22,7 +22,7 @@ export function ChoiceField({ label, hint, children, className }: { label: strin
     <fieldset className={cn('m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0', className)}>
       <legend className="mb-1.5 p-0 text-[13px] font-medium">{label}</legend>
       {children}
-      {hint && <span className="text-xs text-muted">{hint}</span>}
+      {hint && <span className="whitespace-pre-line text-xs text-muted">{hint}</span>}
     </fieldset>
   );
 }
@@ -31,7 +31,7 @@ const chip = (on: boolean, size: 'sm' | 'md') =>
   cn(
     'inline-flex items-center justify-center gap-1 rounded-full border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
     size === 'sm' ? 'min-h-9 px-3 text-[13px] md:min-h-8' : 'min-h-10 px-3.5 text-sm',
-    on ? 'border-accent bg-accent text-white' : 'border-line-strong bg-surface text-ink hover:border-accent hover:text-accent',
+    on ? 'border-accent bg-accent text-inverse' : 'border-line-strong bg-surface text-ink hover:border-accent hover:text-accent',
   );
 
 /** Single choice shown as chips. Best for up to about a dozen short options. */
@@ -167,7 +167,7 @@ export function PopoverPicker<T extends string>({
                   onChange(o.value);
                   setOpen(false);
                 }}
-                className={cn('min-h-10 rounded-lg px-2 text-sm font-medium sm:min-h-9', o.value === value ? 'bg-accent text-white' : 'hover:bg-canvas')}
+                className={cn('min-h-10 rounded-lg px-2 text-sm font-medium sm:min-h-9', o.value === value ? 'bg-accent text-inverse' : 'hover:bg-canvas')}
               >
                 {o.label}
               </button>
@@ -215,7 +215,7 @@ export function SearchPicker<T extends string>({
       <div className="flex min-h-11 items-center justify-between gap-3 rounded-[10px] border border-accent bg-accent-soft/60 px-3 py-2">
         <span className="min-w-0">
           <span className="block text-sm font-medium">{chosen.label}</span>
-          {chosen.hint && <span className="block text-xs text-muted">{chosen.hint}</span>}
+          {chosen.hint && <span className="block whitespace-pre-line text-xs text-muted">{chosen.hint}</span>}
         </span>
         <button
           type="button"

@@ -56,7 +56,10 @@ export function createPlanRepository(database: PlannerDatabase = db) {
         const next = validate(draft);
         await database.snapshots.add({ planId: id, createdAt: draft.updatedAt, reason, plan: current });
         const stale = await database.snapshots.where('planId').equals(id).reverse().sortBy('createdAt');
-        const excess = stale.slice(SNAPSHOT_LIMIT).map((s) => s.id!).filter(Boolean);
+        const excess = stale
+          .slice(SNAPSHOT_LIMIT)
+          .map((s) => s.id!)
+          .filter(Boolean);
         if (excess.length) await database.snapshots.bulkDelete(excess);
         await database.plans.put(next);
         return next;

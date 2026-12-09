@@ -10,10 +10,7 @@ export type ModuleSummary = z.infer<typeof moduleSummarySchema>;
 export const moduleListSchema = z.array(moduleSummarySchema);
 
 /** Lesson weeks are a list, or a date range for lessons outside the usual 13 weeks. */
-const weeksSchema = z.union([
-  z.array(z.number()),
-  z.object({ start: z.string(), end: z.string(), weekInterval: z.number().optional(), weeks: z.array(z.number()).optional() }),
-]);
+const weeksSchema = z.union([z.array(z.number()), z.object({ start: z.string(), end: z.string(), weekInterval: z.number().optional(), weeks: z.array(z.number()).optional() })]);
 
 export const lessonSchema = z.object({
   classNo: z.string(),

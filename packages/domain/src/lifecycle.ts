@@ -2,8 +2,7 @@ import type { PlanModule } from './schema';
 import { semesterIndex, type Semester } from './semesters';
 
 /** Whether a module occupies a semester, including year-long modules split across semesters. */
-export const activeInSemester = (m: PlanModule, sem: string): boolean =>
-  m.sem === sem || Object.hasOwn(m.split ?? {}, sem);
+export const activeInSemester = (m: PlanModule, sem: string): boolean => m.sem === sem || Object.hasOwn(m.split ?? {}, sem);
 
 /** The semester whose result counts: the last semester a year-long module runs in. */
 export function resultSemester(m: PlanModule, semesters: readonly Semester[]): string {

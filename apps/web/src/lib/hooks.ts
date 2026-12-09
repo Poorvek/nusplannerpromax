@@ -4,10 +4,7 @@ import { useMemo } from 'react';
 import { db } from './db';
 import { plans } from './plans';
 
-export type ActivePlanState =
-  | { status: 'loading' }
-  | { status: 'empty' }
-  | { status: 'ready'; plan: Plan; semesters: Semester[] };
+export type ActivePlanState = { status: 'loading' } | { status: 'empty' } | { status: 'ready'; plan: Plan; semesters: Semester[] };
 
 /** The plan the user is working on, kept live: any write to IndexedDB re-renders its readers. */
 export function useActivePlan(): ActivePlanState {

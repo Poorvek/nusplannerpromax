@@ -1,10 +1,11 @@
-import type { Issue, PlanModule, Slot } from '@plannerpromax/domain';
-import { AlertCircle, AlertTriangle } from 'lucide-react';
+import { RESULT_GRADES, type Issue, type PlanModule, type ResultGrade, type Slot } from '@plannerpromax/domain';
+import { AlertCircle, AlertTriangle, Plus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlanContext } from '@/lib/plan-context';
+import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 
 export function resultLabel(m: PlanModule, hideGrades = false): string | null {
@@ -12,6 +13,76 @@ export function resultLabel(m: PlanModule, hideGrades = false): string | null {
   if (m.su) return 'S/U';
   if (m.predicted && !hideGrades) return `${m.predicted} target`;
   return null;
+}
+
+/** Records a final result on a course, the same way from the course sheet and the quick grade button. */
+export function recordResult(x: PlanModule, g: ResultGrade): void {
+  x.grade = g;
+  x.final = g !== '';
+  x.su = g === 'S' || g === 'U';
+  if (x.su) x.suEligible = true;
+  if (x.exchange) x.grading = 'EXCH';
+  else x.grading = g === 'CS' || g === 'CU' ? 'CSU' : 'G';
+  x.assumed = false;
+}
+
+/** Results a course can take: exchange courses are only credited (CS/CU). */
+export const resultOptions = (m: PlanModule) => RESULT_GRADES.filter((g) => g !== '' && (m.exchange ? g === 'CS' || g === 'CU' : true));
+
+/** "+ Grade" beside a finished course with no result, opening a small grade picker in place. */
+export function GradeButton({ m }: { m: PlanModule }) {
+  const planId = useContext(PlanContext)?.plan.id;
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  if (!planId) return null;
+  return (
+    <div ref={box} className="relative shrink-0" onPointerDown={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={`Add grade for ${m.code}`}
+        onClick={() => setOpen((o) => !o)}
+        className="flex min-h-8 items-center gap-1 rounded-full border border-dashed border-accent/60 px-2.5 text-xs font-semibold text-accent hover:bg-accent-soft"
+      >
+        <Plus className="size-3.5" aria-hidden /> Grade
+      </button>
+      {open && (
+        <div
+          role="group"
+          aria-label={`Grade for ${m.code}`}
+          className="absolute right-0 top-full z-30 mt-1 grid w-max grid-cols-5 gap-1 rounded-xl border border-line bg-surface p-2 shadow-lg"
+        >
+          {resultOptions(m).map((g) => (
+            <button
+              key={g}
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                void plans.update(planId, `Recorded result for ${m.code}`, (d) => {
+                  const x = d.modules.find((y) => y.id === m.id);
+                  if (x) recordResult(x, g);
+                });
+              }}
+              className="min-h-9 min-w-10 rounded-lg border border-line px-2 text-[13px] font-semibold hover:border-accent hover:text-accent"
+            >
+              {g}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** Where a course came from. Cards show a quiet dot for suggestions only; the sheet and list name every kind. */
@@ -115,7 +186,12 @@ export function FixList({ items, limit = 1, className }: { items: FixItem[]; lim
         ))}
       </ul>
       {(more > 0 || (all && items.length > limit)) && (
-        <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="mt-1 min-h-9 self-start rounded-lg px-1 text-[13px] font-medium text-muted hover:text-ink">
+        <button
+          type="button"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+          className="mt-1 min-h-9 self-start rounded-lg px-1 text-[13px] font-medium text-muted hover:text-ink"
+        >
           {all ? 'Show less' : `+${more} more`}
         </button>
       )}
@@ -147,26 +223,27 @@ export function IssueBadge({ issues }: { issues: Issue[] | undefined }) {
 }
 
 /** One course as a tappable row. Opens its sheet for details, moves and swaps. */
-export function ModuleRow({ m, units, issues, onOpen }: { m: PlanModule; units: number; issues?: Issue[]; onOpen: () => void }) {
+export function ModuleRow({ m, units, issues, onOpen, needsGrade }: { m: PlanModule; units: number; issues?: Issue[]; onOpen: () => void; needsGrade?: boolean }) {
   const result = resultLabel(m, useContext(PlanContext)?.plan.hideGpa);
   return (
-    <button
-      type="button"
-      onClick={onOpen}
+    <div
       className={cn(
-        'flex min-h-11 w-full items-center gap-2 rounded-[10px] border bg-surface px-2.5 py-2 text-left text-[13px] hover:border-line-strong',
+        'flex min-h-11 w-full items-center gap-1 rounded-[10px] border bg-surface pr-1.5 text-[13px] hover:border-line-strong',
         issues?.some((i) => i.severity === 'error') ? 'border-bad/50' : issues?.length ? 'border-warn/50' : m.assumed ? 'border-dashed border-line-strong' : 'border-line',
       )}
     >
-      <span className="min-w-0 flex-1">
-        <b>{m.code}</b> <span className="text-muted">{m.title}</span>
-      </span>
-      <IssueBadge issues={issues} />
-      <PlacementBadge m={m} card />
-      <GuessBadge m={m} />
-      {result && <Badge>{result}</Badge>}
-      <span className="shrink-0 text-muted">{units}u</span>
-    </button>
+      <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-2.5 py-2 text-left">
+        <span className="min-w-0 flex-1">
+          <b>{m.mappedAs || m.code}</b> <span className="text-muted">{m.title}</span>
+        </span>
+        <IssueBadge issues={issues} />
+        <PlacementBadge m={m} card />
+        <GuessBadge m={m} />
+        {result && <Badge>{result}</Badge>}
+        <span className="shrink-0 text-muted">{units}u</span>
+      </button>
+      {needsGrade && !m.final && <GradeButton m={m} />}
+    </div>
   );
 }
 
@@ -185,7 +262,7 @@ export function SlotRow({ slot, onPick }: { slot: Slot; onPick: () => void }) {
     <button
       type="button"
       onClick={onPick}
-      className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-[#c9c9c2] px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
+      className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
     >
       <span className="min-w-0 flex-1">
         <span className="font-medium text-ink">Pick: </span>

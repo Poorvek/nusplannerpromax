@@ -1,31 +1,31 @@
-import type { PlanModule, Slot } from '@plannerpromax/domain';
-import { Check, Copy, Plus, Trash2 } from 'lucide-react';
+import { newModule, semesterExchangeSummary, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { Check, Copy, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
-import { Field, Input } from '@/components/ui/field';
-import { ChipGroup, ChoiceField } from '@/components/ui/pickers';
 import { UniversityInput } from '@/components/university-input';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { useCourseFacts } from '@/lib/course-facts';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
+import { newId } from '@/lib/utils';
+import { CreditConversion } from './credit-conversion';
+import { creditFor, systemById } from './credit-systems';
 import { InternshipsCard } from './internships-card';
+import { isUnlisted, MappedCourseRow, UNLISTED_PREFIX } from './mapped-course-row';
 
-const STATUSES = [
-  ['draft', 'Draft', 'neutral'],
-  ['submitted', 'Submitted', 'accent'],
-  ['approved', 'Approved', 'good'],
-  ['rejected', 'Rejected', 'bad'],
-] as const;
-const CREDIT_SYSTEMS = ['ECTS', 'US credits', 'UK credits', 'Units', 'Other'];
+const fmt = (n: number) => String(Math.round(n * 100) / 100);
+/** Thrown to cancel a swap when the picker closed without a new course, so nothing is saved. */
+const NO_SWAP = new Error('no swap');
 
 export function ExchangeView() {
   const { plan, semesters } = usePlan();
   const facts = useCourseFacts(plan, semesters);
   const [pick, setPick] = useState<Slot | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  // Changing a row's NUS course: the picker adds the new course, then the host details move over to it.
+  const [swap, setSwap] = useState<{ fromId: string; before: Set<string> } | null>(null);
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   const future = semesters.filter((s) => s.index >= currentIndex && s.type !== 3);
   const label = (id: string) => semesters.find((s) => s.id === id)?.label ?? id;
@@ -37,6 +37,71 @@ export function ExchangeView() {
       if (m) fn(m);
     });
 
+  // "Counts as": UE first, then the programme and GE categories this plan already uses.
+  const categories = ['UE', ...[...new Set([...plan.modules, ...plan.slots].map((x) => x.category))].filter((c) => c !== 'UE').sort()];
+
+  function changeCourse(m: PlanModule) {
+    setSwap({ fromId: m.id, before: new Set(plan.modules.map((x) => x.id)) });
+    setPick({
+      id: `swap-${m.id}`,
+      sem: m.sem,
+      units: m.units,
+      category: m.category,
+      label: `NUS course for ${m.hostCourse || m.mappedAs || m.code}`,
+      detail: '',
+      programme: '',
+      codes: [],
+      kind: 'exchange',
+    });
+  }
+
+  function closePicker() {
+    setPick(null);
+    if (!swap) return;
+    setSwap(null);
+    plans
+      .update(plan.id, 'Changed NUS course', (d) => {
+        const old = d.modules.find((x) => x.id === swap.fromId);
+        const added = old && d.modules.find((x) => x.exchange && x.sem === old.sem && !swap.before.has(x.id));
+        if (!old || !added) throw NO_SWAP;
+        Object.assign(added, {
+          category: old.category,
+          hostCourse: old.hostCourse,
+          hostCredits: old.hostCredits,
+          hostCreditSystem: old.hostCreditSystem,
+          hostFallback: old.hostFallback,
+          mappingStatus: old.mappingStatus,
+          note: old.note,
+        });
+        // A placeholder row now has a real course, so its "unlisted" label no longer applies.
+        if (old.mappedAs && !isUnlisted(old)) added.mappedAs = old.mappedAs;
+        d.modules = d.modules.filter((x) => x.id !== old.id);
+      })
+      .catch((e: unknown) => {
+        if ((e as Error).message !== NO_SWAP.message) throw e;
+      });
+  }
+
+  function addUnlisted(sem: string) {
+    update(`Mapped an unlisted course in ${label(sem)}`, (d) => {
+      let n = 1;
+      while (d.modules.some((m) => m.code === `${UNLISTED_PREFIX}${n}`)) n++;
+      d.modules.push(
+        newModule({
+          id: newId(),
+          code: `${UNLISTED_PREFIX}${n}`,
+          sem,
+          units: 4,
+          category: 'UE',
+          exchange: true,
+          grading: 'EXCH',
+          mappingStatus: 'draft',
+          mappedAs: 'Unlisted course',
+        }),
+      );
+    });
+  }
+
   function toggleExchange(sem: string) {
     const on = plan.exchangeSems.includes(sem);
     update(on ? `Removed exchange in ${label(sem)}` : `Planned exchange in ${label(sem)}`, (d) => {
@@ -44,10 +109,19 @@ export function ExchangeView() {
     });
   }
 
-  async function copyFor(sem: string, rows: PlanModule[]) {
+  async function copyFor(sem: string, rows: PlanModule[], systemLabel: string) {
     const text = [
-      ['NUS course', 'NUS units', 'Host course', 'Host credits', 'Status'].join('\t'),
-      ...rows.map((m) => [m.code, m.units, m.hostCourse, m.hostCredits === null ? '' : `${m.hostCredits} ${m.hostCreditSystem}`.trim(), m.mappingStatus || 'draft'].join('\t')),
+      ['NUS course', 'NUS units', 'Counts as', 'Host course', 'Host credits', 'Status'].join('\t'),
+      ...rows.map((m) =>
+        [
+          isUnlisted(m) ? m.mappedAs || '' : m.mappedAs ? `${m.code} (${m.mappedAs})` : m.code,
+          m.units,
+          m.category,
+          m.hostCourse,
+          m.hostCredits === null ? '' : `${m.hostCredits} ${systemLabel}`,
+          m.mappingStatus || 'draft',
+        ].join('\t'),
+      ),
     ].join('\n');
     await navigator.clipboard.writeText(text);
     setCopied(sem);
@@ -74,7 +148,7 @@ export function ExchangeView() {
                 onClick={() => toggleExchange(s.id)}
                 className={
                   on
-                    ? 'flex min-h-10 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[13px] font-semibold text-white'
+                    ? 'flex min-h-10 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[13px] font-semibold text-inverse'
                     : 'flex min-h-10 items-center rounded-full border border-line-strong bg-surface px-3.5 text-[13px]'
                 }
               >
@@ -89,12 +163,14 @@ export function ExchangeView() {
       {plan.exchangeSems.map((sem) => {
         const rows = plan.modules.filter((m) => m.sem === sem && m.exchange);
         const spaces = plan.slots.filter((s) => s.sem === sem);
-        const approved = rows.filter((m) => m.mappingStatus === 'approved').reduce((n, m) => n + m.units, 0);
-        const total = rows.reduce((n, m) => n + m.units, 0) + spaces.reduce((n, s) => n + s.units, 0);
+        const credit = creditFor(plan, sem);
+        const system = systemById(credit.system);
+        const summary = semesterExchangeSummary(plan, sem, credit);
+        const { approvedUnits: approved, totalUnits: total } = summary;
         return (
           <Card key={sem} aria-labelledby={`ex-${sem}`} className="flex flex-col gap-3">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-64">
                 <CardTitle id={`ex-${sem}`}>{label(sem)}</CardTitle>
                 <UniversityInput
                   key={plan.exchangeHosts[sem] ?? ''}
@@ -108,86 +184,45 @@ export function ExchangeView() {
                 <Badge tone={approved === total && total > 0 ? 'good' : 'neutral'}>
                   {approved}/{total}u approved
                 </Badge>
-                <Button disabled={!rows.length} onClick={() => void copyFor(sem, rows)}>
+                <Button disabled={!rows.length} onClick={() => void copyFor(sem, rows, system.id === 'Other' ? 'credits' : system.label)}>
                   {copied === sem ? <Check aria-hidden /> : <Copy aria-hidden />} {copied === sem ? 'Copied' : 'Copy table'}
                 </Button>
               </div>
             </div>
 
+            <CreditConversion semLabel={label(sem)} credit={credit} onChange={(next, reason) => update(reason, (d) => void ((d.exchangeCredit ??= {})[sem] = next))} />
+            {summary.hostCredits > 0 && (
+              <div className="flex flex-col gap-1 text-[13px]">
+                <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                  Host credits: {fmt(summary.hostCredits)} {system.id === 'Other' ? 'credits' : system.label}
+                  {summary.converted ? ` → about ${fmt(summary.converted.rounded)}u at NUS` : ''} · planned {fmt(summary.comparedUnits)}u
+                  {summary.mismatch && <Badge tone="warn">Check units</Badge>}
+                </p>
+                {summary.missingCredits > 0 && <p className="m-0 text-muted">{summary.missingCredits} without host credits.</p>}
+              </div>
+            )}
+
             {rows.length === 0 && spaces.length === 0 && <p className="m-0 text-[13px] text-muted">No courses mapped yet.</p>}
 
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {rows.map((m) => (
-                <li key={m.id} className="grid gap-3 rounded-xl border border-line p-3 md:grid-cols-[150px_minmax(0,1fr)_auto] md:items-start">
-                  <div className="text-[13px]">
-                    <b className="block">{m.code}</b>
-                    <span className="text-muted">
-                      {m.units}u · {m.category}
-                    </span>
-                  </div>
-                  <Field label="Host course">
-                    <Input
-                      defaultValue={m.hostCourse}
-                      placeholder="Code and title"
-                      onBlur={(e) => e.target.value !== m.hostCourse && editModule(m.id, `Set host course for ${m.code}`, (x) => void (x.hostCourse = e.target.value.trim()))}
-                    />
-                  </Field>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Remove ${m.code}`}
-                    onClick={() => update(`Removed ${m.code}`, (d) => void (d.modules = d.modules.filter((x) => x.id !== m.id)))}
-                  >
-                    <Trash2 aria-hidden />
-                  </Button>
-                  <div className="grid gap-3 sm:grid-cols-[110px_minmax(0,1fr)] md:col-span-2 md:col-start-2">
-                    <Field label="Host credits">
-                      <Input
-                        type="number"
-                        min={0}
-                        step={0.5}
-                        inputMode="decimal"
-                        defaultValue={m.hostCredits ?? ''}
-                        onBlur={(e) => {
-                          const v = e.target.value === '' ? null : Math.max(0, Number(e.target.value));
-                          if (v !== m.hostCredits) editModule(m.id, `Set host credits for ${m.code}`, (x) => void (x.hostCredits = v));
-                        }}
-                      />
-                    </Field>
-                    <ChoiceField label="Credit system">
-                      <ChipGroup
-                        label={`Credit system for ${m.code}`}
-                        size="sm"
-                        options={CREDIT_SYSTEMS.map((c) => ({ value: c, label: c }))}
-                        value={m.hostCreditSystem || 'ECTS'}
-                        onChange={(c) => editModule(m.id, 'Set credit system', (x) => void (x.hostCreditSystem = c))}
-                      />
-                    </ChoiceField>
-                  </div>
-                  <ChoiceField label="Status" className="md:col-span-2 md:col-start-2">
-                    <ChipGroup
-                      label={`Mapping status for ${m.code}`}
-                      size="sm"
-                      options={STATUSES.map(([v, l]) => ({ value: v, label: l }))}
-                      value={m.mappingStatus || 'draft'}
-                      onChange={(v) => editModule(m.id, `Updated mapping for ${m.code}`, (x) => void (x.mappingStatus = v))}
-                    />
-                  </ChoiceField>
-                  <Field label="Fallback" className="md:col-span-2 md:col-start-2">
-                    <Input
-                      defaultValue={m.hostFallback}
-                      placeholder="Backup host course if this one falls through"
-                      onBlur={(e) => e.target.value !== m.hostFallback && editModule(m.id, `Set fallback for ${m.code}`, (x) => void (x.hostFallback = e.target.value.trim()))}
-                    />
-                  </Field>
-                </li>
+                <MappedCourseRow
+                  key={m.id}
+                  m={m}
+                  rate={credit.hostCredits > 0 && credit.nusUnits > 0 ? credit : null}
+                  systemLabel={system.id === 'Other' ? 'host' : system.label}
+                  categories={categories}
+                  edit={(reason, fn) => editModule(m.id, reason, fn)}
+                  onRemove={() => update(`Removed ${m.mappedAs || m.code}`, (d) => void (d.modules = d.modules.filter((x) => x.id !== m.id)))}
+                  onChangeCourse={() => changeCourse(m)}
+                />
               ))}
               {spaces.map((s) => (
                 <li key={s.id}>
                   <button
                     type="button"
                     onClick={() => setPick(s)}
-                    className="flex min-h-11 w-full items-center gap-2 rounded-xl border-[1.5px] border-dashed border-[#c9c9c2] px-3 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-xl border-[1.5px] border-dashed border-line-strong px-3 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
                   >
                     <Plus className="size-4" aria-hidden />
                     <span className="flex-1">Map: {s.label}</span>
@@ -196,13 +231,17 @@ export function ExchangeView() {
                 </li>
               ))}
             </ul>
-            <Button
-              variant="ghost"
-              className="self-start"
-              onClick={() => setPick({ id: `ex-${sem}`, sem, units: 4, category: 'UE', label: 'Exchange course', detail: '', programme: '', codes: [], kind: 'exchange' })}
-            >
-              <Plus aria-hidden /> Map another course
-            </Button>
+            <div className="flex flex-wrap gap-1">
+              <Button
+                variant="ghost"
+                onClick={() => setPick({ id: `ex-${sem}`, sem, units: 4, category: 'UE', label: 'Exchange course', detail: '', programme: '', codes: [], kind: 'exchange' })}
+              >
+                <Plus aria-hidden /> Map another course
+              </Button>
+              <Button variant="ghost" onClick={() => addUnlisted(sem)}>
+                <Plus aria-hidden /> No exact NUS course
+              </Button>
+            </div>
           </Card>
         );
       })}
@@ -214,7 +253,7 @@ export function ExchangeView() {
         semesters={semesters}
         facts={facts}
         open={pick !== null}
-        onOpenChange={(o) => !o && setPick(null)}
+        onOpenChange={(o) => !o && closePicker()}
         slot={pick}
         initialSem={pick?.sem ?? undefined}
       />

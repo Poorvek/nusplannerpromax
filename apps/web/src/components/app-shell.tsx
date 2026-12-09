@@ -1,33 +1,45 @@
 import { Outlet } from '@tanstack/react-router';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { GlobalPicker } from '@/features/plan/global-picker';
 import { SetupReminder } from '@/features/setup/setup-reminder';
 import { SetupWizard } from '@/features/setup/setup-wizard';
 import { Tour } from '@/features/tour/tour';
+import { db } from '@/lib/db';
 import { useActivePlan } from '@/lib/hooks';
 import { setNewPlanOpen, useNewPlanOpen } from '@/lib/new-plan';
 import { PlanContext } from '@/lib/plan-context';
 import { AppSidebar } from './app-sidebar';
 import { MobileTabBar, MobileTopBar } from './mobile-nav';
+import { ThemeMenu } from './theme-menu';
 
 export function AppShell() {
   const state = useActivePlan();
   const [searchOpen, setSearchOpen] = useState(false);
   const creating = useNewPlanOpen();
+  // Stored like planView. Undefined only while loading, so the shell waits for it and the rail never jumps on reload.
+  const sidebar = useLiveQuery(async () => (await db.meta.get('sidebarCollapsed'))?.value ?? '0');
+  const collapsed = sidebar === '1';
+  const toggleSidebar = () => void db.meta.put({ key: 'sidebarCollapsed', value: collapsed ? '0' : '1' });
 
-  // Ctrl/Cmd+K opens course search from anywhere
+  // Ctrl/Cmd+K opens course search from anywhere; Ctrl/Cmd+B collapses the desktop sidebar
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+      const k = e.key.toLowerCase();
+      if (k === 'k') {
         e.preventDefault();
         setSearchOpen(true);
+      } else if (k === 'b' && window.matchMedia?.('(min-width: 768px)').matches) {
+        e.preventDefault();
+        void db.meta.get('sidebarCollapsed').then((m) => db.meta.put({ key: 'sidebarCollapsed', value: m?.value === '1' ? '0' : '1' }));
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  if (state.status === 'loading') return <p className="p-8 text-muted">Opening your plan...</p>;
+  if (state.status === 'loading' || sidebar === undefined) return <p className="p-8 text-muted">Opening your plan...</p>;
   if (state.status === 'empty') return <SetupWizard />;
   if (creating) return <SetupWizard onCancel={() => setNewPlanOpen(false)} onDone={() => setNewPlanOpen(false)} />;
 
@@ -39,12 +51,21 @@ export function AppShell() {
         Skip to content
       </a>
       <div className="min-h-dvh md:flex">
-        <AppSidebar plan={plan} onSearch={() => setSearchOpen(true)} />
+        <AppSidebar plan={plan} onSearch={() => setSearchOpen(true)} collapsed={collapsed} onToggle={toggleSidebar} />
         <MobileTopBar plan={plan} onSearch={() => setSearchOpen(true)} />
-        <main id="main" className="mx-auto flex w-full min-w-0 max-w-[1240px] flex-col gap-5 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5 md:px-9 md:py-7">
-          <SetupReminder plan={plan} />
-          <Outlet />
-        </main>
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Slim desktop bar so the theme control never sits on top of a page header. */}
+          <div className="hidden h-11 items-center justify-end px-4 md:flex">
+            <ThemeMenu className="size-9" />
+          </div>
+          <main
+            id="main"
+            className="mx-auto flex w-full min-w-0 max-w-[1240px] flex-col gap-5 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5 md:px-9 md:pb-7 md:pt-0"
+          >
+            <SetupReminder plan={plan} />
+            <Outlet />
+          </main>
+        </div>
         <MobileTabBar />
       </div>
       <GlobalPicker plan={plan} semesters={semesters} open={searchOpen} onOpenChange={setSearchOpen} />

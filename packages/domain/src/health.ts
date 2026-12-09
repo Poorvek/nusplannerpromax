@@ -5,7 +5,6 @@ import { suUsage } from './su';
 import { semesterUnits, unitBreakdown } from './units';
 
 export const HEALTH_LOAD_MIN = 18;
-export const HEALTH_LOAD_MAX = 23;
 
 export interface HealthFix {
   label: string;
@@ -36,12 +35,7 @@ export interface PlanHealth {
  *   - compulsory courses missing from the plan (opts.missingCore): 3 each, up to 15
  * Fixes are the three biggest deductions.
  */
-export function planHealth(
-  plan: Plan,
-  semesters: readonly Semester[],
-  issues: readonly Issue[] = [],
-  opts: { missingCore?: number; target?: number | null } = {},
-): PlanHealth {
+export function planHealth(plan: Plan, semesters: readonly Semester[], issues: readonly Issue[] = [], opts: { missingCore?: number; target?: number | null } = {}): PlanHealth {
   const parts: (HealthFix & { penalty: number })[] = [];
   const add = (penalty: number, fix: HealthFix) => penalty > 0 && parts.push({ penalty, ...fix });
 
@@ -70,18 +64,23 @@ export function planHealth(
   const off = semesters.filter((s) => {
     if (s.index < current || s.type === 3 || plan.exchangeSems.includes(s.id) || plan.internships.some((i) => i.sem === s.id)) return false;
     const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
-    return u > 0 && (u < HEALTH_LOAD_MIN || u > HEALTH_LOAD_MAX);
+    // Taking more than the usual load is allowed, so only light semesters cost points.
+    return u > 0 && u < HEALTH_LOAD_MIN;
   });
   add(Math.min(16, off.length * 4), {
     label: `Balance ${off.map((s) => s.label).join(', ')}`,
-    why: `Aim for ${HEALTH_LOAD_MIN} to ${HEALTH_LOAD_MAX} units a semester.`,
+    why: `Aim for at least ${HEALTH_LOAD_MIN} units a semester.`,
     href: off[0] ? `/plan?sem=${off[0].id}` : '/plan',
   });
 
   if (suUsage(plan, semesters).overdrawn) add(10, { label: 'Reduce S/U selections', why: 'You have selected more S/U units than you can use.', href: '/settings' });
 
   const core = opts.missingCore ?? 0;
-  add(Math.min(15, core * 3), { label: `Add ${core} compulsory course${core === 1 ? '' : 's'}`, why: 'Your degree needs them and they are not in the plan.', href: '/requirements' });
+  add(Math.min(15, core * 3), {
+    label: `Add ${core} compulsory course${core === 1 ? '' : 's'}`,
+    why: 'Your degree needs them and they are not in the plan.',
+    href: '/requirements',
+  });
 
   const total = parts.reduce((n, p) => n + p.penalty, 0);
   return {

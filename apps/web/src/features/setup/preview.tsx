@@ -41,7 +41,7 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
       </p>
 
       {(unplacedModules.length > 0 || unplacedSlots.length > 0) && (
-        <div role="alert" className="flex gap-2 rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-[#6b3f00]">
+        <div role="alert" className="flex gap-2 rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-warn">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
             <b>{unplacedUnits} units don’t fit</b> under the 23-unit cap. Already taken some? Add them in the previous step, or use a special term.
@@ -113,7 +113,7 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
               {sl.map((x, i) => (
                 <li
                   key={`${x.label}-${i}`}
-                  className={cn('flex items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-[#c9c9c2] px-2.5 py-2 text-[13px] text-muted')}
+                  className={cn('flex items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-[13px] text-muted')}
                 >
                   <span className="min-w-0 flex-1">{x.label}</span>
                   <span>{x.units}u</span>

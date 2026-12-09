@@ -40,9 +40,7 @@ describe('timetable', () => {
     const lec = lesson('Lecture', '1', 'Monday', '0900', '1000');
     const tut = (no: string, day: string, start: string, end: string, weeks?: number[]) => lesson('Tutorial', no, day, start, end, weeks);
     const clashCount = (mods: { code: string; lessons: Lesson[] }[], c: Record<string, Record<string, string>>) =>
-      findClashes(
-        mods.flatMap((m) => m.lessons.filter((l) => c[m.code]![l.lessonType] === l.classNo).map((l) => ({ ...l, code: m.code }))),
-      ).length;
+      findClashes(mods.flatMap((m) => m.lessons.filter((l) => c[m.code]![l.lessonType] === l.classNo).map((l) => ({ ...l, code: m.code })))).length;
 
     it('avoids a clash the first-class default would hit', () => {
       const mods = [

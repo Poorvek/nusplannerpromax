@@ -7,7 +7,7 @@ export function StackedProgress({ target, done, planned, toPick = 0, className }
     <div aria-hidden className={cn('flex h-2 overflow-hidden rounded-full bg-line', className)}>
       <div className="bg-ink" style={{ width: pct(done) }} />
       <div className="bg-accent" style={{ width: pct(planned) }} />
-      <div className="bg-[#c9d3f5]" style={{ width: pct(toPick) }} />
+      <div className="bg-accent/25" style={{ width: pct(toPick) }} />
     </div>
   );
 }

@@ -44,8 +44,11 @@ export function SharedPlanView() {
     return (
       <main className="mx-auto flex max-w-xl flex-col gap-3 p-6">
         <h1 className="m-0 text-2xl font-semibold">{result.error}</h1>
-        <p className="m-0 text-muted">The link may be cut off or changed. Ask for a new one.</p>
-        <Link to="/" className="text-accent">Open my planner</Link>
+        <p className="m-0 text-muted">The link may be cut off or changed.</p>
+        <p className="m-0 text-muted">Ask for a new one.</p>
+        <Link to="/" className="text-accent">
+          Open my planner
+        </Link>
       </main>
     );
 
@@ -67,7 +70,11 @@ export function SharedPlanView() {
           </Button>
         </span>
       </div>
-      {error && <p role="alert" className="m-0 text-[13px] text-bad">{error}</p>}
+      {error && (
+        <p role="alert" className="m-0 text-[13px] text-bad">
+          {error}
+        </p>
+      )}
 
       <header>
         <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">{plan.name}</h1>
@@ -94,7 +101,7 @@ export function SharedPlanView() {
                 if (s.type === 3 && !mods.length && !slots.length && !exchange && !internship) return null;
                 const units = mods.reduce((n, m) => n + (m.split ? (m.split[s.id] ?? 0) : m.units), 0) + slots.reduce((n, x) => n + x.units, 0);
                 return (
-                  <div key={s.id} className="flex flex-col gap-1.5 rounded-xl border border-line bg-[#fafaf7] p-2.5">
+                  <div key={s.id} className="flex flex-col gap-1.5 rounded-xl border border-line bg-surface-alt p-2.5">
                     <div className="flex items-baseline justify-between gap-2">
                       <b>
                         {s.type === 3 ? 'Special term' : `Sem ${s.type}`}
@@ -114,7 +121,10 @@ export function SharedPlanView() {
                         </li>
                       ))}
                       {slots.map((x) => (
-                        <li key={x.id} className="flex min-h-11 items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-[#c9c9c2] px-2.5 py-2 text-[13px] text-muted">
+                        <li
+                          key={x.id}
+                          className="flex min-h-11 items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-[13px] text-muted"
+                        >
                           <span className="min-w-0 flex-1">{x.label}</span>
                           <span className="shrink-0">{x.units}u</span>
                         </li>

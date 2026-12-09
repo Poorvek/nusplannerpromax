@@ -3,12 +3,8 @@
   "geSource": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars",
   "schedules": [
     {
-      "programmes": [
-        "soc-bza"
-      ],
-      "cohorts": [
-        2025
-      ],
+      "programmes": ["soc-bza"],
+      "cohorts": [2025],
       "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2026/07/Academic-Day-Briefing-2026-BAISBZA-DISA.pdf#page=39",
       "kind": "reference",
       "semesters": {
@@ -30,12 +26,8 @@
       "note": "2026 BZA A-level sample (slide 39). MA1521/MA1522 can swap. For other cohorts this is a reference, not a verified cohort schedule. Check exemptions and offerings."
     },
     {
-      "programmes": [
-        "soc-bza"
-      ],
-      "cohorts": [
-        2026
-      ],
+      "programmes": ["soc-bza"],
+      "cohorts": [2026],
       "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2026/07/Academic-Day-Briefing-2026-BAISBZA-DISA.pdf#page=39",
       "kind": "sample",
       "semesters": {
@@ -57,12 +49,8 @@
       "note": "2026 BZA A-level sample (slide 39). MA1521/MA1522 can swap. For other cohorts this is a reference, not a verified cohort schedule. Check exemptions and offerings."
     },
     {
-      "programmes": [
-        "soc-bais"
-      ],
-      "cohorts": [
-        2025
-      ],
+      "programmes": ["soc-bais"],
+      "cohorts": [2025],
       "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2026/07/Academic-Day-Briefing-2026-BAISBZA-DISA.pdf#page=29",
       "kind": "reference",
       "semesters": {
@@ -84,12 +72,8 @@
       "note": "2026 BAIS A-level sample (slide 29). MA1521/MA1522 can swap. For other cohorts this is a reference, not a verified cohort schedule. Check exemptions and current offerings."
     },
     {
-      "programmes": [
-        "soc-bais"
-      ],
-      "cohorts": [
-        2026
-      ],
+      "programmes": ["soc-bais"],
+      "cohorts": [2026],
       "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2026/07/Academic-Day-Briefing-2026-BAISBZA-DISA.pdf#page=29",
       "kind": "sample",
       "semesters": {
@@ -111,12 +95,8 @@
       "note": "2026 BAIS A-level sample (slide 29). MA1521/MA1522 can swap. For other cohorts this is a reference, not a verified cohort schedule. Check exemptions and current offerings."
     },
     {
-      "programmes": [
-        "fos-bes"
-      ],
-      "cohorts": [
-        2023
-      ],
+      "programmes": ["fos-bes"],
+      "cohorts": [2023],
       "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2025/06/Sample-Study-Plan-for-Cohorts-AY21-22-to-AY23-24.pdf",
       "semesters": {
         "ENV1101": "Y1S1",
@@ -136,14 +116,8 @@
       "kind": "sample"
     },
     {
-      "programmes": [
-        "fos-bes"
-      ],
-      "cohorts": [
-        2024,
-        2025,
-        2026
-      ],
+      "programmes": ["fos-bes"],
+      "cohorts": [2024, 2025, 2026],
       "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/08/Sample-Study-Plan-for-Cohorts-AY24-25-onwards.pdf",
       "semesters": {
         "ENV1101": "Y1S1",
@@ -163,12 +137,8 @@
       "kind": "sample"
     },
     {
-      "programmes": [
-        "cde-electrical-engineering"
-      ],
-      "cohorts": [
-        2024
-      ],
+      "programmes": ["cde-electrical-engineering"],
+      "cohorts": [2024],
       "source": "https://cde.nus.edu.sg/ece/wp-content/uploads/sites/3/2025/06/Recom-Schedule_AY2425-Non-Poly-Intake_revised_4June2025.pdf",
       "semesters": {
         "EG1311": "Y1S1",
@@ -196,12 +166,8 @@
       "kind": "sample"
     },
     {
-      "programmes": [
-        "soc-cs"
-      ],
-      "cohorts": [
-        2024
-      ],
+      "programmes": ["soc-cs"],
+      "cohorts": [2024],
       "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2024/07/SOC-UG-FAQs-2024.pdf",
       "semesters": {
         "CS1101S": "Y1S1",
@@ -213,12 +179,8 @@
       "kind": "year-window"
     },
     {
-      "programmes": [
-        "soc-is"
-      ],
-      "cohorts": [
-        2024
-      ],
+      "programmes": ["soc-is"],
+      "cohorts": [2024],
       "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2024/07/SOC-UG-FAQs-2024.pdf",
       "semesters": {
         "CS1010J": "Y1S1",
@@ -229,12 +191,8 @@
       "kind": "year-window"
     },
     {
-      "programmes": [
-        "soc-infosec"
-      ],
-      "cohorts": [
-        2024
-      ],
+      "programmes": ["soc-infosec"],
+      "cohorts": [2024],
       "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2024/07/SOC-UG-FAQs-2024.pdf",
       "semesters": {
         "CS1010": "Y1S1",
@@ -246,12 +204,8 @@
       "kind": "year-window"
     },
     {
-      "programmes": [
-        "soc-bza"
-      ],
-      "cohorts": [
-        2024
-      ],
+      "programmes": ["soc-bza"],
+      "cohorts": [2024],
       "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2024/07/SOC-UG-FAQs-2024.pdf",
       "semesters": {
         "CS1010A": "Y1S1",
@@ -262,12 +216,8 @@
       "kind": "year-window"
     },
     {
-      "programmes": [
-        "soc-cs"
-      ],
-      "cohorts": [
-        2023
-      ],
+      "programmes": ["soc-cs"],
+      "cohorts": [2023],
       "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2023/10/SOC_UG_FAQs_230710.pdf",
       "semesters": {
         "CS1101S": "Y1S1",
@@ -279,12 +229,8 @@
       "kind": "year-window"
     },
     {
-      "programmes": [
-        "soc-is"
-      ],
-      "cohorts": [
-        2023
-      ],
+      "programmes": ["soc-is"],
+      "cohorts": [2023],
       "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2023/10/SOC_UG_FAQs_230710.pdf",
       "semesters": {
         "CS1010J": "Y1S1",
@@ -295,12 +241,8 @@
       "kind": "year-window"
     },
     {
-      "programmes": [
-        "soc-infosec"
-      ],
-      "cohorts": [
-        2023
-      ],
+      "programmes": ["soc-infosec"],
+      "cohorts": [2023],
       "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2023/10/SOC_UG_FAQs_230710.pdf",
       "semesters": {
         "CS1010": "Y1S1",
@@ -312,12 +254,8 @@
       "kind": "year-window"
     },
     {
-      "programmes": [
-        "soc-bza"
-      ],
-      "cohorts": [
-        2023
-      ],
+      "programmes": ["soc-bza"],
+      "cohorts": [2023],
       "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2023/10/SOC_UG_FAQs_230710.pdf",
       "semesters": {
         "CS1010A": "Y1S1",
@@ -330,91 +268,50 @@
   ],
   "overlaps": [
     {
-      "families": [
-        "soc"
-      ],
-      "codes": [
-        "CS1010",
-        "CS1010A",
-        "CS1010J",
-        "CS1010S",
-        "CS1101S"
-      ],
+      "families": ["soc"],
+      "codes": ["CS1010", "CS1010A", "CS1010J", "CS1010S", "CS1101S"],
       "pillar": "Digital Literacy",
       "category": "GE-DL",
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
     },
     {
-      "families": [
-        "soc"
-      ],
-      "codes": [
-        "BT1101",
-        "GEA1000",
-        "ST1131",
-        "DSA1101"
-      ],
+      "families": ["soc"],
+      "codes": ["BT1101", "GEA1000", "ST1131", "DSA1101"],
       "pillar": "Data Literacy",
       "category": "GE-DA",
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
     },
     {
-      "families": [
-        "soc"
-      ],
-      "codes": [
-        "ES2660"
-      ],
+      "families": ["soc"],
+      "codes": ["ES2660"],
       "pillar": "Critique & Expression",
       "category": "GE-CE",
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
     },
     {
-      "families": [
-        "cde"
-      ],
-      "codes": [
-        "CS1010",
-        "CS1010E"
-      ],
+      "families": ["cde"],
+      "codes": ["CS1010", "CS1010E"],
       "pillar": "Digital Literacy",
       "category": "COMMON",
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
     },
     {
-      "families": [
-        "cde"
-      ],
-      "codes": [
-        "ES2631"
-      ],
+      "families": ["cde"],
+      "codes": ["ES2631"],
       "pillar": "Critique & Expression",
       "category": "COMMON",
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
     },
     {
-      "families": [
-        "cde",
-        "chs",
-        "bes"
-      ],
-      "codes": [
-        "GEA1000"
-      ],
+      "families": ["cde", "chs", "bes"],
+      "codes": ["GEA1000"],
       "pillar": "Data Literacy",
       "category": "COMMON",
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
     },
     {
-      "families": [
-        "chs",
-        "bes"
-      ],
-      "codes": [
-        "CS1010A",
-        "CS1010S",
-        "CS1101S"
-      ],
+      "families": ["chs", "bes"],
+      "codes": ["CS1010A", "CS1010S", "CS1101S"],
       "pillar": "Digital Literacy",
       "category": "COMMON",
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
@@ -422,12 +319,7 @@
   ],
   "chsFirstYear": {
     "source": "https://fass.nus.edu.sg/current-students/academic-matters/chs-common-curriculum/",
-    "codes": [
-      "HSA1000",
-      "HSH1000",
-      "HSS1000",
-      "HSI1000"
-    ],
+    "codes": ["HSA1000", "HSH1000", "HSS1000", "HSI1000"],
     "note": "Official pre-allocation places these in Year 1, split by student-ID parity. The displayed split is an editable example, not your allocation; check EduRec. Residential/XDP exceptions apply."
   }
 }

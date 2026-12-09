@@ -9,7 +9,7 @@ export async function shareUrl(plan: Plan): Promise<string> {
 export async function copyShareLink(plan: Plan): Promise<string> {
   try {
     await navigator.clipboard.writeText(await shareUrl(plan));
-    return 'Read-only link copied. Grades are not included.';
+    return 'Read-only link copied (no grades).';
   } catch {
     return 'Could not copy the link.';
   }

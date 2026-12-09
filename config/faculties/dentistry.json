@@ -4,9 +4,7 @@
     {
       "fromYear": 2023,
       "referenceYear": 2023,
-      "verifiedCohorts": [
-        2023
-      ],
+      "verifiedCohorts": [2023],
       "config": {
         "schemaVersion": 1,
         "id": "dentistry-2023",
@@ -21,12 +19,7 @@
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "AY2023/24 official NUS Bulletin",
-            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/faculty-of-dentistry/undergraduate-education/"
-          ]
-        ],
+        "sources": [["AY2023/24 official NUS Bulletin", "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/faculty-of-dentistry/undergraduate-education/"]],
         "notes": [
           "Bachelor of Dental Surgery has professional examinations and clinical requirements; the ordinary NUS modular GPA/160-unit audit does not apply.",
           "No verified unit-based graduation total is supplied. Complete all prescribed professional and clinical components.",
@@ -45,11 +38,7 @@
     {
       "fromYear": 2024,
       "referenceYear": 2024,
-      "verifiedCohorts": [
-        2024,
-        2025,
-        2026
-      ],
+      "verifiedCohorts": [2024, 2025, 2026],
       "config": {
         "schemaVersion": 1,
         "id": "dentistry-2024",
@@ -65,14 +54,8 @@
         "minors": {},
         "prereq": {},
         "sources": [
-          [
-            "NUS Dentistry curriculum",
-            "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-dentistry/undergraduate-education/"
-          ],
-          [
-            "Registrar grade legend",
-            "https://www.nus.edu.sg/registrar/docs/default-source/administrative-policies-procedures/transcript-information-grade-legend.pdf"
-          ]
+          ["NUS Dentistry curriculum", "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-dentistry/undergraduate-education/"],
+          ["Registrar grade legend", "https://www.nus.edu.sg/registrar/docs/default-source/administrative-policies-procedures/transcript-information-grade-legend.pdf"]
         ],
         "notes": [
           "Bachelor of Dental Surgery has professional examinations and clinical requirements; the ordinary NUS modular GPA/160-unit audit does not apply.",

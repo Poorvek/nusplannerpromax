@@ -26,14 +26,18 @@ export function PlanList({
   const [sort, setSort] = useState<SortKey>('sem');
   const semIndex = (id: string | null) => (id ? semesters.findIndex((s) => s.id === id) : 999);
   const label = (id: string | null) => (id ? (semesters.find((s) => s.id === id)?.label ?? id) : 'Not placed');
+  const now = semIndex(plan.currentSem);
+  const gradeDue = (sem: string | null) => !plan.hideGpa && sem !== null && (semIndex(sem) < now || (semIndex(sem) === now && plan.gradesOut));
 
   const rows = useMemo(() => {
     const mods = plan.modules
       .filter((m) => (filter === 'problems' ? issues.has(m.id) : filter === 'done' ? m.final : filter === 'to-pick' ? false : true))
-      .map((m) => ({ kind: 'module' as const, id: m.id, code: m.code, title: m.title, sem: m.sem, units: m.units, category: m.category, m }));
+      .map((m) => ({ kind: 'module' as const, id: m.id, code: m.mappedAs || m.code, title: m.title, sem: m.sem, units: m.units, category: m.category, m }));
     const slots =
       filter === 'all' || filter === 'to-pick'
-        ? plan.slots.filter((s) => filter === 'all' || s.kind !== 'internship').map((s) => ({ kind: 'slot' as const, id: s.id, code: '', title: s.label, sem: s.sem, units: s.units, category: s.category, s }))
+        ? plan.slots
+            .filter((s) => filter === 'all' || s.kind !== 'internship')
+            .map((s) => ({ kind: 'slot' as const, id: s.id, code: '', title: s.label, sem: s.sem, units: s.units, category: s.category, s }))
         : [];
     const all = [...mods, ...slots];
     return all.sort((a, b) =>
@@ -65,10 +69,10 @@ export function PlanList({
               onClick={() => setFilter(value)}
               className={cn(
                 'min-h-10 rounded-full border px-3 text-[13px] font-medium md:min-h-8',
-                filter === value ? 'border-ink bg-ink text-white' : 'border-line-strong bg-surface',
+                filter === value ? 'border-ink bg-ink text-inverse' : 'border-line-strong bg-surface',
               )}
             >
-              {text} <span className={filter === value ? 'text-white/70' : 'text-muted'}>{count}</span>
+              {text} <span className={filter === value ? 'text-inverse/70' : 'text-muted'}>{count}</span>
             </button>
           ))}
         </div>
@@ -131,6 +135,7 @@ export function PlanList({
                   <PlacementBadge m={r.m} />
                   <GuessBadge m={r.m} />
                   {resultLabel(r.m, plan.hideGpa) && <Badge>{resultLabel(r.m, plan.hideGpa)}</Badge>}
+                  {!r.m.final && gradeDue(r.sem) && <Badge tone="accent">No grade yet</Badge>}
                 </>
               ) : r.s.kind === 'internship' ? null : (
                 <Badge tone="accent">Pick</Badge>

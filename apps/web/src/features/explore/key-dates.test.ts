@@ -73,3 +73,11 @@ describe('keyDatesToIcs', () => {
     expect(ics).toContain('DTSTART:20261229T010000Z');
   });
 });
+
+describe('CourseReg not yet published', () => {
+  it('says when NUS posts the next CourseReg schedule', () => {
+    const p = { ...plan(), currentSem: 'Y2S2', exchangeSems: [], internships: [] } as never;
+    const items = lookOutFor(p, semesters);
+    expect(items[0]).toMatchObject({ title: 'CourseReg for Y3 Sem 1', hint: 'NUS posts the dates by end May' });
+  });
+});

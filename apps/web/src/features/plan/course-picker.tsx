@@ -251,7 +251,9 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                   </li>
                 );
               })}
-              {!query && ranked.length === 0 && !limited && list && <li className="p-3 text-sm text-muted">{activeFilter?.hint ? `${activeFilter.hint}. ` : ''}Type a code or title.</li>}
+              {!query && ranked.length === 0 && !limited && list && (
+                <li className="p-3 text-sm text-muted">{activeFilter?.hint ? `${activeFilter.hint}. ` : ''}Type a code or title.</li>
+              )}
               {query && ranked.length === 0 && <li className="p-3 text-sm text-muted">Nothing matches “{query}”.</li>}
             </ul>
             <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">

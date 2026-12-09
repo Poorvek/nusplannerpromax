@@ -63,8 +63,7 @@ export function checkCourse(
     const entryLevel = /^[A-Z]+1\d{3}/.test(code);
     if (r.status === 'unmet' && entryLevel) {
       if (plan.entryQualified === false) add('prereq-unknown', 'warning', `Needs ${r.missing.join('; ')}, or an equivalent (e.g. A-level).`);
-    }
-    else if (r.status === 'unmet') add('prereq', 'error', `Prerequisites not met by ${semLabel(semesters, sem)}: ${r.missing.join('; ')}.`);
+    } else if (r.status === 'unmet') add('prereq', 'error', `Prerequisites not met by ${semLabel(semesters, sem)}: ${r.missing.join('; ')}.`);
     else if (r.status === 'unknown') add('prereq-unknown', 'warning', `Check the prerequisite grade: ${r.missing.join('; ')}.`);
   }
   if (!opts.exchange && f?.offered && f.offered.length > 0 && !offeredIn(f.offered, type)) {
@@ -80,7 +79,8 @@ export function checkCourse(
   const exam = f?.exams?.[type];
   if (exam) {
     for (const m of others.filter((x) => x.sem === sem)) {
-      if (facts(m.code)?.exams?.[type] === exam) add('exam-clash', 'error', `Exam clashes with ${m.code} (${new Date(exam).toLocaleString('en-SG', { dateStyle: 'medium', timeStyle: 'short' })}).`);
+      if (facts(m.code)?.exams?.[type] === exam)
+        add('exam-clash', 'error', `Exam clashes with ${m.code} (${new Date(exam).toLocaleString('en-SG', { dateStyle: 'medium', timeStyle: 'short' })}).`);
     }
   }
   return issues;

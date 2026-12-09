@@ -4,9 +4,7 @@
     {
       "fromYear": 2023,
       "referenceYear": 2023,
-      "verifiedCohorts": [
-        2023
-      ],
+      "verifiedCohorts": [2023],
       "config": {
         "schemaVersion": 1,
         "id": "law-2023",
@@ -24,12 +22,7 @@
             "name": "Minimum approved degree units (range160–164)",
             "group": "Curriculum unit targets",
             "units": 160,
-            "categories": [
-              "CORE",
-              "LAW-ELECTIVE",
-              "NONLAW",
-              "UE"
-            ],
+            "categories": ["CORE", "LAW-ELECTIVE", "NONLAW", "UE"],
             "codes": []
           }
         ],
@@ -37,18 +30,9 @@
         "minors": {},
         "prereq": {},
         "sources": [
-          [
-            "AY2023/24 official NUS Bulletin",
-            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/faculty-of-law/undergraduate-education/"
-          ],
-          [
-            "Cohort AY2022/23 onward completion schedule",
-            "https://law1a.nus.edu.sg/student_matters/llb_prog/pdfs/LLB%20Programme%20Structure_AY2223%20onwards.pdf"
-          ],
-          [
-            "CWNA for AY2024/25 and earlier cohorts",
-            "https://law.nus.edu.sg/study/cwna-calculator/"
-          ]
+          ["AY2023/24 official NUS Bulletin", "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/faculty-of-law/undergraduate-education/"],
+          ["Cohort AY2022/23 onward completion schedule", "https://law1a.nus.edu.sg/student_matters/llb_prog/pdfs/LLB%20Programme%20Structure_AY2223%20onwards.pdf"],
+          ["CWNA for AY2024/25 and earlier cohorts", "https://law.nus.edu.sg/study/cwna-calculator/"]
         ],
         "notes": [
           "AY2023/24 LLB uses law CWNA, not the ordinary five-point NUS GPA; the standard GPA calculator is disabled.",
@@ -68,9 +52,7 @@
     {
       "fromYear": 2024,
       "referenceYear": 2024,
-      "verifiedCohorts": [
-        2024
-      ],
+      "verifiedCohorts": [2024],
       "config": {
         "schemaVersion": 1,
         "id": "law-2024",
@@ -88,12 +70,7 @@
             "name": "Minimum approved degree units (range160–164)",
             "group": "Curriculum unit targets",
             "units": 160,
-            "categories": [
-              "CORE",
-              "LAW-ELECTIVE",
-              "NONLAW",
-              "UE"
-            ],
+            "categories": ["CORE", "LAW-ELECTIVE", "NONLAW", "UE"],
             "codes": []
           }
         ],
@@ -101,18 +78,9 @@
         "minors": {},
         "prereq": {},
         "sources": [
-          [
-            "Law degree requirements",
-            "https://law1a.nus.edu.sg/student_matters/llb_prog/deg_req.html"
-          ],
-          [
-            "Law CWNA calculator for cohort2024 and earlier",
-            "https://law.nus.edu.sg/study/cwna-calculator/"
-          ],
-          [
-            "Law cohort AY2022/23 onward schedule",
-            "https://law1a.nus.edu.sg/student_matters/llb_prog/pdfs/LLB%20Programme%20Structure_AY2223%20onwards.pdf"
-          ]
+          ["Law degree requirements", "https://law1a.nus.edu.sg/student_matters/llb_prog/deg_req.html"],
+          ["Law CWNA calculator for cohort2024 and earlier", "https://law.nus.edu.sg/study/cwna-calculator/"],
+          ["Law cohort AY2022/23 onward schedule", "https://law1a.nus.edu.sg/student_matters/llb_prog/pdfs/LLB%20Programme%20Structure_AY2223%20onwards.pdf"]
         ],
         "notes": [
           "LLB total must fall within160–164 units;160 shown is a minimum, not an exact full graduation target.",
@@ -133,10 +101,7 @@
     {
       "fromYear": 2025,
       "referenceYear": 2025,
-      "verifiedCohorts": [
-        2025,
-        2026
-      ],
+      "verifiedCohorts": [2025, 2026],
       "config": {
         "schemaVersion": 1,
         "id": "law-2025",
@@ -154,12 +119,7 @@
             "name": "Minimum approved degree units (range160–164)",
             "group": "Curriculum unit targets",
             "units": 160,
-            "categories": [
-              "CORE",
-              "LAW-ELECTIVE",
-              "NONLAW",
-              "UE"
-            ],
+            "categories": ["CORE", "LAW-ELECTIVE", "NONLAW", "UE"],
             "codes": []
           }
         ],
@@ -167,18 +127,9 @@
         "minors": {},
         "prereq": {},
         "sources": [
-          [
-            "Law degree requirements",
-            "https://law1a.nus.edu.sg/student_matters/llb_prog/deg_req.html"
-          ],
-          [
-            "Law GPA calculator from cohort2025 onward",
-            "https://law.nus.edu.sg/study/student-resources/academic-calculator/gpa-calculator/"
-          ],
-          [
-            "Law programme structure",
-            "https://law.nus.edu.sg/study/programmes/undergraduate-programmes/bachelor-of-laws/programme-structure/"
-          ]
+          ["Law degree requirements", "https://law1a.nus.edu.sg/student_matters/llb_prog/deg_req.html"],
+          ["Law GPA calculator from cohort2025 onward", "https://law.nus.edu.sg/study/student-resources/academic-calculator/gpa-calculator/"],
+          ["Law programme structure", "https://law.nus.edu.sg/study/programmes/undergraduate-programmes/bachelor-of-laws/programme-structure/"]
         ],
         "notes": [
           "LLB total must fall within160–164 units;160 shown is a minimum, not an exact full graduation target.",

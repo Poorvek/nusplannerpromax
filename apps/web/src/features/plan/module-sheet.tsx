@@ -8,7 +8,7 @@ import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
-import { GuessBadge, IssueMark, PlacementBadge } from './plan-items';
+import { GuessBadge, IssueMark, PlacementBadge, recordResult } from './plan-items';
 
 /** Everything about one module in one place: why it is here, problems, and the edits students make most. */
 export function ModuleSheet({
@@ -146,16 +146,7 @@ export function ModuleSheet({
                 size="sm"
                 options={RESULT_GRADES.filter((g) => (m.exchange ? ['', 'CS', 'CU'].includes(g) : true)).map((g) => ({ value: g, label: g || 'Not yet' }))}
                 value={m.final ? m.grade : ''}
-                onChange={(g) =>
-                  void change(`Recorded result for ${m.code}`, (x) => {
-                    x.grade = g;
-                    x.final = g !== '';
-                    x.su = g === 'S' || g === 'U';
-                    if (x.su) x.suEligible = true;
-                    if (x.exchange) x.grading = 'EXCH';
-                    else x.grading = g === 'CS' || g === 'CU' ? 'CSU' : 'G';
-                  })
-                }
+                onChange={(g) => void change(`Recorded result for ${m.code}`, (x) => recordResult(x, g))}
               />
             </ChoiceField>
             <Field label="Units">

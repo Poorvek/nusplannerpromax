@@ -13,11 +13,7 @@ const year1 = [
   mod({ code: 'MA1522', sem: 'Y1S2', grade: 'B+', final: true }),
   mod({ code: 'GEC1051', sem: 'Y1S2', grade: 'A-', final: true }),
 ];
-const year2 = [
-  mod({ code: 'BT2102', sem: 'Y2S1', predicted: 'A' }),
-  mod({ code: 'CS2040', sem: 'Y2S1', predicted: 'B-' }),
-  mod({ code: 'IS2109', sem: 'Y2S2', predicted: 'A' }),
-];
+const year2 = [mod({ code: 'BT2102', sem: 'Y2S1', predicted: 'A' }), mod({ code: 'CS2040', sem: 'Y2S1', predicted: 'B-' }), mod({ code: 'IS2109', sem: 'Y2S2', predicted: 'A' })];
 
 describe('GPA', () => {
   const p = plan({ modules: [...year1, ...year2] });

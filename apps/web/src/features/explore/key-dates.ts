@@ -112,11 +112,17 @@ export function keyDates(plan: Plan, semesters: readonly Semester[], calendar: A
 }
 
 /** Plan-based reminders with no exact date, for semesters that have not happened yet. */
-export function lookOutFor(plan: Plan, semesters: readonly Semester[]): LookOut[] {
+export function lookOutFor(plan: Plan, semesters: readonly Semester[], calendar: AcademicCalendar = academicCalendar): LookOut[] {
   const current = semesters.findIndex((s) => s.id === plan.currentSem);
   const label = (id: string) => semesters.find((s) => s.id === id)?.label ?? id;
   const later = (id: string) => (semesters.find((s) => s.id === id)?.index ?? -1) >= current;
   const out: LookOut[] = [];
+  // NUS publishes each CourseReg schedule a few months ahead: Semester 1 by end May, Semester 2 by end November.
+  const next = semesters.find((s) => s.index > current && s.type !== 3 && !plan.exchangeSems.includes(s.id));
+  const year = next && calendar.years[next.nusmodsYear.slice(0, 4)];
+  if (next && !(next.type === 1 ? year?.sem1 : year?.sem2)?.courseReg?.length) {
+    out.push({ id: `coursereg:${next.id}`, semId: next.id, title: `CourseReg for ${next.label}`, hint: `NUS posts the dates by ${next.type === 1 ? 'end May' : 'end November'}` });
+  }
   for (const sem of plan.exchangeSems.filter(later)) {
     const host = plan.exchangeHosts[sem];
     out.push({ id: `exchange:${sem}`, semId: sem, title: `Exchange application${host ? ` (${host})` : ''}`, hint: 'Usually about a year before' });

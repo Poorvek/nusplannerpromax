@@ -1,0 +1,100 @@
+{
+  "notes": [
+    "Starting points for converting host university credits to NUS units on exchange. These are not NUS policy.",
+    "Each rate is a typical full-semester load at the host set against a typical NUS semester of 20 units.",
+    "Faculties and host universities set their own rates, and some differ by course. Students should always use the rate their faculty or the host gives them.",
+    "Where no single typical figure is reasonable, the rate is left empty and the student enters it."
+  ],
+  "systems": [
+    {
+      "id": "ECTS",
+      "label": "ECTS",
+      "hostCredits": 30,
+      "nusUnits": 20,
+      "note": "Typical only. 30 ECTS is a usual European semester, so 7.5 ECTS is about 5 units and 5 ECTS about 3.33 units. Check with your faculty.",
+      "countries": [
+        "Austria",
+        "Belgium",
+        "Czech Republic",
+        "Denmark",
+        "Finland",
+        "France",
+        "Germany",
+        "Ireland",
+        "Italy",
+        "Netherlands",
+        "Norway",
+        "Poland",
+        "Portugal",
+        "Spain",
+        "Sweden",
+        "Switzerland",
+        "Turkey"
+      ]
+    },
+    {
+      "id": "US",
+      "label": "US credits",
+      "hostCredits": 15,
+      "nusUnits": 20,
+      "note": "Typical only, for semester credit hours (a 3-credit course is about 4 units). Quarter-system schools use different numbers. Check with your faculty.",
+      "countries": ["United States"]
+    },
+    {
+      "id": "UK",
+      "label": "UK credits (CATS)",
+      "hostCredits": 60,
+      "nusUnits": 20,
+      "note": "Typical only, for CATS credits (60 a semester, 120 a year). Some universities use other schemes. Check with your faculty.",
+      "countries": ["United Kingdom"]
+    },
+    {
+      "id": "AU",
+      "label": "Australia",
+      "hostCredits": null,
+      "nusUnits": null,
+      "note": "Varies by university (for example 24, 50 or 8 points a semester). Enter the rate your faculty or the host gives you.",
+      "countries": ["Australia", "New Zealand"]
+    },
+    {
+      "id": "JP",
+      "label": "Japan",
+      "hostCredits": null,
+      "nusUnits": null,
+      "note": "Varies by university and course type. Enter the rate your faculty or the host gives you.",
+      "countries": ["Japan"]
+    },
+    {
+      "id": "KR",
+      "label": "Korea",
+      "hostCredits": 15,
+      "nusUnits": 20,
+      "note": "Typical only: most courses are 3 credits, often counted as about 4 units. Check with your faculty.",
+      "countries": ["South Korea"]
+    },
+    {
+      "id": "HK",
+      "label": "Hong Kong",
+      "hostCredits": null,
+      "nusUnits": null,
+      "note": "Varies by university (for example 3 or 6 credits a course). Enter the rate your faculty or the host gives you.",
+      "countries": ["Hong Kong"]
+    },
+    {
+      "id": "CA",
+      "label": "Canada",
+      "hostCredits": 15,
+      "nusUnits": 20,
+      "note": "Typical only, for 3-credit courses. Some universities (for example Toronto) count a course as 0.5. Check with your faculty.",
+      "countries": ["Canada"]
+    },
+    {
+      "id": "Other",
+      "label": "Other",
+      "hostCredits": null,
+      "nusUnits": null,
+      "note": "Enter the rate your faculty or the host gives you.",
+      "countries": []
+    }
+  ]
+}

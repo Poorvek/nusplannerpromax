@@ -36,15 +36,21 @@ export function SafetyCard({ plan }: { plan: Plan }) {
 
   return (
     <Card aria-label="Keep your plan safe" className="relative flex flex-col gap-3 p-4 pr-12">
-      <button type="button" onClick={dismiss} aria-label="Dismiss" className="absolute right-1 top-1 grid size-11 place-items-center rounded-lg text-muted hover:bg-canvas md:size-9">
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Dismiss"
+        className="absolute right-1 top-1 grid size-11 place-items-center rounded-lg text-muted hover:bg-canvas md:size-9"
+      >
         <X className="size-4" aria-hidden />
       </button>
       <div className="flex items-start gap-2.5">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
         <div className="flex flex-col gap-1 text-[13px]">
           <b className="text-sm">Keep your plan safe</b>
-          {showInstall && <span>Install the app so your plan stays safe. {kind === 'prompt' ? 'Safari and other browsers can clear sites you have not visited in a while.' : INSTALL_TEXT[kind as 'ios' | 'mac-safari']}</span>}
-          {showBackup && <span>{meta.lastExportAt ? 'You have not backed up in over a month.' : 'You have not backed up this plan yet.'} Your plan is only stored in this browser.</span>}
+          <span>Your plan is only stored in this browser.</span>
+          {showInstall && <span>{kind === 'prompt' ? 'Install the app so the browser keeps it.' : INSTALL_TEXT[kind as 'ios' | 'mac-safari']}</span>}
+          {showBackup && <span>{meta.lastExportAt ? 'Last backup was over a month ago.' : 'You have no backup yet.'}</span>}
         </div>
       </div>
       <div className="flex flex-wrap gap-2">

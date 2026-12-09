@@ -18,6 +18,14 @@ describe('plan schema', () => {
     expect(planSchema.parse(plan({ modules: [mod({ code: 'IS3150', sem: 'Y1S1', assumed: true })] })).modules[0]!.assumed).toBe(true);
   });
 
+  it('loads plans saved before exchange credit conversion existed', () => {
+    const { exchangeCredit: _, ...old } = plan({ modules: [mod({ code: 'IS3150', sem: 'Y3S1', exchange: true, grading: 'EXCH' })] });
+    const parsed = planSchema.parse(old);
+    expect(parsed.exchangeCredit).toEqual({});
+    expect(parsed.modules[0]!.mappedAs).toBeUndefined();
+    expect(planSchema.parse({ ...old, exchangeCredit: { Y3S1: { system: 'ECTS', hostCredits: 30, nusUnits: 20 } } }).exchangeCredit.Y3S1?.nusUnits).toBe(20);
+  });
+
   it.each([
     ['duplicate codes', [mod({ code: 'IS3150', sem: 'Y2S2' }), mod({ code: 'IS3150', sem: 'Y3S1' })], /Duplicate/],
     ['final without grade', [mod({ code: 'IS3150', sem: 'Y1S1', final: true })], /needs a grade/],

@@ -3,10 +3,8 @@ import { suUsage } from '../src';
 import { mod, plan, sems } from './fixtures';
 
 // Ported from tests/su-allowance.cjs in the single-file planner.
-const used = (units: number) =>
-  units ? [mod({ code: 'DEMO1000', units, sem: 'Y1S1', su: true, suEligible: true, grade: 'B', final: true })] : [];
-const fixture = (matricYear: number, currentSem: string, usedUnits = 16) =>
-  plan({ matricYear, currentSem, suTotal: 32, suCarryCap: 12, modules: used(usedUnits) });
+const used = (units: number) => (units ? [mod({ code: 'DEMO1000', units, sem: 'Y1S1', su: true, suEligible: true, grade: 'B', final: true })] : []);
+const fixture = (matricYear: number, currentSem: string, usedUnits = 16) => plan({ matricYear, currentSem, suTotal: 32, suCarryCap: 12, modules: used(usedUnits) });
 
 describe('S/U allowance', () => {
   it('16 exercised leaves 4 expiring plus 12 flexible for the 2025 cohort in Year 2', () => {

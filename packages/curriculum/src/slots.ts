@@ -127,7 +127,8 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
   // Semesters already behind the student: their elective spaces were done, so spread them over those semesters' spare room.
   const past = semesters.filter((s) => s.index < current.index && s.type !== 3 && !exchangeSems.includes(s.id));
   for (const s of pool()) {
-    const fit = (cap: number) => [...past].filter((o) => (load.get(o.id) ?? 0) + s.units <= cap).sort((x, y) => (load.get(x.id) ?? 0) - (load.get(y.id) ?? 0) || x.index - y.index)[0];
+    const fit = (cap: number) =>
+      [...past].filter((o) => (load.get(o.id) ?? 0) + s.units <= cap).sort((x, y) => (load.get(x.id) ?? 0) - (load.get(y.id) ?? 0) || x.index - y.index)[0];
     const sem = fit(TARGET_LOAD) ?? fit(HARD_CAP);
     if (!sem) break;
     s.sem = sem.id;

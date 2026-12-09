@@ -27,11 +27,11 @@ export function SetupReminder({ plan }: { plan: Plan }) {
   const guessed = plan.modules.filter((m) => m.assumed);
   return (
     <div role="region" aria-label="Setup reminder" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-accent-soft px-4 py-3 text-[13px]">
-      <span>
+      <span className="flex flex-col gap-0.5">
         <b>
           {guessed.length} course{guessed.length === 1 ? '' : 's'} from {yearRange(guessed.map((m) => m.sem))} {guessed.length === 1 ? 'is a guess' : 'are guesses'}.
-        </b>{' '}
-        Check {guessed.length === 1 ? 'it' : 'them'} so your progress is right.
+        </b>
+        <span>Check {guessed.length === 1 ? 'it' : 'them'} so your progress is right.</span>
       </span>
       <span className="flex gap-2">
         <Button size="sm" onClick={() => void db.meta.put({ key: 'setupReminderDismissedAt', value: new Date().toISOString() })}>

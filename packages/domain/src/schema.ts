@@ -44,6 +44,8 @@ export const planModuleSchema = z.object({
   hostFallback: z.string().max(1000).default(''),
   /** A past course filled in by setup from the degree's usual schedule that the student has not checked yet. Missing means confirmed. */
   assumed: z.boolean().optional(),
+  /** Exchange only: what the host course counts as when there is no exact NUS course, e.g. "CS4xxx" or "UE level 4". */
+  mappedAs: z.string().max(200).optional(),
 });
 export type PlanModule = z.infer<typeof planModuleSchema>;
 
@@ -87,6 +89,14 @@ export type PlanCombination = z.infer<typeof combinationSchema>;
 /** Timetable choices per semester: module code to lesson type to class number. */
 export const timetableSchema = z.record(semesterIdSchema, z.object({ modules: z.record(moduleCodeSchema, z.record(z.string(), z.string())) }));
 
+/** "hostCredits host credits = nusUnits NUS units". Zero on either side means the student has not entered a rate yet. */
+export const exchangeCreditSchema = z.object({
+  system: z.string().max(40),
+  hostCredits: z.number().min(0).max(1000),
+  nusUnits: z.number().min(0).max(1000),
+});
+export type ExchangeCredit = z.infer<typeof exchangeCreditSchema>;
+
 export const PLAN_SCHEMA_VERSION = 2 as const;
 
 export const planSchema = z
@@ -112,6 +122,8 @@ export const planSchema = z
     exchangeSems: z.array(semesterIdSchema),
     /** Host university per exchange semester, when known. */
     exchangeHosts: z.record(semesterIdSchema, z.string().max(200)).default({}),
+    /** Host credit system and conversion rate per exchange semester, as the student's faculty gives it. */
+    exchangeCredit: z.record(semesterIdSchema, exchangeCreditSchema).default({}),
     internships: z.array(internshipSchema),
     modules: z.array(planModuleSchema).max(5000),
     slots: z.array(slotSchema).max(500).default([]),
@@ -169,6 +181,7 @@ export function emptyPlan(init: Pick<Plan, 'id' | 'name' | 'matricYear'> & Parti
     targetGpa: 4,
     exchangeSems: [],
     exchangeHosts: {},
+    exchangeCredit: {},
     internships: [],
     modules: [],
     slots: [],

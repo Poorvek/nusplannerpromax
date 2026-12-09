@@ -42,8 +42,8 @@ export function installKind(): InstallKind {
 }
 
 export const INSTALL_TEXT: Record<'ios' | 'mac-safari', string> = {
-  ios: 'Tap Share, then Add to Home Screen.',
-  'mac-safari': 'In Safari, choose File, then Add to Dock.',
+  ios: 'To install: tap Share, then Add to Home Screen.',
+  'mac-safari': 'To install: in Safari, choose File, then Add to Dock.',
 };
 
 export async function promptInstall(): Promise<void> {

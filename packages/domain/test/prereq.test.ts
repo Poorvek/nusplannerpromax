@@ -27,10 +27,7 @@ describe('prerequisites (NUSMods prereqTree)', () => {
 
   it('fails a minimum grade that was not reached and ignores failures', () => {
     const p = plan({
-      modules: [
-        mod({ code: 'MA1521', sem: 'Y1S1', grade: 'D', final: true }),
-        mod({ code: 'CS1010', sem: 'Y1S1', grade: 'F', final: true }),
-      ],
+      modules: [mod({ code: 'MA1521', sem: 'Y1S1', grade: 'D', final: true }), mod({ code: 'CS1010', sem: 'Y1S1', grade: 'F', final: true })],
     });
     expect(evaluatePrereq('MA1521:C', p, s, 'Y2S1').status).toBe('unmet');
     expect(evaluatePrereq('CS1010', p, s, 'Y2S1').status).toBe('unmet');
@@ -38,10 +35,7 @@ describe('prerequisites (NUSMods prereqTree)', () => {
 
   it('supports AND and nOf rules', () => {
     const p = plan({
-      modules: [
-        mod({ code: 'IS1108', sem: 'Y1S1', grade: 'A', final: true }),
-        mod({ code: 'IS2218', sem: 'Y1S1', grade: 'B', final: true }),
-      ],
+      modules: [mod({ code: 'IS1108', sem: 'Y1S1', grade: 'A', final: true }), mod({ code: 'IS2218', sem: 'Y1S1', grade: 'B', final: true })],
     });
     expect(evaluatePrereq({ and: ['IS1108', 'IS2218'] }, p, s, 'Y2S1').status).toBe('met');
     expect(evaluatePrereq({ nOf: [2, ['IS1108', 'IS2218', 'BT2102']] }, p, s, 'Y2S1').status).toBe('met');

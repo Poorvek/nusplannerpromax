@@ -10,7 +10,7 @@ export const DialogClose = DialogPrimitive.Close;
 export function DialogContent({ className, children, ...props }: ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-ink/40" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/50" />
       <DialogPrimitive.Content
         className={cn(
           'fixed left-1/2 top-[max(12px,env(safe-area-inset-top))] z-50 max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] -translate-x-1/2 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-xl sm:top-[12vh] sm:w-[min(640px,calc(100vw-32px))] sm:p-5',

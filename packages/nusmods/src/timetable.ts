@@ -146,7 +146,12 @@ export function solveChoices(
 /** https://nusmods.com/timetable/sem-1/share?CS2030=LEC:1,LAB:08&IS1108=TUT:3 */
 export function shareUrl(semester: number, choices: Record<string, ClassChoice>): string {
   const query = Object.entries(choices)
-    .map(([code, c]) => `${code}=${Object.entries(c).map(([type, cls]) => `${abbreviate(type)}:${cls}`).join(',')}`)
+    .map(
+      ([code, c]) =>
+        `${code}=${Object.entries(c)
+          .map(([type, cls]) => `${abbreviate(type)}:${cls}`)
+          .join(',')}`,
+    )
     .join('&');
   return `https://nusmods.com/timetable/sem-${semester}/share?${query}`;
 }

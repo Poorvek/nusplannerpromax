@@ -4,9 +4,7 @@
     {
       "fromYear": 2023,
       "referenceYear": 2023,
-      "verifiedCohorts": [
-        2023
-      ],
+      "verifiedCohorts": [2023],
       "config": {
         "schemaVersion": 1,
         "id": "business-accountancy-2023",
@@ -23,9 +21,7 @@
             "name": "General Education — six pillars",
             "group": "Curriculum unit targets",
             "units": 24,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -33,9 +29,7 @@
             "name": "Programme requirements including honours",
             "group": "Curriculum unit targets",
             "units": 108,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -43,21 +37,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 28,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "NUS BBA AY2021/22–AY2023/24 curriculum",
-            "https://bba.nus.edu.sg/bbaacc-curriculum-ay2021-2022-ay2022-2023-and-ay2023-2024/"
-          ]
-        ],
+        "sources": [["NUS BBA AY2021/22–AY2023/24 curriculum", "https://bba.nus.edu.sg/bbaacc-curriculum-ay2021-2022-ay2022-2023-and-ay2023-2024/"]],
         "notes": [
           "Standard AY2023/24 BBA(Accountancy) Honours route: GE24, business core40, compulsory accountancy44, internship4, honours20, UE28 =160 units.",
           "If DAO1704 is allocated to the GEI pillar as well as the programme core, additional UE credit is needed to retain 160 distinct earned units; use approved category allocation and verify the graduation audit.",
@@ -77,9 +64,7 @@
     {
       "fromYear": 2024,
       "referenceYear": 2024,
-      "verifiedCohorts": [
-        2024
-      ],
+      "verifiedCohorts": [2024],
       "config": {
         "schemaVersion": 1,
         "id": "business-accountancy-2024",
@@ -96,9 +81,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 52,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -106,9 +89,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 68,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -116,21 +97,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "Business curriculum AY2024/25 and AY2025/26",
-            "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
-          ]
-        ],
+        "sources": [["Business curriculum AY2024/25 and AY2025/26", "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"]],
         "notes": [
           "Common52 includes GE 24, Business Environment20, Field Service Project8; WEM and GEM are additional zero-unit graduation milestones.",
           "AY2024/25-2025/26: if DAO1704 is counted in GEI as well as business requirements, an extra4 UE units is required to maintain160 actual units.",
@@ -148,9 +122,7 @@
     {
       "fromYear": 2025,
       "referenceYear": 2025,
-      "verifiedCohorts": [
-        2025
-      ],
+      "verifiedCohorts": [2025],
       "config": {
         "schemaVersion": 1,
         "id": "business-accountancy-2025",
@@ -167,9 +139,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 52,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -177,9 +147,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 68,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -187,21 +155,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "Business curriculum AY2024/25 and AY2025/26",
-            "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
-          ]
-        ],
+        "sources": [["Business curriculum AY2024/25 and AY2025/26", "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"]],
         "notes": [
           "Common52 includes GE 24, Business Environment20, Field Service Project8; WEM and GEM are additional zero-unit graduation milestones.",
           "AY2024/25-2025/26: if DAO1704 is counted in GEI as well as business requirements, an extra4 UE units is required to maintain160 actual units.",
@@ -219,9 +180,7 @@
     {
       "fromYear": 2026,
       "referenceYear": 2026,
-      "verifiedCohorts": [
-        2026
-      ],
+      "verifiedCohorts": [2026],
       "config": {
         "schemaVersion": 1,
         "id": "business-accountancy-2026",
@@ -238,9 +197,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 52,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -248,9 +205,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 68,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -258,21 +213,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "Business curriculum AY2026/27 onward",
-            "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
-          ]
-        ],
+        "sources": [["Business curriculum AY2026/27 onward", "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"]],
         "notes": [
           "Common52 includes GE 24, Business Environment20, Field Service Project8; WEM and GEM are zero-unit milestones.",
           "AY2026/27 changes RE1707(2)/MNO2707(2) to RE1708(4)/MNO2708(4). DAO1704 fulfils GEI; Business Environment20 excludes its4 units.",

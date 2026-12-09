@@ -4,9 +4,7 @@
     {
       "fromYear": 2023,
       "referenceYear": 2023,
-      "verifiedCohorts": [
-        2023
-      ],
+      "verifiedCohorts": [2023],
       "config": {
         "schemaVersion": 1,
         "id": "bes-2023",
@@ -23,9 +21,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 44,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -33,9 +29,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 92,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -43,9 +37,7 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 24,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
@@ -57,10 +49,7 @@
             "BES XDP cohortsAY2021/22 onward, May2023 requirements",
             "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2023/05/Graduation-Requirements-for-AY2122-updated-1.pdf"
           ],
-          [
-            "Science incoming Cohort2023 guidance",
-            "https://www.science.nus.edu.sg/wp-content/uploads/2023/07/Information-for-Freshmen-to-Science-Majors_2310.pdf"
-          ]
+          ["Science incoming Cohort2023 guidance", "https://www.science.nus.edu.sg/wp-content/uploads/2023/07/Information-for-Freshmen-to-Science-Majors_2310.pdf"]
         ],
         "notes": [
           "AY2023/24 follows the earlier BES XDP requirements:44 GE/CHS,92 major and24 UE units. AY2024/25 introduced a different structure and must not be applied backwards.",
@@ -79,9 +68,7 @@
     {
       "fromYear": 2024,
       "referenceYear": 2024,
-      "verifiedCohorts": [
-        2024
-      ],
+      "verifiedCohorts": [2024],
       "config": {
         "schemaVersion": 1,
         "id": "bes-2024",
@@ -98,9 +85,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -108,9 +93,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 88,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -118,21 +101,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 32,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "BES XDP AY2024/25 onward",
-            "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2024/06/FoS_BES-XDP-New-Cohorts-Cohort-AY2024-2025-onwards.pdf"
-          ]
-        ],
+        "sources": [["BES XDP AY2024/25 onward", "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2024/06/FoS_BES-XDP-New-Cohorts-Cohort-AY2024-2025-onwards.pdf"]],
         "notes": [
           "BES XDP requirements explicitly apply AY2024/25 onward. Programme88 combines integrated core36 and common core52; these are programme requirements, not the separate40-unit CHS common component.",
           "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
@@ -149,9 +125,7 @@
     {
       "fromYear": 2025,
       "referenceYear": 2025,
-      "verifiedCohorts": [
-        2025
-      ],
+      "verifiedCohorts": [2025],
       "config": {
         "schemaVersion": 1,
         "id": "bes-2025",
@@ -168,9 +142,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -178,9 +150,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 88,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -188,21 +158,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 32,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "BES XDP AY2024/25 onward",
-            "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2024/06/FoS_BES-XDP-New-Cohorts-Cohort-AY2024-2025-onwards.pdf"
-          ]
-        ],
+        "sources": [["BES XDP AY2024/25 onward", "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2024/06/FoS_BES-XDP-New-Cohorts-Cohort-AY2024-2025-onwards.pdf"]],
         "notes": [
           "BES XDP requirements explicitly apply AY2024/25 onward. Programme88 combines integrated core36 and common core52; these are programme requirements, not the separate40-unit CHS common component.",
           "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
@@ -219,9 +182,7 @@
     {
       "fromYear": 2026,
       "referenceYear": 2026,
-      "verifiedCohorts": [
-        2026
-      ],
+      "verifiedCohorts": [2026],
       "config": {
         "schemaVersion": 1,
         "id": "bes-2026",
@@ -238,9 +199,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -248,9 +207,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 88,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -258,21 +215,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 32,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "BES XDP AY2024/25 onward",
-            "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2024/06/FoS_BES-XDP-New-Cohorts-Cohort-AY2024-2025-onwards.pdf"
-          ]
-        ],
+        "sources": [["BES XDP AY2024/25 onward", "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2024/06/FoS_BES-XDP-New-Cohorts-Cohort-AY2024-2025-onwards.pdf"]],
         "notes": [
           "BES XDP requirements explicitly apply AY2024/25 onward. Programme88 combines integrated core36 and common core52; these are programme requirements, not the separate40-unit CHS common component.",
           "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."

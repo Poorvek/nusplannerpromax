@@ -4,7 +4,10 @@ import type { CourseBundle, CurriculumData, FacultyFramework } from '../src';
 
 export const CONFIG_DIR = resolve(import.meta.dirname, '../../../config');
 const read = (p: string) => JSON.parse(readFileSync(resolve(CONFIG_DIR, p), 'utf8'));
-const jsonFiles = (dir: string) => readdirSync(resolve(CONFIG_DIR, dir)).filter((n) => n.endsWith('.json')).sort();
+const jsonFiles = (dir: string) =>
+  readdirSync(resolve(CONFIG_DIR, dir))
+    .filter((n) => n.endsWith('.json'))
+    .sort();
 
 /** Loads config/ from disk, mirroring what the web app bundles. */
 export function loadConfig(): CurriculumData {

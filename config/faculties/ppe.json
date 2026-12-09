@@ -4,9 +4,7 @@
     {
       "fromYear": 2023,
       "referenceYear": 2023,
-      "verifiedCohorts": [
-        2023
-      ],
+      "verifiedCohorts": [2023],
       "config": {
         "schemaVersion": 1,
         "id": "ppe-2023",
@@ -23,9 +21,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -33,9 +29,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 100,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -43,21 +37,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 20,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "PPE XDP for matriculating cohorts2021 onward",
-            "https://chs.nus.edu.sg/programmes/ppe/"
-          ]
-        ],
+        "sources": [["PPE XDP for matriculating cohorts2021 onward", "https://chs.nus.edu.sg/programmes/ppe/"]],
         "notes": [
           "PPE-XDP applies to matriculating cohorts2021 onward. Published curriculum, updatedNovember2024, has40 CHS,72 disciplinary,28 interdisciplinary/project and20 UE units.",
           "The current continuing-cohort rules are used; exact historic course availability and individual approved replacements require review.",
@@ -75,9 +62,7 @@
     {
       "fromYear": 2024,
       "referenceYear": 2024,
-      "verifiedCohorts": [
-        2024
-      ],
+      "verifiedCohorts": [2024],
       "config": {
         "schemaVersion": 1,
         "id": "ppe-2024",
@@ -94,9 +79,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -104,9 +87,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 100,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -114,21 +95,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 20,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "PPE XDP current curriculum, November 2024",
-            "https://chs.nus.edu.sg/programmes/ppe/"
-          ]
-        ],
+        "sources": [["PPE XDP current curriculum, November 2024", "https://chs.nus.edu.sg/programmes/ppe/"]],
         "notes": [
           "PPE XDP has 72 disciplinary+28 interdisciplinary major units. Current published curriculum states November2024; cohorts2025/2026 use that published baseline unless superseded.",
           "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
@@ -162,9 +136,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -172,9 +144,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 100,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -182,21 +152,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 20,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "PPE XDP current curriculum, November 2024",
-            "https://chs.nus.edu.sg/programmes/ppe/"
-          ]
-        ],
+        "sources": [["PPE XDP current curriculum, November 2024", "https://chs.nus.edu.sg/programmes/ppe/"]],
         "notes": [
           "PPE XDP has 72 disciplinary+28 interdisciplinary major units. Current published curriculum states November2024; cohorts2025/2026 use that published baseline unless superseded.",
           "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
@@ -230,9 +193,7 @@
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
             "units": 40,
-            "categories": [
-              "COMMON"
-            ],
+            "categories": ["COMMON"],
             "codes": []
           },
           {
@@ -240,9 +201,7 @@
             "name": "Major / programme requirements",
             "group": "Curriculum unit targets",
             "units": 100,
-            "categories": [
-              "CORE"
-            ],
+            "categories": ["CORE"],
             "codes": []
           },
           {
@@ -250,21 +209,14 @@
             "name": "Unrestricted electives",
             "group": "Curriculum unit targets",
             "units": 20,
-            "categories": [
-              "UE"
-            ],
+            "categories": ["UE"],
             "codes": []
           }
         ],
         "specialisations": {},
         "minors": {},
         "prereq": {},
-        "sources": [
-          [
-            "PPE XDP current curriculum, November 2024",
-            "https://chs.nus.edu.sg/programmes/ppe/"
-          ]
-        ],
+        "sources": [["PPE XDP current curriculum, November 2024", "https://chs.nus.edu.sg/programmes/ppe/"]],
         "notes": [
           "PPE XDP has 72 disciplinary+28 interdisciplinary major units. Current published curriculum states November2024; cohorts2025/2026 use that published baseline unless superseded.",
           "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."

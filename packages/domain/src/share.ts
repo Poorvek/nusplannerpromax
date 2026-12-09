@@ -8,7 +8,21 @@ export const MAX_SHARE_CHARS = 60_000;
 export const MAX_SHARE_BYTES = 400_000;
 
 const sharedModule = planModuleSchema
-  .pick({ code: true, title: true, units: true, sem: true, category: true, grading: true, suEligible: true, specialisation: true, exchange: true, hostCourse: true, minor: true, minorSlot: true, split: true })
+  .pick({
+    code: true,
+    title: true,
+    units: true,
+    sem: true,
+    category: true,
+    grading: true,
+    suEligible: true,
+    specialisation: true,
+    exchange: true,
+    hostCourse: true,
+    minor: true,
+    minorSlot: true,
+    split: true,
+  })
   .partial()
   .required({ code: true, units: true, sem: true });
 
@@ -39,14 +53,27 @@ function toPayload(plan: Plan): Payload {
     matricYear: plan.matricYear,
     durationYears: plan.durationYears,
     degreeId: plan.degreeId,
-    combination: plan.combination ? { secondDegree: plan.combination.secondDegree, secondMajors: plan.combination.secondMajors, minors: plan.combination.minors, totalUnits: plan.combination.totalUnits } : null,
+    combination: plan.combination
+      ? { secondDegree: plan.combination.secondDegree, secondMajors: plan.combination.secondMajors, minors: plan.combination.minors, totalUnits: plan.combination.totalUnits }
+      : null,
     currentSem: plan.currentSem,
     exchangeSems: plan.exchangeSems,
     exchangeHosts: plan.exchangeHosts,
     internships: plan.internships.map(({ sem, name, code, period }) => ({ sem, name, code, period })),
     modules: plan.modules.map((m) => ({
-      code: m.code, title: m.title, units: m.units, sem: m.sem, category: m.category, grading: m.grading, suEligible: m.suEligible,
-      specialisation: m.specialisation, exchange: m.exchange, hostCourse: m.hostCourse, minor: m.minor, minorSlot: m.minorSlot, split: m.split,
+      code: m.code,
+      title: m.title,
+      units: m.units,
+      sem: m.sem,
+      category: m.category,
+      grading: m.grading,
+      suEligible: m.suEligible,
+      specialisation: m.specialisation,
+      exchange: m.exchange,
+      hostCourse: m.hostCourse,
+      minor: m.minor,
+      minorSlot: m.minorSlot,
+      split: m.split,
     })),
     slots: plan.slots.map(({ id: _id, ...rest }) => rest),
   };
@@ -66,7 +93,10 @@ const fromBase64Url = (text: string) => {
 async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream, limit: number): Promise<Uint8Array> {
   const writer = stream.writable.getWriter();
   // Errors surface on the read side; don't leave the write promise unhandled
-  void writer.write(bytes as never).then(() => writer.close()).catch(() => undefined);
+  void writer
+    .write(bytes as never)
+    .then(() => writer.close())
+    .catch(() => undefined);
   const reader = stream.readable.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;

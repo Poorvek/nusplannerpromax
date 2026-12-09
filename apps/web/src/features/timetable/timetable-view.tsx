@@ -1,18 +1,8 @@
 import type { Plan, Semester } from '@plannerpromax/domain';
-import {
-  abbreviate,
-  findClashes,
-  lessonGroups,
-  minutes,
-  parseShareUrl,
-  resolveSharedChoice,
-  shareUrl,
-  type ClassChoice,
-  type PlacedLesson,
-} from '@plannerpromax/nusmods';
+import { abbreviate, findClashes, lessonGroups, parseShareUrl, resolveSharedChoice, shareUrl, type ClassChoice } from '@plannerpromax/nusmods';
 import { newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { AlertCircle, Link2, Plus, Share2, Upload } from 'lucide-react';
+import { AlertCircle, Columns3, Link2, Plus, Rows3, Share2, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -22,14 +12,12 @@ import { getModule } from '@/lib/nusmods';
 import { nusmodsSem, useSemesterLessons } from './use-semester-lessons';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
-
-const COLOURS = ['#f97316', '#3b82f6', '#10b981', '#a855f7', '#ef4444', '#0ea5e9', '#ca8a04', '#ec4899', '#14b8a6', '#6366f1', '#65a30d', '#f43f5e'];
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+import { COLOURS, DAYS, hourRange, readLayout, saveLayout, type Layout } from './layout';
+import { HorizontalGrid, VerticalGrid, type GridLesson } from './timetable-grid';
 
 /** Today if it is a weekday, else Monday (weekends look ahead to the coming week). */
 const todayName = () => DAYS[(new Date().getDay() + 6) % 7 < 5 ? (new Date().getDay() + 6) % 7 : 0]!;
 const isPhone = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches;
-const HOUR = 52;
 
 /** A weekly timetable for one semester of the plan, laid out like NUSMods, with class switching and clash checks. */
 export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; semesters: Semester[]; onAddCourse?: (sem: string) => void }) {
@@ -50,8 +38,14 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
   // On phones the week is too wide: start on one day and let the student switch to the full week.
   const [oneDay, setOneDay] = useState(isPhone);
   const [day, setDay] = useState(todayName);
+  const [layout, setLayout] = useState<Layout>(readLayout);
+  const horizontal = layout === 'horizontal';
+  const pickLayout = (l: Layout) => {
+    setLayout(l);
+    saveLayout(l);
+  };
 
-  const placed: (PlacedLesson & { colour: string; selected: boolean; options: number })[] = [];
+  const placed: GridLesson[] = [];
   codes.forEach((code, i) => {
     const l = loaded[code];
     if (l?.status !== 'ready' || l.lessons.length === 0) return;
@@ -86,11 +80,8 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
         o !== e && new Date(o.date).getTime() < new Date(e.date).getTime() + e.duration * 60_000 && new Date(e.date).getTime() < new Date(o.date).getTime() + o.duration * 60_000,
     );
 
-  const days = oneDay ? [day] : DAYS.filter((d, i) => i < 5 || placed.some((p) => p.day === d));
-  const start = Math.min(8 * 60, ...placed.map((p) => minutes(p.startTime)));
-  const end = Math.max(18 * 60, ...placed.map((p) => minutes(p.endTime)));
-  const firstHour = Math.floor(start / 60);
-  const hours = Array.from({ length: Math.ceil(end / 60) - firstHour }, (_, i) => firstHour + i);
+  const days = oneDay && !horizontal ? [day] : DAYS.filter((d, i) => i < 5 || placed.some((p) => p.day === d));
+  const { firstHour, hours } = hourRange(placed);
 
   async function choose(code: string, type: string, cls: string) {
     await plans.update(plan.id, `Changed ${code} ${type.toLowerCase()} to ${cls}`, (draft) => {
@@ -134,7 +125,7 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
     setMessage(
       [
         `Imported ${Object.keys(resolved).length} course(s).`,
-        added.length ? `Added to your plan: ${added.join(', ')}. Open them to check units and what they count as.` : '',
+        added.length ? `Added to your plan: ${added.join(', ')}.` : '',
         parsed.semester !== nusmodsSem(sem) ? `The link was for Semester ${parsed.semester}; it was applied to ${sem.label}.` : '',
         ...problems,
       ]
@@ -168,6 +159,27 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
               setPicking(null);
             }}
           />
+          <div role="radiogroup" aria-label="Timetable layout" className="flex shrink-0 overflow-hidden rounded-lg border border-line-strong">
+            {(
+              [
+                ['vertical', 'Vertical timetable', Columns3],
+                ['horizontal', 'Horizontal timetable', Rows3],
+              ] as const
+            ).map(([value, label, Icon]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={layout === value}
+                aria-label={label}
+                title={label}
+                onClick={() => pickLayout(value)}
+                className={cn('inline-flex size-9 items-center justify-center md:size-8', layout === value ? 'bg-accent text-white' : 'bg-surface text-muted hover:text-ink')}
+              >
+                <Icon className="size-4" aria-hidden />
+              </button>
+            ))}
+          </div>
           <PopoverPrimitive.Root open={shareOpen} onOpenChange={setShareOpen}>
             <PopoverPrimitive.Trigger asChild>
               <Button className="shrink-0">
@@ -203,12 +215,14 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
         {codes.length > 0 && (
           <div className="flex items-center justify-between gap-2">
             <p className="m-0 text-[13px] text-muted">Tap a lesson to switch classes.</p>
-            <button type="button" onClick={() => setOneDay((v) => !v)} className="min-h-9 shrink-0 rounded-lg px-2 text-[13px] font-medium text-accent sm:hidden">
-              {oneDay ? 'Show full week' : 'Show one day'}
-            </button>
+            {!horizontal && (
+              <button type="button" onClick={() => setOneDay((v) => !v)} className="min-h-9 shrink-0 rounded-lg px-2 text-[13px] font-medium text-accent sm:hidden">
+                {oneDay ? 'Show full week' : 'Show one day'}
+              </button>
+            )}
           </div>
         )}
-        {codes.length > 0 && oneDay && (
+        {codes.length > 0 && oneDay && !horizontal && (
           <ChipGroup
             label="Day"
             size="sm"
@@ -253,77 +267,25 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
         </Card>
       ) : (
         <>
-          <Card className="overflow-x-auto p-2 sm:p-3">
-            <div className="grid min-w-[340px]" style={{ gridTemplateColumns: `36px repeat(${days.length}, minmax(0, 1fr))` }}>
-              <div />
-              {days.map((d) => (
-                <div key={d} className="pb-1.5 text-center text-xs font-semibold text-muted">
-                  <span className="sm:hidden">{d.slice(0, 3)}</span>
-                  <span className="hidden sm:inline">{d}</span>
-                </div>
-              ))}
-              <div className="relative" style={{ height: hours.length * HOUR }}>
-                {hours.map((h, i) => (
-                  <span key={h} className="absolute right-1.5 -translate-y-1/2 text-[10px] text-muted" style={{ top: i * HOUR }}>
-                    {String(h).padStart(2, '0')}
-                  </span>
-                ))}
-              </div>
-              {days.map((day) => {
-                const items = placed.filter((p) => p.day === day).sort((a, b) => minutes(a.startTime) - minutes(b.startTime));
-                // Overlapping lessons share the column side by side.
-                const lanes: number[] = [];
-                const laneOf = items.map((p) => {
-                  let lane = lanes.findIndex((endAt) => endAt <= minutes(p.startTime));
-                  if (lane < 0) lane = lanes.push(0) - 1;
-                  lanes[lane] = minutes(p.endTime);
-                  return lane;
-                });
-                const width = 100 / Math.max(1, lanes.length);
-                return (
-                  <div key={day} className="relative border-l border-line" style={{ height: hours.length * HOUR }}>
-                    {hours.map((h, i) => (
-                      <div key={h} className="absolute inset-x-0 border-t border-line/70" style={{ top: i * HOUR }} />
-                    ))}
-                    {items.map((p, i) => {
-                      const top = ((minutes(p.startTime) - firstHour * 60) / 60) * HOUR;
-                      const height = ((minutes(p.endTime) - minutes(p.startTime)) / 60) * HOUR;
-                      const isClash = p.selected && clashing.has(p);
-                      return (
-                        <button
-                          key={`${p.code}-${p.lessonType}-${p.classNo}-${i}`}
-                          type="button"
-                          onClick={() =>
-                            p.selected
-                              ? setPicking(picking?.code === p.code && picking.type === p.lessonType ? null : p.options > 1 ? { code: p.code, type: p.lessonType } : null)
-                              : void choose(p.code, p.lessonType, p.classNo)
-                          }
-                          aria-label={`${p.code} ${p.lessonType} class ${p.classNo}, ${p.day} ${p.startTime} to ${p.endTime}${p.venue ? `, ${p.venue}` : ''}${p.selected ? '' : '. Choose this class'}${isClash ? '. Clashes' : ''}`}
-                          className={cn(
-                            'absolute overflow-hidden rounded-md px-1 py-0.5 text-left text-[10px] leading-tight sm:text-[11px]',
-                            p.selected ? 'text-white' : 'border-2 border-dashed bg-surface/90',
-                            isClash && 'ring-2 ring-bad ring-offset-1',
-                            picking && p.selected && !(picking.code === p.code && picking.type === p.lessonType) && 'opacity-40',
-                          )}
-                          style={{
-                            top: top + 1,
-                            height: height - 2,
-                            left: `calc(${laneOf[i]! * width}% + 2px)`,
-                            width: `calc(${width}% - 4px)`,
-                            background: p.selected ? p.colour : undefined,
-                            borderColor: p.selected ? undefined : p.colour,
-                            color: p.selected ? undefined : p.colour,
-                          }}
-                        >
-                          <b className="block">{p.code}</b>
-                          {abbreviate(p.lessonType)} [{p.classNo}]<span className="hidden sm:block">{p.venue}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-            </div>
+          <Card className="overflow-x-auto p-2 sm:p-3" data-layout={layout}>
+            {(() => {
+              const Grid = horizontal ? HorizontalGrid : VerticalGrid;
+              return (
+                <Grid
+                  days={days}
+                  lessons={placed}
+                  firstHour={firstHour}
+                  hours={hours}
+                  clashing={clashing}
+                  picking={picking}
+                  onLesson={(p) =>
+                    p.selected
+                      ? setPicking(picking?.code === p.code && picking.type === p.lessonType ? null : p.options > 1 ? { code: p.code, type: p.lessonType } : null)
+                      : void choose(p.code, p.lessonType, p.classNo)
+                  }
+                />
+              );
+            })()}
           </Card>
 
           <div className="grid gap-4 md:grid-cols-2">

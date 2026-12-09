@@ -22,7 +22,8 @@ export function InternshipsCard({ plan, semesters, update }: { plan: Plan; semes
   function add(p: (typeof INTERNSHIPS)[number]) {
     // Default to the next free semester: an internship rarely starts in the semester you are in.
     const open = semesters.filter(free);
-    const sem = open.find((s) => s.index > currentIndex && !plan.internships.some((i) => i.sem === s.id)) ?? open.find((s) => !plan.internships.some((i) => i.sem === s.id)) ?? open[0];
+    const sem =
+      open.find((s) => s.index > currentIndex && !plan.internships.some((i) => i.sem === s.id)) ?? open.find((s) => !plan.internships.some((i) => i.sem === s.id)) ?? open[0];
     if (!sem) return;
     update('Added internship', (d) => {
       d.internships.push({ id: newId(), sem: sem.id, name: p.name, code: p.code, period: periodFor(sem, 'sem'), credit: p.units ? `${p.units} units` : '', notes: '' });
@@ -113,7 +114,13 @@ function InternshipRow({
     <li className="flex flex-col gap-3 rounded-xl border border-line p-3">
       <div className="flex items-start justify-between gap-2">
         <ChoiceField label="Internship" className="flex-1">
-          <ChipGroup label={`Type of internship ${i.name || ''}`.trim()} size="sm" options={INTERNSHIPS.map((p) => ({ value: p.label, label: p.label, hint: p.hint }))} value={kind} onChange={pickKind} />
+          <ChipGroup
+            label={`Type of internship ${i.name || ''}`.trim()}
+            size="sm"
+            options={INTERNSHIPS.map((p) => ({ value: p.label, label: p.label, hint: p.hint }))}
+            value={kind}
+            onChange={pickKind}
+          />
         </ChoiceField>
         <Button variant="ghost" size="icon" aria-label={`Remove ${i.name || 'internship'}`} onClick={remove}>
           <Trash2 aria-hidden />
@@ -122,7 +129,12 @@ function InternshipRow({
 
       {kind === 'Other' && (
         <Field label="Name">
-          <Input defaultValue={i.name} maxLength={200} placeholder="For example a summer internship" onBlur={(e) => e.target.value.trim() !== i.name && edit((x) => void (x.name = e.target.value.trim()))} />
+          <Input
+            defaultValue={i.name}
+            maxLength={200}
+            placeholder="For example a summer internship"
+            onBlur={(e) => e.target.value.trim() !== i.name && edit((x) => void (x.name = e.target.value.trim()))}
+          />
         </Field>
       )}
 
@@ -143,14 +155,8 @@ function InternshipRow({
             </span>
           </div>
         ) : (
-          <Field label="Course code" hint={codeError || (kind === 'Other' ? 'Optional. Leave empty if it has no course code.' : undefined)} className="w-40">
-            <Input
-              defaultValue={i.code}
-              maxLength={12}
-              placeholder="e.g. CP3880"
-              aria-invalid={!!codeError}
-              onBlur={(e) => commitCode(e.target.value)}
-            />
+          <Field label="Course code" hint={codeError || (kind === 'Other' ? 'Optional' : undefined)} className="w-40">
+            <Input defaultValue={i.code} maxLength={12} placeholder="e.g. CP3880" aria-invalid={!!codeError} onBlur={(e) => commitCode(e.target.value)} />
           </Field>
         )}
       </div>

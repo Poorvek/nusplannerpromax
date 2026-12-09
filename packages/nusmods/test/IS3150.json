@@ -1,1 +1,48 @@
-{"acadYear":"2026/2027","attributes":{"mpes2":true},"department":"Information Systems and Analytics","description":"Fixture captured from api.nusmods.com on 2026-12-09.","faculty":"Computing","gradingBasisDescription":"Graded","moduleCode":"IS3150","moduleCredit":"4","prerequisite":"If undertaking an Undergraduate Degree THEN ( must have completed 1 of any Courses beginning with NTW at a grade of at least D, ES2002/IS2101 at a grade of at least D)","prerequisiteRule":"PROGRAM_TYPES IF_IN Undergraduate Degree THEN (COURSES (1) IS2101:D, ES2002:D, NTW%:D)","title":"Digital Marketing in the Age of AI","workload":[2,1,0,3,4],"semesterData":[{"covidZones":["C"],"semester":2,"timetable":[{"classNo":"3","endTime":"1300","startTime":"1200","weeks":[3,4,5,6,7,8,9,10,11,12,13],"day":"Friday","lessonType":"Tutorial","size":20,"venue":"COM1-0208","covidZone":"C"},{"classNo":"1","endTime":"1800","startTime":"1600","weeks":[1,2,3,4,5,6,7,8,9,10,11,12,13],"day":"Tuesday","lessonType":"Lecture","size":60,"venue":"COM1-0204","covidZone":"C"}],"examDate":"2027-05-03T01:00:00.000Z","examDuration":120}],"prereqTree":{"or":["IS2101:D","ES2002:D","NTW%:D"]},"fulfillRequirements":["IS5005"]}
+{
+  "acadYear": "2026/2027",
+  "attributes": { "mpes2": true },
+  "department": "Information Systems and Analytics",
+  "description": "Fixture captured from api.nusmods.com on 2026-12-09.",
+  "faculty": "Computing",
+  "gradingBasisDescription": "Graded",
+  "moduleCode": "IS3150",
+  "moduleCredit": "4",
+  "prerequisite": "If undertaking an Undergraduate Degree THEN ( must have completed 1 of any Courses beginning with NTW at a grade of at least D, ES2002/IS2101 at a grade of at least D)",
+  "prerequisiteRule": "PROGRAM_TYPES IF_IN Undergraduate Degree THEN (COURSES (1) IS2101:D, ES2002:D, NTW%:D)",
+  "title": "Digital Marketing in the Age of AI",
+  "workload": [2, 1, 0, 3, 4],
+  "semesterData": [
+    {
+      "covidZones": ["C"],
+      "semester": 2,
+      "timetable": [
+        {
+          "classNo": "3",
+          "endTime": "1300",
+          "startTime": "1200",
+          "weeks": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+          "day": "Friday",
+          "lessonType": "Tutorial",
+          "size": 20,
+          "venue": "COM1-0208",
+          "covidZone": "C"
+        },
+        {
+          "classNo": "1",
+          "endTime": "1800",
+          "startTime": "1600",
+          "weeks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+          "day": "Tuesday",
+          "lessonType": "Lecture",
+          "size": 60,
+          "venue": "COM1-0204",
+          "covidZone": "C"
+        }
+      ],
+      "examDate": "2027-05-03T01:00:00.000Z",
+      "examDuration": 120
+    }
+  ],
+  "prereqTree": { "or": ["IS2101:D", "ES2002:D", "NTW%:D"] },
+  "fulfillRequirements": ["IS5005"]
+}

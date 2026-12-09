@@ -6,8 +6,7 @@ export const NUSMODS_API = 'https://api.nusmods.com/v2';
 export const academicYear = (startYear: number): string => `${startYear}-${startYear + 1}`;
 
 /** The academic year in progress on a date (NUS years start in August). */
-export const currentAcademicYearStart = (date = new Date()): number =>
-  date.getMonth() >= 7 ? date.getFullYear() : date.getFullYear() - 1;
+export const currentAcademicYearStart = (date = new Date()): number => (date.getMonth() >= 7 ? date.getFullYear() : date.getFullYear() - 1);
 
 const MODULE_CODE = /^[A-Z]{2,8}\d{4,5}[A-Z0-9]{0,4}$/;
 
@@ -62,8 +61,7 @@ export function createNusmodsClient(options: NusmodsClientOptions = {}) {
       const normalised = code.trim().toUpperCase();
       if (!MODULE_CODE.test(normalised)) throw new NusmodsError(`${code} is not a valid module code.`, 'invalid');
       const parsed = moduleDetailSchema.safeParse(await getJson(`/${acadYear}/modules/${normalised}.json`, signal));
-      if (!parsed.success || parsed.data.moduleCode !== normalised)
-        throw new NusmodsError(`NUSMods sent unexpected details for ${normalised}.`, 'invalid');
+      if (!parsed.success || parsed.data.moduleCode !== normalised) throw new NusmodsError(`NUSMods sent unexpected details for ${normalised}.`, 'invalid');
       return parsed.data;
     },
   };

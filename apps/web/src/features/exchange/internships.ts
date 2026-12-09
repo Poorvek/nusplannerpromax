@@ -7,8 +7,8 @@ import type { Semester } from '@plannerpromax/domain';
  */
 export const INTERNSHIPS = [
   { label: 'ATAP', name: 'ATAP', code: 'CP3880', units: 12, hint: 'Advanced Technology Attachment Programme, CP3880, 12 units' },
-  { label: 'SIP', name: 'SIP', code: '', units: 0, hint: 'Student Internship Programme. Units vary by faculty.' },
-  { label: 'NOC', name: 'NOC', code: '', units: 0, hint: 'NUS Overseas Colleges. Units vary by programme.' },
+  { label: 'SIP', name: 'SIP', code: '', units: 0, hint: 'Student Internship Programme\nUnits vary by faculty' },
+  { label: 'NOC', name: 'NOC', code: '', units: 0, hint: 'NUS Overseas Colleges\nUnits vary by programme' },
   { label: 'Other', name: '', code: '', units: 0, hint: 'Any other internship' },
 ] as const;
 
@@ -43,5 +43,4 @@ export function periodOptions(sem: Pick<Semester, 'type'>): { mode: PeriodMode; 
 export const periodFor = (sem: Pick<Semester, 'type'>, mode: PeriodMode) => (periodOptions(sem).find((o) => o.mode === mode) ?? periodOptions(sem)[0]!).months;
 
 /** Which mode a stored period text is, or null when it is empty or free text (older data or "Other"). */
-export const periodMode = (sem: Pick<Semester, 'type'>, period: string): PeriodMode | null =>
-  periodOptions(sem).find((o) => o.months === period.trim())?.mode ?? null;
+export const periodMode = (sem: Pick<Semester, 'type'>, period: string): PeriodMode | null => periodOptions(sem).find((o) => o.months === period.trim())?.mode ?? null;

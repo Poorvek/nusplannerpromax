@@ -94,7 +94,9 @@ export function CompareView() {
         {header}
         <Card className="flex flex-col items-start gap-3">
           <p className="m-0">Make a second plan to compare, for example with and without exchange.</p>
-          <Button variant="primary" onClick={() => setNewPlanOpen(true)}>New plan</Button>
+          <Button variant="primary" onClick={() => setNewPlanOpen(true)}>
+            New plan
+          </Button>
         </Card>
       </div>
     );
@@ -117,11 +119,13 @@ export function CompareView() {
             {i < 2 ? `Plan ${i + 1}` : 'Plan 3 (optional)'}
             <Select value={chosen[i]} onChange={(e) => set(i, e.target.value)}>
               {i === 2 && <option value="">None</option>}
-              {all.filter((p) => p.id === chosen[i] || !chosen.includes(p.id)).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
+              {all
+                .filter((p) => p.id === chosen[i] || !chosen.includes(p.id))
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
             </Select>
           </label>
         ))}
@@ -131,7 +135,9 @@ export function CompareView() {
           <div className="grid gap-3 border-b border-line px-4 py-3 text-[13px] font-semibold" style={grid}>
             <span />
             {columns.map((c) => (
-              <span key={c.plan.id} className="min-w-0 break-words">{c.plan.name}</span>
+              <span key={c.plan.id} className="min-w-0 break-words">
+                {c.plan.name}
+              </span>
             ))}
           </div>
           {ROWS.filter((r) => r.label !== 'Projected GPA' || columns.some((c) => !c.plan.hideGpa)).map((row) => {
@@ -152,7 +158,7 @@ export function CompareView() {
           })}
         </div>
       </Card>
-      <p className="m-0 text-xs text-muted">Highlighted rows differ between plans. Swipe sideways if a column is cut off.</p>
+      <p className="m-0 text-xs text-muted">Highlighted rows differ between plans.</p>
     </div>
   );
 }

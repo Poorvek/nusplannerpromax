@@ -20,11 +20,9 @@ export const LETTER_GRADES = Object.keys(GRADE_POINTS) as LetterGrade[];
 export const RESULT_GRADES = ['', ...LETTER_GRADES, 'S', 'U', 'CS', 'CU'] as const;
 export type ResultGrade = (typeof RESULT_GRADES)[number];
 
-export const isLetterGrade = (grade: string): grade is LetterGrade =>
-  Object.hasOwn(GRADE_POINTS, grade);
+export const isLetterGrade = (grade: string): grade is LetterGrade => Object.hasOwn(GRADE_POINTS, grade);
 
-export const gradePoint = (grade: string): number | undefined =>
-  isLetterGrade(grade) ? GRADE_POINTS[grade] : undefined;
+export const gradePoint = (grade: string): number | undefined => (isLetterGrade(grade) ? GRADE_POINTS[grade] : undefined);
 
 /** Results that mean the module was not passed and earns no units. */
 export const FAILING_RESULTS: ReadonlySet<string> = new Set(['F', 'U', 'CU']);
