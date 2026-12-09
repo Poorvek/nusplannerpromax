@@ -5,11 +5,12 @@ type BucketKey = (typeof UNIT_BUCKETS)[number]['key'];
 
 /** One colour per bucket, used by every progress bar and legend. */
 const BUCKET_DOT: Record<BucketKey, string> = {
-  done: 'bg-ink',
+  // Green is finished, blue is in progress or lined up, amber needs action.
+  done: 'bg-good',
   thisSem: 'bg-accent',
-  planned: 'bg-[#7f96e4]',
-  toPick: 'bg-[#c9d3f5]',
-  notPlaced: 'bg-line',
+  planned: 'bg-accent/45',
+  toPick: 'bg-accent/15',
+  notPlaced: 'bg-[#e9a23b]',
 };
 
 /** Stacked bar in bucket order. Pass only the buckets you have; the rest of the bar stays empty. */
@@ -17,7 +18,7 @@ export function BreakdownBar({ target, values, className }: { target: number; va
   const pct = (n: number) => `${target > 0 ? Math.max(0, Math.min(100, (n / target) * 100)) : 0}%`;
   return (
     <div aria-hidden className={cn('flex h-2 overflow-hidden rounded-full bg-line', className)}>
-      {UNIT_BUCKETS.filter((b) => b.key !== 'notPlaced').map((b) => (
+      {UNIT_BUCKETS.map((b) => (
         <div key={b.key} className={BUCKET_DOT[b.key]} style={{ width: pct(values[b.key] ?? 0) }} />
       ))}
     </div>

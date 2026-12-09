@@ -166,7 +166,7 @@ export function TimelineView() {
                 aria-hidden
                 className={cn(
                   'relative mt-1.5 size-[15px] shrink-0 rounded-full border-2',
-                  isNow ? 'border-accent bg-accent' : s.index < currentIndex ? 'border-ink bg-ink' : 'border-line-strong bg-surface',
+                  isNow ? 'border-accent bg-accent' : s.index < currentIndex ? 'border-good bg-good' : 'border-line-strong bg-surface',
                 )}
               />
               <div className="min-w-0 flex-1">
