@@ -1,0 +1,65 @@
+import type { CurriculumData } from '@plannermax/curriculum';
+import { codesInText, type CourseFacts, type Plan, type PrereqTree, type Semester } from '@plannermax/domain';
+import type { ModuleDetail } from '@plannermax/nusmods';
+import { useEffect, useMemo, useState } from 'react';
+import { catalogueFacts, useCurriculum } from './curriculum';
+import { getModule } from './nusmods';
+
+/** Merges what NUSMods says about a course over the bundled catalogue: NUSMods is newer and has exam dates. */
+export function factsFromDetail(detail: ModuleDetail, base?: CourseFacts): CourseFacts {
+  const exams: Record<number, string> = {};
+  for (const s of detail.semesterData) if (s.examDate) exams[s.semester] = s.examDate;
+  return {
+    prereqTree: (detail.prereqTree as PrereqTree | undefined) ?? base?.prereqTree ?? null,
+    offered: detail.semesterData.length ? detail.semesterData.map((s) => s.semester) : base?.offered,
+    preclusions: detail.preclusion ? codesInText(detail.preclusion, detail.moduleCode) : base?.preclusions,
+    exams,
+  };
+}
+
+const CONCURRENCY = 4;
+
+/**
+ * Course facts for every module in a plan. Starts from the bundled catalogue (works offline),
+ * then fills in from NUSMods, cached in IndexedDB, as responses arrive.
+ */
+export function useCourseFacts(plan: Plan, semesters: readonly Semester[]) {
+  const curriculum = useCurriculum();
+  const data: CurriculumData | null = curriculum.status === 'ready' ? curriculum.data : null;
+  const [live, setLive] = useState<Record<string, CourseFacts>>({});
+
+  const wanted = useMemo(() => {
+    const out = new Map<string, number>();
+    for (const m of plan.modules) {
+      if (m.final) continue;
+      const sem = semesters.find((s) => s.id === m.sem);
+      out.set(m.code, Number(sem?.nusmodsYear.slice(0, 4) ?? plan.matricYear));
+    }
+    return out;
+  }, [plan.modules, plan.matricYear, semesters]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const queue = [...wanted].filter(([code]) => !live[code]);
+    const worker = async () => {
+      for (let next = queue.shift(); next && !cancelled; next = queue.shift()) {
+        const [code, year] = next;
+        try {
+          const { value } = await getModule(year, code);
+          if (!cancelled) setLive((prev) => ({ ...prev, [code]: factsFromDetail(value, data ? catalogueFacts(data, code) : undefined) }));
+        } catch {
+          // offline or unknown on NUSMods: the catalogue facts stand
+        }
+      }
+    };
+    void Promise.all(Array.from({ length: CONCURRENCY }, worker));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted, data]);
+
+  return useMemo(() => {
+    return (code: string): CourseFacts | undefined => live[code] ?? (data ? catalogueFacts(data, code) : undefined);
+  }, [live, data]);
+}

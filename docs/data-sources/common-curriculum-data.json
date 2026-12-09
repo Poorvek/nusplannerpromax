@@ -1,0 +1,645 @@
+{
+  "computing": [
+    {
+      "fromYear": 2024,
+      "toYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 40,
+      "majorUnits": 80,
+      "ueUnits": 40,
+      "sources": [
+        [
+          "Computing common curriculum",
+          "https://www.comp.nus.edu.sg/cug/soc-22-23/"
+        ],
+        [
+          "NUS Bulletin Computing AY2024/25",
+          "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-computing/undergraduate-education/"
+        ]
+      ],
+      "notes": [
+        "Bachelor of Computing and BSc Business Analytics; Computer Engineering follows CDE instead. Unit buckets only; individual programme core/electives are not audited.",
+        "Common: six GE pillars24, Computing Ethics4 (IS1108), interdisciplinary/cross-disciplinary12 with at least2 ID and at most1 CD.",
+        "Standard degree pathway only. CS Turing and co-operative programmes have different programme/UE allocation; do not treat specialised tracks as the standard degree."
+      ]
+    },
+    {
+      "fromYear": 2025,
+      "toYear": 2025,
+      "totalUnits": 160,
+      "commonUnits": 40,
+      "majorUnits": 80,
+      "ueUnits": 40,
+      "sources": [
+        [
+          "Computing common curriculum",
+          "https://www.comp.nus.edu.sg/cug/soc-22-23/"
+        ],
+        [
+          "NUS Bulletin Computing AY2025/26",
+          "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-computing/undergraduate-education/"
+        ]
+      ],
+      "notes": [
+        "Bachelor of Computing and BSc Business Analytics; Computer Engineering follows CDE instead. Unit buckets only; individual programme core/electives are not audited.",
+        "Common: six GE pillars24, Computing Ethics4 (IS1108), interdisciplinary/cross-disciplinary12 with at least2 ID and at most1 CD.",
+        "Standard degree pathway only. CS Turing and co-operative programmes have different programme/UE allocation; do not treat specialised tracks as the standard degree."
+      ]
+    },
+    {
+      "fromYear": 2026,
+      "toYear": 2026,
+      "totalUnits": 160,
+      "commonUnits": 40,
+      "majorUnits": 80,
+      "ueUnits": 40,
+      "sources": [
+        [
+          "Computing common curriculum",
+          "https://www.comp.nus.edu.sg/cug/soc-22-23/"
+        ],
+        [
+          "NUS Bulletin Computing AY2026/27",
+          "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-computing/undergraduate-education/"
+        ]
+      ],
+      "notes": [
+        "Bachelor of Computing and BSc Business Analytics; Computer Engineering follows CDE instead. Unit buckets only; individual programme core/electives are not audited.",
+        "Common: six GE pillars24, Computing Ethics4 (IS1108), interdisciplinary/cross-disciplinary12 with at least2 ID and at most1 CD.",
+        "Standard degree pathway only. CS Turing and co-operative programmes have different programme/UE allocation; do not treat specialised tracks as the standard degree."
+      ]
+    }
+  ],
+  "chs": [
+    {
+      "fromYear": 2024,
+      "toYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 60,
+      "ueUnits": 48,
+      "sources": [
+        [
+          "FASS 2024 cohort modular system",
+          "https://fass.nus.edu.sg/wp-content/uploads/2024/08/modular-system-2024_final.pdf"
+        ],
+        [
+          "CHS common curriculum",
+          "https://chs.nus.edu.sg/programmes/common-curriculum/"
+        ]
+      ],
+      "notes": [
+        "Ordinary CHS single-major structure. Do not apply to PPE, Data Science and Economics, Environmental Studies, Geospatial Intelligence or CNM.",
+        "GE is embedded inside the CHS common curriculum; do not add another24 GE units. Up to8 primary-major units may overlap common/GE under CHS policy, while actual graduation units count once.",
+        "NUSC/UTCP/RVRC/SPS and double-degree arrangements require separate mappings."
+      ]
+    },
+    {
+      "fromYear": 2025,
+      "toYear": 2025,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 60,
+      "ueUnits": 48,
+      "sources": [
+        [
+          "NUS Bulletin Science AY2025/26",
+          "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/faculty-of-science/undergraduate-education/"
+        ],
+        [
+          "CHS common curriculum",
+          "https://chs.nus.edu.sg/programmes/common-curriculum/"
+        ]
+      ],
+      "notes": [
+        "Ordinary CHS single-major structure. Do not apply to PPE, Data Science and Economics, Environmental Studies, Geospatial Intelligence or CNM.",
+        "GE is embedded inside the CHS common curriculum; do not add another24 GE units. Up to8 primary-major units may overlap common/GE under CHS policy, while actual graduation units count once.",
+        "NUSC/UTCP/RVRC/SPS and double-degree arrangements require separate mappings."
+      ]
+    },
+    {
+      "fromYear": 2026,
+      "toYear": 2026,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 60,
+      "ueUnits": 48,
+      "sources": [
+        [
+          "FASS 2026 cohort modular system",
+          "https://fass.nus.edu.sg/wp-content/uploads/2026/07/modular-system-2026.pdf"
+        ],
+        [
+          "CHS common curriculum",
+          "https://chs.nus.edu.sg/programmes/common-curriculum/"
+        ]
+      ],
+      "notes": [
+        "Ordinary CHS single-major structure. Do not apply to PPE, Data Science and Economics, Environmental Studies, Geospatial Intelligence or CNM.",
+        "GE is embedded inside the CHS common curriculum; do not add another24 GE units. Up to8 primary-major units may overlap common/GE under CHS policy, while actual graduation units count once.",
+        "NUSC/UTCP/RVRC/SPS and double-degree arrangements require separate mappings."
+      ]
+    }
+  ],
+  "cde": [
+    {
+      "fromYear": 2024,
+      "toYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 60,
+      "majorUnits": 60,
+      "ueUnits": 40,
+      "sources": [
+        [
+          "CDE 2024 freshman curriculum briefing",
+          "https://cde.nus.edu.sg/wp-content/uploads/2024/07/CDE-Freshman-Welcome-2024_Academic-Briefing_19Jul2024.pdf"
+        ],
+        [
+          "CDE curriculum by cohort",
+          "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+        ]
+      ],
+      "notes": [
+        "AY2024/25 BEng students have additional technical-course substitutions from AY2025/26: normally3 courses for a four-year programme or2 for a three-year programme. These can replace specified common pillars or use UE; major-specific checking is required.",
+        "Architecture, Landscape Architecture and Industrial Design are exempt from these in-flight BEng substitutions."
+      ]
+    },
+    {
+      "fromYear": 2025,
+      "toYear": 2025,
+      "totalUnits": 160,
+      "commonUnits": 40,
+      "majorUnits": 80,
+      "ueUnits": 40,
+      "sources": [
+        [
+          "CDE curriculum by cohort",
+          "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+        ],
+        [
+          "NUS Bulletin CDE AY2025/26",
+          "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/college-of-design-and-engineering/undergraduate-education/"
+        ],
+        [
+          "Architecture cohort curriculum",
+          "https://cde.nus.edu.sg/arch/programmes/bachelor-of-arts-in-architecture/curriculum/"
+        ],
+        [
+          "Landscape Architecture curriculum from August 2025",
+          "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+        ],
+        [
+          "Industrial Design AY2025/26 with iDP minor",
+          "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2025/07/IDS-with-iDP-minor-cohort-2025.pdf"
+        ]
+      ],
+      "notes": [
+        "Ten4-unit pillars: six GE pillars plus Design Thinking, Maker Space, Artificial Intelligence, Project Management. Prescribed course variants differ by degree."
+      ]
+    },
+    {
+      "fromYear": 2026,
+      "toYear": 2026,
+      "totalUnits": 160,
+      "commonUnits": 40,
+      "majorUnits": 80,
+      "ueUnits": 40,
+      "sources": [
+        [
+          "CDE curriculum by cohort",
+          "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+        ],
+        [
+          "CDE Industrial and Systems Engineering curriculum AY2026/27",
+          "https://cde.nus.edu.sg/isem/undergraduate/beng/curriculum/"
+        ],
+        [
+          "Architecture cohort curriculum",
+          "https://cde.nus.edu.sg/arch/programmes/bachelor-of-arts-in-architecture/curriculum/"
+        ],
+        [
+          "Landscape Architecture curriculum from August 2025",
+          "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+        ]
+      ],
+      "notes": [
+        "Ten4-unit common pillars. Prescribed course variants differ by degree."
+      ]
+    }
+  ],
+  "cnm": [
+    {
+      "fromYear": 2024,
+      "toYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 60,
+      "majorUnits": 60,
+      "ueUnits": 40,
+      "sources": [
+        [
+          "CNM cohort graduation requirements",
+          "https://fass.nus.edu.sg/cnm/undergraduate-major/"
+        ]
+      ],
+      "notes": [
+        "Common/faculty60 includes CHS52 plus8-unit NM3550C internship/project, not part of major60."
+      ]
+    },
+    {
+      "fromYear": 2025,
+      "toYear": 2025,
+      "totalUnits": 160,
+      "commonUnits": 60,
+      "majorUnits": 60,
+      "ueUnits": 40,
+      "sources": [
+        [
+          "CNM cohort graduation requirements",
+          "https://fass.nus.edu.sg/cnm/undergraduate-major/"
+        ]
+      ],
+      "notes": [
+        "Common/faculty60 includes CHS52 plus8-unit NM3550C internship/project, not part of major60."
+      ]
+    },
+    {
+      "fromYear": 2026,
+      "toYear": 2026,
+      "totalUnits": 160,
+      "commonUnits": 60,
+      "majorUnits": 60,
+      "ueUnits": 40,
+      "sources": [
+        [
+          "CNM cohort graduation requirements",
+          "https://fass.nus.edu.sg/cnm/undergraduate-major/"
+        ]
+      ],
+      "notes": [
+        "Common/faculty60 includes standard CHS52 plus compulsory8-unit NM3550C internship/project; this internship is not part of the60-unit major.",
+        "The department explicitly has cohort2021-2024 and2025 sections; applying unchanged bucket totals to2026 is a current published baseline, not a separately dated2026 certification."
+      ]
+    }
+  ],
+  "ppe": [
+    {
+      "fromYear": 2024,
+      "toYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 40,
+      "majorUnits": 100,
+      "ueUnits": 20,
+      "sources": [
+        [
+          "PPE XDP current curriculum, November 2024",
+          "https://chs.nus.edu.sg/programmes/ppe/"
+        ]
+      ],
+      "notes": [
+        "PPE XDP has72 disciplinary+28 interdisciplinary major units. Current published curriculum states November2024; cohorts2025/2026 use that published baseline unless superseded."
+      ]
+    },
+    {
+      "fromYear": 2025,
+      "toYear": 2025,
+      "totalUnits": 160,
+      "commonUnits": 40,
+      "majorUnits": 100,
+      "ueUnits": 20,
+      "sources": [
+        [
+          "PPE XDP current curriculum, November 2024",
+          "https://chs.nus.edu.sg/programmes/ppe/"
+        ]
+      ],
+      "notes": [
+        "PPE XDP has72 disciplinary+28 interdisciplinary major units. Current published curriculum states November2024; cohorts2025/2026 use that published baseline unless superseded."
+      ]
+    },
+    {
+      "fromYear": 2026,
+      "toYear": 2026,
+      "totalUnits": 160,
+      "commonUnits": 40,
+      "majorUnits": 100,
+      "ueUnits": 20,
+      "sources": [
+        [
+          "PPE XDP current curriculum, November 2024",
+          "https://chs.nus.edu.sg/programmes/ppe/"
+        ]
+      ],
+      "notes": [
+        "PPE XDP has72 disciplinary+28 interdisciplinary major units. Current published curriculum states November2024; cohorts2025/2026 use that published baseline unless superseded."
+      ]
+    }
+  ],
+  "dse": [
+    {
+      "fromYear": 2024,
+      "toYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 44,
+      "majorUnits": 96,
+      "ueUnits": 20,
+      "sources": [
+        [
+          "DSE major requirements AY2021/22 onward, February 2024",
+          "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2024/08/Prog-req_120624-Major-Data-Science-and-Economics-Programme-Requirements-AY21-22-and-after_Part1.pdf"
+        ],
+        [
+          "Data Science and Economics curriculum",
+          "https://chs.nus.edu.sg/programmes/dse/"
+        ]
+      ],
+      "notes": [
+        "DSE XDP uses its own common/major allocation; DSE1101 is a major course also fulfilling Data Literacy. Do not replace with ordinary CHS52+60+48.",
+        "2026 admissions have updated course variants (e.g. MA1531); this preset tracks buckets rather than exact courses."
+      ]
+    },
+    {
+      "fromYear": 2025,
+      "toYear": 2025,
+      "totalUnits": 160,
+      "commonUnits": 44,
+      "majorUnits": 96,
+      "ueUnits": 20,
+      "sources": [
+        [
+          "DSE major requirements AY2021/22 onward, February 2024",
+          "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2024/08/Prog-req_120624-Major-Data-Science-and-Economics-Programme-Requirements-AY21-22-and-after_Part1.pdf"
+        ],
+        [
+          "Data Science and Economics curriculum",
+          "https://chs.nus.edu.sg/programmes/dse/"
+        ]
+      ],
+      "notes": [
+        "DSE XDP uses its own common/major allocation; DSE1101 is a major course also fulfilling Data Literacy. Do not replace with ordinary CHS52+60+48.",
+        "2026 admissions have updated course variants (e.g. MA1531); this preset tracks buckets rather than exact courses."
+      ]
+    },
+    {
+      "fromYear": 2026,
+      "toYear": 2026,
+      "totalUnits": 160,
+      "commonUnits": 44,
+      "majorUnits": 96,
+      "ueUnits": 20,
+      "sources": [
+        [
+          "DSE major requirements AY2021/22 onward, February 2024",
+          "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2024/08/Prog-req_120624-Major-Data-Science-and-Economics-Programme-Requirements-AY21-22-and-after_Part1.pdf"
+        ],
+        [
+          "Data Science and Economics curriculum",
+          "https://chs.nus.edu.sg/programmes/dse/"
+        ]
+      ],
+      "notes": [
+        "DSE XDP uses its own common/major allocation; DSE1101 is a major course also fulfilling Data Literacy. Do not replace with ordinary CHS52+60+48.",
+        "2026 admissions have updated course variants (e.g. MA1531); this preset tracks buckets rather than exact courses."
+      ]
+    }
+  ],
+  "bes": [
+    {
+      "fromYear": 2024,
+      "toYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 40,
+      "majorUnits": 88,
+      "ueUnits": 32,
+      "sources": [
+        [
+          "BES XDP AY2024/25 onward",
+          "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2024/06/FoS_BES-XDP-New-Cohorts-Cohort-AY2024-2025-onwards.pdf"
+        ]
+      ],
+      "notes": [
+        "BES XDP requirements explicitly apply AY2024/25 onward. Programme88 combines integrated core36 and common core52; these are programme requirements, not the separate40-unit CHS common component."
+      ]
+    },
+    {
+      "fromYear": 2025,
+      "toYear": 2025,
+      "totalUnits": 160,
+      "commonUnits": 40,
+      "majorUnits": 88,
+      "ueUnits": 32,
+      "sources": [
+        [
+          "BES XDP AY2024/25 onward",
+          "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2024/06/FoS_BES-XDP-New-Cohorts-Cohort-AY2024-2025-onwards.pdf"
+        ]
+      ],
+      "notes": [
+        "BES XDP requirements explicitly apply AY2024/25 onward. Programme88 combines integrated core36 and common core52; these are programme requirements, not the separate40-unit CHS common component."
+      ]
+    },
+    {
+      "fromYear": 2026,
+      "toYear": 2026,
+      "totalUnits": 160,
+      "commonUnits": 40,
+      "majorUnits": 88,
+      "ueUnits": 32,
+      "sources": [
+        [
+          "BES XDP AY2024/25 onward",
+          "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2024/06/FoS_BES-XDP-New-Cohorts-Cohort-AY2024-2025-onwards.pdf"
+        ]
+      ],
+      "notes": [
+        "BES XDP requirements explicitly apply AY2024/25 onward. Programme88 combines integrated core36 and common core52; these are programme requirements, not the separate40-unit CHS common component."
+      ]
+    }
+  ],
+  "gi": [
+    {
+      "fromYear": 2026,
+      "toYear": 2026,
+      "totalUnits": 160,
+      "commonUnits": 32,
+      "majorUnits": 92,
+      "ueUnits": 36,
+      "sources": [
+        [
+          "Geospatial Intelligence XDP curriculum",
+          "https://chs.nus.edu.sg/programmes/gi/"
+        ]
+      ],
+      "notes": [
+        "New Geospatial Intelligence XDP has32 common+92 major+36UE. Major: Geography36, Computing36, Integrated Problem-Solving20. Do not offer before its2026 introduction."
+      ]
+    }
+  ],
+  "business": [
+    {
+      "fromYear": 2024,
+      "toYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 60,
+      "ueUnits": 48,
+      "sources": [
+        [
+          "Business curriculum AY2024/25 and AY2025/26",
+          "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+        ]
+      ],
+      "notes": [
+        "Common52 includes GE24, Business Environment20, Field Service Project8; WEM and GEM are additional zero-unit graduation milestones.",
+        "AY2024/25-2025/26: if DAO1704 is counted in GEI as well as business requirements, an extra4UE units is required to maintain160 actual units."
+      ]
+    },
+    {
+      "fromYear": 2025,
+      "toYear": 2025,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 60,
+      "ueUnits": 48,
+      "sources": [
+        [
+          "Business curriculum AY2024/25 and AY2025/26",
+          "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+        ]
+      ],
+      "notes": [
+        "Common52 includes GE24, Business Environment20, Field Service Project8; WEM and GEM are additional zero-unit graduation milestones.",
+        "AY2024/25-2025/26: if DAO1704 is counted in GEI as well as business requirements, an extra4UE units is required to maintain160 actual units."
+      ]
+    },
+    {
+      "fromYear": 2026,
+      "toYear": 2026,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 60,
+      "ueUnits": 48,
+      "sources": [
+        [
+          "Business curriculum AY2026/27 onward",
+          "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
+        ]
+      ],
+      "notes": [
+        "Common52 includes GE24, Business Environment20, Field Service Project8; WEM and GEM are zero-unit milestones.",
+        "AY2026/27 changes RE1707(2)/MNO2707(2) to RE1708(4)/MNO2708(4). DAO1704 fulfils GEI; Business Environment20 excludes its4units."
+      ]
+    }
+  ],
+  "business-accountancy": [
+    {
+      "fromYear": 2024,
+      "toYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 68,
+      "ueUnits": 40,
+      "sources": [
+        [
+          "Business curriculum AY2024/25 and AY2025/26",
+          "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+        ]
+      ],
+      "notes": [
+        "Common52 includes GE24, Business Environment20, Field Service Project8; WEM and GEM are additional zero-unit graduation milestones.",
+        "AY2024/25-2025/26: if DAO1704 is counted in GEI as well as business requirements, an extra4UE units is required to maintain160 actual units."
+      ]
+    },
+    {
+      "fromYear": 2025,
+      "toYear": 2025,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 68,
+      "ueUnits": 40,
+      "sources": [
+        [
+          "Business curriculum AY2024/25 and AY2025/26",
+          "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+        ]
+      ],
+      "notes": [
+        "Common52 includes GE24, Business Environment20, Field Service Project8; WEM and GEM are additional zero-unit graduation milestones.",
+        "AY2024/25-2025/26: if DAO1704 is counted in GEI as well as business requirements, an extra4UE units is required to maintain160 actual units."
+      ]
+    },
+    {
+      "fromYear": 2026,
+      "toYear": 2026,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 68,
+      "ueUnits": 40,
+      "sources": [
+        [
+          "Business curriculum AY2026/27 onward",
+          "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
+        ]
+      ],
+      "notes": [
+        "Common52 includes GE24, Business Environment20, Field Service Project8; WEM and GEM are zero-unit milestones.",
+        "AY2026/27 changes RE1707(2)/MNO2707(2) to RE1708(4)/MNO2708(4). DAO1704 fulfils GEI; Business Environment20 excludes its4units."
+      ]
+    }
+  ],
+  "business-real-estate": [
+    {
+      "fromYear": 2024,
+      "toYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 64,
+      "ueUnits": 44,
+      "sources": [
+        [
+          "Business curriculum AY2024/25 and AY2025/26",
+          "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+        ]
+      ],
+      "notes": [
+        "Common52 includes GE24, Business Environment20, Field Service Project8; WEM and GEM are additional zero-unit graduation milestones.",
+        "AY2024/25-2025/26: if DAO1704 is counted in GEI as well as business requirements, an extra4UE units is required to maintain160 actual units."
+      ]
+    },
+    {
+      "fromYear": 2025,
+      "toYear": 2025,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 64,
+      "ueUnits": 44,
+      "sources": [
+        [
+          "Business curriculum AY2024/25 and AY2025/26",
+          "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+        ]
+      ],
+      "notes": [
+        "Common52 includes GE24, Business Environment20, Field Service Project8; WEM and GEM are additional zero-unit graduation milestones.",
+        "AY2024/25-2025/26: if DAO1704 is counted in GEI as well as business requirements, an extra4UE units is required to maintain160 actual units."
+      ]
+    },
+    {
+      "fromYear": 2026,
+      "toYear": 2026,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 64,
+      "ueUnits": 44,
+      "sources": [
+        [
+          "Business curriculum AY2026/27 onward",
+          "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
+        ]
+      ],
+      "notes": [
+        "Common52 includes GE24, Business Environment20, Field Service Project8; WEM and GEM are zero-unit milestones.",
+        "AY2026/27 changes RE1707(2)/MNO2707(2) to RE1708(4)/MNO2708(4). DAO1704 fulfils GEI; Business Environment20 excludes its4units."
+      ]
+    }
+  ]
+}

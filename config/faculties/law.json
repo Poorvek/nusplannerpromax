@@ -1,0 +1,202 @@
+{
+  "family": "law",
+  "versions": [
+    {
+      "fromYear": 2023,
+      "referenceYear": 2023,
+      "verifiedCohorts": [
+        2023
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "law-2023",
+        "name": "law AY2023/24 faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "CORE": "Compulsory law courses",
+          "LAW-ELECTIVE": "Law electives",
+          "NONLAW": "Approved non-law electives",
+          "UE": "Other approved credits"
+        },
+        "requirements": [
+          {
+            "id": "total",
+            "name": "Minimum approved degree units (range160–164)",
+            "group": "Curriculum unit targets",
+            "units": 160,
+            "categories": [
+              "CORE",
+              "LAW-ELECTIVE",
+              "NONLAW",
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "AY2023/24 official NUS Bulletin",
+            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/faculty-of-law/undergraduate-education/"
+          ],
+          [
+            "Cohort AY2022/23 onward completion schedule",
+            "https://law1a.nus.edu.sg/student_matters/llb_prog/pdfs/LLB%20Programme%20Structure_AY2223%20onwards.pdf"
+          ],
+          [
+            "CWNA for AY2024/25 and earlier cohorts",
+            "https://law.nus.edu.sg/study/cwna-calculator/"
+          ]
+        ],
+        "notes": [
+          "AY2023/24 LLB uses law CWNA, not the ordinary five-point NUS GPA; the standard GPA calculator is disabled.",
+          "The cohort schedule requires 160–164 units, one Civil Law elective, at most 40 non-law elective units and at most 60 level-1000 units. These constraints need manual review.",
+          "LC2017 is normally 4 units for the 2023 entrant taking Year 3 in AY2025/26; students who read it from AY2026/27 must use 6 units. Check the actual course year before planning the elective balance.",
+          "The AY2023/24 Bulletin says internships are encouraged but are not compulsory. Later-cohort mandatory internship and ethics-refresher milestones are not imposed."
+        ],
+        "suDefaults": {
+          "total": 0,
+          "carryCap": 0
+        },
+        "durationYears": 4,
+        "gradingSystem": "law-legacy",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2024,
+      "referenceYear": 2024,
+      "verifiedCohorts": [
+        2024
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "law-2024",
+        "name": "law faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "CORE": "Compulsory law courses",
+          "LAW-ELECTIVE": "Law electives",
+          "NONLAW": "Approved non-law electives",
+          "UE": "Other approved credits"
+        },
+        "requirements": [
+          {
+            "id": "total",
+            "name": "Minimum approved degree units (range160–164)",
+            "group": "Curriculum unit targets",
+            "units": 160,
+            "categories": [
+              "CORE",
+              "LAW-ELECTIVE",
+              "NONLAW",
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "Law degree requirements",
+            "https://law1a.nus.edu.sg/student_matters/llb_prog/deg_req.html"
+          ],
+          [
+            "Law CWNA calculator for cohort2024 and earlier",
+            "https://law.nus.edu.sg/study/cwna-calculator/"
+          ],
+          [
+            "Law cohort AY2022/23 onward schedule",
+            "https://law1a.nus.edu.sg/student_matters/llb_prog/pdfs/LLB%20Programme%20Structure_AY2223%20onwards.pdf"
+          ]
+        ],
+        "notes": [
+          "LLB total must fall within160–164 units;160 shown is a minimum, not an exact full graduation target.",
+          "AY2024/25 entrants use law CWNA, not ordinary modular GPA; standard GPA calculator disabled.",
+          "Current table lists compulsory96–98 and electives62–66, reflecting LC2017 changing to6 units from AY2026/27. Requirements depend on when this course is taken.",
+          "At least one Civil Law cluster elective and non-law-elective cap apply. Pro Bono and other noncredit/professional requirements need manual checks.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 0,
+          "carryCap": 0
+        },
+        "durationYears": 4,
+        "gradingSystem": "law-legacy",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2025,
+      "referenceYear": 2025,
+      "verifiedCohorts": [
+        2025,
+        2026
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "law-2025",
+        "name": "law faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "CORE": "Compulsory law courses",
+          "LAW-ELECTIVE": "Law electives",
+          "NONLAW": "Approved non-law electives",
+          "UE": "Other approved credits"
+        },
+        "requirements": [
+          {
+            "id": "total",
+            "name": "Minimum approved degree units (range160–164)",
+            "group": "Curriculum unit targets",
+            "units": 160,
+            "categories": [
+              "CORE",
+              "LAW-ELECTIVE",
+              "NONLAW",
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "Law degree requirements",
+            "https://law1a.nus.edu.sg/student_matters/llb_prog/deg_req.html"
+          ],
+          [
+            "Law GPA calculator from cohort2025 onward",
+            "https://law.nus.edu.sg/study/student-resources/academic-calculator/gpa-calculator/"
+          ],
+          [
+            "Law programme structure",
+            "https://law.nus.edu.sg/study/programmes/undergraduate-programmes/bachelor-of-laws/programme-structure/"
+          ]
+        ],
+        "notes": [
+          "LLB total must fall within160–164 units;160 shown is a minimum, not an exact full graduation target.",
+          "Current official table lists100 compulsory units and 60–64 elective units for cohort AY2025/26 onward. Law electives are not a free unrestricted-elective allowance.",
+          "LC2017 is6 units from AY2026/27, despite the older cohort schedule showing4. Exact requirements depend on the course version/year taken.",
+          "NUS GPA applies from matriculation cohort AY2025/26, but law-specific classification/progression rules still apply. Do not automatically apply ordinary S/U entitlements.",
+          "Pro Bono, internships and ethics refresher seminars include zero-unit compulsory components. Civil Law elective and non-law cap require separate checking.",
+          "Future cohorts use the latest published structure as a reference and must confirm new rules.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 0,
+          "carryCap": 0
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    }
+  ]
+}

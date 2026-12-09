@@ -1,0 +1,75 @@
+{
+  "family": "gi",
+  "versions": [
+    {
+      "fromYear": 2026,
+      "referenceYear": 2026,
+      "verifiedCohorts": [
+        2026
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "gi-2026",
+        "name": "gi faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 32,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 92,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 36,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "Geospatial Intelligence XDP curriculum",
+            "https://chs.nus.edu.sg/programmes/gi/"
+          ]
+        ],
+        "notes": [
+          "New Geospatial Intelligence XDP has 32 common+92 major+36 UE. Major: Geography36, Computing36, Integrated Problem-Solving20. Do not offer before its2026 introduction.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+import { requirementProgress, type BasketLine, type GroupLine, type ItemStatus, type ProgrammeProgress, type UnitLine } from '@plannermax/curriculum';
+import type { Slot } from '@plannermax/domain';
+import { Link } from '@tanstack/react-router';
+import { CheckCircle2, ChevronDown, Circle, CircleDashed, ExternalLink, Plus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardTitle } from '@/components/ui/card';
+import { StackedProgress } from '@/components/ui/progress';
+import { CoursePicker } from '@/features/plan/course-picker';
+import { useCourseFacts } from '@/lib/course-facts';
+import { useCurriculum } from '@/lib/curriculum';
+import { usePlan } from '@/lib/plan-context';
+import { cn } from '@/lib/utils';
+
+const STATUS: Record<ItemStatus, { icon: typeof Circle; label: string; className: string }> = {
+  done: { icon: CheckCircle2, label: 'Done', className: 'text-good' },
+  planned: { icon: Circle, label: 'Planned', className: 'text-accent' },
+  missing: { icon: CircleDashed, label: 'Not in plan', className: 'text-bad' },
+};
+
+function StatusIcon({ status }: { status: ItemStatus }) {
+  const s = STATUS[status];
+  return (
+    <span className={cn('inline-flex shrink-0', s.className)} title={s.label}>
+      <s.icon className="size-[18px]" aria-hidden />
+      <span className="sr-only">{s.label}</span>
+    </span>
+  );
+}
+
+/** Builds a temporary pick space so the course picker limits its choice to a requirement's courses. */
+function pickFor(label: string, codes: string[], programme: string, category = 'UE'): Slot {
+  return { id: `req-${label}`, sem: null, units: 4, category, label, detail: '', programme, codes, kind: 'basket' };
+}
+
+export function RequirementsView() {
+  const { plan, semesters } = usePlan();
+  const facts = useCourseFacts(plan, semesters);
+  const curriculum = useCurriculum();
+  const [pick, setPick] = useState<Slot | null>(null);
+  const progress = useMemo(() => (curriculum.status === 'ready' ? requirementProgress(curriculum.data, plan) : null), [curriculum, plan]);
+
+  const header = (
+    <header>
+      <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Requirements</p>
+      <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">{progress ? progress.degree.programmeName : 'Degree requirements'}</h1>
+      {progress && (
+        <p className="m-0 mt-1 text-[13px] text-muted">
+          {progress.degree.facultyName} · AY{plan.matricYear}/{String(plan.matricYear + 1).slice(2)} intake
+          {progress.degree.cohortStatus === 'baseline' && ` · using AY${progress.degree.sourceCohort} rules`}
+        </p>
+      )}
+    </header>
+  );
+
+  if (curriculum.status === 'loading')
+    return (
+      <div className="flex flex-col gap-5">
+        {header}
+        <p className="m-0 text-muted">Loading degree data...</p>
+      </div>
+    );
+  if (curriculum.status === 'error')
+    return (
+      <div className="flex flex-col gap-5">
+        {header}
+        <p className="m-0 text-bad">Could not load degree data: {curriculum.message}</p>
+      </div>
+    );
+  if (!progress)
+    return (
+      <div className="flex flex-col gap-5">
+        {header}
+        <Card>
+          <p className="m-0">This plan has no degree set.</p>
+          <p className="mb-0 mt-1 text-[13px] text-muted">
+            Create a new plan from the plan menu to pick one.
+          </p>
+        </Card>
+      </div>
+    );
+
+  const { total } = progress;
+  const target = total.target ?? 160;
+  const left = Math.max(0, target - total.done - total.planned - total.toPick);
+  const missing = progress.compulsory.filter((g) => g.status === 'missing').length;
+
+  return (
+    <div className="flex flex-col gap-5">
+      {header}
+
+      <Card aria-labelledby="total-title" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <CardTitle id="total-title">Total units</CardTitle>
+          <span className="text-[13px] text-muted">
+            <b className="text-ink">{total.done}</b> done · <b className="text-ink">{total.planned}</b> planned · {total.toPick} to pick · {left} left of {target}
+          </span>
+        </div>
+        <StackedProgress target={target} done={total.done} planned={total.planned} toPick={total.toPick} className="h-3" />
+        <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted">
+          <li className="flex items-center gap-1.5">
+            <span className="size-2.5 rounded-full bg-ink" />
+            Done
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span className="size-2.5 rounded-full bg-accent" />
+            Planned
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span className="size-2.5 rounded-full bg-[#c9d3f5]" />
+            Elective space to pick
+          </li>
+        </ul>
+      </Card>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card aria-labelledby="units-title" className="flex flex-col gap-1">
+          <CardTitle id="units-title" className="mb-2">
+            By category
+          </CardTitle>
+          {progress.units.map((u) => (
+            <UnitRow key={u.id} u={u} />
+          ))}
+        </Card>
+
+        <Card aria-labelledby="core-title" className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <CardTitle id="core-title">Compulsory courses</CardTitle>
+            {missing > 0 ? <Badge tone="bad">{missing} not in plan</Badge> : <Badge tone="good">All in plan</Badge>}
+          </div>
+          {progress.compulsory.length === 0 ? (
+            <p className="m-0 text-[13px] text-muted">No verified course list for this programme yet. See the checks below.</p>
+          ) : (
+            <GroupList groups={progress.compulsory} onAdd={(g) => setPick(pickFor(g.name, g.codes, 'Primary degree', 'CORE'))} />
+          )}
+        </Card>
+      </div>
+
+      {progress.parts.map((p) => (
+        <ProgrammeCard key={p.key} p={p} onAdd={(label, codes) => setPick(pickFor(label, codes, `${p.kind}: ${p.name}`))} />
+      ))}
+
+      {progress.manual.length > 0 && (
+        <Card aria-labelledby="manual-title" className="p-0">
+          <details className="group">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-5 [&::-webkit-details-marker]:hidden">
+              <CardTitle id="manual-title">Check yourself ({progress.manual.length})</CardTitle>
+              <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <ul className="m-0 flex list-none flex-col gap-3 px-5 pb-5">
+              {progress.manual.map((m) => (
+                <li key={m.name} className="text-[13px]">
+                  <b>{m.name}</b>
+                  <p className="m-0 text-muted">
+                    {m.detail}{' '}
+                    {m.source && (
+                      <a href={m.source} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 text-accent">
+                        Source <ExternalLink className="size-3" aria-hidden />
+                      </a>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </Card>
+      )}
+
+      <p className="m-0 text-xs text-muted">Unofficial. Confirm on EduRec before you register.</p>
+
+      <CoursePicker plan={plan} semesters={semesters} facts={facts} open={pick !== null} onOpenChange={(o) => !o && setPick(null)} slot={pick} initialSem={plan.currentSem} />
+    </div>
+  );
+}
+
+function UnitRow({ u }: { u: UnitLine }) {
+  const covered = u.done + u.planned + u.toPick;
+  const short = Math.max(0, u.target - covered);
+  const tone = u.done >= u.target ? 'good' : covered >= u.target ? 'accent' : 'bad';
+  return (
+    <div className="flex flex-col gap-1.5 border-b border-line py-2.5 last:border-0">
+      <div className="flex items-baseline justify-between gap-3 text-[13px]">
+        <span className="min-w-0 font-medium">{u.name}</span>
+        <span className="flex shrink-0 items-center gap-2">
+          <span className="text-muted">
+            {Math.min(covered, 999)}/{u.target}u
+          </span>
+          <Badge tone={tone}>{tone === 'good' ? 'Met' : tone === 'accent' ? 'Planned' : `${short}u short`}</Badge>
+        </span>
+      </div>
+      <StackedProgress target={u.target} done={u.done} planned={u.planned} toPick={u.toPick} />
+    </div>
+  );
+}
+
+function GroupList({ groups, onAdd }: { groups: GroupLine[]; onAdd: (g: GroupLine) => void }) {
+  const open = groups.filter((g) => g.status !== 'done');
+  const done = groups.filter((g) => g.status === 'done');
+  const row = (g: GroupLine) => (
+    <li key={g.id} className="flex min-h-11 items-center gap-2.5 border-b border-line py-1.5 text-[13px] last:border-0">
+      <StatusIcon status={g.status} />
+      <span className="min-w-0 flex-1">
+        <b>{g.matched[0] ?? (g.codes.length === 1 ? g.codes[0] : g.name)}</b>{' '}
+        <span className="text-muted">
+          {g.codes.length > 1 ? (g.choose > 1 ? `choose ${g.choose} of ${g.codes.length}` : `one of ${g.codes.slice(0, 4).join(', ')}${g.codes.length > 4 ? '...' : ''}`) : g.name}
+        </span>
+      </span>
+      {g.status === 'missing' && (
+        <button type="button" onClick={() => onAdd(g)} className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg px-2 font-medium text-accent hover:bg-accent-soft">
+          <Plus className="size-4" aria-hidden /> Add
+        </button>
+      )}
+    </li>
+  );
+  return (
+    <>
+      <ul className="m-0 list-none p-0">{open.map(row)}</ul>
+      {done.length > 0 && (
+        <details className="group">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-muted [&::-webkit-details-marker]:hidden">
+            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+            {done.length} done
+          </summary>
+          <ul className="m-0 list-none p-0">{done.map(row)}</ul>
+        </details>
+      )}
+    </>
+  );
+}
+
+function BasketRow({ b, onAdd }: { b: BasketLine; onAdd: () => void }) {
+  const need = b.choose ?? 1;
+  return (
+    <li className="flex flex-col gap-2 border-b border-line py-3 last:border-0">
+      <div className="flex items-center gap-2.5 text-[13px]">
+        <StatusIcon status={b.status} />
+        <span className="min-w-0 flex-1">
+          <b>{b.name}</b>{' '}
+          <span className="text-muted">
+            {Math.min(b.matched.length, need)} of {need} picked
+          </span>
+        </span>
+        {b.status === 'missing' && (
+          <button type="button" onClick={onAdd} className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg px-2 font-medium text-accent hover:bg-accent-soft">
+            <Plus className="size-4" aria-hidden /> Pick
+          </button>
+        )}
+      </div>
+      <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0 pl-7">
+        {b.codes.map((c) => (
+          <li key={c} className={cn('rounded-full px-2 py-0.5 text-xs', b.matched.includes(c) ? 'bg-accent-soft font-semibold text-accent' : 'bg-canvas text-muted')}>
+            {c}
+          </li>
+        ))}
+      </ul>
+    </li>
+  );
+}
+
+function ProgrammeCard({ p, onAdd }: { p: ProgrammeProgress; onAdd: (label: string, codes: string[]) => void }) {
+  const target = p.units ?? 20;
+  const covered = p.doneUnits + p.plannedUnits;
+  return (
+    <Card aria-labelledby={`${p.key}-title`} className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <CardTitle id={`${p.key}-title`}>
+          <span className="text-muted">{p.kind}:</span> {p.name}
+        </CardTitle>
+        <span className="text-[13px] text-muted">
+          {covered}/{target}u
+        </span>
+      </div>
+      <StackedProgress target={target} done={p.doneUnits} planned={p.plannedUnits} />
+      {p.groups.length > 0 && <GroupList groups={p.groups} onAdd={(g) => onAdd(g.name, g.codes)} />}
+      {p.baskets.length > 0 && (
+        <ul className="m-0 list-none p-0">
+          {p.baskets.map((b) => (
+            <BasketRow key={b.name} b={b} onAdd={() => onAdd(`${p.name}: ${b.name}`, b.codes)} />
+          ))}
+        </ul>
+      )}
+      {p.groups.length === 0 && p.baskets.length === 0 && <p className="m-0 text-[13px] text-muted">No course list on file. Check the programme page.</p>}
+      {p.sources[0] && (
+        <a href={p.sources[0][1]} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 self-start text-[13px] text-accent">
+          Programme page <ExternalLink className="size-3" aria-hidden />
+        </a>
+      )}
+    </Card>
+  );
+}

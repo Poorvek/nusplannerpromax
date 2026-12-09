@@ -1,0 +1,153 @@
+import type { Semester } from '@plannermax/domain';
+import { HARD_CAP, type DraftModule } from './generate';
+import type { ProgrammePart, ResolvedDegree } from './resolve';
+
+/**
+ * Elective and basket spaces that complete a drafted plan, so the board shows the real load from day one.
+ * Each slot is a promise of units in a category; the student fills it with a real module later.
+ */
+export interface DraftSlot {
+  sem: string | null;
+  units: number;
+  category: string;
+  label: string;
+  detail: string;
+  programme: string;
+  codes: string[];
+  kind: 'elective' | 'basket' | 'exchange' | 'internship';
+}
+
+export interface SlotInput {
+  degree: ResolvedDegree;
+  parts: ProgrammePart[];
+  semesters: readonly Semester[];
+  currentSem: string;
+  exchangeSems: readonly string[];
+  /** Internship semesters; a positive `units` reserves that many credit units in the semester. */
+  internships: readonly { sem: string; units: number; name: string }[];
+  /** What is already in the plan or the draft: history plus drafted compulsory courses. */
+  taken: readonly { category: string; units: number; sem: string | null; code: string }[];
+}
+
+/** Target load for a semester when spreading electives: the middle of the usual 18 to 23 band. */
+export const TARGET_LOAD = 20;
+/** Credit an exchange semester usually transfers back. */
+export const EXCHANGE_UNITS = 20;
+const SLOT = 4;
+
+const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
+
+/** "Choose two distinct subjects" gives 2. Returns null when the basket text gives no count. */
+export function basketCount(detail: string | undefined): number | null {
+  const m = /\b(?:choose|select|take|complete)\s+(?:any\s+|at least\s+)?(\d+|one|two|three|four|five|six|seven|eight)\b/i.exec(detail ?? '');
+  if (!m) return null;
+  return NUMBER_WORDS[m[1]!.toLowerCase()] ?? Number(m[1]);
+}
+
+function chunks(units: number): number[] {
+  const out: number[] = [];
+  let left = Math.round(units);
+  while (left > 0) {
+    out.push(Math.min(SLOT, left));
+    left -= SLOT;
+  }
+  return out;
+}
+
+const level = (code: string) => Number(/\d/.exec(code)?.[0] ?? '1');
+
+export function generateSlots(input: SlotInput): DraftSlot[] {
+  const { degree, parts, semesters, currentSem, exchangeSems, internships, taken } = input;
+  const current = semesters.find((s) => s.id === currentSem)!;
+  const electiveCategory = degree.categories.UE ? 'UE' : (degree.requirements.at(-1)?.categories[0] ?? 'UE');
+  const slots: DraftSlot[] = [];
+  const unitsIn = (cats: readonly string[]) =>
+    taken.filter((t) => cats.includes(t.category)).reduce((n, t) => n + t.units, 0) +
+    slots.filter((s) => cats.includes(s.category)).reduce((n, s) => n + s.units, 0);
+
+  // Internship credit first: it sits in its own semester.
+  for (const i of internships) {
+    if (i.units > 0) {
+      slots.push({ sem: i.sem, units: i.units, category: electiveCategory, label: i.name || 'Internship', detail: 'Internship credit.', programme: 'Primary degree', codes: [], kind: 'internship' });
+    }
+  }
+
+  // Minors and second majors: basket picks, then their remaining units.
+  for (const p of parts) {
+    if (p.type === 'degree') continue;
+    const programme = `${p.kind}: ${p.name}`;
+    const requiredUnits = taken.filter((t) => p.required.some((r) => r.codes.includes(t.code))).reduce((n, t) => n + t.units, 0);
+    let left = Math.max(0, (p.units ?? 0) - requiredUnits);
+    for (const b of p.baskets) {
+      const count = basketCount(b.detail);
+      if (!count) continue;
+      for (let i = 0; i < count && left > 0; i++) {
+        slots.push({ sem: null, units: SLOT, category: electiveCategory, label: `${p.name}: ${b.name}`, detail: b.detail ?? '', programme, codes: b.codes ?? [], kind: 'basket' });
+        left -= SLOT;
+      }
+    }
+    const anyBasket = [...new Set(p.baskets.flatMap((b) => b.codes ?? []))];
+    for (const u of chunks(left)) {
+      slots.push({
+        sem: null,
+        units: u,
+        category: electiveCategory,
+        label: `${p.name} course`,
+        detail: anyBasket.length ? 'Any course from this programme’s baskets.' : 'Check the programme’s course list on its official page.',
+        programme,
+        codes: anyBasket,
+        kind: 'basket',
+      });
+    }
+  }
+
+  // Degree unit targets not yet covered by compulsory courses, history or the slots above.
+  for (const r of degree.requirements) {
+    if (!r.units || r.categories.length === 0) continue;
+    const left = r.units - unitsIn(r.categories);
+    for (const u of chunks(left)) {
+      slots.push({ sem: null, units: u, category: r.categories[0]!, label: r.name, detail: '', programme: 'Primary degree', codes: [], kind: 'elective' });
+    }
+  }
+
+  // Place: exchange semesters take electives first (credit transfers back), then spread the rest.
+  const load = new Map<string, number>();
+  for (const t of taken) if (t.sem) load.set(t.sem, (load.get(t.sem) ?? 0) + t.units);
+  for (const s of slots) if (s.sem) load.set(s.sem, (load.get(s.sem) ?? 0) + s.units);
+  const ahead = semesters.filter((s) => s.index >= current.index && s.type !== 3);
+  const pool = () => slots.filter((s) => s.sem === null && s.kind !== 'basket');
+  for (const sem of ahead.filter((s) => exchangeSems.includes(s.id))) {
+    // Unrestricted electives transfer most easily, then programme electives; GE pillars last.
+    const order = (s: DraftSlot) => (s.category === electiveCategory ? 0 : s.category.startsWith('GE') ? 2 : 1);
+    for (const s of pool().sort((a, b) => order(a) - order(b))) {
+      if ((load.get(sem.id) ?? 0) + s.units > EXCHANGE_UNITS) break;
+      s.sem = sem.id;
+      s.kind = 'exchange';
+      s.detail = `Exchange, mapped to ${s.label}.`;
+      load.set(sem.id, (load.get(sem.id) ?? 0) + s.units);
+    }
+  }
+  const blocked = new Set([...exchangeSems, ...internships.map((i) => i.sem)]);
+  const open = ahead.filter((s) => !blocked.has(s.id));
+  const earliest = (s: DraftSlot) => {
+    if (!s.codes.length) return 1;
+    const lv = Math.min(...s.codes.map(level));
+    return lv <= 2 ? 1 : lv === 3 ? 2 : 3;
+  };
+  for (const s of slots.filter((x) => x.sem === null)) {
+    const candidates = open.filter((o) => o.year >= Math.min(earliest(s), semesters.at(-1)!.year));
+    const fit = (cap: number) =>
+      [...candidates].filter((o) => (load.get(o.id) ?? 0) + s.units <= cap).sort((a, b) => (load.get(a.id) ?? 0) - (load.get(b.id) ?? 0) || a.index - b.index)[0];
+    const sem = fit(TARGET_LOAD) ?? fit(HARD_CAP);
+    // Left unplaced on purpose: the student decides between a special term, an overload or dropping something.
+    if (!sem) continue;
+    s.sem = sem.id;
+    load.set(sem.id, (load.get(sem.id) ?? 0) + s.units);
+  }
+  return slots;
+}
+
+/** Helper for callers: what the draft's compulsory courses contribute, in SlotInput's shape. */
+export function takenFromDrafts(drafts: readonly DraftModule[]) {
+  return drafts.map((d) => ({ category: d.category, units: d.units, sem: d.sem, code: d.code }));
+}

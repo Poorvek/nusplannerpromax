@@ -1,0 +1,290 @@
+{
+  "family": "bes",
+  "versions": [
+    {
+      "fromYear": 2023,
+      "referenceYear": 2023,
+      "verifiedCohorts": [
+        2023
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "bes-2023",
+        "name": "bes faculty framework · AY2023/24",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 44,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 92,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 24,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "BES XDP cohortsAY2021/22 onward, May2023 requirements",
+            "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2023/05/Graduation-Requirements-for-AY2122-updated-1.pdf"
+          ],
+          [
+            "Science incoming Cohort2023 guidance",
+            "https://www.science.nus.edu.sg/wp-content/uploads/2023/07/Information-for-Freshmen-to-Science-Majors_2310.pdf"
+          ]
+        ],
+        "notes": [
+          "AY2023/24 follows the earlier BES XDP requirements:44 GE/CHS,92 major and24 UE units. AY2024/25 introduced a different structure and must not be applied backwards.",
+          "Level baskets, two common-core electives from different levels, thesis/elective choice, exchange placeholders and waivers need manual checking. The source has an inconsistent intermediate subtotal; the stated major total92 and overall160 control the framework.",
+          "Planning framework only: check elective baskets, level limits, minimum grades, residency, approved sharing and official graduation audit."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2024,
+      "referenceYear": 2024,
+      "verifiedCohorts": [
+        2024
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "bes-2024",
+        "name": "bes faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 88,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 32,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "BES XDP AY2024/25 onward",
+            "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2024/06/FoS_BES-XDP-New-Cohorts-Cohort-AY2024-2025-onwards.pdf"
+          ]
+        ],
+        "notes": [
+          "BES XDP requirements explicitly apply AY2024/25 onward. Programme88 combines integrated core36 and common core52; these are programme requirements, not the separate40-unit CHS common component.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2025,
+      "referenceYear": 2025,
+      "verifiedCohorts": [
+        2025
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "bes-2025",
+        "name": "bes faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 88,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 32,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "BES XDP AY2024/25 onward",
+            "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2024/06/FoS_BES-XDP-New-Cohorts-Cohort-AY2024-2025-onwards.pdf"
+          ]
+        ],
+        "notes": [
+          "BES XDP requirements explicitly apply AY2024/25 onward. Programme88 combines integrated core36 and common core52; these are programme requirements, not the separate40-unit CHS common component.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2026,
+      "referenceYear": 2026,
+      "verifiedCohorts": [
+        2026
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "bes-2026",
+        "name": "bes faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 88,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 32,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "BES XDP AY2024/25 onward",
+            "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2024/06/FoS_BES-XDP-New-Cohorts-Cohort-AY2024-2025-onwards.pdf"
+          ]
+        ],
+        "notes": [
+          "BES XDP requirements explicitly apply AY2024/25 onward. Programme88 combines integrated core36 and common core52; these are programme requirements, not the separate40-unit CHS common component.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    }
+  ]
+}

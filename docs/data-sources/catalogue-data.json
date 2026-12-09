@@ -1,0 +1,846 @@
+[
+  {
+    "id": "fass",
+    "name": "Faculty of Arts and Social Sciences (CHS)",
+    "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/",
+    "degrees": [
+      {
+        "id": "fass-anthropology",
+        "name": "BSocSci (Honours) \u2014 Anthropology",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-communications-new-media",
+        "name": "BSocSci (Honours) \u2014 Communications and New Media",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-economics",
+        "name": "BSocSci (Honours) \u2014 Economics",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-english-language-linguistics",
+        "name": "BA (Honours) \u2014 English Language and Linguistics",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-english-literature",
+        "name": "BA (Honours) \u2014 English Literature",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-geography",
+        "name": "BSocSci (Honours) \u2014 Geography",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-global-studies",
+        "name": "BA (Honours) \u2014 Global Studies",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-history",
+        "name": "BA (Honours) \u2014 History",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-japanese-studies",
+        "name": "BA (Honours) \u2014 Japanese Studies",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-malay-studies",
+        "name": "BA (Honours) \u2014 Malay Studies",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-philosophy",
+        "name": "BA (Honours) \u2014 Philosophy",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-political-science",
+        "name": "BSocSci (Honours) \u2014 Political Science",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-psychology",
+        "name": "BSocSci (Honours) \u2014 Psychology",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-social-work",
+        "name": "BSocSci (Honours) \u2014 Social Work",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-sociology",
+        "name": "BSocSci (Honours) \u2014 Sociology",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-south-asian-studies",
+        "name": "BA (Honours) \u2014 South Asian Studies",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-southeast-asian-studies",
+        "name": "BA (Honours) \u2014 Southeast Asian Studies",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-theatre-performance-studies",
+        "name": "BA (Honours) \u2014 Theatre and Performance Studies",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-arts-and-social-sciences/undergraduate-education/"
+      },
+      {
+        "id": "fass-chinese-language",
+        "name": "BA (Honours) \u2014 Chinese Language",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://news.nus.edu.sg/nus-revamps-chinese-studies/",
+        "endYear": 2025
+      },
+      {
+        "id": "fass-chinese-studies",
+        "name": "BA (Honours) \u2014 Chinese Studies",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://news.nus.edu.sg/nus-revamps-chinese-studies/",
+        "endYear": 2025
+      },
+      {
+        "id": "fass-chinese-languages-cultures",
+        "name": "BA (Honours) \u2014 Chinese Languages and Cultures",
+        "family": "chs",
+        "startYear": 2026,
+        "years": 4,
+        "source": "https://news.nus.edu.sg/nus-revamps-chinese-studies/"
+      },
+      {
+        "id": "fass-chinese-studies-bilingual",
+        "name": "BA (Honours) \u2014 Chinese Studies (Bilingual)",
+        "family": "chs",
+        "startYear": 2026,
+        "years": 4,
+        "source": "https://news.nus.edu.sg/nus-revamps-chinese-studies/"
+      },
+      {
+        "id": "fass-ppe",
+        "name": "BA (Honours) \u2014 Philosophy, Politics and Economics",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://chs.nus.edu.sg/programmes/ppe/",
+        "notes": [
+          "Direct-admission cross-disciplinary programme; use its own major requirements."
+        ]
+      },
+      {
+        "id": "fass-gix",
+        "name": "BSc (Honours) \u2014 Geospatial Intelligence",
+        "family": "chs",
+        "startYear": 2026,
+        "years": 4,
+        "source": "https://fass.nus.edu.sg/news/2026/03/08/nus-to-offer-asias-first-bachelors-level-geospatial-intelligence-programme/",
+        "notes": [
+          "CHS cross-disciplinary programme led by FASS Geography with School of Computing; not in AY2024/25 or AY2025/26."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fos",
+    "name": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+    "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/",
+    "degrees": [
+      {
+        "id": "fos-chemistry",
+        "name": "BSc (Honours) \u2014 Chemistry",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/"
+      },
+      {
+        "id": "fos-food-science-technology",
+        "name": "BSc (Honours) \u2014 Food Science and Technology",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/"
+      },
+      {
+        "id": "fos-life-sciences",
+        "name": "BSc (Honours) \u2014 Life Sciences",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/"
+      },
+      {
+        "id": "fos-mathematics",
+        "name": "BSc (Honours) \u2014 Mathematics",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/"
+      },
+      {
+        "id": "fos-pharmaceutical-science",
+        "name": "BSc (Honours) \u2014 Pharmaceutical Science",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/"
+      },
+      {
+        "id": "fos-physics",
+        "name": "BSc (Honours) \u2014 Physics",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/"
+      },
+      {
+        "id": "fos-quantitative-finance",
+        "name": "BSc (Honours) \u2014 Quantitative Finance",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/"
+      },
+      {
+        "id": "fos-statistics",
+        "name": "BSc (Honours) \u2014 Statistics",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/"
+      },
+      {
+        "id": "fos-dsa",
+        "name": "BSc (Honours) \u2014 Data Science and Analytics",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://chs.nus.edu.sg/programmes/common-curriculum/social-sciences/",
+        "endYear": 2025
+      },
+      {
+        "id": "fos-dsaai",
+        "name": "BSc (Honours) \u2014 Data Science and Applied AI",
+        "family": "chs",
+        "startYear": 2026,
+        "years": 4,
+        "source": "https://chs.nus.edu.sg/programmes/common-curriculum/social-sciences/"
+      },
+      {
+        "id": "fos-dse",
+        "name": "BSc (Honours) \u2014 Data Science and Economics",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://chs.nus.edu.sg/programmes/dse/",
+        "notes": [
+          "Cross-disciplinary programme; do not assume the standard 60-unit primary-major block without checking programme requirements."
+        ]
+      },
+      {
+        "id": "fos-bes",
+        "name": "Bachelor of Environmental Studies (Honours)",
+        "family": "chs",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://chs.nus.edu.sg/programmes/bes/",
+        "notes": [
+          "Joint FASS/FoS cross-disciplinary degree; grouped here for a single catalogue entry."
+        ]
+      },
+      {
+        "id": "fos-pharmacy",
+        "name": "Bachelor of Pharmacy / Bachelor of Pharmacy (Honours)",
+        "family": "pharmacy",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/",
+        "notes": [
+          "Outside CHS; healthcare common curriculum. Verified AY2026/27 total 160 units: CCHPE 20, major 116, UE24."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "soc",
+    "name": "School of Computing",
+    "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-computing/undergraduate-education/",
+    "degrees": [
+      {
+        "id": "soc-cs",
+        "name": "Bachelor of Computing \u2014 Computer Science",
+        "family": "soc",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-computing/undergraduate-education/"
+      },
+      {
+        "id": "soc-infosec",
+        "name": "Bachelor of Computing \u2014 Information Security",
+        "family": "soc",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-computing/undergraduate-education/"
+      },
+      {
+        "id": "soc-bza",
+        "name": "Bachelor of Science \u2014 Business Analytics",
+        "family": "soc",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-computing/undergraduate-education/"
+      },
+      {
+        "id": "soc-is",
+        "name": "Bachelor of Computing \u2014 Information Systems",
+        "family": "soc",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-computing/undergraduate-education/",
+        "endYear": 2024,
+        "notes": [
+          "AY2024/25 students may retain IS or opt into BAIS; use the exact official cohort curriculum."
+        ]
+      },
+      {
+        "id": "soc-bais",
+        "name": "Bachelor of Computing \u2014 Business Artificial Intelligence Systems",
+        "family": "soc",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-24-25/",
+        "notes": [
+          "2024 cohort is an opt-in route for Information Systems students. Standard new BAIS intake starts 2025."
+        ]
+      },
+      {
+        "id": "soc-ai",
+        "name": "Bachelor of Computing \u2014 Artificial Intelligence",
+        "family": "soc",
+        "startYear": 2025,
+        "years": 4,
+        "source": "https://www.comp.nus.edu.sg/cug/per-cohort/"
+      },
+      {
+        "id": "soc-ceg",
+        "name": "Bachelor of Engineering \u2014 Computer Engineering",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-computing/undergraduate-education/",
+        "notes": [
+          "Jointly offered with CDE; ensure the same CEG curriculum is used from either selector grouping."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cde",
+    "name": "College of Design and Engineering",
+    "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/",
+    "degrees": [
+      {
+        "id": "cde-biomedical-engineering",
+        "name": "Bachelor of Engineering \u2014 Biomedical Engineering",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-chemical-engineering",
+        "name": "Bachelor of Engineering \u2014 Chemical Engineering",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-civil-engineering",
+        "name": "Bachelor of Engineering \u2014 Civil Engineering",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-computer-engineering",
+        "name": "Bachelor of Engineering \u2014 Computer Engineering",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-electrical-engineering",
+        "name": "Bachelor of Engineering \u2014 Electrical Engineering",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-engineering-science",
+        "name": "Bachelor of Engineering \u2014 Engineering Science",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-environmental-sustainability-engineering",
+        "name": "Bachelor of Engineering \u2014 Environmental and Sustainability Engineering",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-industrial-systems-engineering",
+        "name": "Bachelor of Engineering \u2014 Industrial and Systems Engineering",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-infrastructure-project-management",
+        "name": "Bachelor of Engineering \u2014 Infrastructure and Project Management",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-materials-science-engineering",
+        "name": "Bachelor of Engineering \u2014 Materials Science and Engineering",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-mechanical-engineering",
+        "name": "Bachelor of Engineering \u2014 Mechanical Engineering",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-rmi",
+        "name": "Bachelor of Engineering \u2014 Robotics and Machine Intelligence",
+        "family": "cde",
+        "startYear": 2025,
+        "years": 4,
+        "source": "https://cde.nus.edu.sg/deans-message-122024/"
+      },
+      {
+        "id": "cde-architecture",
+        "name": "Bachelor of Arts \u2014 Architecture",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-industrial-design",
+        "name": "Bachelor of Arts \u2014 Industrial Design",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      },
+      {
+        "id": "cde-landscape-architecture",
+        "name": "Bachelor of Landscape Architecture",
+        "family": "cde",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/college-of-design-and-engineering/undergraduate-education/"
+      }
+    ]
+  },
+  {
+    "id": "biz",
+    "name": "NUS Business School",
+    "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-business/undergraduate-education/",
+    "degrees": [
+      {
+        "id": "biz-bba",
+        "name": "Bachelor of Business Administration (Honours) \u2014 primary major undecided",
+        "family": "business",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-business/undergraduate-education/"
+      },
+      {
+        "id": "biz-accountancy",
+        "name": "Bachelor of Business Administration (Honours) \u2014 Accountancy",
+        "family": "business",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-business/undergraduate-education/"
+      },
+      {
+        "id": "biz-applied-business-analytics",
+        "name": "Bachelor of Business Administration (Honours) \u2014 Applied Business Analytics",
+        "family": "business",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-business/undergraduate-education/"
+      },
+      {
+        "id": "biz-business-economics",
+        "name": "Bachelor of Business Administration (Honours) \u2014 Business Economics",
+        "family": "business",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-business/undergraduate-education/"
+      },
+      {
+        "id": "biz-finance",
+        "name": "Bachelor of Business Administration (Honours) \u2014 Finance",
+        "family": "business",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-business/undergraduate-education/"
+      },
+      {
+        "id": "biz-innovation-entrepreneurship",
+        "name": "Bachelor of Business Administration (Honours) \u2014 Innovation and Entrepreneurship",
+        "family": "business",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-business/undergraduate-education/"
+      },
+      {
+        "id": "biz-leadership-human-capital-management",
+        "name": "Bachelor of Business Administration (Honours) \u2014 Leadership and Human Capital Management",
+        "family": "business",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-business/undergraduate-education/"
+      },
+      {
+        "id": "biz-marketing",
+        "name": "Bachelor of Business Administration (Honours) \u2014 Marketing",
+        "family": "business",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-business/undergraduate-education/"
+      },
+      {
+        "id": "biz-operations-supply-chain-management",
+        "name": "Bachelor of Business Administration (Honours) \u2014 Operations and Supply Chain Management",
+        "family": "business",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-business/undergraduate-education/"
+      },
+      {
+        "id": "biz-real-estate",
+        "name": "Bachelor of Business Administration (Honours) \u2014 Real Estate",
+        "family": "business",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-business/undergraduate-education/"
+      }
+    ]
+  },
+  {
+    "id": "dentistry",
+    "name": "Faculty of Dentistry",
+    "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-dentistry/undergraduate-education/",
+    "degrees": [
+      {
+        "id": "dentistry-bds",
+        "name": "Bachelor of Dental Surgery",
+        "family": "professional",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-dentistry/undergraduate-education/",
+        "notes": [
+          "Professional four-year curriculum; no conventional modular total verified. Do not assume a 160-unit/GPA scheme."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "law",
+    "name": "Faculty of Law",
+    "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-law/undergraduate-education/",
+    "degrees": [
+      {
+        "id": "law-llb",
+        "name": "Bachelor of Laws (Honours)",
+        "family": "law",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-law/undergraduate-education/",
+        "notes": [
+          "Verified four-year LLB total160 units. The generic 5-point NUS GPA engine does not model Law honours classification. Minimum legal-internship requirement applies from2025 cohort."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "medicine",
+    "name": "Yong Loo Lin School of Medicine",
+    "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/",
+    "degrees": [
+      {
+        "id": "medicine-mbbs",
+        "name": "Bachelor of Medicine and Bachelor of Surgery",
+        "family": "professional",
+        "startYear": 2024,
+        "years": 5,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/",
+        "notes": [
+          "Five-year phase-based professional curriculum; do not invent a160-unit graduation target or generic GPA audit."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nursing",
+    "name": "Alice Lee Centre for Nursing Studies (NUS Medicine)",
+    "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/",
+    "degrees": [
+      {
+        "id": "nursing-bsc",
+        "name": "Bachelor of Science (Nursing)",
+        "family": "nursing",
+        "startYear": 2024,
+        "years": 3,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/",
+        "notes": [
+          "Three-year basic degree and optional fourth-year Honours route must not share an unchecked graduation total."
+        ]
+      },
+      {
+        "id": "nursing-bsc-hons",
+        "name": "Bachelor of Science (Nursing) (Honours)",
+        "family": "nursing",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/"
+      },
+      {
+        "id": "nursing-practice",
+        "name": "Bachelor of Science (Nursing Practice), part-time",
+        "family": "nursing-practice",
+        "startYear": 2024,
+        "years": 3,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/",
+        "notes": [
+          "Post-registration diploma pathway; verified programme curriculum80 units."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "music",
+    "name": "Yong Siew Toh Conservatory of Music",
+    "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
+    "degrees": [
+      {
+        "id": "music-bmus",
+        "name": "Bachelor of Music (Honours)",
+        "family": "music",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/",
+        "notes": [
+          "20 major-study areas; programme total160 units, but major-specific courses differ. Do not treat each instrumental specialisation as a separate degree."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scale",
+    "name": "School of Continuing and Lifelong Education (SCALE)",
+    "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-continuing-lifelong-education/undergraduate-education/",
+    "degrees": [
+      {
+        "id": "scale-bit",
+        "name": "Bachelor of Information Technology",
+        "family": "scale",
+        "startYear": 2024,
+        "years": 3,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-continuing-lifelong-education/undergraduate-education/",
+        "notes": [
+          "Flexible/part-time workload, offered with SoC; maximum candidature differs from nominal study duration."
+        ]
+      },
+      {
+        "id": "scale-btech-chemical-engineering",
+        "name": "Bachelor of Technology \u2014 Chemical Engineering",
+        "family": "scale",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-continuing-lifelong-education/undergraduate-education/",
+        "notes": [
+          "Part-time CDE partnership. Programme total is160\u2013161 depending on degree, including advanced-placement credits; do not use a uniform degree-specific target without verification."
+        ]
+      },
+      {
+        "id": "scale-btech-civil-engineering",
+        "name": "Bachelor of Technology \u2014 Civil Engineering",
+        "family": "scale",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-continuing-lifelong-education/undergraduate-education/",
+        "notes": [
+          "Part-time CDE partnership. Programme total is160\u2013161 depending on degree, including advanced-placement credits; do not use a uniform degree-specific target without verification."
+        ]
+      },
+      {
+        "id": "scale-btech-electronics-engineering",
+        "name": "Bachelor of Technology \u2014 Electronics Engineering",
+        "family": "scale",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-continuing-lifelong-education/undergraduate-education/",
+        "notes": [
+          "Part-time CDE partnership. Programme total is160\u2013161 depending on degree, including advanced-placement credits; do not use a uniform degree-specific target without verification."
+        ]
+      },
+      {
+        "id": "scale-btech-industrial-management-engineering",
+        "name": "Bachelor of Technology \u2014 Industrial and Management Engineering",
+        "family": "scale",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-continuing-lifelong-education/undergraduate-education/",
+        "notes": [
+          "Part-time CDE partnership. Programme total is160\u2013161 depending on degree, including advanced-placement credits; do not use a uniform degree-specific target without verification."
+        ]
+      },
+      {
+        "id": "scale-btech-mechanical-engineering",
+        "name": "Bachelor of Technology \u2014 Mechanical Engineering",
+        "family": "scale",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-continuing-lifelong-education/undergraduate-education/",
+        "notes": [
+          "Part-time CDE partnership. Programme total is160\u2013161 depending on degree, including advanced-placement credits; do not use a uniform degree-specific target without verification."
+        ]
+      },
+      {
+        "id": "scale-btech-supply-chain-management",
+        "name": "Bachelor of Technology \u2014 Supply Chain Management",
+        "family": "scale",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-continuing-lifelong-education/undergraduate-education/",
+        "notes": [
+          "Part-time CDE partnership. Programme total is160\u2013161 depending on degree, including advanced-placement credits; do not use a uniform degree-specific target without verification."
+        ]
+      },
+      {
+        "id": "scale-btech-business-analytics",
+        "name": "Bachelor of Technology \u2014 Business Analytics (legacy Computing route)",
+        "family": "scale",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/",
+        "endYear": 2024,
+        "notes": [
+          "Listed in AY2024/25 Bulletin, absent from AY2025/26 and26/27 Bulletin. New-intake discontinuation date was not independently confirmed; endYear2024 is a conservative catalogue boundary, not proof no later legacy student exists."
+        ]
+      },
+      {
+        "id": "scale-btech-cybersecurity",
+        "name": "Bachelor of Technology \u2014 Cybersecurity (legacy Computing route)",
+        "family": "scale",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/",
+        "endYear": 2024,
+        "notes": [
+          "Listed in AY2024/25 Bulletin, absent from AY2025/26 and26/27 Bulletin. New-intake discontinuation date was not independently confirmed; endYear2024 is a conservative catalogue boundary, not proof no later legacy student exists."
+        ]
+      },
+      {
+        "id": "scale-btech-software-engineering",
+        "name": "Bachelor of Technology \u2014 Software Engineering (legacy Computing route)",
+        "family": "scale",
+        "startYear": 2024,
+        "years": 4,
+        "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/",
+        "endYear": 2024,
+        "notes": [
+          "Listed in AY2024/25 Bulletin, absent from AY2025/26 and26/27 Bulletin. New-intake discontinuation date was not independently confirmed; endYear2024 is a conservative catalogue boundary, not proof no later legacy student exists."
+        ]
+      }
+    ]
+  }
+]

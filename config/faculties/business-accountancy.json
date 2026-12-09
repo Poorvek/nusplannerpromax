@@ -1,0 +1,291 @@
+{
+  "family": "business-accountancy",
+  "versions": [
+    {
+      "fromYear": 2023,
+      "referenceYear": 2023,
+      "verifiedCohorts": [
+        2023
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "business-accountancy-2023",
+        "name": "business-accountancy AY2023/24 faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "General Education — six pillars",
+            "group": "Curriculum unit targets",
+            "units": 24,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Programme requirements including honours",
+            "group": "Curriculum unit targets",
+            "units": 108,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 28,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "NUS BBA AY2021/22–AY2023/24 curriculum",
+            "https://bba.nus.edu.sg/bbaacc-curriculum-ay2021-2022-ay2022-2023-and-ay2023-2024/"
+          ]
+        ],
+        "notes": [
+          "Standard AY2023/24 BBA(Accountancy) Honours route: GE24, business core40, compulsory accountancy44, internship4, honours20, UE28 =160 units.",
+          "If DAO1704 is allocated to the GEI pillar as well as the programme core, additional UE credit is needed to retain 160 distinct earned units; use approved category allocation and verify the graduation audit.",
+          "Honours has research/coursework options. Verify GPA/progression, approved dissertation/FSP combinations and required non-credit milestones separately.",
+          "Students who officially switched from the original AY2023/24 BBA/BSc(RE) structure to the newer BBA curriculum need that approved switched route; do not use this original cohort checklist for a switched curriculum.",
+          "These are the Honours routes. A non-Honours exit award has a different total and is not certified by this preset. Individual exemptions, double counting and residency need manual verification."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2024,
+      "referenceYear": 2024,
+      "verifiedCohorts": [
+        2024
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "business-accountancy-2024",
+        "name": "business-accountancy faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 52,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 68,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "Business curriculum AY2024/25 and AY2025/26",
+            "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          ]
+        ],
+        "notes": [
+          "Common52 includes GE 24, Business Environment20, Field Service Project8; WEM and GEM are additional zero-unit graduation milestones.",
+          "AY2024/25-2025/26: if DAO1704 is counted in GEI as well as business requirements, an extra4 UE units is required to maintain160 actual units.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2025,
+      "referenceYear": 2025,
+      "verifiedCohorts": [
+        2025
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "business-accountancy-2025",
+        "name": "business-accountancy faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 52,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 68,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "Business curriculum AY2024/25 and AY2025/26",
+            "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          ]
+        ],
+        "notes": [
+          "Common52 includes GE 24, Business Environment20, Field Service Project8; WEM and GEM are additional zero-unit graduation milestones.",
+          "AY2024/25-2025/26: if DAO1704 is counted in GEI as well as business requirements, an extra4 UE units is required to maintain160 actual units.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2026,
+      "referenceYear": 2026,
+      "verifiedCohorts": [
+        2026
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "business-accountancy-2026",
+        "name": "business-accountancy faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 52,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 68,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "Business curriculum AY2026/27 onward",
+            "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
+          ]
+        ],
+        "notes": [
+          "Common52 includes GE 24, Business Environment20, Field Service Project8; WEM and GEM are zero-unit milestones.",
+          "AY2026/27 changes RE1707(2)/MNO2707(2) to RE1708(4)/MNO2708(4). DAO1704 fulfils GEI; Business Environment20 excludes its4 units.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    }
+  ]
+}

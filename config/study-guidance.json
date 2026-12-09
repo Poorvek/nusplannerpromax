@@ -1,0 +1,433 @@
+{
+  "reviewed": "2026-12-09",
+  "geSource": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars",
+  "schedules": [
+    {
+      "programmes": [
+        "soc-bza"
+      ],
+      "cohorts": [
+        2025
+      ],
+      "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2026/07/Academic-Day-Briefing-2026-BAISBZA-DISA.pdf#page=39",
+      "kind": "reference",
+      "semesters": {
+        "IS1108": "Y1S1",
+        "CS1010A": "Y1S1",
+        "BT1101": "Y1S1",
+        "MA1521": "Y1S1",
+        "MA1522": "Y1S2",
+        "BT2102": "Y1S2",
+        "CS2030": "Y1S2",
+        "IS2101": "Y1S2",
+        "BT2101": "Y2S1",
+        "CS2040": "Y2S1",
+        "IS3103": "Y2S1",
+        "ST2334": "Y2S1",
+        "BT3103": "Y2S2",
+        "BT4103": "Y3S1"
+      },
+      "note": "2026 BZA A-level sample (slide 39). MA1521/MA1522 can swap. For other cohorts this is a reference, not a verified cohort schedule. Check exemptions and offerings."
+    },
+    {
+      "programmes": [
+        "soc-bza"
+      ],
+      "cohorts": [
+        2026
+      ],
+      "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2026/07/Academic-Day-Briefing-2026-BAISBZA-DISA.pdf#page=39",
+      "kind": "sample",
+      "semesters": {
+        "IS1108": "Y1S1",
+        "CS1010A": "Y1S1",
+        "BT1101": "Y1S1",
+        "MA1521": "Y1S1",
+        "MA1522": "Y1S2",
+        "BT2102": "Y1S2",
+        "CS2030": "Y1S2",
+        "IS2101": "Y1S2",
+        "BT2101": "Y2S1",
+        "CS2040": "Y2S1",
+        "IS3103": "Y2S1",
+        "ST2334": "Y2S1",
+        "BT3103": "Y2S2",
+        "BT4103": "Y3S1"
+      },
+      "note": "2026 BZA A-level sample (slide 39). MA1521/MA1522 can swap. For other cohorts this is a reference, not a verified cohort schedule. Check exemptions and offerings."
+    },
+    {
+      "programmes": [
+        "soc-bais"
+      ],
+      "cohorts": [
+        2025
+      ],
+      "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2026/07/Academic-Day-Briefing-2026-BAISBZA-DISA.pdf#page=29",
+      "kind": "reference",
+      "semesters": {
+        "IS1108": "Y1S1",
+        "CS1010A": "Y1S1",
+        "MA1521": "Y1S1",
+        "MA1522": "Y1S2",
+        "CS2030": "Y1S2",
+        "IS2101": "Y1S2",
+        "BT1101": "Y1S2",
+        "ST2334": "Y2S1",
+        "IS2108": "Y2S1",
+        "BT2102": "Y2S1",
+        "CS2040": "Y2S1",
+        "IS2109": "Y2S2",
+        "IS3103": "Y2S2",
+        "IS4108": "Y3S1"
+      },
+      "note": "2026 BAIS A-level sample (slide 29). MA1521/MA1522 can swap. For other cohorts this is a reference, not a verified cohort schedule. Check exemptions and current offerings."
+    },
+    {
+      "programmes": [
+        "soc-bais"
+      ],
+      "cohorts": [
+        2026
+      ],
+      "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2026/07/Academic-Day-Briefing-2026-BAISBZA-DISA.pdf#page=29",
+      "kind": "sample",
+      "semesters": {
+        "IS1108": "Y1S1",
+        "CS1010A": "Y1S1",
+        "MA1521": "Y1S1",
+        "MA1522": "Y1S2",
+        "CS2030": "Y1S2",
+        "IS2101": "Y1S2",
+        "BT1101": "Y1S2",
+        "ST2334": "Y2S1",
+        "IS2108": "Y2S1",
+        "BT2102": "Y2S1",
+        "CS2040": "Y2S1",
+        "IS2109": "Y2S2",
+        "IS3103": "Y2S2",
+        "IS4108": "Y3S1"
+      },
+      "note": "2026 BAIS A-level sample (slide 29). MA1521/MA1522 can swap. For other cohorts this is a reference, not a verified cohort schedule. Check exemptions and current offerings."
+    },
+    {
+      "programmes": [
+        "fos-bes"
+      ],
+      "cohorts": [
+        2023
+      ],
+      "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2025/06/Sample-Study-Plan-for-Cohorts-AY21-22-to-AY23-24.pdf",
+      "semesters": {
+        "ENV1101": "Y1S1",
+        "ENV2302": "Y1S1",
+        "DTK1234": "Y1S1",
+        "GEA1000": "Y1S2",
+        "ENV2301": "Y2S1",
+        "ENV2103": "Y2S1",
+        "ENV2102": "Y2S2",
+        "ENV3202A": "Y2ST",
+        "LSM3257": "Y3S2",
+        "ENV3102": "Y3ST",
+        "ENV4101": "Y4S2",
+        "GE2103": "Y1S2"
+      },
+      "note": "Official BES sample, not compulsory timing. Integrated common courses depend on your allocated group. Field-course alternatives do not inherit ENV3102 timing.",
+      "kind": "sample"
+    },
+    {
+      "programmes": [
+        "fos-bes"
+      ],
+      "cohorts": [
+        2024,
+        2025,
+        2026
+      ],
+      "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/08/Sample-Study-Plan-for-Cohorts-AY24-25-onwards.pdf",
+      "semesters": {
+        "ENV1101": "Y1S1",
+        "ENV2302": "Y1S1",
+        "DTK1234": "Y1S1",
+        "GEA1000": "Y1S2",
+        "ENV2301": "Y2S1",
+        "ENV2103": "Y2S1",
+        "ENV2102": "Y2S2",
+        "ENV3202A": "Y2ST",
+        "LSM3257": "Y3S2",
+        "ENV3102": "Y3ST",
+        "ENV4101": "Y4S2",
+        "GE2103": "Y2S1"
+      },
+      "note": "Official BES sample, not compulsory timing. Integrated common courses depend on your allocated group. Field-course alternatives do not inherit ENV3102 timing.",
+      "kind": "sample"
+    },
+    {
+      "programmes": [
+        "cde-electrical-engineering"
+      ],
+      "cohorts": [
+        2024
+      ],
+      "source": "https://cde.nus.edu.sg/ece/wp-content/uploads/sites/3/2025/06/Recom-Schedule_AY2425-Non-Poly-Intake_revised_4June2025.pdf",
+      "semesters": {
+        "EG1311": "Y1S1",
+        "CS1010E": "Y1S1",
+        "MA1511": "Y1S1",
+        "MA1512": "Y1S1",
+        "EE1111A": "Y1S1",
+        "DTK1234": "Y1S2",
+        "MA1508E": "Y1S2",
+        "EE2111A": "Y1S2",
+        "GEA1000": "Y1S2",
+        "EE2028": "Y2S1",
+        "ES2631": "Y2S1",
+        "EE2023": "Y2S1",
+        "EE2012": "Y2S1",
+        "EE2211": "Y2S2",
+        "EE2026": "Y2S2",
+        "EE2027": "Y2S2",
+        "EE2022": "Y2S2",
+        "EG2401A": "Y3S1",
+        "PC2020": "Y3S1",
+        "EE3033": "Y3S1"
+      },
+      "note": "Non-poly sample; semesters 5/6 can swap around attachment. Exemptions, GESS and changed curriculum pillars need individual review. Year-long capstones are left for manual scheduling.",
+      "kind": "sample"
+    },
+    {
+      "programmes": [
+        "soc-cs"
+      ],
+      "cohorts": [
+        2024
+      ],
+      "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2024/07/SOC-UG-FAQs-2024.pdf",
+      "semesters": {
+        "CS1101S": "Y1S1",
+        "CS1231S": "Y1S1",
+        "MA1521": "Y1S1",
+        "MA1522": "Y1S1"
+      },
+      "note": "Official guidance says first year, not a fixed semester. Y1S1 is an editable starting suggestion; check pre-allocation, workload and prerequisites. The mathematics recommendation is an either/or first-year choice.",
+      "kind": "year-window"
+    },
+    {
+      "programmes": [
+        "soc-is"
+      ],
+      "cohorts": [
+        2024
+      ],
+      "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2024/07/SOC-UG-FAQs-2024.pdf",
+      "semesters": {
+        "CS1010J": "Y1S1",
+        "IS1108": "Y1S1",
+        "MA1521": "Y1S1"
+      },
+      "note": "Official guidance says first year, not a fixed semester. Y1S1 is an editable starting suggestion; check pre-allocation, workload and prerequisites. The mathematics recommendation is an either/or first-year choice.",
+      "kind": "year-window"
+    },
+    {
+      "programmes": [
+        "soc-infosec"
+      ],
+      "cohorts": [
+        2024
+      ],
+      "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2024/07/SOC-UG-FAQs-2024.pdf",
+      "semesters": {
+        "CS1010": "Y1S1",
+        "CS1231S": "Y1S1",
+        "MA1521": "Y1S1",
+        "MA1522": "Y1S1"
+      },
+      "note": "Official guidance says first year, not a fixed semester. Y1S1 is an editable starting suggestion; check pre-allocation, workload and prerequisites. The mathematics recommendation is an either/or first-year choice.",
+      "kind": "year-window"
+    },
+    {
+      "programmes": [
+        "soc-bza"
+      ],
+      "cohorts": [
+        2024
+      ],
+      "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2024/07/SOC-UG-FAQs-2024.pdf",
+      "semesters": {
+        "CS1010A": "Y1S1",
+        "BT1101": "Y1S1",
+        "MA1522": "Y1S1"
+      },
+      "note": "Official guidance says first year, not a fixed semester. Y1S1 is an editable starting suggestion; check pre-allocation, workload and prerequisites. The mathematics recommendation is an either/or first-year choice.",
+      "kind": "year-window"
+    },
+    {
+      "programmes": [
+        "soc-cs"
+      ],
+      "cohorts": [
+        2023
+      ],
+      "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2023/10/SOC_UG_FAQs_230710.pdf",
+      "semesters": {
+        "CS1101S": "Y1S1",
+        "CS1231S": "Y1S1",
+        "MA1521": "Y1S1",
+        "MA1522": "Y1S1"
+      },
+      "note": "Official guidance says first year, not a fixed semester. Y1S1 is an editable starting suggestion; check pre-allocation, workload and prerequisites. The mathematics recommendation is an either/or first-year choice.",
+      "kind": "year-window"
+    },
+    {
+      "programmes": [
+        "soc-is"
+      ],
+      "cohorts": [
+        2023
+      ],
+      "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2023/10/SOC_UG_FAQs_230710.pdf",
+      "semesters": {
+        "CS1010J": "Y1S1",
+        "IS1108": "Y1S1",
+        "MA1521": "Y1S1"
+      },
+      "note": "Official guidance says first year, not a fixed semester. Y1S1 is an editable starting suggestion; check pre-allocation, workload and prerequisites. The mathematics recommendation is an either/or first-year choice.",
+      "kind": "year-window"
+    },
+    {
+      "programmes": [
+        "soc-infosec"
+      ],
+      "cohorts": [
+        2023
+      ],
+      "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2023/10/SOC_UG_FAQs_230710.pdf",
+      "semesters": {
+        "CS1010": "Y1S1",
+        "CS1231S": "Y1S1",
+        "MA1521": "Y1S1",
+        "MA1522": "Y1S1"
+      },
+      "note": "Official guidance says first year, not a fixed semester. Y1S1 is an editable starting suggestion; check pre-allocation, workload and prerequisites. The mathematics recommendation is an either/or first-year choice.",
+      "kind": "year-window"
+    },
+    {
+      "programmes": [
+        "soc-bza"
+      ],
+      "cohorts": [
+        2023
+      ],
+      "source": "https://www.comp.nus.edu.sg/wp-content/uploads/2023/10/SOC_UG_FAQs_230710.pdf",
+      "semesters": {
+        "CS1010A": "Y1S1",
+        "BT1101": "Y1S1",
+        "MA1522": "Y1S1"
+      },
+      "note": "Official guidance says first year, not a fixed semester. Y1S1 is an editable starting suggestion; check pre-allocation, workload and prerequisites. The mathematics recommendation is an either/or first-year choice.",
+      "kind": "year-window"
+    }
+  ],
+  "overlaps": [
+    {
+      "families": [
+        "soc"
+      ],
+      "codes": [
+        "CS1010",
+        "CS1010A",
+        "CS1010J",
+        "CS1010S",
+        "CS1101S"
+      ],
+      "pillar": "Digital Literacy",
+      "category": "GE-DL",
+      "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
+    },
+    {
+      "families": [
+        "soc"
+      ],
+      "codes": [
+        "BT1101",
+        "GEA1000",
+        "ST1131",
+        "DSA1101"
+      ],
+      "pillar": "Data Literacy",
+      "category": "GE-DA",
+      "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
+    },
+    {
+      "families": [
+        "soc"
+      ],
+      "codes": [
+        "ES2660"
+      ],
+      "pillar": "Critique & Expression",
+      "category": "GE-CE",
+      "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
+    },
+    {
+      "families": [
+        "cde"
+      ],
+      "codes": [
+        "CS1010",
+        "CS1010E"
+      ],
+      "pillar": "Digital Literacy",
+      "category": "COMMON",
+      "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
+    },
+    {
+      "families": [
+        "cde"
+      ],
+      "codes": [
+        "ES2631"
+      ],
+      "pillar": "Critique & Expression",
+      "category": "COMMON",
+      "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
+    },
+    {
+      "families": [
+        "cde",
+        "chs",
+        "bes"
+      ],
+      "codes": [
+        "GEA1000"
+      ],
+      "pillar": "Data Literacy",
+      "category": "COMMON",
+      "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
+    },
+    {
+      "families": [
+        "chs",
+        "bes"
+      ],
+      "codes": [
+        "CS1010A",
+        "CS1010S",
+        "CS1101S"
+      ],
+      "pillar": "Digital Literacy",
+      "category": "COMMON",
+      "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/general-education/list-of-courses-approved-under-the-ge-pillars"
+    }
+  ],
+  "chsFirstYear": {
+    "source": "https://fass.nus.edu.sg/current-students/academic-matters/chs-common-curriculum/",
+    "codes": [
+      "HSA1000",
+      "HSH1000",
+      "HSS1000",
+      "HSI1000"
+    ],
+    "note": "Official pre-allocation places these in Year 1, split by student-ID parity. The displayed split is an editable example, not your allocation; check EduRec. Residential/XDP exceptions apply."
+  }
+}

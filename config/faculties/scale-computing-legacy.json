@@ -1,0 +1,110 @@
+{
+  "family": "scale-computing-legacy",
+  "versions": [
+    {
+      "fromYear": 2023,
+      "referenceYear": 2023,
+      "verifiedCohorts": [
+        2023
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "scale-computing-legacy-2023",
+        "name": "scale-computing-legacy faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "total",
+            "name": "Approved programme credit total",
+            "group": "Curriculum unit targets",
+            "units": 160,
+            "categories": [
+              "COMMON",
+              "CORE",
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "NUS Bulletin AY2023/24 BTech Computing",
+            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          ]
+        ],
+        "notes": [
+          "AY2023/24 BTech Computing requires 160 units including approved APCs. The shared Bulletin table gives 20 GE, 112 foundation/major and 32 UE units with prescribed double counting; these are not additive independent buckets.",
+          "The Cybersecurity and Software Engineering sections separately label GE as 24 while naming five pillars. Confirm the award-specific personal schedule rather than assuming that the conflicting subtotals add up.",
+          "Typically 20 UE units are APCs. Only approved credit should be recorded, once. Elective levels, residency, preclusions and compulsory-course substitutions remain manual."
+        ],
+        "suDefaults": {
+          "total": 0,
+          "carryCap": 0
+        },
+        "durationYears": 6,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2024,
+      "referenceYear": 2024,
+      "verifiedCohorts": [
+        2024
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "scale-computing-legacy-2024",
+        "name": "scale-computing-legacy faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "total",
+            "name": "Approved programme credit total",
+            "group": "Curriculum unit targets",
+            "units": 160,
+            "categories": [
+              "COMMON",
+              "CORE",
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "Degree curriculum",
+            "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          ]
+        ],
+        "notes": [
+          "Legacy Computing BTech route in the2024 Bulletin. Only overall approved units are tracked; use your assigned programme schedule.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 0,
+          "carryCap": 0
+        },
+        "durationYears": 6,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    }
+  ]
+}

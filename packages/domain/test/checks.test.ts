@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { buildSemesters, checkCourse, checkPlan, codesInText, emptyPlan, newModule, type CourseFacts } from '../src';
+
+const semesters = buildSemesters(2025, 4);
+const plan = emptyPlan({ id: 'p', name: 'Test', matricYear: 2025 });
+plan.modules = [
+  newModule({ id: 'a', code: 'CS1010A', sem: 'Y1S1' }),
+  newModule({ id: 'b', code: 'CS2030', sem: 'Y1S1' }),
+  newModule({ id: 'c', code: 'IS2101', sem: 'Y2S2' }),
+  newModule({ id: 'd', code: 'ES2660', sem: 'Y2S2' }),
+];
+const facts: Record<string, CourseFacts> = {
+  CS2030: { prereqTree: 'CS1010A:D', offered: [1, 2] },
+  IS2101: { offered: [1], exams: { 2: '2027-04-28T01:00:00.000Z' } },
+  ES2660: { preclusions: ['IS2101'], exams: { 2: '2027-04-28T01:00:00.000Z' } },
+};
+const lookup = (c: string) => facts[c];
+
+describe('plan checks', () => {
+  it('flags a prerequisite taken in the same semester', () => {
+    const issues = checkPlan(plan, semesters, lookup).get('b') ?? [];
+    expect(issues.map((i) => i.kind)).toEqual(['prereq']);
+  });
+
+  it('flags offerings, preclusions and exam clashes', () => {
+    const kinds = (checkPlan(plan, semesters, lookup).get('c') ?? []).map((i) => i.kind);
+    expect(kinds).toEqual(['not-offered', 'precluded', 'exam-clash']);
+  });
+
+  it('passes a candidate placed after its prerequisite', () => {
+    expect(checkCourse(plan, semesters, 'CS2030', 'Y1S2', lookup)).toEqual([]);
+  });
+
+  it('ignores completed modules and exchange offerings', () => {
+    const done = { ...plan, modules: plan.modules.map((m) => (m.id === 'b' ? { ...m, final: true, grade: 'A' as const } : m)) };
+    expect(checkPlan(done, semesters, lookup).has('b')).toBe(false);
+    expect(checkCourse(plan, semesters, 'IS2101', 'Y2S2', lookup, { exchange: true }).map((i) => i.kind)).not.toContain('not-offered');
+  });
+
+  it('reads codes out of preclusion wording', () => {
+    expect(codesInText('If undertaking ... must not have completed 1 of ACC1002, ACC1002X, EC2204/RE1705', 'ACC1701')).toEqual(['ACC1002', 'ACC1002X', 'EC2204', 'RE1705']);
+  });
+});
+
+describe('cohort conditions in prerequisite trees', () => {
+  it('treats cohort bounds as met or unmet from the matriculation year', () => {
+    const tree = { or: [{ cohort: { rule: 'MUST_BE_IN', years: ['S:2017'] } }, { cohort: { rule: 'MUST_BE_IN', years: ['S:2023/24'] } }] };
+    expect(checkCourse(plan, semesters, 'BSP1702', 'Y2S1', () => ({ prereqTree: tree }))).toEqual([]);
+    const old = { cohort: { rule: 'MUST_BE_IN', years: ['E:2018'] } };
+    expect(checkCourse(plan, semesters, 'XX2000', 'Y2S1', () => ({ prereqTree: old })).map((i) => i.kind)).toEqual(['prereq']);
+  });
+});

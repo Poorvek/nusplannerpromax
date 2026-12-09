@@ -1,0 +1,160 @@
+{
+  "family": "pharmacy",
+  "versions": [
+    {
+      "fromYear": 2023,
+      "referenceYear": 2023,
+      "verifiedCohorts": [
+        2023
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "pharmacy-2023",
+        "name": "pharmacy faculty framework · AY2023/24",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Healthcare common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Healthcare common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 20,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 116,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 24,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "BPharm graduation requirements:cohorts2023/24 and2024/25",
+            "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
+          ]
+        ],
+        "notes": [
+          "CohortAY2023/24 has116 major units,20 CCHP units and24 UE units. CCHP replaces GE.",
+          "Students take two RC courses as UE to fulfil the two-year residential requirement. Professional placement, health, assessment and registration conditions remain manual.",
+          "Planning framework only: check elective baskets, level limits, minimum grades, residency, approved sharing and official graduation audit."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2024,
+      "referenceYear": 2024,
+      "verifiedCohorts": [
+        2024,
+        2025,
+        2026
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "pharmacy-2024",
+        "name": "pharmacy faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Healthcare common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Healthcare common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 20,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 116,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 24,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "Pharmacy programme requirements from AY2023/24",
+            "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2024/09/Cohort-2023-24_BPharm-Prog-Grad-Reqts-20Sep2024.pdf"
+          ],
+          [
+            "Pharmacy cohort AY2025/26 onward",
+            "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_25_26.pdf"
+          ],
+          [
+            "Science bulletin",
+            "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/"
+          ]
+        ],
+        "notes": [
+          "Pharmacy belongs to Faculty of Science but does not follow CHS. Healthcare common curriculum 20, pharmacy major 116 and UE 24 total 160.",
+          "Programme requirements vary at course level: for example internship codes changed for AY2025/26. Only common baskets are represented here.",
+          "Two residential-college courses form part of UE; residency and professional registration are not certified by unit totals.",
+          "Pharmaceutical Science is a different degree and must not use this preset.",
+          "Future cohorts use the latest published structure as a reference and must verify faculty changes.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+.DS_Store
+my-plan.json
+*-backup-*.json
+node_modules/
+playwright-report/
+test-results/
+
+# Build output
+dist/
+dev-dist/
+*.tsbuildinfo

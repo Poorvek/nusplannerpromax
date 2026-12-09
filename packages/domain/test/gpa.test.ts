@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { cumulativeGpa, requiredAverage, semesterGpa, unitProgress } from '../src';
+import { mod, plan, sems } from './fixtures';
+
+// Mirrors the person's Year 1: four S/U'd modules and two CS/CU modules are excluded.
+const year1 = [
+  mod({ code: 'CS1010A', sem: 'Y1S1', grade: 'S', su: true, suEligible: true, final: true }),
+  mod({ code: 'IS1108', sem: 'Y1S1', grade: 'A', final: true }),
+  mod({ code: 'CFG1002', sem: 'Y1S1', grade: 'CS', grading: 'CSU', units: 2, final: true }),
+  mod({ code: 'CS2030', sem: 'Y1S2', grade: 'B-', final: true }),
+  mod({ code: 'IS2101', sem: 'Y1S2', grade: 'A', final: true }),
+  mod({ code: 'BT1101', sem: 'Y1S2', grade: 'A-', final: true }),
+  mod({ code: 'MA1522', sem: 'Y1S2', grade: 'B+', final: true }),
+  mod({ code: 'GEC1051', sem: 'Y1S2', grade: 'A-', final: true }),
+];
+const year2 = [
+  mod({ code: 'BT2102', sem: 'Y2S1', predicted: 'A' }),
+  mod({ code: 'CS2040', sem: 'Y2S1', predicted: 'B-' }),
+  mod({ code: 'IS2109', sem: 'Y2S2', predicted: 'A' }),
+];
+
+describe('GPA', () => {
+  const p = plan({ modules: [...year1, ...year2] });
+
+  it('current GPA uses final letter grades only', () => {
+    const r = cumulativeGpa(p, sems(), 'current');
+    expect(r.units).toBe(24);
+    expect(r.gpa).toBeCloseTo(26 / 6, 5);
+  });
+
+  it('projected GPA adds target grades up to the current semester, not later', () => {
+    const r = cumulativeGpa(p, sems(), 'projected');
+    expect(r.units).toBe(32);
+    expect(r.gpa).toBeCloseTo((26 + 5 + 3) / 8, 5);
+  });
+
+  it('has no semester GPA for future semesters', () => {
+    expect(semesterGpa(p, sems(), 'Y2S2', 'projected')).toBeNull();
+    expect(semesterGpa(p, sems(), 'Y1S1', 'current')).toBe(5);
+  });
+
+  it('computes the average needed to hit a target', () => {
+    const current = cumulativeGpa(p, sems(), 'current');
+    expect(requiredAverage(current, 4.5, 24)).toBeCloseTo((4.5 * 48 - current.points) / 24, 5);
+    expect(requiredAverage(current, 4.5, 0)).toBeNull();
+  });
+
+  it('splits unit progress into completed, this semester and later', () => {
+    const u = unitProgress(p, sems(), 160);
+    expect(u).toEqual({ target: 160, completed: 30, inProgress: 8, planned: 4, remaining: 118 });
+  });
+});

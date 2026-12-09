@@ -1,0 +1,633 @@
+[
+  {
+    "programmeId": "cde-industrial-design",
+    "versions": [
+      {
+        "fromYear": 2023,
+        "verifiedCohorts": [
+          2023
+        ],
+        "sources": [
+          [
+            "Official curriculum explicitly covering the2023 admission cohort",
+            "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          ],
+          [
+            "AY2023/24 official SDE Bulletin",
+            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/school-of-design-and-environment/undergraduate-education/"
+          ],
+          [
+            "Department curriculum index: cohort AY2021/22 onward",
+            "https://cde.nus.edu.sg/dd/undergraduate/curriculum-and-programme-structure/"
+          ]
+        ],
+        "required": [
+          {
+            "id": "id1114",
+            "name": "Design Fundamentals A",
+            "codes": [
+              "ID1114"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id1115",
+            "name": "Design Fundamentals B",
+            "codes": [
+              "ID1115"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id1116",
+            "name": "Design Fundamentals C",
+            "codes": [
+              "ID1116"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id1117",
+            "name": "Design Fundamentals D",
+            "codes": [
+              "ID1117"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id1118",
+            "name": "Design Fundamentals E",
+            "codes": [
+              "ID1118"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id1119",
+            "name": "Design Fundamentals F",
+            "codes": [
+              "ID1119"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id2107",
+            "name": "Design Platforms A",
+            "codes": [
+              "ID2107"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id2108",
+            "name": "Design Platforms B",
+            "codes": [
+              "ID2108"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id2109",
+            "name": "Design Platforms C",
+            "codes": [
+              "ID2109"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id2110",
+            "name": "Design Platforms D",
+            "codes": [
+              "ID2110"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id3107",
+            "name": "Design Platforms E",
+            "codes": [
+              "ID3107"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id3108",
+            "name": "Design Platforms F",
+            "codes": [
+              "ID3108"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id3109",
+            "name": "Design Platforms G",
+            "codes": [
+              "ID3109"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id3110",
+            "name": "Design Platforms H",
+            "codes": [
+              "ID3110"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id4107",
+            "name": "Design Platforms I",
+            "codes": [
+              "ID4107"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id1121",
+            "name": "Human-Centred Design",
+            "codes": [
+              "ID1121"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id1223",
+            "name": "Principles and Approaches to Design",
+            "codes": [
+              "ID1223"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id2322",
+            "name": "Materials and Production",
+            "codes": [
+              "ID2322"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id3111",
+            "name": "Discourse in Contemporary Design and Culture",
+            "codes": [
+              "ID3111"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id4122",
+            "name": "Design Entrepreneurship and Creative Leadership",
+            "codes": [
+              "ID4122"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id1300",
+            "name": "Introduction to Prototyping",
+            "codes": [
+              "ID1300"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "cde2000",
+            "name": "Creating Narratives",
+            "codes": [
+              "CDE2000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "dtk1234",
+            "name": "Design Thinking",
+            "codes": [
+              "DTK1234"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "eg1311",
+            "name": "Design and Make",
+            "codes": [
+              "EG1311"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "gea1000",
+            "name": "Quantitative Reasoning with Data",
+            "codes": [
+              "GEA1000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "pf1101",
+            "name": "Fundamentals of Project Management",
+            "codes": [
+              "PF1101"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "ie2141",
+            "name": "Systems Thinking and Dynamics",
+            "codes": [
+              "IE2141"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "cde2212",
+            "name": "AI for Design",
+            "codes": [
+              "CDE2212"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "id2116",
+            "name": "Computing for Design",
+            "codes": [
+              "ID2116"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "id": "cde2501",
+            "name": "Liveable Cities",
+            "codes": [
+              "CDE2501"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "The department explicitly links this diagram under Cohort AY21/22 onwards, separately from AY25/26 onward. It therefore covers2023 admission without applying the newer structure.",
+          "The coded checklist is partial: choose remaining GE courses and unrestricted electives, and check individual exemptions/substitutions. A specialisation is optional and is not imposed on all students."
+        ],
+        "coverage": "partial",
+        "manual": [
+          {
+            "name": "Specialisation and elective choice",
+            "detail": "The no-specialisation route has40 UE units. The optional specialisation uses20 of those units for ID4121 Project Research, ID4106 Design Thesis Project and one approved4-unit specialisation elective, leaving20 UE. Confirm the applicable route and elective approvals.",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          },
+          {
+            "name": "Published unit and category reconciliation",
+            "detail": "The diagram states60 major units but its named major rows including the2-unit ID1300 entry need reconciliation against the approved student record. Check exact unit/category allocations and any exclusions with Design; the app does not alter a published course value to force the basket total.",
+            "source": "https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2122-DID-Curriculum-Structure.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programmeId": "cde-landscape-architecture",
+    "versions": [
+      {
+        "fromYear": 2023,
+        "verifiedCohorts": [
+          2023
+        ],
+        "sources": [
+          [
+            "Official curriculum explicitly covering the2023 admission cohort",
+            "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          ],
+          [
+            "AY2023/24 official SDE Bulletin",
+            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/school-of-design-and-environment/undergraduate-education/"
+          ]
+        ],
+        "required": [
+          {
+            "id": "lad1003",
+            "name": "Introduction to Landscape Architecture",
+            "codes": [
+              "LAD1003"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "lad1005",
+            "name": "Design 2",
+            "codes": [
+              "LAD1005"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "lad2003",
+            "name": "Landscape Construction I",
+            "codes": [
+              "LAD2003"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "lad2004",
+            "name": "Planting Design and Horticulture",
+            "codes": [
+              "LAD2004"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "lad2005",
+            "name": "Introduction to GIS for Landscape Architecture",
+            "codes": [
+              "LAD2005"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "lad2006",
+            "name": "Design 3",
+            "codes": [
+              "LAD2006"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "lad2007",
+            "name": "Design 4",
+            "codes": [
+              "LAD2007"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "lad3001",
+            "name": "Design 5",
+            "codes": [
+              "LAD3001"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "lad3002",
+            "name": "Design 6",
+            "codes": [
+              "LAD3002"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "lad1001",
+            "name": "Design 1",
+            "codes": [
+              "LAD1001"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "lad1004",
+            "name": "History and Theory of Landscape Architecture",
+            "codes": [
+              "LAD1004"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "cde2000",
+            "name": "Creating Narratives",
+            "codes": [
+              "CDE2000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "cde2212",
+            "name": "AI for Design",
+            "codes": [
+              "CDE2212"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "dtk1234a",
+            "name": "Design Thinking",
+            "codes": [
+              "DTK1234A"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "eg1311",
+            "name": "Design and Make",
+            "codes": [
+              "EG1311"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "cde2501",
+            "name": "Liveable Cities",
+            "codes": [
+              "CDE2501"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "ie2141",
+            "name": "Systems Thinking and Dynamics",
+            "codes": [
+              "IE2141"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "pf1101",
+            "name": "Fundamentals of Project Management",
+            "codes": [
+              "PF1101"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "ar2524",
+            "name": "Spatial Computational Thinking",
+            "codes": [
+              "AR2524"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          },
+          {
+            "id": "gea1000",
+            "name": "Quantitative Reasoning with Data",
+            "codes": [
+              "GEA1000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Uses the explicit FOR COHORTS JOINING IN AY24/25 AND BEFORE section, which includes2023 entrants; the newer curriculum section is not applied.",
+          "Common60 comprises36 CDE common and24 general education. Essential major60 includes one4-unit BLA-recognized elective; remaining GE and Year4 choices require individual review."
+        ],
+        "coverage": "partial",
+        "manual": [
+          {
+            "name": "Recognized elective, GE and Year4 choices",
+            "detail": "Choose one approved BLA recognized elective(4 units), complete the remaining four GE choices, and verify the Year4 Landscape Practice or Landscape Studies route and its use of UE space. Approved substitutions, APC and residency remain manual.",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          }
+        ]
+      }
+    ]
+  }
+]

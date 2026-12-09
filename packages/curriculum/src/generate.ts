@@ -1,0 +1,223 @@
+import { type PrereqTree, type Semester } from '@plannermax/domain';
+import { courseInfo, officialTiming, requiredCategory, type ProgrammePart, type ResolvedDegree } from './resolve';
+import type { CurriculumData, RequiredGroup } from './types';
+
+/**
+ * Builds a first draft of a student's plan from their degree, add-on programmes and situation.
+ *
+ * Placement order of trust:
+ *  1. An official NUS sample schedule for the programme and cohort.
+ *  2. Otherwise a "suggested" semester: after the course's prerequisites, in a semester that offers it,
+ *     not before its level's usual year, and spread to keep compulsory load light enough for electives.
+ * Exchange, internship and special-term semesters are left clear. Completed history is never touched.
+ */
+
+export type Placement = 'official' | 'suggested' | 'unplaced';
+
+export interface DraftModule {
+  code: string;
+  title: string;
+  units: number;
+  sem: string | null;
+  category: string;
+  placement: Placement;
+  /** Why the course is in this semester, in plain words for the student. */
+  reason: string;
+  source: string | null;
+  /** Which programme asked for it, e.g. "Primary degree" or "Minor: Entrepreneurship". */
+  programmes: string[];
+  /** Present when the course was picked from a choice, so the UI can offer the alternatives. */
+  choice: { group: string; options: string[]; choose: number } | null;
+}
+
+export interface GenerateInput {
+  data: CurriculumData;
+  degree: ResolvedDegree;
+  parts: ProgrammePart[];
+  matricYear: number;
+  semesters: readonly Semester[];
+  currentSem: string;
+  /** Semesters to keep clear, e.g. exchange or a full-time internship. */
+  blockedSems: readonly string[];
+  /** Codes already in the plan (history or earlier choices). They count towards requirements and are not added again. */
+  existingCodes: readonly string[];
+  /** Options the student prefers in choice groups; they are picked ahead of the listed order. */
+  prefer?: readonly string[];
+}
+
+/** Compulsory load per regular semester before spilling over, leaving room for electives. */
+export const SOFT_CAP = 16;
+/** Upper end of the usual load band. */
+export const HARD_CAP = 23;
+
+/** Earliest study year by course level (the first digit of the number), e.g. a 3000-level course from Year 2. */
+function earliestYear(code: string): number {
+  const level = Number(/\d/.exec(code)?.[0] ?? '1');
+  return level <= 2 ? 1 : level === 3 ? 2 : 3;
+}
+
+interface Pick {
+  code: string;
+  group: RequiredGroup;
+  programme: string;
+}
+
+function pickCodes(groups: { group: RequiredGroup; programme: string }[], existing: Set<string>, prefer: readonly string[] = []): Pick[] {
+  const chosen = new Map<string, Pick & { programmes: string[] }>();
+  for (const { group, programme } of groups) {
+    const need = group.choose ?? 1;
+    const have = group.codes.filter((c) => existing.has(c) || chosen.has(c));
+    for (const c of have) chosen.get(c)?.programmes.push(programme);
+    let missing = need - have.length;
+    const ordered = [...group.codes].sort((a, b) => Number(prefer.includes(b)) - Number(prefer.includes(a)));
+    for (const code of ordered) {
+      if (missing <= 0) break;
+      if (existing.has(code) || chosen.has(code)) continue;
+      chosen.set(code, { code, group, programme, programmes: [programme] });
+      missing--;
+    }
+  }
+  return [...chosen.values()];
+}
+
+/** Courses in `tree` that must come first, limited to those this draft is placing. */
+function prerequisitesWithin(tree: PrereqTree | undefined, inDraft: Set<string>, existing: Set<string>): string[] {
+  if (!tree) return [];
+  if (typeof tree === 'string') {
+    const code = tree.split(':')[0] ?? '';
+    if (code.includes('%')) {
+      const prefix = code.replace('%', '');
+      if ([...existing].some((c) => c.startsWith(prefix))) return [];
+      const match = [...inDraft].find((c) => c.startsWith(prefix));
+      return match ? [match] : [];
+    }
+    return inDraft.has(code) ? [code] : [];
+  }
+  if (typeof tree !== 'object') return [];
+  if ('and' in tree) return tree.and.flatMap((t) => prerequisitesWithin(t, inDraft, existing));
+  const options = 'or' in tree ? tree.or : 'nOf' in tree ? tree.nOf[1] : [];
+  // An option already satisfied by history, or one that needs nothing from the draft, frees the course.
+  const perOption = options.map((t) => prerequisitesWithin(t, inDraft, existing));
+  const satisfied = options.some((t, i) => perOption[i]!.length === 0 && mentionsKnown(t, inDraft, existing));
+  if (satisfied) return [];
+  return perOption.find((x) => x.length > 0) ?? [];
+}
+
+function mentionsKnown(tree: PrereqTree, inDraft: Set<string>, existing: Set<string>): boolean {
+  if (typeof tree === 'string') {
+    const code = tree.split(':')[0] ?? '';
+    const prefix = code.replace('%', '');
+    return code.includes('%') ? [...existing].some((c) => c.startsWith(prefix)) : existing.has(code);
+  }
+  if (typeof tree !== 'object') return false;
+  const kids = 'and' in tree ? tree.and : 'or' in tree ? tree.or : 'nOf' in tree ? tree.nOf[1] : [];
+  return kids.some((t) => mentionsKnown(t, inDraft, existing));
+}
+
+export function generatePlan(input: GenerateInput): DraftModule[] {
+  const { data, degree, parts, matricYear, semesters, currentSem, blockedSems } = input;
+  const existing = new Set(input.existingCodes);
+  const current = semesters.find((s) => s.id === currentSem);
+  if (!current) throw new Error(`Unknown current semester ${currentSem}`);
+
+  const groups = [
+    ...degree.requiredCourses.map((group) => ({ group, programme: 'Primary degree' })),
+    ...parts.flatMap((p) => p.required.map((group) => ({ group, programme: `${p.kind}: ${p.name}` }))),
+  ];
+  const picks = pickCodes(groups, existing, input.prefer);
+  const inDraft = new Set(picks.map((p) => p.code));
+  const open = semesters.filter((s) => s.index >= current.index && s.type !== 3 && !blockedSems.includes(s.id));
+  const load = new Map<string, number>();
+  const placedAt = new Map<string, number>();
+
+  const drafts = new Map<string, DraftModule>();
+  const lookupYear = matricYear + Math.floor(current.index / 3);
+  for (const p of picks) {
+    const info = courseInfo(data, p.code, lookupYear);
+    const { category } = requiredCategory(data, degree, p.code, p.group);
+    drafts.set(p.code, {
+      code: p.code,
+      title: info?.t ?? p.group.name,
+      units: info?.u ?? (p.group.codes.length === 1 && p.group.units != null ? p.group.units : 4),
+      sem: null,
+      category,
+      placement: 'unplaced',
+      reason: '',
+      source: p.group.source ?? null,
+      programmes: (p as Pick & { programmes?: string[] }).programmes ?? [p.programme],
+      choice: p.group.codes.length > (p.group.choose ?? 1) ? { group: p.group.name, options: p.group.codes, choose: p.group.choose ?? 1 } : null,
+    });
+  }
+
+  const place = (d: DraftModule, sem: Semester, placement: Placement, reason: string, source: string | null) => {
+    d.sem = sem.id;
+    d.placement = placement;
+    d.reason = reason;
+    if (source) d.source = source;
+    load.set(sem.id, (load.get(sem.id) ?? 0) + d.units);
+    placedAt.set(d.code, sem.index);
+  };
+
+  // One pass in prerequisite order, so a course never lands before something it needs.
+  // Each course takes its official NUS semester when that is still ahead, free and after its prerequisites;
+  // otherwise it gets a suggested semester.
+  const prereqsOf = (code: string) => {
+    const tree = courseInfo(data, code, lookupYear)?.prereqTree as PrereqTree | undefined;
+    return prerequisitesWithin(tree, inDraft, existing).filter((c) => c !== code);
+  };
+  const depth = new Map<string, number>();
+  const depthOf = (code: string, stack = new Set<string>()): number => {
+    if (depth.has(code)) return depth.get(code)!;
+    if (stack.has(code)) return 0;
+    stack.add(code);
+    const d = Math.max(0, ...prereqsOf(code).map((c) => depthOf(c, stack) + 1));
+    depth.set(code, d);
+    return d;
+  };
+  const timing = new Map([...drafts.keys()].map((code) => [code, officialTiming(data, degree.programmeId, matricYear, code)]));
+  const officialIndex = (code: string) => {
+    const t = timing.get(code);
+    return t?.sem ? (semesters.find((s) => s.id === t.sem)?.index ?? 99) : 99;
+  };
+  const order = [...drafts.values()].sort(
+    (a, b) => depthOf(a.code) - depthOf(b.code) || officialIndex(a.code) - officialIndex(b.code) || earliestYear(a.code) - earliestYear(b.code) || a.code.localeCompare(b.code),
+  );
+
+  for (const d of order) {
+    const info = courseInfo(data, d.code, lookupYear);
+    const offered: number[] = (info?.s ?? []).filter((x) => x === 1 || x === 2);
+    const prereqs = prereqsOf(d.code);
+    const after = Math.max(-1, ...prereqs.map((c) => placedAt.get(c) ?? -1));
+    const t = timing.get(d.code)!;
+    const official = t.sem && t.kind !== 'none' ? open.find((s) => s.id === t.sem) : undefined;
+    if (official && official.index > after && (load.get(official.id) ?? 0) + d.units <= HARD_CAP) {
+      place(d, official, 'official', t.label, t.source);
+      continue;
+    }
+    const fits = (s: Semester, cap: number) =>
+      s.index > after &&
+      s.year >= Math.min(earliestYear(d.code), semesters.at(-1)!.year) &&
+      (offered.length === 0 || offered.includes(s.type)) &&
+      (load.get(s.id) ?? 0) + d.units <= cap;
+    const sem = open.find((s) => fits(s, SOFT_CAP)) ?? open.find((s) => fits(s, HARD_CAP));
+    if (!sem) {
+      d.reason = open.length === 0 ? 'No free semester left.' : 'No semester fits. Place it yourself.';
+      continue;
+    }
+    const why = [
+      official ? `official ${t.sem} is ${official.index <= after ? 'before its prerequisites' : 'full'}` : null,
+      t.sem && !official ? `official ${t.sem} unavailable` : null,
+      prereqs.length ? `after ${prereqs.join(', ')}` : null,
+      offered.length === 1 ? `Sem ${offered[0]} only` : null,
+    ].filter(Boolean);
+    place(d, sem, 'suggested', `Suggested${why.length ? `: ${why.join('; ')}` : ''}.`, null);
+  }
+
+  return [...drafts.values()].sort((a, b) => {
+    const ia = a.sem ? semesters.findIndex((s) => s.id === a.sem) : 999;
+    const ib = b.sem ? semesters.findIndex((s) => s.id === b.sem) : 999;
+    return ia - ib || a.code.localeCompare(b.code);
+  });
+}
+
+

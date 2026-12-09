@@ -1,0 +1,61 @@
+import { gradePoint } from './grades';
+import { resultSemester } from './lifecycle';
+import type { Plan, PlanModule } from './schema';
+import { semesterIndex, type Semester } from './semesters';
+
+export type GpaMode = 'current' | 'projected';
+
+export interface GpaResult {
+  gpa: number | null;
+  units: number;
+  points: number;
+}
+
+/**
+ * Grade that counts for a module in a mode, or undefined when it carries no grade point.
+ * Current GPA uses final results only. Projected GPA adds target grades for unfinished modules.
+ */
+function countedGrade(m: PlanModule, mode: GpaMode): number | undefined {
+  if (m.grading !== 'G' || m.su) return undefined;
+  if (m.final) return gradePoint(m.grade);
+  return mode === 'projected' ? gradePoint(m.predicted) : undefined;
+}
+
+function accumulate(mods: Iterable<PlanModule>, mode: GpaMode): GpaResult {
+  let points = 0;
+  let units = 0;
+  for (const m of mods) {
+    const gp = countedGrade(m, mode);
+    if (gp === undefined) continue;
+    points += gp * m.units;
+    units += m.units;
+  }
+  return { gpa: units ? points / units : null, units, points };
+}
+
+/** Cumulative GPA up to and including the current semester. */
+export function cumulativeGpa(plan: Plan, semesters: readonly Semester[], mode: GpaMode): GpaResult {
+  const current = semesterIndex(semesters, plan.currentSem);
+  return accumulate(
+    plan.modules.filter((m) => semesterIndex(semesters, resultSemester(m, semesters)) <= current),
+    mode,
+  );
+}
+
+/** GPA for one semester's results. Future semesters have no GPA yet. */
+export function semesterGpa(plan: Plan, semesters: readonly Semester[], sem: string, mode: GpaMode): number | null {
+  if (semesterIndex(semesters, sem) > semesterIndex(semesters, plan.currentSem)) return null;
+  return accumulate(
+    plan.modules.filter((m) => resultSemester(m, semesters) === sem),
+    mode,
+  ).gpa;
+}
+
+/**
+ * Average grade point needed over the remaining graded units to reach a target GPA.
+ * Returns null when no graded units remain; a value above 5 means the target is out of reach.
+ */
+export function requiredAverage(current: GpaResult, targetGpa: number, remainingGradedUnits: number): number | null {
+  if (remainingGradedUnits <= 0) return null;
+  return (targetGpa * (current.units + remainingGradedUnits) - current.points) / remainingGradedUnits;
+}

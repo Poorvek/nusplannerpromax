@@ -1,0 +1,320 @@
+{
+  "family": "dse",
+  "versions": [
+    {
+      "fromYear": 2023,
+      "referenceYear": 2023,
+      "verifiedCohorts": [
+        2023
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "dse-2023",
+        "name": "dse faculty framework · AY2023/24",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 96,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 24,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "DSE specific AY2023/24 major requirements",
+            "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/DSE_2324_06072026.pdf"
+          ],
+          [
+            "DSE specific AY2023/24 study plan",
+            "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/Sample-study-plan072026-DSE-AY2324.pdf"
+          ]
+        ],
+        "notes": [
+          "Departmental AY2023/24 requirements total96 major units and require DSE4101. The cohort study plan contains10 other CHS courses and6 UE courses.",
+          "For single-category accounting assign DSE1101 to CORE: it fulfils Data Literacy too but counts only once overall.40 COMMON+96 CORE+24 UE=160. Do not use the2024+ capstone or2026 major requirements.",
+          "Planning framework only: check elective baskets, level limits, minimum grades, residency, approved sharing and official graduation audit."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2024,
+      "referenceYear": 2024,
+      "verifiedCohorts": [
+        2024
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "dse-2024",
+        "name": "dse faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 96,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 24,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "DSE cohort-specific major requirements, updated July2026",
+            "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/DSE_2425_2526_06072026.pdf"
+          ],
+          [
+            "DSE cohort-specific sample study plan, July2026",
+            "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/Sample-study-plan072026-DSE-AY2425-AY2526.pdf"
+          ],
+          [
+            "DSE departmental cohort requirements",
+            "https://www.math.nus.edu.sg/ug/majmin/primajors/major-in-data-science-and-economics/"
+          ]
+        ],
+        "notes": [
+          "For this app's single-category accounting, use40 COMMON units, 96 CORE units and24 UE units. The official sample plan contains10 other CHS courses and6 UE slots.",
+          "Assign DSE1101 to CORE: it is included in the published major total and also fulfils the CHS Data Literacy pillar. It adds four graduation units only once. The40-unit COMMON target excludes this overlapping pillar.",
+          "The CHS overview still shows44/96/20; the newer department documents are cohort-specific. The2026 major totals92units. Follow these current documents and verify any individual exemptions with the department.",
+          "DSE students do not take the two ordinary CHS interdisciplinary courses. CS1010S is the prescribed Digital Literacy course; eligible Acacia College students use UTC2851. Prerequisites, experiential choices, level limits, residency and approved substitutions still require review."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2025,
+      "referenceYear": 2025,
+      "verifiedCohorts": [
+        2025
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "dse-2025",
+        "name": "dse faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 96,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 24,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "DSE cohort-specific major requirements, updated July2026",
+            "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/DSE_2425_2526_06072026.pdf"
+          ],
+          [
+            "DSE cohort-specific sample study plan, July2026",
+            "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/Sample-study-plan072026-DSE-AY2425-AY2526.pdf"
+          ],
+          [
+            "DSE departmental cohort requirements",
+            "https://www.math.nus.edu.sg/ug/majmin/primajors/major-in-data-science-and-economics/"
+          ]
+        ],
+        "notes": [
+          "For this app's single-category accounting, use40 COMMON units, 96 CORE units and24 UE units. The official sample plan contains10 other CHS courses and6 UE slots.",
+          "Assign DSE1101 to CORE: it is included in the published major total and also fulfils the CHS Data Literacy pillar. It adds four graduation units only once. The40-unit COMMON target excludes this overlapping pillar.",
+          "The CHS overview still shows44/96/20; the newer department documents are cohort-specific. The2026 major totals92units. Follow these current documents and verify any individual exemptions with the department.",
+          "DSE students do not take the two ordinary CHS interdisciplinary courses. CS1010S is the prescribed Digital Literacy course; eligible Acacia College students use UTC2851. Prerequisites, experiential choices, level limits, residency and approved substitutions still require review."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2026,
+      "referenceYear": 2026,
+      "verifiedCohorts": [
+        2026
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "dse-2026",
+        "name": "dse faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 92,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 28,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "DSE cohort-specific major requirements, updated July2026",
+            "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/DSE_2627_06072026.pdf"
+          ],
+          [
+            "DSE cohort-specific sample study plan, July2026",
+            "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/Sample-study-plan070726-DSE-AY2627-andafter.pdf"
+          ],
+          [
+            "DSE departmental cohort requirements",
+            "https://www.math.nus.edu.sg/ug/majmin/primajors/major-in-data-science-and-economics/"
+          ]
+        ],
+        "notes": [
+          "For this app's single-category accounting, use40 COMMON units, 92 CORE units and28 UE units. The official sample plan contains10 other CHS courses and7 UE slots.",
+          "Assign DSE1101 to CORE: it is included in the published major total and also fulfils the CHS Data Literacy pillar. It adds four graduation units only once. The40-unit COMMON target excludes this overlapping pillar.",
+          "The CHS overview still shows44/96/20; the newer department documents are cohort-specific. The2026 major totals92units. Follow these current documents and verify any individual exemptions with the department.",
+          "DSE students do not take the two ordinary CHS interdisciplinary courses. CS1010S is the prescribed Digital Literacy course; eligible Acacia College students use UTC2851. Prerequisites, experiential choices, level limits, residency and approved substitutions still require review."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    }
+  ]
+}

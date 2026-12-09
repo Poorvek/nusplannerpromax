@@ -1,0 +1,234 @@
+import { courseInfo } from '@plannermax/curriculum';
+import { checkCourse, newModule, type CourseFacts, type Issue, type Plan, type Semester, type Slot } from '@plannermax/domain';
+import { searchModules, type ModuleSummary } from '@plannermax/nusmods';
+import { AlertCircle } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Input, Select } from '@/components/ui/field';
+import { factsFromDetail } from '@/lib/course-facts';
+import { useCurriculum } from '@/lib/curriculum';
+import { getModule, getModuleList } from '@/lib/nusmods';
+import { plans } from '@/lib/plans';
+import { cn, newId } from '@/lib/utils';
+
+interface Candidate {
+  code: string;
+  title: string;
+  units: number | null;
+}
+
+interface CoursePickerProps {
+  plan: Plan;
+  semesters: Semester[];
+  facts: (code: string) => CourseFacts | undefined;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Semester to add to; the student can change it. */
+  initialSem?: string;
+  /** When set, the pick fills this elective or basket space, and the choice is limited to its courses if it lists any. */
+  slot?: Slot | null;
+}
+
+/**
+ * Adds a module, or fills an elective space, and checks the pick before it lands:
+ * prerequisites, offering in that semester, preclusions and exam clashes. Problems are shown, never hidden,
+ * and the student can still add with one more tap when they know better (for example a waiver).
+ */
+export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initialSem, slot }: CoursePickerProps) {
+  const curriculum = useCurriculum();
+  const data = curriculum.status === 'ready' ? curriculum.data : null;
+  const [sem, setSem] = useState(initialSem ?? plan.currentSem);
+  const [query, setQuery] = useState('');
+  const [list, setList] = useState<ModuleSummary[] | null>(null);
+  const [status, setStatus] = useState('');
+  const [pending, setPending] = useState<{ candidate: Candidate; issues: Issue[]; units: number; title: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const target = semesters.find((s) => s.id === sem) ?? semesters[0]!;
+  const startYear = Number(target.nusmodsYear.slice(0, 4));
+  const inPlan = useMemo(() => new Set(plan.modules.map((m) => m.code)), [plan.modules]);
+  const limited = Boolean(slot?.codes.length);
+
+  useEffect(() => {
+    if (!open) return;
+    setSem(slot?.sem ?? initialSem ?? plan.currentSem);
+    setQuery('');
+    setStatus('');
+    setPending(null);
+  }, [open, initialSem, slot, plan.currentSem]);
+
+  useEffect(() => {
+    if (!open || limited) return;
+    let cancelled = false;
+    getModuleList(startYear)
+      .then(({ value }) => !cancelled && setList(value))
+      .catch((e: Error) => !cancelled && setStatus(`${e.message} You can still pick from courses in the bundled catalogue.`));
+    return () => {
+      cancelled = true;
+    };
+  }, [open, startYear, limited]);
+
+  const candidates: Candidate[] = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (limited && slot) {
+      return slot.codes
+        .filter((c) => !inPlan.has(c))
+        .map((code) => {
+          const info = data ? courseInfo(data, code, startYear) : null;
+          return { code, title: info?.t ?? '', units: info?.u ?? null };
+        })
+        .filter((c) => !q || `${c.code} ${c.title}`.toLowerCase().includes(q));
+    }
+    if (list) return searchModules(list, query, { limit: 30 }).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
+    return [];
+  }, [limited, slot, inPlan, data, startYear, list, query]);
+
+  const issuesFor = (code: string) => checkCourse(plan, semesters, code, target.id, facts, { exchange: slot?.kind === 'exchange' });
+  const ranked = useMemo(() => {
+    const withIssues = candidates.map((c) => ({ c, issues: issuesFor(c.code) }));
+    return limited ? withIssues.sort((a, b) => a.issues.filter((i) => i.severity === 'error').length - b.issues.filter((i) => i.severity === 'error').length) : withIssues;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [candidates, target.id, plan, facts, limited]);
+
+  async function choose(candidate: Candidate) {
+    if (inPlan.has(candidate.code)) return setStatus(`${candidate.code} is already in your plan.`);
+    setBusy(true);
+    setStatus(`Checking ${candidate.code}...`);
+    let title = candidate.title;
+    let units = candidate.units ?? slot?.units ?? 4;
+    let issues = issuesFor(candidate.code);
+    try {
+      const { value } = await getModule(startYear, candidate.code);
+      title = value.title;
+      units = value.moduleCredit;
+      const merged = factsFromDetail(value, facts(candidate.code));
+      issues = checkCourse(plan, semesters, candidate.code, target.id, (c) => (c === candidate.code ? merged : facts(c)), { exchange: slot?.kind === 'exchange' });
+    } catch {
+      // NUSMods unreachable: catalogue checks stand
+    }
+    setBusy(false);
+    setStatus('');
+    if (issues.some((i) => i.severity === 'error')) setPending({ candidate, issues, units, title });
+    else await add(candidate.code, title, units);
+  }
+
+  async function add(code: string, title: string, units: number) {
+    setBusy(true);
+    try {
+      await plans.update(plan.id, slot ? `Picked ${code} for ${slot.label}` : `Added ${code} to ${target.label}`, (draft) => {
+        draft.modules.push(
+          newModule({
+            id: newId(),
+            code,
+            title,
+            units,
+            sem: target.id,
+            category: slot?.category ?? 'UE',
+            programmes: slot?.programme ? [slot.programme] : [],
+            exchange: slot?.kind === 'exchange',
+            grading: slot?.kind === 'exchange' ? 'EXCH' : 'G',
+          }),
+        );
+        if (slot) {
+          const s = draft.slots.find((x) => x.id === slot.id);
+          if (s && s.units > units) s.units -= units;
+          else draft.slots = draft.slots.filter((x) => x.id !== slot.id);
+        }
+      });
+      setPending(null);
+      if (slot) onOpenChange(false);
+      else {
+        setStatus(`Added ${code} to ${target.label}.`);
+        setQuery('');
+      }
+    } catch (e) {
+      setStatus((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent aria-describedby="picker-desc">
+        <DialogTitle>{slot ? `Pick: ${slot.label}` : 'Add a module'}</DialogTitle>
+        <DialogDescription id="picker-desc">
+          {slot?.detail || (limited ? 'Choose from this programme’s courses.' : 'Search NUSMods by code or title.')} Each option is checked against your plan.
+        </DialogDescription>
+
+        {pending ? (
+          <div className="mt-4 flex flex-col gap-3">
+            <div role="alert" className="flex flex-col gap-1.5 rounded-xl bg-bad-soft px-4 py-3 text-[13px] text-bad">
+              <b className="flex items-center gap-1.5">
+                <AlertCircle className="size-4" aria-hidden /> {pending.candidate.code} in {target.label} has problems
+              </b>
+              <ul className="m-0 flex flex-col gap-1 pl-5">
+                {pending.issues.map((i) => (
+                  <li key={i.message}>{i.message}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button onClick={() => setPending(null)}>Choose something else</Button>
+              <Button variant="danger" disabled={busy} onClick={() => void add(pending.candidate.code, pending.title, pending.units)}>
+                Add anyway
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-4 flex flex-col gap-3">
+            <label className="flex flex-wrap items-center gap-2 text-[13px] font-medium">
+              Semester
+              <Select value={sem} onChange={(e) => setSem(e.target.value)} className="w-full py-1.5 sm:w-auto">
+                {semesters.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label} · {s.academicLabel}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <Input
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={limited ? `Filter ${slot!.codes.length} courses` : list ? 'For example IS3150 or digital marketing' : 'Loading the NUSMods module list...'}
+              aria-label="Search modules"
+            />
+            <ul className="m-0 max-h-[50dvh] list-none overflow-y-auto p-0 sm:max-h-[45vh]" aria-label="Results">
+              {ranked.map(({ c, issues }) => {
+                const errors = issues.filter((i) => i.severity === 'error');
+                return (
+                  <li key={c.code}>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void choose(c)}
+                      className="flex min-h-11 w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-accent-soft disabled:opacity-60"
+                    >
+                      <span className="flex w-full items-center gap-2">
+                        <span className="min-w-0 flex-1">
+                          <b>{c.code}</b> <span className="text-muted">{c.title}</span>
+                        </span>
+                        {inPlan.has(c.code) && <Badge>In plan</Badge>}
+                        {c.units != null && <span className="shrink-0 text-muted">{c.units}u</span>}
+                      </span>
+                      {issues.length > 0 && (
+                        <span className={cn('text-xs', errors.length ? 'text-bad' : 'text-warn')}>{issues.map((i) => i.message).join(' ')}</span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+              {query && ranked.length === 0 && <li className="p-3 text-sm text-muted">Nothing matches “{query}”.</li>}
+            </ul>
+            <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">
+              {status}
+            </p>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

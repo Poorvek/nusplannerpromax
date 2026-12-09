@@ -1,0 +1,109 @@
+{
+  "family": "nursing-practice",
+  "versions": [
+    {
+      "fromYear": 2023,
+      "referenceYear": 2023,
+      "verifiedCohorts": [
+        2023
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "nursing-practice-2023",
+        "name": "nursing-practice AY2023/24 faculty framework",
+        "totalUnits": 80,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "total",
+            "name": "Approved programme credit total",
+            "group": "Curriculum unit targets",
+            "units": 80,
+            "categories": [
+              "COMMON",
+              "CORE",
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "AY2023/24 official NUS Bulletin",
+            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/"
+          ]
+        ],
+        "notes": [
+          "Post-registration three-year part-time Nursing Practice pathway:80 units across12 prescribed courses in the AY2023/24 Bulletin. Ordinary GE/CHS requirements are not added.",
+          "Diploma admission, professional registration, clinical requirements and progression need school confirmation."
+        ],
+        "suDefaults": {
+          "total": 0,
+          "carryCap": 0
+        },
+        "durationYears": 3,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2024,
+      "referenceYear": 2026,
+      "verifiedCohorts": [
+        2026
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "nursing-practice-2024",
+        "name": "nursing-practice faculty framework",
+        "totalUnits": 80,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "total",
+            "name": "Approved programme credit total",
+            "group": "Curriculum unit targets",
+            "units": 80,
+            "categories": [
+              "COMMON",
+              "CORE",
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "Degree curriculum",
+            "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/"
+          ]
+        ],
+        "notes": [
+          "Post-registration Nursing Practice pathway. Only total programme credit is tracked; no ordinary GE/CHS requirement is added.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 0,
+          "carryCap": 0
+        },
+        "durationYears": 3,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    }
+  ]
+}

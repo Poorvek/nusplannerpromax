@@ -1,0 +1,127 @@
+import { buildSemesters } from '@plannermax/domain';
+import { useNavigate } from '@tanstack/react-router';
+import { Download, Upload } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardTitle } from '@/components/ui/card';
+import { Field, Input, Select } from '@/components/ui/field';
+import { exportPlanFile, readJsonFile } from '@/lib/backup';
+import { useMeta } from '@/lib/hooks';
+import { requestPersistentStorage, type PersistenceState } from '@/lib/persistence';
+import { usePlan } from '@/lib/plan-context';
+import { plans } from '@/lib/plans';
+import { SpreadsheetImport } from './spreadsheet-import';
+
+const persistenceText: Record<PersistenceState, string> = {
+  persistent: 'Your browser has agreed to keep this data. It stays when you close and reopen the browser.',
+  'best-effort':
+    'Your browser may clear this data if storage runs low or, on Safari, after about a week without a visit. Installing the app and exporting a backup both help.',
+  unsupported: 'This browser cannot promise to keep data. Export a backup after big changes.',
+};
+
+export function SettingsPage() {
+  const { plan, semesters } = usePlan();
+  const navigate = useNavigate();
+  const lastExport = useMeta('lastExportAt');
+  const [persistence, setPersistence] = useState<PersistenceState | null>(null);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    void requestPersistentStorage().then(setPersistence);
+  }, []);
+
+  async function save(reason: string, change: Parameters<typeof plans.update>[2]) {
+    try {
+      await plans.update(plan.id, reason, change);
+      setMessage('Saved.');
+    } catch (e) {
+      setMessage((e as Error).message);
+    }
+  }
+
+  async function importFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      const imported = await plans.importBackup(await readJsonFile(file), file.name.replace(/\.json$/i, ''));
+      setMessage(`Imported “${imported.name}” as a new plan. Your other plans are unchanged.`);
+    } catch (e) {
+      setMessage((e as Error).message);
+    }
+  }
+
+  async function removePlan() {
+    if (!window.confirm(`Delete “${plan.name}” from this device? This cannot be undone. Export it first if you may need it.`)) return;
+    await plans.remove(plan.id);
+    await navigate({ to: '/' });
+  }
+
+  return (
+    <div className="flex max-w-3xl flex-col gap-5">
+      <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">Settings and data</h1>
+      <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">
+        {message}
+      </p>
+
+      <Card aria-labelledby="plan-settings" className="flex flex-col gap-4">
+        <CardTitle id="plan-settings">This plan</CardTitle>
+        <Field label="Plan name">
+          <Input defaultValue={plan.name} maxLength={120} onBlur={(e) => e.target.value.trim() && e.target.value !== plan.name && void save('Renamed plan', (d) => void (d.name = e.target.value.trim()))} />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Matriculation year" hint="Changes the calendar labels; your modules stay where they are.">
+            <Select
+              value={plan.matricYear}
+              onChange={(e) => void save('Changed matriculation year', (d) => void (d.matricYear = Number(e.target.value)))}
+            >
+              {Array.from({ length: 10 }, (_, i) => 2021 + i).map((y) => (
+                <option key={y} value={y}>
+                  AY{y}/{String(y + 1).slice(2)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Current semester">
+            <Select value={plan.currentSem} onChange={(e) => void save('Changed current semester', (d) => void (d.currentSem = e.target.value))}>
+              {buildSemesters(plan.matricYear, plan.durationYears).map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label} · {s.academicLabel}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Total S/U units" hint="Normally 32, including the 12 flexible units. Check your own entitlement.">
+            <Input type="number" min={0} max={200} defaultValue={plan.suTotal} onBlur={(e) => void save('Changed S/U total', (d) => void (d.suTotal = Number(e.target.value)))} />
+          </Field>
+          <Field label="Flexible S/U units" hint="Usable in any year. Normally 12.">
+            <Input type="number" min={0} max={200} defaultValue={plan.suCarryCap} onBlur={(e) => void save('Changed flexible S/U', (d) => void (d.suCarryCap = Number(e.target.value)))} />
+          </Field>
+        </div>
+        <p className="m-0 text-xs text-muted">{semesters.length / 3}-year programme. Unofficial planner: confirm requirements on EduRec and with your faculty.</p>
+      </Card>
+
+      <SpreadsheetImport onMessage={setMessage} />
+
+      <Card aria-labelledby="data-settings" className="flex flex-col gap-4">
+        <CardTitle id="data-settings">Your data</CardTitle>
+        <p className="m-0">Plans are stored in this browser on this device. Nothing is uploaded.</p>
+        {persistence && <p className="m-0 text-[13px] text-muted">{persistenceText[persistence]}</p>}
+        <p className="m-0 text-[13px] text-muted">{lastExport ? `Last backup: ${new Date(lastExport).toLocaleString()}.` : 'No backup exported yet.'}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" onClick={() => void exportPlanFile(plan).then(() => setMessage('Backup downloaded.'))}>
+            <Download aria-hidden /> Export backup
+          </Button>
+          <Button asChild>
+            <label className="cursor-pointer">
+              <Upload aria-hidden /> Import a backup
+              <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => void importFile(e.target.files?.[0])} />
+            </label>
+          </Button>
+          <Button variant="danger" onClick={() => void removePlan()}>
+            Delete this plan
+          </Button>
+        </div>
+        <p className="m-0 text-xs text-muted">An import is added as a new plan.</p>
+      </Card>
+    </div>
+  );
+}

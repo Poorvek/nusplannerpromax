@@ -1,0 +1,37 @@
+/** NUS letter grades and their grade points. CS/CU and S/U results carry no grade point. */
+export const GRADE_POINTS = {
+  'A+': 5,
+  A: 5,
+  'A-': 4.5,
+  'B+': 4,
+  B: 3.5,
+  'B-': 3,
+  'C+': 2.5,
+  C: 2,
+  'D+': 1.5,
+  D: 1,
+  F: 0,
+} as const;
+
+export type LetterGrade = keyof typeof GRADE_POINTS;
+export const LETTER_GRADES = Object.keys(GRADE_POINTS) as LetterGrade[];
+
+/** Every result a module can record. An empty string means no result yet. */
+export const RESULT_GRADES = ['', ...LETTER_GRADES, 'S', 'U', 'CS', 'CU'] as const;
+export type ResultGrade = (typeof RESULT_GRADES)[number];
+
+export const isLetterGrade = (grade: string): grade is LetterGrade =>
+  Object.hasOwn(GRADE_POINTS, grade);
+
+export const gradePoint = (grade: string): number | undefined =>
+  isLetterGrade(grade) ? GRADE_POINTS[grade] : undefined;
+
+/** Results that mean the module was not passed and earns no units. */
+export const FAILING_RESULTS: ReadonlySet<string> = new Set(['F', 'U', 'CU']);
+
+/** What a letter grade becomes when S/U is exercised: D and above is S. */
+export const suResult = (grade: string): 'S' | 'U' => {
+  if (grade === 'S' || grade === 'U') return grade;
+  const gp = gradePoint(grade);
+  return gp !== undefined && gp >= 1 ? 'S' : 'U';
+};

@@ -1,0 +1,115 @@
+{
+  "family": "scale-btech-civil-engineering",
+  "versions": [
+    {
+      "fromYear": 2023,
+      "referenceYear": 2023,
+      "verifiedCohorts": [],
+      "config": {
+        "schemaVersion": 1,
+        "id": "scale-btech-civil-engineering-2023",
+        "name": "scale-btech-civil-engineering faculty framework",
+        "totalUnits": null,
+        "categories": {
+          "COMMON": "GE (net of prescribed overlap)",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "NUS Bulletin AY2023/24 SCALE engineering structure",
+            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          ]
+        ],
+        "notes": [
+          "AY2023/24 SCALE programme confirmed in the official Bulletin. Its shared engineering table gives 20 GE, 8 faculty, 100–108 foundation/major and 24–36 UE units, with programme-dependent totals of 160–161 including prescribed overlaps.",
+          "The historical public source does not resolve the exact unit split or compulsory codes for this specific programme. The overall target remains unknown instead of reusing the current curriculum. Enter your approved total in Settings → Degree combination and track approved courses in Planner. No custom JSON is required.",
+          "Typically 20 programme and 20 UE units are advanced-placement credit; record only your approved credit once. Confirm your personal cohort schedule in SCALE Student Portal."
+        ],
+        "suDefaults": {
+          "total": 0,
+          "carryCap": 0
+        },
+        "durationYears": 6,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2024,
+      "referenceYear": 2026,
+      "verifiedCohorts": [
+        2026
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "scale-btech-civil-engineering-2024",
+        "name": "scale-btech-civil-engineering faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "GE (net of prescribed overlap)",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "GE (net of prescribed overlap)",
+            "group": "Curriculum unit targets",
+            "units": 20,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 116,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 24,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "SCALE programme structure",
+            "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-civil-engineering"
+          ]
+        ],
+        "notes": [
+          "Programme and UE targets include normally awarded20+20 advanced-placement units. Net GE target20 avoids counting a prescribed major/GE overlap twice.",
+          "These buckets do not encode individual technical-elective restrictions or substitute for the personal schedule in SCALE Student Portal.",
+          "Current programme structure is a baseline for earlier and future cohorts; confirm the schedule applicable to your intake. Approved advanced-placement credits are included in the total but never prefilled.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 0,
+          "carryCap": 0
+        },
+        "durationYears": 6,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    }
+  ]
+}

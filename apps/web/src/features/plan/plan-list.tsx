@@ -1,0 +1,127 @@
+import type { Issue, Plan, Semester, Slot } from '@plannermax/domain';
+import { useMemo, useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { IssueBadge, PlacementBadge, resultLabel } from './plan-items';
+
+type Filter = 'all' | 'problems' | 'to-pick' | 'done';
+type SortKey = 'sem' | 'code' | 'category';
+
+/** Every module and open space as one sortable, filterable list. Rows stack into cards on phones. */
+export function PlanList({
+  plan,
+  semesters,
+  issues,
+  onOpen,
+  onPick,
+}: {
+  plan: Plan;
+  semesters: Semester[];
+  issues: Map<string, Issue[]>;
+  onOpen: (id: string) => void;
+  onPick: (slot: Slot) => void;
+}) {
+  const [filter, setFilter] = useState<Filter>('all');
+  const [sort, setSort] = useState<SortKey>('sem');
+  const semIndex = (id: string | null) => (id ? semesters.findIndex((s) => s.id === id) : 999);
+  const label = (id: string | null) => (id ? (semesters.find((s) => s.id === id)?.label ?? id) : 'Not placed');
+
+  const rows = useMemo(() => {
+    const mods = plan.modules
+      .filter((m) => (filter === 'problems' ? issues.has(m.id) : filter === 'done' ? m.final : filter === 'to-pick' ? false : true))
+      .map((m) => ({ kind: 'module' as const, id: m.id, code: m.code, title: m.title, sem: m.sem, units: m.units, category: m.category, m }));
+    const slots = filter === 'all' || filter === 'to-pick' ? plan.slots.map((s) => ({ kind: 'slot' as const, id: s.id, code: '', title: s.label, sem: s.sem, units: s.units, category: s.category, s })) : [];
+    const all = [...mods, ...slots];
+    return all.sort((a, b) =>
+      sort === 'code' ? (a.code || 'ZZZ').localeCompare(b.code || 'ZZZ') : sort === 'category' ? a.category.localeCompare(b.category) || semIndex(a.sem) - semIndex(b.sem) : semIndex(a.sem) - semIndex(b.sem) || a.code.localeCompare(b.code),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plan, issues, filter, sort, semesters]);
+
+  const filters: [Filter, string, number][] = [
+    ['all', 'All', plan.modules.length + plan.slots.length],
+    ['problems', 'Problems', issues.size],
+    ['to-pick', 'To pick', plan.slots.length],
+    ['done', 'Completed', plan.modules.filter((m) => m.final).length],
+  ];
+
+  return (
+    <Card className="flex flex-col gap-3 p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div role="group" aria-label="Filter" className="flex flex-wrap gap-1.5">
+          {filters.map(([value, text, count]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={filter === value}
+              onClick={() => setFilter(value)}
+              className={cn('min-h-10 rounded-full border px-3 text-[13px] font-medium md:min-h-8', filter === value ? 'border-ink bg-ink text-white' : 'border-line-strong bg-surface')}
+            >
+              {text} <span className={filter === value ? 'text-white/70' : 'text-muted'}>{count}</span>
+            </button>
+          ))}
+        </div>
+        <label className="flex items-center gap-2 text-[13px] text-muted">
+          Sort by
+          <select className="min-h-10 rounded-[9px] border border-line-strong bg-surface px-2 text-base text-ink md:min-h-8 md:text-[13px]" value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+            <option value="sem">Semester</option>
+            <option value="code">Code</option>
+            <option value="category">Requirement</option>
+          </select>
+        </label>
+      </div>
+
+      <div role="table" aria-label="Modules" className="flex flex-col">
+        <div role="row" className="hidden grid-cols-[110px_minmax(0,1fr)_110px_70px_90px_120px] gap-3 border-b border-line px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-muted md:grid">
+          <span role="columnheader">Code</span>
+          <span role="columnheader">Title</span>
+          <span role="columnheader">Semester</span>
+          <span role="columnheader">Units</span>
+          <span role="columnheader">Counts as</span>
+          <span role="columnheader">Status</span>
+        </div>
+        {rows.map((r) => (
+          <button
+            key={r.id}
+            role="row"
+            type="button"
+            onClick={() => (r.kind === 'module' ? onOpen(r.id) : onPick(r.s))}
+            className={cn(
+              'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 border-b border-line px-2 py-2.5 text-left text-[13px] last:border-0 hover:bg-canvas md:grid-cols-[110px_minmax(0,1fr)_110px_70px_90px_120px] md:items-center',
+              r.kind === 'slot' && 'text-muted',
+            )}
+          >
+            <span role="cell" className="font-semibold text-ink">
+              {r.kind === 'slot' ? 'To pick' : r.code}
+            </span>
+            <span role="cell" className="col-start-1 row-start-2 min-w-0 truncate md:col-auto md:row-auto">
+              {r.title}
+            </span>
+            <span role="cell" className="col-start-2 row-start-1 text-right text-muted md:col-auto md:text-left">
+              {label(r.sem)}
+            </span>
+            <span role="cell" className="col-start-2 row-start-2 text-right text-muted md:col-auto md:text-left">
+              {r.units}u
+            </span>
+            <span role="cell" className="hidden text-muted md:block">
+              {r.category}
+            </span>
+            <span role="cell" className="col-span-2 flex flex-wrap items-center gap-1.5 md:col-span-1">
+              {r.kind === 'module' ? (
+                <>
+                  <IssueBadge issues={issues.get(r.id)} />
+                  <PlacementBadge m={r.m} />
+                  {resultLabel(r.m) && <Badge>{resultLabel(r.m)}</Badge>}
+                </>
+              ) : (
+                <Badge tone="accent">Pick</Badge>
+              )}
+            </span>
+          </button>
+        ))}
+        {rows.length === 0 && <p className="m-0 p-3 text-[13px] text-muted">Nothing here.</p>}
+      </div>
+    </Card>
+  );
+}

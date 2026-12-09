@@ -1,0 +1,206 @@
+import { z } from 'zod';
+import { RESULT_GRADES, LETTER_GRADES } from './grades';
+
+const semesterIdSchema = z.string().regex(/^Y\d{1,2}(S1|S2|ST)$/, 'Unknown semester id');
+const moduleCodeSchema = z.string().regex(/^[A-Z][A-Z0-9-]{1,23}$/, 'Module codes are uppercase letters and digits');
+
+export const gradingBasisSchema = z.enum(['G', 'CSU', 'EXCH']);
+
+export const planModuleSchema = z.object({
+  id: z.string().min(1).max(80),
+  code: moduleCodeSchema,
+  title: z.string().max(1000),
+  units: z.number().min(0).max(100),
+  sem: semesterIdSchema,
+  category: z.string().min(1).max(80),
+  grading: gradingBasisSchema,
+  suEligible: z.boolean(),
+  grade: z.enum(RESULT_GRADES),
+  predicted: z.enum(['', ...LETTER_GRADES]),
+  su: z.boolean(),
+  final: z.boolean(),
+  specialisation: z.boolean(),
+  minor: z.string().max(80),
+  minorSlot: z.string().max(200),
+  exchange: z.boolean(),
+  hostCourse: z.string().max(1000),
+  hostCredits: z.number().min(0).nullable(),
+  hostCreditSystem: z.string().max(40),
+  note: z.string().max(10000),
+  /** Year-long modules: units per semester. Must sum to `units` and include `sem`. */
+  split: z.record(semesterIdSchema, z.number().min(0)).nullable(),
+  /** How the semester was chosen: an official NUS sample, a generated suggestion, or by the student. */
+  placement: z.enum(['official', 'suggested', 'manual']).default('manual'),
+  /** Why it sits in this semester, and its source link, when generated. */
+  placementNote: z.string().max(2000).default(''),
+  placementSource: z.string().max(2000).default(''),
+  /** Which programmes asked for it, e.g. "Primary degree" or "Minor: Entrepreneurship". */
+  programmes: z.array(z.string().max(200)).max(20).default([]),
+  /** Alternatives the student can swap to when it was picked from a choice group. */
+  alternatives: z.array(moduleCodeSchema).max(200).default([]),
+  /** Exchange course mapping progress, from first draft to faculty approval. */
+  mappingStatus: z.enum(['', 'draft', 'submitted', 'approved', 'rejected']).default(''),
+  /** Backup host course if the first choice is not approved or not offered. */
+  hostFallback: z.string().max(1000).default(''),
+});
+export type PlanModule = z.infer<typeof planModuleSchema>;
+
+export const internshipSchema = z.object({
+  id: z.string().min(1),
+  sem: semesterIdSchema,
+  name: z.string().max(1000),
+  code: z.string().max(40),
+  period: z.string().max(1000),
+  credit: z.string().max(1000),
+  notes: z.string().max(10000),
+});
+export type Internship = z.infer<typeof internshipSchema>;
+
+/**
+ * A space in the plan still to be filled with a real module: an elective, a GE pillar,
+ * a minor basket pick or an exchange course. `codes` limits the choice; empty means any module.
+ */
+export const slotSchema = z.object({
+  id: z.string().min(1).max(80),
+  /** Null while it does not fit any semester: shown in a "not placed yet" tray. */
+  sem: semesterIdSchema.nullable(),
+  units: z.number().min(0).max(100),
+  category: z.string().min(1).max(80),
+  label: z.string().min(1).max(200),
+  detail: z.string().max(2000).default(''),
+  programme: z.string().max(200).default(''),
+  codes: z.array(moduleCodeSchema).max(500).default([]),
+  kind: z.enum(['elective', 'basket', 'exchange', 'internship']).default('elective'),
+});
+export type Slot = z.infer<typeof slotSchema>;
+
+export const combinationSchema = z.object({
+  secondDegree: z.string().max(120).nullable(),
+  secondMajors: z.array(z.string().max(120)).max(10),
+  minors: z.array(z.string().max(120)).max(10),
+  totalUnits: z.number().min(1).max(2000).nullable(),
+});
+export type PlanCombination = z.infer<typeof combinationSchema>;
+
+/** Timetable choices per semester: module code to lesson type to class number. */
+export const timetableSchema = z.record(semesterIdSchema, z.object({ modules: z.record(moduleCodeSchema, z.record(z.string(), z.string())) }));
+
+export const PLAN_SCHEMA_VERSION = 2 as const;
+
+export const planSchema = z
+  .object({
+    schemaVersion: z.literal(PLAN_SCHEMA_VERSION),
+    id: z.string().min(1),
+    name: z.string().min(1).max(120),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    matricYear: z.number().int().min(2000).max(2100),
+    durationYears: z.number().int().min(1).max(8),
+    /** Built-in degree preset id, or null for a custom degree or none chosen yet. */
+    degreeId: z.string().nullable(),
+    /** Reserved for a student-defined degree. */
+    customDegree: z.unknown().nullable(),
+    /** Second degree, second majors and minors. Extra keys are kept. */
+    combination: combinationSchema.loose().nullable().catch(null),
+    currentSem: semesterIdSchema,
+    gradesOut: z.boolean(),
+    suTotal: z.number().min(0).max(200),
+    suCarryCap: z.number().min(0).max(200),
+    targetGpa: z.number().min(0).max(5),
+    exchangeSems: z.array(semesterIdSchema),
+    /** Host university per exchange semester, when known. */
+    exchangeHosts: z.record(semesterIdSchema, z.string().max(200)).default({}),
+    internships: z.array(internshipSchema),
+    modules: z.array(planModuleSchema).max(5000),
+    slots: z.array(slotSchema).max(500).default([]),
+    /** Whether the setup flow was completed; plans made before it existed count as done. */
+    setupComplete: z.boolean().default(true),
+    timetable: timetableSchema,
+    /** Deadlines and to-dos the student adds on the Timeline, such as mapping submissions. */
+    tasks: z
+      .array(
+        z.object({ id: z.string().min(1), title: z.string().min(1).max(300), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), sem: semesterIdSchema.nullable(), done: z.boolean() }),
+      )
+      .max(500)
+      .default([]),
+  })
+  .superRefine((plan, ctx) => {
+    const codes = new Set<string>();
+    plan.modules.forEach((m, i) => {
+      const at = ['modules', i];
+      if (codes.has(m.code)) ctx.addIssue({ code: 'custom', path: [...at, 'code'], message: `Duplicate module ${m.code}` });
+      codes.add(m.code);
+      if (m.final && !m.grade) ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: a final result needs a grade` });
+      if (m.su && !(m.suEligible && m.grading === 'G')) ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: S/U needs an S/U-eligible graded module` });
+      if ((m.grade === 'S' || m.grade === 'U') && !m.su) ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: an S or U result needs S/U turned on` });
+      if (m.exchange && m.grading !== 'EXCH') ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: exchange modules use EXCH grading` });
+      if (m.grading === 'G' && (m.grade === 'CS' || m.grade === 'CU')) ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: graded modules take letter grades or S/U` });
+      if (m.grading !== 'G' && !['', 'CS', 'CU'].includes(m.grade)) ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: credit-only modules take CS or CU` });
+      if (m.split) {
+        const sum = Object.values(m.split).reduce((a, b) => a + b, 0);
+        if (Math.abs(sum - m.units) > 0.001 || !Object.hasOwn(m.split, m.sem))
+          ctx.addIssue({ code: 'custom', path: [...at, 'split'], message: `${m.code}: split units must add up and include its semester` });
+      }
+    });
+  });
+export type Plan = z.infer<typeof planSchema>;
+
+/** A plan with sensible defaults; callers fill in id, name and dates. */
+export function emptyPlan(init: Pick<Plan, 'id' | 'name' | 'matricYear'> & Partial<Plan>): Plan {
+  const now = new Date().toISOString();
+  return {
+    schemaVersion: PLAN_SCHEMA_VERSION,
+    createdAt: now,
+    updatedAt: now,
+    durationYears: 4,
+    degreeId: null,
+    customDegree: null,
+    combination: null,
+    currentSem: 'Y1S1',
+    gradesOut: false,
+    suTotal: 32,
+    suCarryCap: 12,
+    targetGpa: 4,
+    exchangeSems: [],
+    exchangeHosts: {},
+    internships: [],
+    modules: [],
+    slots: [],
+    setupComplete: true,
+    timetable: {},
+    tasks: [],
+    ...init,
+  };
+}
+
+/** A module with defaults for every field the schema requires. */
+export function newModule(init: Pick<PlanModule, 'id' | 'code' | 'sem'> & Partial<PlanModule>): PlanModule {
+  return {
+    title: '',
+    units: 4,
+    category: 'UE',
+    grading: 'G',
+    suEligible: false,
+    grade: '',
+    predicted: '',
+    su: false,
+    final: false,
+    specialisation: false,
+    minor: '',
+    minorSlot: '',
+    exchange: false,
+    hostCourse: '',
+    hostCredits: null,
+    hostCreditSystem: '',
+    note: '',
+    split: null,
+    placement: 'manual',
+    placementNote: '',
+    placementSource: '',
+    programmes: [],
+    alternatives: [],
+    mappingStatus: '',
+    hostFallback: '',
+    ...init,
+  };
+}

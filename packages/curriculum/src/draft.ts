@@ -1,0 +1,115 @@
+import { buildSemesters, newModule, type ResultGrade, type PlanCombination, type PlanModule, type Semester, type Slot } from '@plannermax/domain';
+import { generatePlan, type DraftModule } from './generate';
+import { additionalParts, courseInfo, emptyCombination, requiredCategory, resolveDegree, type ProgrammePart, type ResolvedDegree } from './resolve';
+import { generateSlots, type DraftSlot } from './slots';
+import type { CurriculumData } from './types';
+
+/** Everything the setup flow collects. */
+export interface SetupAnswers {
+  matricYear: number;
+  degreeId: string;
+  combination: PlanCombination;
+  currentSem: string;
+  exchangeSems: string[];
+  internships: { sem: string; name: string; units: number }[];
+  /** Modules already taken, with their results. */
+  history: { code: string; title: string; units: number; sem: string; grade: ResultGrade }[];
+  /** Preferred options in choice groups. */
+  prefer: string[];
+}
+
+export interface DraftPlan {
+  degree: ResolvedDegree;
+  parts: ProgrammePart[];
+  semesters: Semester[];
+  modules: DraftModule[];
+  slots: DraftSlot[];
+}
+
+export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan | null {
+  const degree = resolveDegree(data, a.degreeId, a.matricYear);
+  if (!degree) return null;
+  const parts = additionalParts(data, { ...emptyCombination(), ...a.combination }, a.matricYear);
+  const second = parts.find((p) => p.type === 'degree');
+  const years = Math.max(degree.durationYears, second ? (resolveDegree(data, second.id, a.matricYear)?.durationYears ?? 4) : 1);
+  const semesters = buildSemesters(a.matricYear, years);
+  const blocked = [...a.exchangeSems, ...a.internships.map((i) => i.sem)];
+  const modules = generatePlan({
+    data,
+    degree,
+    parts,
+    matricYear: a.matricYear,
+    semesters,
+    currentSem: a.currentSem,
+    blockedSems: blocked,
+    existingCodes: a.history.map((h) => h.code),
+    prefer: a.prefer,
+  });
+  const history = a.history.map((h) => ({ code: h.code, units: h.units, sem: h.sem, category: requiredCategory(data, degree, h.code).category || 'UE' }));
+  const slots = generateSlots({
+    degree,
+    parts,
+    semesters,
+    currentSem: a.currentSem,
+    exchangeSems: a.exchangeSems,
+    internships: a.internships,
+    taken: [...history, ...modules.map((m) => ({ code: m.code, units: m.units, sem: m.sem, category: m.category }))],
+  });
+  return { degree, parts, semesters, modules, slots };
+}
+
+/** Turns the setup answers and their draft into plan modules and slots. Unplaced items go to the last semester's tray. */
+export function draftToPlanContent(
+  data: CurriculumData,
+  a: SetupAnswers,
+  draft: DraftPlan,
+  newId: () => string,
+): { modules: PlanModule[]; slots: Slot[]; durationYears: number } {
+  const lastOpen = [...draft.semesters].reverse().find((s) => s.type !== 3)!.id;
+  const lookupYear = (sem: string) => a.matricYear + Math.floor(draft.semesters.findIndex((s) => s.id === sem) / 3);
+  const history = a.history.map((h) =>
+    newModule({
+      id: newId(),
+      code: h.code,
+      sem: h.sem,
+      title: h.title,
+      units: h.units,
+      category: requiredCategory(data, draft.degree, h.code).category || 'UE',
+      grade: h.grade,
+      final: h.grade !== '',
+      su: h.grade === 'S' || h.grade === 'U',
+      suEligible: h.grade === 'S' || h.grade === 'U',
+      grading: h.grade === 'CS' || h.grade === 'CU' ? 'CSU' : 'G',
+    }),
+  );
+  const generated = draft.modules.map((d) => {
+    const info = courseInfo(data, d.code, lookupYear(d.sem ?? lastOpen));
+    return newModule({
+      id: newId(),
+      code: d.code,
+      sem: d.sem ?? lastOpen,
+      title: d.title,
+      units: d.units,
+      category: d.category || 'UE',
+      suEligible: false,
+      placement: d.sem ? (d.placement === 'official' ? 'official' : 'suggested') : 'manual',
+      placementNote: d.sem ? d.reason : `Could not be placed automatically: ${d.reason}`,
+      placementSource: d.source ?? '',
+      programmes: d.programmes,
+      alternatives: d.choice ? d.choice.options.filter((c) => c !== d.code) : [],
+      note: info?.dated ? `Details from AY${info.year} course data.` : '',
+    });
+  });
+  const slots: Slot[] = draft.slots.map((s) => ({
+    id: newId(),
+    sem: s.sem,
+    units: s.units,
+    category: s.category,
+    label: s.label,
+    detail: s.detail,
+    programme: s.programme,
+    codes: s.codes,
+    kind: s.kind,
+  }));
+  return { modules: [...history, ...generated], slots, durationYears: draft.semesters.length / 3 };
+}

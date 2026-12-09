@@ -1,0 +1,2294 @@
+[
+  {
+    "programmeId": "cde-biomedical-engineering",
+    "versions": [
+      {
+        "fromYear": 2023,
+        "verifiedCohorts": [
+          2023
+        ],
+        "sources": [
+          [
+            "Official BME AY2023/24 cohort primary-major table in iDP minor schedule",
+            "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/BME-with-iDP-minor-cohort-2023.pdf"
+          ],
+          [
+            "CDE continuing-cohort curriculum amendments",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ]
+        ],
+        "required": [
+          {
+            "id": "ma1511",
+            "name": "Engineering Calculus",
+            "codes": [
+              "MA1511"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1513",
+            "name": "Linear Algebra with Differential Equations",
+            "codes": [
+              "MA1513"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce2407a",
+            "name": "Uncertainty Analysis for Engineers",
+            "codes": [
+              "CE2407A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce2407b",
+            "name": "Introduction to Numerical Methods for Engineers",
+            "codes": [
+              "CE2407B"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "eg2401a",
+            "name": "Engineering Professionalism",
+            "codes": [
+              "EG2401A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "bn1111",
+            "name": "Biomedical Engineering Principles and Practice I",
+            "codes": [
+              "BN1111"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "bn2111",
+            "name": "Biomedical Engineering Principles and Practice II",
+            "codes": [
+              "BN2111"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "bn2102",
+            "name": "Bioengineering Data Analysis",
+            "codes": [
+              "BN2102"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "bn2201",
+            "name": "Quantitative Physiology for Bioengineers",
+            "codes": [
+              "BN2201"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "bn2204",
+            "name": "Fundamentals of Biomechanics",
+            "codes": [
+              "BN2204"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "bn2301",
+            "name": "Biochemistry and Biomaterials for Bioengineers",
+            "codes": [
+              "BN2301"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "bn2403",
+            "name": "Fundamentals of Biosignals Processing and Bioinstrumentation",
+            "codes": [
+              "BN2403"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "bn3101a",
+            "name": "Biomedical Engineering Design",
+            "codes": [
+              "BN3101A"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "bn4101",
+            "name": "BEng Dissertation",
+            "codes": [
+              "BN4101"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "es2631",
+            "name": "Critique and Communication of Thinking and Design",
+            "codes": [
+              "ES2631"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "cs1010e",
+            "name": "Computing for Design or Programming Methodology",
+            "codes": [
+              "CS1010E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "gea1000",
+            "name": "Quantitative Reasoning with Data",
+            "codes": [
+              "GEA1000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Coded major courses were checked against the official2023 cohort schedule (updated June/July2024), not inferred from a later cohort. iDP minor-only courses are excluded; project substitutions are conditional.",
+          "BN3101A Biomedical Engineering Design is the ordinary4-unit design course. The iDP minor document explicitly says CDE3301 replaces it; CDE3301 is not universally compulsory.",
+          "The older named common-pillar courses and dated schedules do not override continuing-cohort accreditation amendments. Current2023 entrants must also check the updated technical-course requirement and approved pillar substitutions.",
+          "No course prerequisite is inferred from a recommended semester ordering. Check the separate dated course database or official course rules."
+        ],
+        "coverage": "partial",
+        "includes": [
+          "cde-common"
+        ],
+        "manual": [
+          {
+            "name": "Approved10-unit internship route",
+            "detail": "The2023 schedule permits EG3611A Industrial Attachment (10 units), OR CFG2101(4)+EG3612(6); the CFG component may have approved research alternatives. This is a joint route, not a one-course choose-one requirement. Confirm exemptions, eligibility and current substitutions.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/BME-with-iDP-minor-cohort-2023.pdf"
+          },
+          {
+            "name": "Common curriculum and continuing-cohort technical courses",
+            "detail": "Check the revised AY2023/24 normal four-year route: two additional technical courses; accelerated three-year route: one. Systems Thinking, Creating Narratives and Sustainable Futures have conditional replacement rules; CDE2501 allocation depends on whether Singapore Studies was already met. Do not add old and replacement courses as universally compulsory.",
+            "source": "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          },
+          {
+            "name": "Electives, projects and individual curriculum",
+            "detail": "The historical table includes8 units of technical electives; Verify approved baskets, college/APC substitutions, level/residency conditions, final-year project route and any later department amendments. Minor-specific CDE3301/CDE4301 routes need approval and sharing checks.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/BME-with-iDP-minor-cohort-2023.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programmeId": "cde-chemical-engineering",
+    "versions": [
+      {
+        "fromYear": 2023,
+        "verifiedCohorts": [
+          2023
+        ],
+        "sources": [
+          [
+            "Official CHE AY2023/24 cohort primary-major table in iDP minor schedule",
+            "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/CHE-with-iDP-minor-cohort-2023.pdf"
+          ],
+          [
+            "CDE continuing-cohort curriculum amendments",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ]
+        ],
+        "required": [
+          {
+            "id": "ma1511",
+            "name": "Engineering Calculus",
+            "codes": [
+              "MA1511"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1512",
+            "name": "Differential Equations for Engineering",
+            "codes": [
+              "MA1512"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1513",
+            "name": "Linear Algebra with Differential Equations",
+            "codes": [
+              "MA1513"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce2407a",
+            "name": "Uncertainty Analysis for Engineers",
+            "codes": [
+              "CE2407A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "eg2401a",
+            "name": "Engineering Professionalism",
+            "codes": [
+              "EG2401A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cn1101a",
+            "name": "Chemical Engineering Principles and Practice I",
+            "codes": [
+              "CN1101A"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cn2102",
+            "name": "Chemical Engineering Principles and Practice II",
+            "codes": [
+              "CN2102"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cn2103",
+            "name": "Material and Energy Balances",
+            "codes": [
+              "CN2103"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cn2104",
+            "name": "Chemical Engineering Thermodynamics",
+            "codes": [
+              "CN2104"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cn2105",
+            "name": "Reaction Engineering",
+            "codes": [
+              "CN2105"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cn2106",
+            "name": "Fluid Mechanics and Heat Transfer",
+            "codes": [
+              "CN2106"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cn3103",
+            "name": "Mass Transfer and Separation Processes",
+            "codes": [
+              "CN3103"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cn3104",
+            "name": "Computer-Aided Process Simulation",
+            "codes": [
+              "CN3104"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cn4101",
+            "name": "Process Control and Safety",
+            "codes": [
+              "CN4101"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cn4102",
+            "name": "Chemical Engineering Lab",
+            "codes": [
+              "CN4102"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cn4118",
+            "name": "BEng Dissertation / Final Year Design Project",
+            "codes": [
+              "CN4118",
+              "CN4119"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "es2631",
+            "name": "Critique and Communication of Thinking and Design",
+            "codes": [
+              "ES2631"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "cs1010e",
+            "name": "Computing for Design or Programming Methodology",
+            "codes": [
+              "CS1010E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "gea1000",
+            "name": "Quantitative Reasoning with Data",
+            "codes": [
+              "GEA1000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Coded major courses were checked against the official2023 cohort schedule (updated June/July2024), not inferred from a later cohort. iDP minor-only courses are excluded; project substitutions are conditional.",
+          "The common integrated project is CN4118 Dissertation OR CN4119 Final Year Design Project,8 units.",
+          "The older named common-pillar courses and dated schedules do not override continuing-cohort accreditation amendments. Current2023 entrants must also check the updated technical-course requirement and approved pillar substitutions.",
+          "No course prerequisite is inferred from a recommended semester ordering. Check the separate dated course database or official course rules."
+        ],
+        "coverage": "partial",
+        "includes": [
+          "cde-common"
+        ],
+        "manual": [
+          {
+            "name": "Approved10-unit internship route",
+            "detail": "The2023 schedule permits EG3611A Industrial Attachment (10 units), OR CFG2101(4)+EG3612(6); the CFG component may have approved research alternatives. This is a joint route, not a one-course choose-one requirement. Confirm exemptions, eligibility and current substitutions.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/CHE-with-iDP-minor-cohort-2023.pdf"
+          },
+          {
+            "name": "Common curriculum and continuing-cohort technical courses",
+            "detail": "Check the revised AY2023/24 normal four-year route: two additional technical courses; accelerated three-year route: one. Systems Thinking, Creating Narratives and Sustainable Futures have conditional replacement rules; CDE2501 allocation depends on whether Singapore Studies was already met. Do not add old and replacement courses as universally compulsory.",
+            "source": "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          },
+          {
+            "name": "Electives, projects and individual curriculum",
+            "detail": "Verify approved baskets, college/APC substitutions, level/residency conditions, final-year project route and any later department amendments. Minor-specific CDE3301/CDE4301 routes need approval and sharing checks.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/CHE-with-iDP-minor-cohort-2023.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programmeId": "cde-civil-engineering",
+    "versions": [
+      {
+        "fromYear": 2023,
+        "verifiedCohorts": [
+          2023
+        ],
+        "sources": [
+          [
+            "Official CVE AY2023/24 cohort primary-major table in iDP minor schedule",
+            "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/CVE-with-iDP-minor-cohort-2023.pdf"
+          ],
+          [
+            "CDE continuing-cohort curriculum amendments",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ]
+        ],
+        "required": [
+          {
+            "id": "ma1511",
+            "name": "Engineering Calculus",
+            "codes": [
+              "MA1511"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1513",
+            "name": "Linear Algebra with Differential Equations",
+            "codes": [
+              "MA1513"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce2407a",
+            "name": "Uncertainty Analysis for Engineers",
+            "codes": [
+              "CE2407A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce2407b",
+            "name": "Introduction to Numerical Methods for Engineers",
+            "codes": [
+              "CE2407B"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "eg2401a",
+            "name": "Engineering Professionalism",
+            "codes": [
+              "EG2401A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce1103",
+            "name": "Principles of Structural and Geotechnical Engineering",
+            "codes": [
+              "CE1103"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce2155",
+            "name": "Principles of Structural Mechanics and Materials",
+            "codes": [
+              "CE2155"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce2134",
+            "name": "Fluid Mechanics",
+            "codes": [
+              "CE2134"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce3115",
+            "name": "Stability of Slopes and Earth Retention Systems",
+            "codes": [
+              "CE3115"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce3116",
+            "name": "Foundation Systems for Urban Infrastructure",
+            "codes": [
+              "CE3116"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce3121",
+            "name": "Urban Transportation Engineering",
+            "codes": [
+              "CE3121"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce3132",
+            "name": "Hydrology and Free Surface Flows",
+            "codes": [
+              "CE3132"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce3155a",
+            "name": "Structural Behaviour",
+            "codes": [
+              "CE3155A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce3155b",
+            "name": "Structural Modelling",
+            "codes": [
+              "CE3155B"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce3165",
+            "name": "Concrete Design for Urban Infrastructure",
+            "codes": [
+              "CE3165"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce3166",
+            "name": "Steel Design for Urban Infrastructure",
+            "codes": [
+              "CE3166"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce4103r",
+            "name": "Design Project / BEng Dissertation",
+            "codes": [
+              "CE4103R",
+              "CE4104"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "es2631",
+            "name": "Critique and Communication of Thinking and Design",
+            "codes": [
+              "ES2631"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "cs1010e",
+            "name": "Computing for Design or Programming Methodology",
+            "codes": [
+              "CS1010E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "gea1000",
+            "name": "Quantitative Reasoning with Data",
+            "codes": [
+              "GEA1000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Coded major courses were checked against the official2023 cohort schedule (updated June/July2024), not inferred from a later cohort. iDP minor-only courses are excluded; project substitutions are conditional.",
+          "Integrated project: CE4103R Design Project OR CE4104 Dissertation,8 units.",
+          "The older named common-pillar courses and dated schedules do not override continuing-cohort accreditation amendments. Current2023 entrants must also check the updated technical-course requirement and approved pillar substitutions.",
+          "No course prerequisite is inferred from a recommended semester ordering. Check the separate dated course database or official course rules."
+        ],
+        "coverage": "partial",
+        "includes": [
+          "cde-common"
+        ],
+        "manual": [
+          {
+            "name": "Approved10-unit internship route",
+            "detail": "The2023 schedule permits EG3611A Industrial Attachment (10 units), OR CFG2101(4)+EG3612(6); the CFG component may have approved research alternatives. This is a joint route, not a one-course choose-one requirement. Confirm exemptions, eligibility and current substitutions.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/CVE-with-iDP-minor-cohort-2023.pdf"
+          },
+          {
+            "name": "Common curriculum and continuing-cohort technical courses",
+            "detail": "Check the revised AY2023/24 normal four-year route: two additional technical courses; accelerated three-year route: one. Systems Thinking, Creating Narratives and Sustainable Futures have conditional replacement rules; CDE2501 allocation depends on whether Singapore Studies was already met. Do not add old and replacement courses as universally compulsory.",
+            "source": "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          },
+          {
+            "name": "Electives, projects and individual curriculum",
+            "detail": "Verify approved baskets, college/APC substitutions, level/residency conditions, final-year project route and any later department amendments. Minor-specific CDE3301/CDE4301 routes need approval and sharing checks.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/CVE-with-iDP-minor-cohort-2023.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programmeId": "cde-electrical-engineering",
+    "versions": [
+      {
+        "fromYear": 2023,
+        "verifiedCohorts": [
+          2023
+        ],
+        "sources": [
+          [
+            "Official EE AY2023/24 cohort primary-major table in iDP minor schedule",
+            "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/EE-with-iDP-minor-cohort-2023.pdf"
+          ],
+          [
+            "CDE continuing-cohort curriculum amendments",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ]
+        ],
+        "required": [
+          {
+            "id": "ma1511",
+            "name": "Engineering Calculus",
+            "codes": [
+              "MA1511"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1512",
+            "name": "Differential Equations for Engineering",
+            "codes": [
+              "MA1512"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1508e",
+            "name": "Linear Algebra for Engineering",
+            "codes": [
+              "MA1508E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "eg2401a",
+            "name": "Engineering Professionalism",
+            "codes": [
+              "EG2401A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ee1111a",
+            "name": "Electrical Engineering Principles and Practice I",
+            "codes": [
+              "EE1111A"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ee2111a",
+            "name": "Electrical Engineering Principles and Practice II",
+            "codes": [
+              "EE2111A"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ee2012",
+            "name": "Analytical Methods in Electrical and Computer Engineering",
+            "codes": [
+              "EE2012"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ee2022",
+            "name": "Electrical Energy Systems",
+            "codes": [
+              "EE2022"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ee2023",
+            "name": "Signals and Systems",
+            "codes": [
+              "EE2023"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ee2026",
+            "name": "Digital Design / Microcontroller Programming and Interfacing",
+            "codes": [
+              "EE2026",
+              "EE2028"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ee2027",
+            "name": "Electronic Circuits",
+            "codes": [
+              "EE2027"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pc2020",
+            "name": "Electromagnetics for Electrical Engineers",
+            "codes": [
+              "PC2020"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ee4002d",
+            "name": "Design or Research Capstone / Design or Research Capstone",
+            "codes": [
+              "EE4002D",
+              "EE4002R"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "es2631",
+            "name": "Critique and Communication of Thinking and Design",
+            "codes": [
+              "ES2631"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "cs1010e",
+            "name": "Computing for Design or Programming Methodology",
+            "codes": [
+              "CS1010E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "gea1000",
+            "name": "Quantitative Reasoning with Data",
+            "codes": [
+              "GEA1000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Coded major courses were checked against the official2023 cohort schedule (updated June/July2024), not inferred from a later cohort. iDP minor-only courses are excluded; project substitutions are conditional.",
+          "Select EE2026 Digital Design OR EE2028 Microcontroller Programming and Interfacing.",
+          "The older named common-pillar courses and dated schedules do not override continuing-cohort accreditation amendments. Current2023 entrants must also check the updated technical-course requirement and approved pillar substitutions.",
+          "No course prerequisite is inferred from a recommended semester ordering. Check the separate dated course database or official course rules."
+        ],
+        "coverage": "partial",
+        "includes": [
+          "cde-common"
+        ],
+        "manual": [
+          {
+            "name": "Approved10-unit internship route",
+            "detail": "The2023 schedule permits EG3611A Industrial Attachment (10 units), OR CFG2101(4)+EG3612(6); the CFG component may have approved research alternatives. This is a joint route, not a one-course choose-one requirement. Confirm exemptions, eligibility and current substitutions.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/EE-with-iDP-minor-cohort-2023.pdf"
+          },
+          {
+            "name": "Common curriculum and continuing-cohort technical courses",
+            "detail": "Check the revised AY2023/24 normal four-year route: two additional technical courses; accelerated three-year route: one. Systems Thinking, Creating Narratives and Sustainable Futures have conditional replacement rules; CDE2501 allocation depends on whether Singapore Studies was already met. Do not add old and replacement courses as universally compulsory.",
+            "source": "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          },
+          {
+            "name": "Electives, projects and individual curriculum",
+            "detail": "The historical table includes8 units of technical electives; Verify approved baskets, college/APC substitutions, level/residency conditions, final-year project route and any later department amendments. Minor-specific CDE3301/CDE4301 routes need approval and sharing checks.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/EE-with-iDP-minor-cohort-2023.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programmeId": "cde-engineering-science",
+    "versions": [
+      {
+        "fromYear": 2023,
+        "verifiedCohorts": [
+          2023
+        ],
+        "sources": [
+          [
+            "Official ESP AY2023/24 cohort primary-major table in iDP minor schedule",
+            "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/ESP-with-iDP-minor-cohort-2023.pdf"
+          ],
+          [
+            "CDE continuing-cohort curriculum amendments",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ],
+          [
+            "Updated Engineering Science AY2023/24 standard graduation requirements",
+            "https://cde.nus.edu.sg/esp/wp-content/uploads/sites/10/2025/06/Graduation_requirements_ESP_AY2324-updated-1.pdf"
+          ]
+        ],
+        "required": [
+          {
+            "id": "ma1511",
+            "name": "Engineering Calculus",
+            "codes": [
+              "MA1511"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1512",
+            "name": "Differential Equations for Engineering",
+            "codes": [
+              "MA1512"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1508e",
+            "name": "Linear Algebra for Engineering",
+            "codes": [
+              "MA1508E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "eg2401a",
+            "name": "Engineering Professionalism",
+            "codes": [
+              "EG2401A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "esp1111",
+            "name": "Engineering Principles in Action",
+            "codes": [
+              "ESP1111"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "esp2111",
+            "name": "Sensor System Electronics",
+            "codes": [
+              "ESP2111"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "esp2106",
+            "name": "Principles of Continua",
+            "codes": [
+              "ESP2106"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "esp2107",
+            "name": "Numerical Methods and Statistics",
+            "codes": [
+              "ESP2107"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "esp2110",
+            "name": "Design Project",
+            "codes": [
+              "ESP2110"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "esp3903",
+            "name": "Major Design Project II",
+            "codes": [
+              "ESP3903"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "me2121",
+            "name": "Engineering Thermodynamics and Heat Transfer",
+            "codes": [
+              "ME2121"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pc2130b",
+            "name": "Applied Quantum Physics",
+            "codes": [
+              "PC2130B"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pc3235b",
+            "name": "Applied Solid State Physics",
+            "codes": [
+              "PC3235B"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pc2020",
+            "name": "Electromagnetics for Electrical Engineers / Signals and Systems",
+            "codes": [
+              "PC2020",
+              "EE2023"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "esp4901",
+            "name": "Integrated Project",
+            "codes": [
+              "ESP4901"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "es2631",
+            "name": "Critique and Communication of Thinking and Design",
+            "codes": [
+              "ES2631"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "cs1010e",
+            "name": "Computing for Design or Programming Methodology",
+            "codes": [
+              "CS1010E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "gea1000",
+            "name": "Quantitative Reasoning with Data",
+            "codes": [
+              "GEA1000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Coded major courses were checked against the official2023 cohort schedule (updated June/July2024), not inferred from a later cohort. iDP minor-only courses are excluded; project substitutions are conditional.",
+          "ESP3903 Major Design Project II is the ordinary4-unit project. CDE3301 replaces it only for the iDP minor route. PC2020 OR EE2023 is a4-unit course choice.",
+          "The older named common-pillar courses and dated schedules do not override continuing-cohort accreditation amendments. Current2023 entrants must also check the updated technical-course requirement and approved pillar substitutions.",
+          "No course prerequisite is inferred from a recommended semester ordering. Check the separate dated course database or official course rules."
+        ],
+        "coverage": "partial",
+        "includes": [
+          "cde-common"
+        ],
+        "manual": [
+          {
+            "name": "Approved10-unit internship route",
+            "detail": "The2023 schedule permits EG3611A Industrial Attachment (10 units), OR CFG2101(4)+EG3612(6); the CFG component may have approved research alternatives. This is a joint route, not a one-course choose-one requirement. Confirm exemptions, eligibility and current substitutions.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/ESP-with-iDP-minor-cohort-2023.pdf"
+          },
+          {
+            "name": "Common curriculum and continuing-cohort technical courses",
+            "detail": "Check the revised AY2023/24 normal four-year route: two additional technical courses; accelerated three-year route: one. Systems Thinking, Creating Narratives and Sustainable Futures have conditional replacement rules; CDE2501 allocation depends on whether Singapore Studies was already met. Do not add old and replacement courses as universally compulsory.",
+            "source": "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          },
+          {
+            "name": "Electives, projects and individual curriculum",
+            "detail": "Verify approved baskets, college/APC substitutions, level/residency conditions, final-year project route and any later department amendments. Minor-specific CDE3301/CDE4301 routes need approval and sharing checks.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/ESP-with-iDP-minor-cohort-2023.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programmeId": "cde-environmental-sustainability-engineering",
+    "versions": [
+      {
+        "fromYear": 2023,
+        "verifiedCohorts": [
+          2023
+        ],
+        "sources": [
+          [
+            "Official EVE AY2023/24 cohort primary-major table in iDP minor schedule",
+            "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/EVE-with-iDP-minor-cohort-2023.pdf"
+          ],
+          [
+            "CDE continuing-cohort curriculum amendments",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ]
+        ],
+        "required": [
+          {
+            "id": "ma1511",
+            "name": "Engineering Calculus",
+            "codes": [
+              "MA1511"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1512",
+            "name": "Differential Equations for Engineering",
+            "codes": [
+              "MA1512"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1513",
+            "name": "Linear Algebra with Differential Equations",
+            "codes": [
+              "MA1513"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce2407a",
+            "name": "Uncertainty Analysis for Engineers",
+            "codes": [
+              "CE2407A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "eg2401a",
+            "name": "Engineering Professionalism",
+            "codes": [
+              "EG2401A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ese2101",
+            "name": "Environmental Science and Engineering Principles and Practice",
+            "codes": [
+              "ESE2101"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ese2102",
+            "name": "Principles and Practice in Environmental Monitoring",
+            "codes": [
+              "ESE2102"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ese2000",
+            "name": "Chemistry for an Environmentally Sustainable Future",
+            "codes": [
+              "ESE2000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ese2001",
+            "name": "Environmental Challenges in the Anthropocene",
+            "codes": [
+              "ESE2001"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ese3101",
+            "name": "Resource Management and Circular Economy",
+            "codes": [
+              "ESE3101"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ese3201",
+            "name": "Air Quality in Changing Environment",
+            "codes": [
+              "ESE3201"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ese3301",
+            "name": "Microbiology in Natural and Built Environment",
+            "codes": [
+              "ESE3301"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ese3401",
+            "name": "Sustainable Urban Water Technology",
+            "codes": [
+              "ESE3401"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ese4501",
+            "name": "Design Project / BEng Dissertation",
+            "codes": [
+              "ESE4501",
+              "ESE4502R"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "es2631",
+            "name": "Critique and Communication of Thinking and Design",
+            "codes": [
+              "ES2631"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "cs1010e",
+            "name": "Computing for Design or Programming Methodology",
+            "codes": [
+              "CS1010E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "gea1000",
+            "name": "Quantitative Reasoning with Data",
+            "codes": [
+              "GEA1000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Coded major courses were checked against the official2023 cohort schedule (updated June/July2024), not inferred from a later cohort. iDP minor-only courses are excluded; project substitutions are conditional.",
+          "The2023 document uses the historical degree title Environmental Engineering.",
+          "The older named common-pillar courses and dated schedules do not override continuing-cohort accreditation amendments. Current2023 entrants must also check the updated technical-course requirement and approved pillar substitutions.",
+          "No course prerequisite is inferred from a recommended semester ordering. Check the separate dated course database or official course rules."
+        ],
+        "coverage": "partial",
+        "includes": [
+          "cde-common"
+        ],
+        "manual": [
+          {
+            "name": "Approved10-unit internship route",
+            "detail": "The2023 schedule permits EG3611A Industrial Attachment (10 units), OR CFG2101(4)+EG3612(6); the CFG component may have approved research alternatives. This is a joint route, not a one-course choose-one requirement. Confirm exemptions, eligibility and current substitutions.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/EVE-with-iDP-minor-cohort-2023.pdf"
+          },
+          {
+            "name": "Common curriculum and continuing-cohort technical courses",
+            "detail": "Check the revised AY2023/24 normal four-year route: two additional technical courses; accelerated three-year route: one. Systems Thinking, Creating Narratives and Sustainable Futures have conditional replacement rules; CDE2501 allocation depends on whether Singapore Studies was already met. Do not add old and replacement courses as universally compulsory.",
+            "source": "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          },
+          {
+            "name": "Electives, projects and individual curriculum",
+            "detail": "The historical table includes8 units of technical electives; Verify approved baskets, college/APC substitutions, level/residency conditions, final-year project route and any later department amendments. Minor-specific CDE3301/CDE4301 routes need approval and sharing checks.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/EVE-with-iDP-minor-cohort-2023.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programmeId": "cde-industrial-systems-engineering",
+    "versions": [
+      {
+        "fromYear": 2023,
+        "verifiedCohorts": [
+          2023
+        ],
+        "sources": [
+          [
+            "Official ISE AY2023/24 cohort primary-major table in iDP minor schedule",
+            "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/ISE-with-iDP-minor-cohort-2023.pdf"
+          ],
+          [
+            "CDE continuing-cohort curriculum amendments",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ]
+        ],
+        "required": [
+          {
+            "id": "ma1511",
+            "name": "Engineering Calculus",
+            "codes": [
+              "MA1511"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1512",
+            "name": "Differential Equations for Engineering",
+            "codes": [
+              "MA1512"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1508e",
+            "name": "Linear Algebra for Engineering",
+            "codes": [
+              "MA1508E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "eg2401a",
+            "name": "Engineering Professionalism",
+            "codes": [
+              "EG2401A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ie1111r",
+            "name": "Industrial and Systems Engineering Principles and Practice I",
+            "codes": [
+              "IE1111R"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ie2111",
+            "name": "Industrial and Systems Engineering Principles and Practice II",
+            "codes": [
+              "IE2111"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ie2100",
+            "name": "Probability Models with Applications",
+            "codes": [
+              "IE2100"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ie2110",
+            "name": "Operations Research I",
+            "codes": [
+              "IE2110"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ie3101",
+            "name": "Statistics for Engineering Applications",
+            "codes": [
+              "IE3101"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ie3110r",
+            "name": "Simulation",
+            "codes": [
+              "IE3110R"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cs2040",
+            "name": "Data Structures and Algorithms",
+            "codes": [
+              "CS2040"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st2334",
+            "name": "Probability and Statistics",
+            "codes": [
+              "ST2334"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ie3100r",
+            "name": "Systems Design Project",
+            "codes": [
+              "IE3100R"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "es2631",
+            "name": "Critique and Communication of Thinking and Design",
+            "codes": [
+              "ES2631"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "cs1010e",
+            "name": "Computing for Design or Programming Methodology",
+            "codes": [
+              "CS1010E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Coded major courses were checked against the official2023 cohort schedule (updated June/July2024), not inferred from a later cohort. iDP minor-only courses are excluded; project substitutions are conditional.",
+          "Students who complete IE1111R need not read GEA1000. Historical common curriculum56 andUE44 differ from the ordinary60/40. The PDF capstone-substitution footnote wrongly names EE codes; it is not encoded as an approved ISE replacement.",
+          "The older named common-pillar courses and dated schedules do not override continuing-cohort accreditation amendments. Current2023 entrants must also check the updated technical-course requirement and approved pillar substitutions.",
+          "No course prerequisite is inferred from a recommended semester ordering. Check the separate dated course database or official course rules."
+        ],
+        "coverage": "partial",
+        "includes": [
+          "cde-common"
+        ],
+        "manual": [
+          {
+            "name": "Approved10-unit internship route",
+            "detail": "The2023 schedule permits EG3611A Industrial Attachment (10 units), OR CFG2101(4)+EG3612(6); the CFG component may have approved research alternatives. This is a joint route, not a one-course choose-one requirement. Confirm exemptions, eligibility and current substitutions.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/ISE-with-iDP-minor-cohort-2023.pdf"
+          },
+          {
+            "name": "Common curriculum and continuing-cohort technical courses",
+            "detail": "Check the revised AY2023/24 normal four-year route: two additional technical courses; accelerated three-year route: one. Systems Thinking, Creating Narratives and Sustainable Futures have conditional replacement rules; CDE2501 allocation depends on whether Singapore Studies was already met. Do not add old and replacement courses as universally compulsory.",
+            "source": "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          },
+          {
+            "name": "Electives, projects and individual curriculum",
+            "detail": "The historical table includes8 units of technical electives; Verify approved baskets, college/APC substitutions, level/residency conditions, final-year project route and any later department amendments. Minor-specific CDE3301/CDE4301 routes need approval and sharing checks.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/ISE-with-iDP-minor-cohort-2023.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programmeId": "cde-infrastructure-project-management",
+    "versions": [
+      {
+        "fromYear": 2023,
+        "verifiedCohorts": [
+          2023
+        ],
+        "sources": [
+          [
+            "Official IPM AY2023/24 cohort primary-major table in iDP minor schedule",
+            "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/IPM-with-iDP-minor-cohort-2023.pdf"
+          ],
+          [
+            "CDE continuing-cohort curriculum amendments",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ]
+        ],
+        "required": [
+          {
+            "id": "ma1511",
+            "name": "Engineering Calculus",
+            "codes": [
+              "MA1511"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1513",
+            "name": "Linear Algebra with Differential Equations",
+            "codes": [
+              "MA1513"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce2407a",
+            "name": "Uncertainty Analysis for Engineers",
+            "codes": [
+              "CE2407A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce2407b",
+            "name": "Introduction to Numerical Methods for Engineers",
+            "codes": [
+              "CE2407B"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "eg2401a",
+            "name": "Engineering Professionalism",
+            "codes": [
+              "EG2401A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ipm1102",
+            "name": "Infrastructure and Project Management Law",
+            "codes": [
+              "IPM1102"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ipm1103",
+            "name": "Digital Construction",
+            "codes": [
+              "IPM1103"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ipm2101",
+            "name": "Introduction to Building Performance",
+            "codes": [
+              "IPM2101"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ipm2102",
+            "name": "Construction Technology",
+            "codes": [
+              "IPM2102"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ipm2103",
+            "name": "Measurement (Building Works)",
+            "codes": [
+              "IPM2103"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ipm2104",
+            "name": "Project Cost Management",
+            "codes": [
+              "IPM2104"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ipm3101",
+            "name": "IPM3101",
+            "codes": [
+              "IPM3101"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ipm3102",
+            "name": "Infrastructure and Facilities Management",
+            "codes": [
+              "IPM3102"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ipm4102",
+            "name": "Project Execution",
+            "codes": [
+              "IPM4102"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ipm4103",
+            "name": "Contract and Procurement Management",
+            "codes": [
+              "IPM4103"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ipm4101",
+            "name": "Dissertation",
+            "codes": [
+              "IPM4101"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "es2631",
+            "name": "Critique and Communication of Thinking and Design",
+            "codes": [
+              "ES2631"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "cs1010e",
+            "name": "Computing for Design or Programming Methodology",
+            "codes": [
+              "CS1010E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "gea1000",
+            "name": "Quantitative Reasoning with Data",
+            "codes": [
+              "GEA1000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Coded major courses were checked against the official2023 cohort schedule (updated June/July2024), not inferred from a later cohort. iDP minor-only courses are excluded; project substitutions are conditional.",
+          "This historical2023 table lists IPM1102 Infrastructure and Project Management Law and IPM1103 Digital Construction; later degree revisions must not overwrite them.",
+          "The older named common-pillar courses and dated schedules do not override continuing-cohort accreditation amendments. Current2023 entrants must also check the updated technical-course requirement and approved pillar substitutions.",
+          "No course prerequisite is inferred from a recommended semester ordering. Check the separate dated course database or official course rules."
+        ],
+        "coverage": "partial",
+        "includes": [
+          "cde-common"
+        ],
+        "manual": [
+          {
+            "name": "Approved10-unit internship route",
+            "detail": "The2023 schedule permits EG3611A Industrial Attachment (10 units), OR CFG2101(4)+EG3612(6); the CFG component may have approved research alternatives. This is a joint route, not a one-course choose-one requirement. Confirm exemptions, eligibility and current substitutions.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/IPM-with-iDP-minor-cohort-2023.pdf"
+          },
+          {
+            "name": "Common curriculum and continuing-cohort technical courses",
+            "detail": "Check the revised AY2023/24 normal four-year route: two additional technical courses; accelerated three-year route: one. Systems Thinking, Creating Narratives and Sustainable Futures have conditional replacement rules; CDE2501 allocation depends on whether Singapore Studies was already met. Do not add old and replacement courses as universally compulsory.",
+            "source": "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          },
+          {
+            "name": "Electives, projects and individual curriculum",
+            "detail": "Verify approved baskets, college/APC substitutions, level/residency conditions, final-year project route and any later department amendments. Minor-specific CDE3301/CDE4301 routes need approval and sharing checks.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/IPM-with-iDP-minor-cohort-2023.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programmeId": "cde-materials-science-engineering",
+    "versions": [
+      {
+        "fromYear": 2023,
+        "verifiedCohorts": [
+          2023
+        ],
+        "sources": [
+          [
+            "Official MSE AY2023/24 cohort primary-major table in iDP minor schedule",
+            "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/MSE-with-iDP-minor-cohort-2023.pdf"
+          ],
+          [
+            "CDE continuing-cohort curriculum amendments",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ]
+        ],
+        "required": [
+          {
+            "id": "ma1511",
+            "name": "Engineering Calculus",
+            "codes": [
+              "MA1511"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1512",
+            "name": "Differential Equations for Engineering",
+            "codes": [
+              "MA1512"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1513",
+            "name": "Linear Algebra with Differential Equations",
+            "codes": [
+              "MA1513"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ce2407a",
+            "name": "Uncertainty Analysis for Engineers",
+            "codes": [
+              "CE2407A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "eg2401a",
+            "name": "Engineering Professionalism",
+            "codes": [
+              "EG2401A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "mle1001b",
+            "name": "Materials Science and Engineering Principles and Practice I",
+            "codes": [
+              "MLE1001B"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "mle2001a",
+            "name": "Materials Science and Engineering Principles and Practice II",
+            "codes": [
+              "MLE2001A"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "mle2102",
+            "name": "Thermodynamics and Renewable Energy Technologies",
+            "codes": [
+              "MLE2102"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "mle2103a",
+            "name": "Materials Kinetics and Processing",
+            "codes": [
+              "MLE2103A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "mle2105",
+            "name": "Electronic Properties of Materials",
+            "codes": [
+              "MLE2105"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "mle3101a",
+            "name": "Materials Characterization",
+            "codes": [
+              "MLE3101A"
+            ],
+            "units": 3,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "mle3101",
+            "name": "Materials Characterization Laboratory",
+            "codes": [
+              "MLE3101"
+            ],
+            "units": 3,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "mle3103",
+            "name": "Materials Design Aerospace to Biomedical Applications",
+            "codes": [
+              "MLE3103"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "mle3111a",
+            "name": "Materials Properties and Processing Laboratory",
+            "codes": [
+              "MLE3111A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "mle3112",
+            "name": "Machine Learning Approaches in Materials Laboratory",
+            "codes": [
+              "MLE3112"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "mle4101b",
+            "name": "Integrated Project / Integrated Project",
+            "codes": [
+              "MLE4101B",
+              "MLE4102A"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "es2631",
+            "name": "Critique and Communication of Thinking and Design",
+            "codes": [
+              "ES2631"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "cs1010e",
+            "name": "Computing for Design or Programming Methodology",
+            "codes": [
+              "CS1010E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "gea1000",
+            "name": "Quantitative Reasoning with Data",
+            "codes": [
+              "GEA1000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Coded major courses were checked against the official2023 cohort schedule (updated June/July2024), not inferred from a later cohort. iDP minor-only courses are excluded; project substitutions are conditional.",
+          "Three-unit MLE3101A and MLE3101 and two-unit laboratory courses are retained; not every engineering course is4 units.",
+          "The older named common-pillar courses and dated schedules do not override continuing-cohort accreditation amendments. Current2023 entrants must also check the updated technical-course requirement and approved pillar substitutions.",
+          "No course prerequisite is inferred from a recommended semester ordering. Check the separate dated course database or official course rules."
+        ],
+        "coverage": "partial",
+        "includes": [
+          "cde-common"
+        ],
+        "manual": [
+          {
+            "name": "Approved10-unit internship route",
+            "detail": "The2023 schedule permits EG3611A Industrial Attachment (10 units), OR CFG2101(4)+EG3612(6); the CFG component may have approved research alternatives. This is a joint route, not a one-course choose-one requirement. Confirm exemptions, eligibility and current substitutions.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/MSE-with-iDP-minor-cohort-2023.pdf"
+          },
+          {
+            "name": "Common curriculum and continuing-cohort technical courses",
+            "detail": "Check the revised AY2023/24 normal four-year route: two additional technical courses; accelerated three-year route: one. Systems Thinking, Creating Narratives and Sustainable Futures have conditional replacement rules; CDE2501 allocation depends on whether Singapore Studies was already met. Do not add old and replacement courses as universally compulsory.",
+            "source": "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          },
+          {
+            "name": "Electives, projects and individual curriculum",
+            "detail": "The historical table includes8 units of technical electives; Verify approved baskets, college/APC substitutions, level/residency conditions, final-year project route and any later department amendments. Minor-specific CDE3301/CDE4301 routes need approval and sharing checks.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/MSE-with-iDP-minor-cohort-2023.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programmeId": "cde-mechanical-engineering",
+    "versions": [
+      {
+        "fromYear": 2023,
+        "verifiedCohorts": [
+          2023
+        ],
+        "sources": [
+          [
+            "Official ME AY2023/24 cohort primary-major table in iDP minor schedule",
+            "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/ME-with-iDP-minor-cohort-2023.pdf"
+          ],
+          [
+            "CDE continuing-cohort curriculum amendments",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ]
+        ],
+        "required": [
+          {
+            "id": "ma1505",
+            "name": "Mathematics I",
+            "codes": [
+              "MA1505"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1512",
+            "name": "Differential Equations for Engineering",
+            "codes": [
+              "MA1512"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma1513",
+            "name": "Linear Algebra with Differential Equations",
+            "codes": [
+              "MA1513"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "eg2401a",
+            "name": "Engineering Professionalism",
+            "codes": [
+              "EG2401A"
+            ],
+            "units": 2,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "me1102",
+            "name": "Engineering Principles and Practice I",
+            "codes": [
+              "ME1102"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "me2104",
+            "name": "Engineering Principles and Practice II",
+            "codes": [
+              "ME2104"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "me2102",
+            "name": "Engineering Innovation and Modelling",
+            "codes": [
+              "ME2102"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "me2112",
+            "name": "Strength of Materials",
+            "codes": [
+              "ME2112"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "me2115",
+            "name": "Mechanics of Machines",
+            "codes": [
+              "ME2115"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "me2121",
+            "name": "Engineering Thermodynamics and Heat Transfer",
+            "codes": [
+              "ME2121"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "me2134",
+            "name": "Fluid Mechanics I",
+            "codes": [
+              "ME2134"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "me2142",
+            "name": "Feedback Control Systems",
+            "codes": [
+              "ME2142"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "me2162",
+            "name": "Manufacturing Processes",
+            "codes": [
+              "ME2162"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "me4101a",
+            "name": "BEng Dissertation / Mechanical Systems Design",
+            "codes": [
+              "ME4101A",
+              "ME4101B"
+            ],
+            "units": 8,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "es2631",
+            "name": "Critique and Communication of Thinking and Design",
+            "codes": [
+              "ES2631"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "cs1010e",
+            "name": "Computing for Design or Programming Methodology",
+            "codes": [
+              "CS1010E"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "gea1000",
+            "name": "Quantitative Reasoning with Data",
+            "codes": [
+              "GEA1000"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Coded major courses were checked against the official2023 cohort schedule (updated June/July2024), not inferred from a later cohort. iDP minor-only courses are excluded; project substitutions are conditional.",
+          "The original2023 engineering mathematics includes MA1505 Mathematics I (4 units), not MA1511 (2).",
+          "The older named common-pillar courses and dated schedules do not override continuing-cohort accreditation amendments. Current2023 entrants must also check the updated technical-course requirement and approved pillar substitutions.",
+          "No course prerequisite is inferred from a recommended semester ordering. Check the separate dated course database or official course rules."
+        ],
+        "coverage": "partial",
+        "includes": [
+          "cde-common"
+        ],
+        "manual": [
+          {
+            "name": "Approved10-unit internship route",
+            "detail": "The2023 schedule permits EG3611A Industrial Attachment (10 units), OR CFG2101(4)+EG3612(6); the CFG component may have approved research alternatives. This is a joint route, not a one-course choose-one requirement. Confirm exemptions, eligibility and current substitutions.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/ME-with-iDP-minor-cohort-2023.pdf"
+          },
+          {
+            "name": "Common curriculum and continuing-cohort technical courses",
+            "detail": "Check the revised AY2023/24 normal four-year route: two additional technical courses; accelerated three-year route: one. Systems Thinking, Creating Narratives and Sustainable Futures have conditional replacement rules; CDE2501 allocation depends on whether Singapore Studies was already met. Do not add old and replacement courses as universally compulsory.",
+            "source": "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          },
+          {
+            "name": "Electives, projects and individual curriculum",
+            "detail": "The historical table includes4 units of technical electives; Verify approved baskets, college/APC substitutions, level/residency conditions, final-year project route and any later department amendments. Minor-specific CDE3301/CDE4301 routes need approval and sharing checks.",
+            "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/ME-with-iDP-minor-cohort-2023.pdf"
+          }
+        ]
+      }
+    ]
+  }
+]

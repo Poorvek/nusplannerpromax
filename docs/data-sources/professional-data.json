@@ -1,0 +1,218 @@
+{
+  "dentistry": [
+    {
+      "fromYear": 2024,
+      "totalUnits": null,
+      "gradingSystem": "professional",
+      "durationYears": 4,
+      "sources": [
+        [
+          "NUS Dentistry curriculum",
+          "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-dentistry/undergraduate-education/"
+        ],
+        [
+          "Registrar grade legend",
+          "https://www.nus.edu.sg/registrar/docs/default-source/administrative-policies-procedures/transcript-information-grade-legend.pdf"
+        ]
+      ],
+      "notes": [
+        "Bachelor of Dental Surgery has professional examinations and clinical requirements; the ordinary NUS modular GPA/160-unit audit does not apply.",
+        "No verified unit-based graduation total is supplied. Complete all prescribed professional and clinical components.",
+        "Current published requirements are a reference for future cohorts; verify faculty changes."
+      ]
+    }
+  ],
+  "medicine": [
+    {
+      "fromYear": 2024,
+      "totalUnits": null,
+      "gradingSystem": "professional",
+      "durationYears": 5,
+      "sources": [
+        [
+          "NUS MBBS curriculum",
+          "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/"
+        ],
+        [
+          "Registrar grade legend",
+          "https://www.nus.edu.sg/registrar/docs/default-source/administrative-policies-procedures/transcript-information-grade-legend.pdf"
+        ]
+      ],
+      "notes": [
+        "Bachelor of Medicine and Bachelor of Surgery uses five phases and professional assessment. Ordinary modular GPA and a generic160-unit total are inappropriate.",
+        "No verified unit-based graduation total is supplied. All professional, clinical and internship components are required.",
+        "The enhanced medical curriculum applies to entrants from AY2023/24. Future entrants must reconfirm current faculty rules."
+      ]
+    }
+  ],
+  "nursing": [
+    {
+      "fromYear": 2024,
+      "totalUnits": 120,
+      "commonUnits": 20,
+      "majorUnits": 96,
+      "ueUnits": 4,
+      "gradingSystem": "nus-gpa",
+      "durationYears": 3,
+      "sources": [
+        [
+          "Nursing entry-level curriculum from AY2023/24",
+          "https://medicine.nus.edu.sg/nursing/wp-content/uploads/sites/2/2023/07/AY2023-Curriculum-Structure-for-BSc-Nursing-_-Entry-Level_.pdf"
+        ],
+        [
+          "Healthcare common curriculum",
+          "https://medicine.nus.edu.sg/nursing/education-programmes/undergraduate/bachelor-of-science-nursing-honours/nus-common-curriculum-for-health-professional-education/"
+        ]
+      ],
+      "notes": [
+        "Entry-level BSc Nursing three-year exit pathway; total120 including4 UE. The96 nursing/core units are the arithmetic balance after20 healthcare-common and4 UE.",
+        "Clinical placements, clinical hours, professional progression and advanced placement exemptions require separate verification.",
+        "Healthcare common curriculum replaces ordinary GE; no CHS common curriculum applies.",
+        "Current published rules are a reference for future cohorts, not a guarantee of unchanged requirements."
+      ]
+    }
+  ],
+  "nursing-hons": [
+    {
+      "fromYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 20,
+      "majorUnits": 124,
+      "ueUnits": 16,
+      "gradingSystem": "nus-gpa",
+      "durationYears": 4,
+      "sources": [
+        [
+          "Nursing entry-level curriculum",
+          "https://medicine.nus.edu.sg/nursing/wp-content/uploads/sites/2/2023/07/AY2023-Curriculum-Structure-for-BSc-Nursing-_-Entry-Level_.pdf"
+        ],
+        [
+          "Revised honours-year structure",
+          "https://medicine.nus.edu.sg/nursing/wp-content/uploads/sites/2/2025/07/New-BSc-Nursing-Honours-Curriculum-AY25_26.pdf"
+        ],
+        [
+          "Medicine and Nursing bulletin",
+          "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/"
+        ]
+      ],
+      "notes": [
+        "160-unit honours pathway. Based on the120-unit entry-level programme plus40-unit honours year:20 common honours courses+8 research/coursework track+12 UE.",
+        "Derived baskets:20 healthcare common,124 nursing/core/honours,16 UE. Course-specific eligibility, clinical requirements and honours-track admission are not audited by totals.",
+        "Revised honours structure is effective AY2026/27 for the entire honours-year cohort; this date refers to the year studying honours, not freshman matriculation year.",
+        "Verify the honours curriculum applicable when you enter Year4, especially for future matriculation cohorts."
+      ]
+    }
+  ],
+  "music": [
+    {
+      "fromYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 52,
+      "majorUnits": 68,
+      "ueUnits": 40,
+      "gradingSystem": "nus-gpa",
+      "durationYears": 4,
+      "sources": [
+        [
+          "YST curriculum, admissions from AY2023/24",
+          "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+        ]
+      ],
+      "notes": [
+        "Common52 comprises Music Studies28 plus General Education24; major68 and UE40 complete160.",
+        "The20 music majors have different major-course requirements. Prescribed GE courses, noon-recital attendance and ensemble requirements must be checked separately.",
+        "Highest Distinction includes a specified capstone minimum grade, beyond GPA.",
+        "Current published rules are a reference for future cohorts; reconfirm with YST."
+      ]
+    }
+  ],
+  "pharmacy": [
+    {
+      "fromYear": 2024,
+      "totalUnits": 160,
+      "commonUnits": 20,
+      "majorUnits": 116,
+      "ueUnits": 24,
+      "gradingSystem": "nus-gpa",
+      "durationYears": 4,
+      "sources": [
+        [
+          "Pharmacy programme requirements from AY2023/24",
+          "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2024/09/Cohort-2023-24_BPharm-Prog-Grad-Reqts-20Sep2024.pdf"
+        ],
+        [
+          "Pharmacy cohort AY2025/26 onward",
+          "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_25_26.pdf"
+        ],
+        [
+          "Science bulletin",
+          "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/faculty-of-science/undergraduate-education/"
+        ]
+      ],
+      "notes": [
+        "Pharmacy belongs to Faculty of Science but does not follow CHS. Healthcare common curriculum20, pharmacy major116 and UE24 total160.",
+        "Programme requirements vary at course level: for example internship codes changed for AY2025/26. Only common baskets are represented here.",
+        "Two residential-college courses form part of UE; residency and professional registration are not certified by unit totals.",
+        "Pharmaceutical Science is a different degree and must not use this preset.",
+        "Future cohorts use the latest published structure as a reference and must verify faculty changes."
+      ]
+    }
+  ],
+  "law": [
+    {
+      "fromYear": 2024,
+      "toYear": 2024,
+      "totalUnits": 160,
+      "gradingSystem": "law-legacy",
+      "durationYears": 4,
+      "sources": [
+        [
+          "Law degree requirements",
+          "https://law1a.nus.edu.sg/student_matters/llb_prog/deg_req.html"
+        ],
+        [
+          "Law CWNA calculator for cohort2024 and earlier",
+          "https://law.nus.edu.sg/study/cwna-calculator/"
+        ],
+        [
+          "Law cohort AY2022/23 onward schedule",
+          "https://law1a.nus.edu.sg/student_matters/llb_prog/pdfs/LLB%20Programme%20Structure_AY2223%20onwards.pdf"
+        ]
+      ],
+      "notes": [
+        "LLB total must fall within160\u2013164 units;160 shown is a minimum, not an exact full graduation target.",
+        "AY2024/25 entrants use law CWNA, not ordinary modular GPA; standard GPA calculator disabled.",
+        "Current table lists compulsory96\u201398 and electives62\u201366, reflecting LC2017 changing to6 units from AY2026/27. Requirements depend on when this course is taken.",
+        "At least one Civil Law cluster elective and non-law-elective cap apply. Pro Bono and other noncredit/professional requirements need manual checks."
+      ]
+    },
+    {
+      "fromYear": 2025,
+      "totalUnits": 160,
+      "gradingSystem": "nus-gpa",
+      "durationYears": 4,
+      "sources": [
+        [
+          "Law degree requirements",
+          "https://law1a.nus.edu.sg/student_matters/llb_prog/deg_req.html"
+        ],
+        [
+          "Law GPA calculator from cohort2025 onward",
+          "https://law.nus.edu.sg/study/student-resources/academic-calculator/gpa-calculator/"
+        ],
+        [
+          "Law programme structure",
+          "https://law.nus.edu.sg/study/programmes/undergraduate-programmes/bachelor-of-laws/programme-structure/"
+        ]
+      ],
+      "notes": [
+        "LLB total must fall within160\u2013164 units;160 shown is a minimum, not an exact full graduation target.",
+        "Current official table lists100 compulsory units and60\u201364 elective units for cohort AY2025/26 onward. Law electives are not a free unrestricted-elective allowance.",
+        "LC2017 is6 units from AY2026/27, despite the older cohort schedule showing4. Exact requirements depend on the course version/year taken.",
+        "NUS GPA applies from matriculation cohort AY2025/26, but law-specific classification/progression rules still apply. Do not automatically apply ordinary S/U entitlements.",
+        "Pro Bono, internships and ethics refresher seminars include zero-unit compulsory components. Civil Law elective and non-law cap require separate checking.",
+        "Future cohorts use the latest published structure as a reference and must confirm new rules."
+      ]
+    }
+  ]
+}

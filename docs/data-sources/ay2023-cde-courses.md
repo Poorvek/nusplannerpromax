@@ -1,0 +1,22 @@
+# AY2023/24 engineering compulsory-course checklists
+
+Checked 8 December2026. The [official EDIC cohort2023 directory](https://cde.nus.edu.sg/edic/idp/minor/idp-minor-cohort-2023-2024/) links dated2023 primary-major tables inside iDP minor schedules. These are used as historical primary-major evidence, not as a reason to add the optional iDP minor to every student's degree. New course bundles live separately in `config/course-research/cde-2023.json`; existing2024 onward bundles are unchanged.
+
+| Primary major | Official2023 table | Recorded distinctions |
+|---|---|---|
+| Biomedical Engineering | [BME](https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/BME-with-iDP-minor-cohort-2023.pdf) | BN3101A is the ordinary design course, explicitly replaced by CDE3301 only in the iDP route. BN4101 is the8-unit integrated project. |
+| Chemical Engineering | [CHE](https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/CHE-with-iDP-minor-cohort-2023.pdf) | CN4118 OR CN4119 integrated-project choice; not CN4119 alone. |
+| Civil Engineering | [CVE](https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/CVE-with-iDP-minor-cohort-2023.pdf) | CE4103R OR CE4104 integrated project. CE3155A and CE3155B are2 units each. Direct PDF fetch intermittently failed, but official indexed table supplied its full2023 first-page list. |
+| Electrical Engineering | [EE](https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/EE-with-iDP-minor-cohort-2023.pdf) | EE2026 OR EE2028; EE4002D OR EE4002R. |
+| Engineering Science | [ESP](https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/ESP-with-iDP-minor-cohort-2023.pdf) | Ordinary ESP3903 restored from the replacement footnote; PC2020 OR EE2023. Also checked against [updated standard2023 requirements](https://cde.nus.edu.sg/esp/wp-content/uploads/sites/10/2025/06/Graduation_requirements_ESP_AY2324-updated-1.pdf). |
+| Environmental Engineering | [EVE](https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/EVE-with-iDP-minor-cohort-2023.pdf) | Historical title retained by selector integration; ESE4501 OR ESE4502R project choice. |
+| Industrial and Systems Engineering | [ISE](https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/ISE-with-iDP-minor-cohort-2023.pdf) | IE1111R exempts GEA1000. Common56/programme60/UE44 rather than60/60/40; catalogue override needed. IE3100R is the8-unit project. The source's substitution note incorrectly names EE capstones, so that note was not encoded as a valid ISE substitution. |
+| Infrastructure and Project Management | [IPM](https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/IPM-with-iDP-minor-cohort-2023.pdf) | Historical IPM1102 and IPM1103 are retained instead of silently substituting a later core. |
+| Materials Science and Engineering | [MSE](https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/MSE-with-iDP-minor-cohort-2023.pdf) | MLE3101A and MLE3101 have3 units each; MLE2103A, MLE3111A and MLE3112 have2. MLE4101B OR MLE4102A project choice. |
+| Mechanical Engineering | [ME](https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2024/07/ME-with-iDP-minor-cohort-2023.pdf) | MA1505(4), not MA1511(2); ME4101A OR ME4101B. |
+
+Each2023 table permits the joint10-unit internship route EG3611A OR CFG2101+EG3612, with additional research/substitution conditions. This remains a manual pathway check rather than a misleading equal-unit single-course choice.
+
+The [CDE curriculum amendment notice](https://cde.nus.edu.sg/undergraduate/curriculum-structure/) supersedes treating old named common pillars as universally mandatory: cohort2023 students have two additional technical courses in the normal four-year route, or one in the accelerated three-year route. Pillar substitutions and CDE2501/Singapore Studies allocation depend on prior courses. Only unambiguous current shared pillars come from `cde-common`; the remaining choices stay explicit manual checks. The older schedules do not prove a course is currently offered, and no prerequisite is inferred merely from a recommended semester sequence.
+
+The bundled checklist is partial: exact major courses and baseline integrated-project routes are source-grounded, while elective pools, conditional replacements, internships, residency and college/APC variants still require official verification. This does not claim every2023 student's individual graduation audit has been automated.

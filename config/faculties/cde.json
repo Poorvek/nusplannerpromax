@@ -1,0 +1,327 @@
+{
+  "family": "cde",
+  "versions": [
+    {
+      "fromYear": 2023,
+      "referenceYear": 2023,
+      "verifiedCohorts": [
+        2023
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "cde-2023",
+        "name": "cde faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 60,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 60,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "CDE AY2023/24 curriculum and continuing-cohort amendments",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ],
+          [
+            "Architecture AY2023/24 and earlier curriculum",
+            "https://cde.nus.edu.sg/arch/programmes/bachelor-of-arts-in-architecture/curriculum/"
+          ],
+          [
+            "Standard CEG cohorts 2021–2024",
+            "https://ceg.nus.edu.sg/curriculum/progreqay21/"
+          ]
+        ],
+        "notes": [
+          "AY2023/24 framework: 60 common, 60 major and 40 unrestricted elective units, 160 total. Programme-specific allocations and approved substitutions need checking.",
+          "From AY2025/26, AY2023/24 BEng students normally need two additional technical courses for a four-year route, or one for a three-year route. They may replace specified common pillars or use UE. Architecture, Landscape Architecture and Industrial Design are exempt.",
+          "Approved APCs and combined NUSC, UTCP, RVRC and double-degree mappings are individual; no credit is prefilled."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2024,
+      "referenceYear": 2024,
+      "verifiedCohorts": [
+        2024
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "cde-2024",
+        "name": "cde faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 60,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 60,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "CDE 2024 freshman curriculum briefing",
+            "https://cde.nus.edu.sg/wp-content/uploads/2024/07/CDE-Freshman-Welcome-2024_Academic-Briefing_19Jul2024.pdf"
+          ],
+          [
+            "CDE curriculum by cohort",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ]
+        ],
+        "notes": [
+          "AY2024/25 BEng students have additional technical-course substitutions from AY2025/26: normally 3 courses for a four-year programme or 2 for a three-year programme. These can replace specified common pillars or use UE; major-specific checking is required.",
+          "Architecture, Landscape Architecture and Industrial Design are exempt from these in-flight BEng substitutions.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2025,
+      "referenceYear": 2025,
+      "verifiedCohorts": [
+        2025
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "cde-2025",
+        "name": "cde faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 80,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "CDE curriculum by cohort",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ],
+          [
+            "NUS Bulletin CDE AY2025/26",
+            "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/college-of-design-and-engineering/undergraduate-education/"
+          ],
+          [
+            "Architecture cohort curriculum",
+            "https://cde.nus.edu.sg/arch/programmes/bachelor-of-arts-in-architecture/curriculum/"
+          ],
+          [
+            "Landscape Architecture curriculum from August 2025",
+            "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          ],
+          [
+            "Industrial Design AY2025/26 with iDP minor",
+            "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2025/07/IDS-with-iDP-minor-cohort-2025.pdf"
+          ]
+        ],
+        "notes": [
+          "Ten 4-unit pillars: six GE pillars plus Design Thinking, Maker Space, Artificial Intelligence, Project Management. Prescribed course variants differ by degree.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2026,
+      "referenceYear": 2026,
+      "verifiedCohorts": [
+        2026
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "cde-2026",
+        "name": "cde faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 80,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 40,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "CDE curriculum by cohort",
+            "https://cde.nus.edu.sg/undergraduate/curriculum-structure/"
+          ],
+          [
+            "CDE Industrial and Systems Engineering curriculum AY2026/27",
+            "https://cde.nus.edu.sg/isem/undergraduate/beng/curriculum/"
+          ],
+          [
+            "Architecture cohort curriculum",
+            "https://cde.nus.edu.sg/arch/programmes/bachelor-of-arts-in-architecture/curriculum/"
+          ],
+          [
+            "Landscape Architecture curriculum from August 2025",
+            "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          ]
+        ],
+        "notes": [
+          "Ten 4-unit common pillars. Prescribed course variants differ by degree.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    }
+  ]
+}

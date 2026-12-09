@@ -1,0 +1,312 @@
+{
+  "family": "chs",
+  "versions": [
+    {
+      "fromYear": 2023,
+      "referenceYear": 2023,
+      "verifiedCohorts": [
+        2023
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "chs-2023",
+        "name": "chs faculty framework · AY2023/24",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 52,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 60,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 48,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "FASS Cohort2023 modular system",
+            "https://fass.nus.edu.sg/wp-content/uploads/2023/07/modular-system-2023_final.pdf"
+          ],
+          [
+            "Science AY2023/24 undergraduate requirements",
+            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/faculty-of-science/undergraduate-education/"
+          ],
+          [
+            "Science incoming Cohort2023 guidance",
+            "https://www.science.nus.edu.sg/wp-content/uploads/2023/07/Information-for-Freshmen-to-Science-Majors_2310.pdf"
+          ]
+        ],
+        "notes": [
+          "Ordinary CHS admission cohort AY2023/24:52 common,60 major,48 unrestricted units. XDPs, CNM and Social Work have separate programme allocations.",
+          "Common curriculum includes GE. NUSC, UTCP, RVRC, SPS, double degrees, approved overlaps and exemptions need individual review.",
+          "Planning framework only: check elective baskets, level limits, minimum grades, residency, approved sharing and official graduation audit."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2024,
+      "referenceYear": 2024,
+      "verifiedCohorts": [
+        2024
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "chs-2024",
+        "name": "chs faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 52,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 60,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 48,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "FASS 2024 cohort modular system",
+            "https://fass.nus.edu.sg/wp-content/uploads/2024/08/modular-system-2024_final.pdf"
+          ],
+          [
+            "CHS common curriculum",
+            "https://chs.nus.edu.sg/programmes/common-curriculum/"
+          ]
+        ],
+        "notes": [
+          "Ordinary CHS single-major structure. Do not apply to PPE, Data Science and Economics, Environmental Studies, Geospatial Intelligence or CNM.",
+          "GE is embedded inside the CHS common curriculum; do not add another 24 GE units. Up to8 primary-major units may overlap common/GE under CHS policy, while actual graduation units count once.",
+          "NUSC/UTCP/RVRC/SPS and double-degree arrangements require separate mappings.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2025,
+      "referenceYear": 2025,
+      "verifiedCohorts": [
+        2025
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "chs-2025",
+        "name": "chs faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 52,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 60,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 48,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "NUS Bulletin Science AY2025/26",
+            "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/faculty-of-science/undergraduate-education/"
+          ],
+          [
+            "CHS common curriculum",
+            "https://chs.nus.edu.sg/programmes/common-curriculum/"
+          ]
+        ],
+        "notes": [
+          "Ordinary CHS single-major structure. Do not apply to PPE, Data Science and Economics, Environmental Studies, Geospatial Intelligence or CNM.",
+          "GE is embedded inside the CHS common curriculum; do not add another 24 GE units. Up to8 primary-major units may overlap common/GE under CHS policy, while actual graduation units count once.",
+          "NUSC/UTCP/RVRC/SPS and double-degree arrangements require separate mappings.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2026,
+      "referenceYear": 2026,
+      "verifiedCohorts": [
+        2026
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "chs-2026",
+        "name": "chs faculty framework",
+        "totalUnits": 160,
+        "categories": {
+          "COMMON": "Faculty / common curriculum",
+          "CORE": "Major / programme requirements",
+          "UE": "Unrestricted electives"
+        },
+        "requirements": [
+          {
+            "id": "common",
+            "name": "Faculty / common curriculum",
+            "group": "Curriculum unit targets",
+            "units": 52,
+            "categories": [
+              "COMMON"
+            ],
+            "codes": []
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 60,
+            "categories": [
+              "CORE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 48,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "FASS 2026 cohort modular system",
+            "https://fass.nus.edu.sg/wp-content/uploads/2026/07/modular-system-2026.pdf"
+          ],
+          [
+            "CHS common curriculum",
+            "https://chs.nus.edu.sg/programmes/common-curriculum/"
+          ]
+        ],
+        "notes": [
+          "Ordinary CHS single-major structure. Do not apply to PPE, Data Science and Economics, Environmental Studies, Geospatial Intelligence or CNM.",
+          "GE is embedded inside the CHS common curriculum; do not add another 24 GE units. Up to8 primary-major units may overlap common/GE under CHS policy, while actual graduation units count once.",
+          "NUSC/UTCP/RVRC/SPS and double-degree arrangements require separate mappings.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 32,
+          "carryCap": 12
+        },
+        "durationYears": 4,
+        "gradingSystem": "nus-gpa",
+        "coverage": "faculty-framework"
+      }
+    }
+  ]
+}

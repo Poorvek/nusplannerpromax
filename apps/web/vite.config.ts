@@ -1,0 +1,41 @@
+import { fileURLToPath, URL } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+
+export default defineConfig({
+  plugins: [
+    // must run before the React plugin so generated routes are compiled
+    tanstackRouter({ target: 'react', autoCodeSplitting: true }),
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.svg'],
+      manifest: {
+        name: 'PlannerMax: NUS degree planner',
+        short_name: 'PlannerMax',
+        description: 'Plan modules, requirements, exchange and GPA in one place. Unofficial; not affiliated with NUS.',
+        theme_color: '#18181b',
+        background_color: '#f6f6f3',
+        display: 'standalone',
+        start_url: '/',
+        icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+      },
+      workbox: {
+        navigateFallback: '/index.html',
+        // NUSMods data changes rarely within a semester: serve cached copies first, refresh in the background
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/api\.nusmods\.com\/v2\//,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'nusmods-api', expiration: { maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 7 } },
+          },
+        ],
+      },
+    }),
+  ],
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+});

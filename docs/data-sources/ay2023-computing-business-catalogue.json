@@ -1,0 +1,147 @@
+{
+  "start2023": [
+    "soc-cs",
+    "soc-infosec",
+    "soc-bza",
+    "soc-is",
+    "biz-bba",
+    "biz-accountancy",
+    "biz-real-estate"
+  ],
+  "historicalNames": {
+    "biz-bba": "Bachelor of Business Administration (Honours) — original AY2023/24 curriculum",
+    "biz-accountancy": "Bachelor of Business Administration (Accountancy) (Honours) — original AY2023/24 curriculum",
+    "biz-real-estate": "Bachelor of Science (Real Estate) (Honours) — original AY2023/24 curriculum"
+  },
+  "programmeOverrides": {
+    "soc-infosec": {
+      "fromYear": 2023,
+      "overrides": {
+        "requirements": [
+          {
+            "id": "GE-DL",
+            "name": "GE · Digital Literacy",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": [
+              "GE-DL"
+            ],
+            "codes": []
+          },
+          {
+            "id": "GE-CE",
+            "name": "GE · Critique & Expression",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": [
+              "GE-CE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "GE-CC",
+            "name": "GE · Cultures & Connections",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": [
+              "GE-CC"
+            ],
+            "codes": []
+          },
+          {
+            "id": "GE-DA",
+            "name": "GE · Data Literacy",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": [
+              "GE-DA"
+            ],
+            "codes": []
+          },
+          {
+            "id": "GE-SS",
+            "name": "GE · Singapore Studies",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": [
+              "GE-SS"
+            ],
+            "codes": []
+          },
+          {
+            "id": "GE-CN",
+            "name": "GE · Communities & Engagement",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": [
+              "GE-CN"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ethics",
+            "name": "Computing Ethics",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": [
+              "ETH"
+            ],
+            "codes": []
+          },
+          {
+            "id": "idcd",
+            "name": "Interdisciplinary & Cross-disciplinary",
+            "group": "Curriculum unit targets",
+            "units": 12,
+            "categories": [
+              "ID",
+              "CD"
+            ],
+            "codes": [],
+            "constraints": [
+              {
+                "categories": [
+                  "ID"
+                ],
+                "minCount": 2
+              },
+              {
+                "categories": [
+                  "CD"
+                ],
+                "maxCount": 1
+              }
+            ]
+          },
+          {
+            "id": "major",
+            "name": "Major / programme requirements",
+            "group": "Curriculum unit targets",
+            "units": 84,
+            "categories": [
+              "CORE",
+              "PE"
+            ],
+            "codes": []
+          },
+          {
+            "id": "ue",
+            "name": "Unrestricted electives",
+            "group": "Curriculum unit targets",
+            "units": 36,
+            "categories": [
+              "UE"
+            ],
+            "codes": []
+          }
+        ]
+      }
+    }
+  },
+  "notes": [
+    "Reset historical Business names to their existing display names from2024.",
+    "If applying InformationSecurity override to2023 only, add a2024 override resetting to existing behaviour; official2024 sources also show84/36, so an intentional broader correction may be justified separately.",
+    "Keep current BBA major-specific IDs at2024; these were seven specialisations in the standard2023 degree.",
+    "No extra courseProgrammeId changes are needed: existing stable IDs now have2023 course versions."
+  ]
+}

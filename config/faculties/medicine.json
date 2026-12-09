@@ -1,0 +1,93 @@
+{
+  "family": "medicine",
+  "versions": [
+    {
+      "fromYear": 2023,
+      "referenceYear": 2023,
+      "verifiedCohorts": [
+        2023
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "medicine-2023",
+        "name": "medicine AY2023/24 faculty framework",
+        "totalUnits": null,
+        "categories": {
+          "CORE": "Professional courses / milestones",
+          "CLINICAL": "Clinical components / placements",
+          "UE": "Other approved components"
+        },
+        "requirements": [],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "AY2023/24 official NUS Bulletin",
+            "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/"
+          ]
+        ],
+        "notes": [
+          "Bachelor of Medicine and Bachelor of Surgery uses five phases and professional assessment. Ordinary modular GPA and a generic160-unit total are inappropriate.",
+          "No verified unit-based graduation total is supplied. All professional, clinical and internship components are required.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources.",
+          "This AY2023/24 preset is based on the archived professional curriculum. Public sources describe subjects/phases without a definitive coded module audit; confirm registrations, examinations and clinical progression with the school."
+        ],
+        "suDefaults": {
+          "total": 0,
+          "carryCap": 0
+        },
+        "durationYears": 5,
+        "gradingSystem": "professional",
+        "coverage": "faculty-framework"
+      }
+    },
+    {
+      "fromYear": 2024,
+      "referenceYear": 2024,
+      "verifiedCohorts": [
+        2024,
+        2025,
+        2026
+      ],
+      "config": {
+        "schemaVersion": 1,
+        "id": "medicine-2024",
+        "name": "medicine faculty framework",
+        "totalUnits": null,
+        "categories": {
+          "CORE": "Professional courses / milestones",
+          "CLINICAL": "Clinical components / placements",
+          "UE": "Other approved components"
+        },
+        "requirements": [],
+        "specialisations": {},
+        "minors": {},
+        "prereq": {},
+        "sources": [
+          [
+            "NUS MBBS curriculum",
+            "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/"
+          ],
+          [
+            "Registrar grade legend",
+            "https://www.nus.edu.sg/registrar/docs/default-source/administrative-policies-procedures/transcript-information-grade-legend.pdf"
+          ]
+        ],
+        "notes": [
+          "Bachelor of Medicine and Bachelor of Surgery uses five phases and professional assessment. Ordinary modular GPA and a generic160-unit total are inappropriate.",
+          "No verified unit-based graduation total is supplied. All professional, clinical and internship components are required.",
+          "The enhanced medical curriculum applies to entrants from AY2023/24. Future entrants must reconfirm current faculty rules.",
+          "Unit allocations are a curriculum framework, not a complete course-by-course graduation audit. Assign each course/approved credit once. Verify prerequisites, compulsory courses, level limits, GPA, residency and double counting with the official sources."
+        ],
+        "suDefaults": {
+          "total": 0,
+          "carryCap": 0
+        },
+        "durationYears": 5,
+        "gradingSystem": "professional",
+        "coverage": "faculty-framework"
+      }
+    }
+  ]
+}
