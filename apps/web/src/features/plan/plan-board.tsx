@@ -1,4 +1,4 @@
-import { BEFORE_NUS, checkPlan, semesterUnits, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { BEFORE_NUS, checkPlan, semesterUnits, underloadAllowed, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -243,7 +243,7 @@ export function PlanBoard() {
                       const regular = s.type !== 3 && !exchange && !internship;
                       // Heavy only counts courses already picked: open slots can still move to another semester.
                       const picked = semesterUnits(plan, s.id);
-                      const light = units > 0 && units < LOAD_MIN;
+                      const light = units > 0 && units < LOAD_MIN && !underloadAllowed(plan, semesters, s.id);
                       const heavy = picked > LOAD_MAX;
                       const loadFlag = regular && !isPast && (light || heavy);
                       if (s.type === 3 && !mods.length && !slots.length) {

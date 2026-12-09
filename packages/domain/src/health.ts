@@ -6,6 +6,22 @@ import { semesterUnits, unitBreakdown } from './units';
 
 export const HEALTH_LOAD_MIN = 18;
 
+const FINAL_YEAR_PROJECT = /dissertation|final year project|honours (project|thesis)|\bthesis\b/i;
+
+/**
+ * NUS's 18-unit minimum does not apply to the final semester before graduating, or to a semester on
+ * industrial attachment or doing a final year project. Exchange semesters follow the host's load.
+ */
+export function underloadAllowed(plan: Plan, semesters: readonly Semester[], semId: string): boolean {
+  if (plan.exchangeSems.includes(semId) || plan.internships.some((i) => i.sem === semId)) return true;
+  const here = plan.modules.filter((m) => m.sem === semId || (m.split && semId in m.split));
+  if (here.some((m) => FINAL_YEAR_PROJECT.test(m.title))) return true;
+  const used = (id: string) =>
+    plan.modules.some((m) => m.sem === id || (m.split && id in m.split)) || plan.slots.some((x) => x.sem === id) || plan.internships.some((i) => i.sem === id);
+  const last = [...semesters].reverse().find((s) => s.type !== 3 && used(s.id));
+  return last?.id === semId;
+}
+
 export interface HealthFix {
   label: string;
   why: string;
@@ -69,7 +85,7 @@ export function planHealth(
   const current = semesterIndex(semesters, plan.currentSem);
   const off = semesters.filter((s) => {
     // Only semesters ahead: the current one is already registered.
-    if (s.index <= current || s.type === 3 || plan.exchangeSems.includes(s.id) || plan.internships.some((i) => i.sem === s.id)) return false;
+    if (s.index <= current || s.type === 3 || underloadAllowed(plan, semesters, s.id)) return false;
     const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
     // Taking more than the usual load is allowed, so only light semesters cost points.
     return u > 0 && u < HEALTH_LOAD_MIN;

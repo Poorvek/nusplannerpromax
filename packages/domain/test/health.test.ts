@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planHealth, slotSchema, type Issue } from '../src';
+import { planHealth, slotSchema, underloadAllowed, type Issue } from '../src';
 import { mod, plan, sems } from './fixtures';
 
 const err = (code: string): Issue => ({ code, sem: 'Y2S1', kind: 'prereq', severity: 'error', message: 'x' });
@@ -26,12 +26,14 @@ describe('planHealth', () => {
   it('deep links checks, uncovered units and unbalanced semesters', () => {
     const m = mod({ code: 'CS2030', sem: 'Y1S2', units: 4 });
     const warn: Issue = { code: 'CS2030', sem: 'Y1S2', kind: 'prereq-unknown', severity: 'warning', message: 'Check it.' };
-    const h = planHealth(plan({ currentSem: 'Y1S1', modules: [m] }), sems(), [warn], { target: 160 });
+    // A later course, so Y1 Sem 2 is not the final semester (which may be light).
+    const later = mod({ code: 'CS3000', sem: 'Y2S1', units: 4 });
+    const h = planHealth(plan({ currentSem: 'Y1S1', modules: [m, later] }), sems(), [warn], { target: 160 });
     const byLabel = Object.fromEntries(h.fixes.map((f) => [f.label.split(' ')[0], f.href]));
     expect(byLabel.Cover).toBe('/requirements');
     expect(byLabel.Check).toBe(`/plan?open=${m.id}`);
     expect(h.fixes.length).toBe(3);
-    expect(planHealth(plan({ currentSem: 'Y1S1', modules: [m] }), sems(), [], { target: null }).fixes[0]!.href).toBe('/plan?sem=Y1S2');
+    expect(planHealth(plan({ currentSem: 'Y1S1', modules: [m, later] }), sems(), [], { target: null }).fixes[0]!.href).toBe('/plan?sem=Y1S2');
   });
 
   it('caps error deductions at 40', () => {
@@ -46,8 +48,9 @@ describe('planHealth', () => {
   });
 
   it('flags upcoming semesters outside 18 to 23 units', () => {
-    const p = plan({ currentSem: 'Y1S1', modules: [mod({ code: 'CS1000', sem: 'Y1S2', units: 4 })] });
+    const p = plan({ currentSem: 'Y1S1', modules: [mod({ code: 'CS1000', sem: 'Y1S2', units: 4 }), mod({ code: 'CS2000', sem: 'Y2S1', units: 4 })] });
     const h = planHealth(p, sems(), [], { target: null });
+    // Y2 Sem 1 is the final semester, so only Y1 Sem 2 counts.
     expect(h.score).toBe(96);
     expect(h.fixes[0]!.label).toContain('Y1 Sem 2');
   });
@@ -68,5 +71,21 @@ describe('planHealth load', () => {
   it('does not flag the current semester as light, only semesters ahead', () => {
     const p = plan({ currentSem: 'Y1S2', modules: [mod({ code: 'CS1000', sem: 'Y1S2', units: 4 })] });
     expect(planHealth(p, sems(), [], { target: null }).score).toBe(100);
+  });
+});
+
+describe('underloadAllowed', () => {
+  const p = plan({
+    currentSem: 'Y1S1',
+    modules: [
+      mod({ code: 'IS4108', title: 'AI Solutioning Capstone Project', sem: 'Y4S1', units: 8 }),
+      mod({ code: 'CP4101', title: 'B.Comp. Dissertation', sem: 'Y3S2', units: 12 }),
+      mod({ code: 'IS4243', sem: 'Y4S2', units: 4 }),
+    ],
+  });
+  it('allows the final semester and a final year project semester, not the rest of final year', () => {
+    expect(underloadAllowed(p, sems(), 'Y4S2')).toBe(true);
+    expect(underloadAllowed(p, sems(), 'Y3S2')).toBe(true);
+    expect(underloadAllowed(p, sems(), 'Y4S1')).toBe(false);
   });
 });

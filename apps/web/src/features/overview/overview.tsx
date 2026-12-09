@@ -11,6 +11,7 @@ import {
   suAllowedByLevel,
   suggestSu,
   suUsage,
+  underloadAllowed,
   unitBreakdown,
 } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
@@ -81,7 +82,7 @@ export function Overview() {
   const { problems, checks } = issueCounts([...issues.values()].flat());
   const missingCore = req?.compulsory.filter((g) => g.status === 'missing').length ?? 0;
   const loadFlags = semesters.filter((s) => {
-    if (s.index <= currentIndex || s.type === 3 || plan.exchangeSems.includes(s.id) || plan.internships.some((i) => i.sem === s.id)) return false;
+    if (s.index <= currentIndex || s.type === 3 || underloadAllowed(plan, semesters, s.id)) return false;
     const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
     // A heavy semester is the student's call, so only light ones go on the to-do list; the board notes heavy ones.
     return u > 0 && u < LOAD_MIN;
