@@ -1,6 +1,7 @@
 import { Outlet } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
+import { internshipSlotsMissing, syncInternshipSlots } from '@/features/exchange/internships';
 import { GlobalPicker } from '@/features/plan/global-picker';
 import { SetupReminder } from '@/features/setup/setup-reminder';
 import { SetupWizard } from '@/features/setup/setup-wizard';
@@ -9,6 +10,7 @@ import { db } from '@/lib/db';
 import { useActivePlan } from '@/lib/hooks';
 import { setNewPlanOpen, useNewPlanOpen } from '@/lib/new-plan';
 import { PlanContext } from '@/lib/plan-context';
+import { plans } from '@/lib/plans';
 import { AppSidebar } from './app-sidebar';
 import { MobileTabBar, MobileTopBar } from './mobile-nav';
 import { ThemeMenu } from './theme-menu';
@@ -21,6 +23,12 @@ export function AppShell() {
   const sidebar = useLiveQuery(async () => (await db.meta.get('sidebarCollapsed'))?.value ?? '0');
   const collapsed = sidebar === '1';
   const toggleSidebar = () => void db.meta.put({ key: 'sidebarCollapsed', value: collapsed ? '0' : '1' });
+
+  // One-off repair: internships added on the Exchange page used to get no credit space, so their units never counted.
+  const active = state.status === "ready" ? state.plan : null;
+  useEffect(() => {
+    if (active && internshipSlotsMissing(active)) void plans.update(active.id, "Added internship credit", syncInternshipSlots);
+  }, [active]);
 
   // Ctrl/Cmd+K opens course search from anywhere; Ctrl/Cmd+B collapses the desktop sidebar
   useEffect(() => {
@@ -56,7 +64,7 @@ export function AppShell() {
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Slim desktop bar so the theme control never sits on top of a page header. */}
           <div className="hidden h-11 items-center justify-end px-4 md:flex">
-            <ThemeMenu className="size-9" />
+            <ThemeMenu />
           </div>
           <main
             id="main"

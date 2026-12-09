@@ -58,7 +58,32 @@ export interface Requirement {
   units: number | null;
   categories: string[];
   codes: string[];
-  constraints?: unknown[];
+  /** Course counts within the requirement, e.g. at least 2 ID courses and at most 1 CD course. */
+  constraints?: CountRule[];
+  /** Official course lists per category, where the faculty publishes them. */
+  lists?: CourseList[];
+}
+
+export interface CountRule {
+  categories: string[];
+  minCount?: number;
+  maxCount?: number;
+}
+
+export interface CourseList {
+  category: string;
+  codes: string[];
+  /** Any course whose code starts with one of these counts too. */
+  prefixes?: string[];
+  source?: string;
+}
+
+/** The category an official list puts a course in, if any. */
+export function listCategory(lists: readonly CourseList[] | undefined, code: string): string | null {
+  for (const l of lists ?? []) {
+    if (l.codes.includes(code) || (l.prefixes ?? []).some((p) => new RegExp(`^${p}\\d`).test(code))) return l.category;
+  }
+  return null;
 }
 
 export interface FrameworkConfig {

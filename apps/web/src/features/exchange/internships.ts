@@ -1,4 +1,5 @@
-import type { Semester } from '@plannerpromax/domain';
+import type { Plan, Semester } from '@plannerpromax/domain';
+import { newId } from '@/lib/utils';
 
 /**
  * Common internships. Same entries as INTERNSHIPS in setup/steps.tsx (not exported there, so copied).
@@ -44,3 +45,31 @@ export const periodFor = (sem: Pick<Semester, 'type'>, mode: PeriodMode) => (per
 
 /** Which mode a stored period text is, or null when it is empty or free text (older data or "Other"). */
 export const periodMode = (sem: Pick<Semester, 'type'>, period: string): PeriodMode | null => periodOptions(sem).find((o) => o.months === period.trim())?.mode ?? null;
+
+/** Units written in an internship's credit text, e.g. "12 units"; 0 when none are given. */
+export const creditUnits = (credit: string) => Number(/(\d+(?:\.\d+)?)\s*(?:u\b|units?)/i.exec(credit)?.[1] ?? 0);
+
+/**
+ * Keeps one internship space per internship with known units, so its credit shows on the board and counts.
+ * Spaces made by setup are reused (matched by semester), and spaces for removed internships go.
+ */
+export function syncInternshipSlots(d: Plan): void {
+  const keep = new Set<string>();
+  for (const i of d.internships) {
+    const units = creditUnits(i.credit);
+    if (units <= 0) continue;
+    let slot = d.slots.find((x) => x.kind === 'internship' && x.sem === i.sem && !keep.has(x.id));
+    if (!slot) {
+      slot = { id: newId(), sem: i.sem, units, category: 'UE', label: i.name || 'Internship', detail: 'Internship credit.', programme: 'Primary degree', codes: [], kind: 'internship' };
+      d.slots.push(slot);
+    }
+    slot.units = units;
+    slot.label = i.name || 'Internship';
+    keep.add(slot.id);
+  }
+  d.slots = d.slots.filter((x) => x.kind !== 'internship' || keep.has(x.id));
+}
+
+/** True when an internship with known units has no credit space yet (plans from before spaces were kept in sync). */
+export const internshipSlotsMissing = (plan: Plan) =>
+  plan.internships.some((i) => creditUnits(i.credit) > 0 && !plan.slots.some((x) => x.kind === 'internship' && x.sem === i.sem));

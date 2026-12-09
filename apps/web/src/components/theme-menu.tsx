@@ -1,52 +1,50 @@
-import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { Check, Monitor, Moon, Sun } from 'lucide-react';
-import { useState } from 'react';
+import { Monitor, Moon, Sun } from 'lucide-react';
 import { setTheme, THEME_OPTIONS, useTheme, type ThemeChoice } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 const ICONS: Record<ThemeChoice, typeof Sun> = { light: Sun, dark: Moon, system: Monitor };
 
-/** Icon button that opens Light / Dark / System. Used at the top right on desktop and in the phone top bar. */
-export function ThemeMenu({ className }: { className?: string }) {
+/**
+ * Three-way pill for Light / Dark / System. A thumb slides under the chosen icon.
+ * Used at the top right on desktop, in the phone top bar, and in Settings (with labels).
+ */
+export function ThemeMenu({ className, labels = false }: { className?: string; labels?: boolean }) {
   const theme = useTheme();
-  const [open, setOpen] = useState(false);
-  const Icon = ICONS[theme];
-  const current = THEME_OPTIONS.find((o) => o.value === theme)!;
+  const index = THEME_OPTIONS.findIndex((o) => o.value === theme);
   return (
-    <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
-      <PopoverPrimitive.Trigger
-        aria-label={`Theme: ${current.label}`}
-        title={`Theme: ${current.label}`}
-        className={cn('flex items-center justify-center rounded-[9px] text-ink hover:bg-line/60', className)}
-      >
-        <Icon className="size-5 md:size-4" aria-hidden />
-      </PopoverPrimitive.Trigger>
-      <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Content align="end" sideOffset={6} collisionPadding={12} className="z-[60] w-40 rounded-xl border border-line bg-surface p-1 shadow-lg">
-          <div role="radiogroup" aria-label="Theme" className="flex flex-col">
-            {THEME_OPTIONS.map((o) => {
-              const OptionIcon = ICONS[o.value];
-              return (
-                <button
-                  key={o.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={o.value === theme}
-                  onClick={() => {
-                    setTheme(o.value);
-                    setOpen(false);
-                  }}
-                  className="flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm hover:bg-canvas md:min-h-9 md:text-[13px]"
-                >
-                  <OptionIcon className="size-4 text-muted" aria-hidden />
-                  <span className="flex-1">{o.label}</span>
-                  {o.value === theme && <Check className="size-4 text-accent" aria-hidden />}
-                </button>
-              );
-            })}
-          </div>
-        </PopoverPrimitive.Content>
-      </PopoverPrimitive.Portal>
-    </PopoverPrimitive.Root>
+    <div
+      role="radiogroup"
+      aria-label="Theme"
+      className={cn('relative grid shrink-0 grid-cols-3 rounded-full border border-line bg-canvas p-0.5', labels ? 'w-full max-w-xs' : 'w-[78px] sm:w-[90px]', className)}
+    >
+      <span
+        aria-hidden
+        className="absolute inset-y-0.5 left-0.5 w-[calc((100%-4px)/3)] rounded-full bg-surface shadow-sm ring-1 ring-line transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+        style={{ transform: `translateX(${index * 100}%)` }}
+      />
+      {THEME_OPTIONS.map((o) => {
+        const Icon = ICONS[o.value];
+        const on = o.value === theme;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            aria-label={o.label}
+            title={o.label}
+            onClick={() => setTheme(o.value)}
+            className={cn(
+              'relative z-10 flex h-6 items-center sm:h-7 justify-center gap-1.5 rounded-full text-[13px] transition-colors duration-300 motion-reduce:transition-none',
+              labels && 'h-8',
+              on ? 'text-ink' : 'text-muted hover:text-ink',
+            )}
+          >
+            <Icon className={cn('size-3.5 transition-transform duration-300 motion-reduce:transition-none', on && 'scale-110')} aria-hidden />
+            {labels && <span>{o.label}</span>}
+          </button>
+        );
+      })}
+    </div>
   );
 }

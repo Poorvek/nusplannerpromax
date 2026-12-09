@@ -1,7 +1,7 @@
 import { buildSemesters, isDone, type Plan, type PlanModule } from '@plannerpromax/domain';
 import { additionalParts, resolveDegree, type ResolvedDegree } from './resolve';
 import { basketCount } from './slots';
-import type { CurriculumData, ManualCheck, Source } from './types';
+import { listCategory, type CurriculumData, type ManualCheck, type Requirement, type Source } from './types';
 
 /**
  * Degree progress for a plan: unit targets by category, compulsory courses, and each
@@ -18,6 +18,31 @@ export interface UnitLine {
   planned: number;
   /** Elective spaces placed in a semester but not yet filled with a module. */
   toPick: number;
+  /** Course-count rules not yet met, e.g. "Take at least 2 ID courses". One idea per entry. */
+  issues: string[];
+}
+
+/** Checks a requirement's count rules against the courses that fill it. A course on an official list counts as that list's category. */
+export function countIssues(r: Pick<Requirement, 'constraints' | 'lists' | 'units'>, mods: readonly Pick<PlanModule, 'code' | 'category' | 'units'>[]): string[] {
+  const issues: string[] = [];
+  // A minimum only matters once the units are filled; before that, the remaining picks can still meet it.
+  const filled = sum(mods) >= (r.units ?? 0);
+  const an = (c: string) => (/^[AEFHILMNORSX]/.test(c) ? 'an' : 'a');
+  const catOf = (m: Pick<PlanModule, 'code' | 'category'>) => listCategory(r.lists, m.code) ?? m.category;
+  for (const c of r.constraints ?? []) {
+    const n = mods.filter((m) => c.categories.includes(catOf(m))).length;
+    const label = c.categories.join('/');
+    if (filled && c.minCount !== undefined && n < c.minCount) issues.push(`Take at least ${c.minCount} ${label} courses (${n} so far).`);
+    if (c.maxCount !== undefined && n > c.maxCount) issues.push(`Only ${c.maxCount} ${label} course${c.maxCount === 1 ? '' : 's'} can count (${n} planned).`);
+  }
+  for (const m of mods) {
+    const listed = listCategory(r.lists, m.code);
+    if (listed && listed !== m.category) issues.push(`${m.code} is ${an(listed)} ${listed} course.`);
+  }
+  if (r.lists?.length) {
+    for (const m of mods) if (!listCategory(r.lists, m.code)) issues.push(`${m.code} is not on the official list.`);
+  }
+  return issues;
 }
 
 export interface GroupLine {
@@ -97,6 +122,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
         done,
         planned: sum(mods) - done,
         toPick: sum(placedSlots.filter((s) => r.categories.includes(s.category))),
+        issues: countIssues(r, mods),
       };
     });
 

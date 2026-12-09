@@ -57,6 +57,8 @@ export const internshipSchema = z.object({
   period: z.string().max(1000),
   credit: z.string().max(1000),
   notes: z.string().max(10000),
+  /** Result for an internship course, e.g. CS for CP3880. Missing or empty means none yet. */
+  grade: z.string().max(4).optional(),
 });
 export type Internship = z.infer<typeof internshipSchema>;
 

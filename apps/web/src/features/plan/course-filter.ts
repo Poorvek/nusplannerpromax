@@ -1,5 +1,5 @@
-import type { CurriculumData } from '@plannerpromax/curriculum';
-import { resolveDegree } from '@plannerpromax/curriculum';
+import type { CourseList, CurriculumData } from '@plannerpromax/curriculum';
+import { listCategory, resolveDegree } from '@plannerpromax/curriculum';
 import type { Plan } from '@plannerpromax/domain';
 import { searchModules, type ModuleSummary } from '@plannerpromax/nusmods';
 
@@ -23,6 +23,8 @@ export interface FilterContext {
   overlaps: readonly { families: string[]; codes: string[]; category: string }[];
   /** Subject prefixes of the major's compulsory courses, for the soft major-elective filter. */
   majorPrefixes: string[];
+  /** Official course lists from the degree's requirements (for example the SoC ID and CD lists). */
+  lists?: CourseList[];
 }
 
 /** One way to fill a requirement: the category the course is tagged with, and which courses count. */
@@ -64,7 +66,12 @@ export function filterContext(data: CurriculumData | null, plan: Plan): FilterCo
   if (!data || !plan.degreeId) return null;
   const degree = resolveDegree(data, plan.degreeId, plan.matricYear);
   if (!degree) return null;
-  return { family: degree.family, overlaps: data.guidance.overlaps ?? [], majorPrefixes: majorPrefixes(degree.requiredCourses) };
+  return {
+    family: degree.family,
+    overlaps: data.guidance.overlaps ?? [],
+    majorPrefixes: majorPrefixes(degree.requiredCourses),
+    lists: degree.requirements.flatMap((r) => r.lists ?? []),
+  };
 }
 
 export function categoryFilter(category: string, label: string, ctx: FilterContext | null): CategoryFilter {
@@ -72,6 +79,11 @@ export function categoryFilter(category: string, label: string, ctx: FilterConte
   if (geCode) {
     const extra = new Set((ctx?.overlaps ?? []).filter((o) => o.category === category && o.families.includes(ctx!.family)).flatMap((o) => o.codes));
     return { category, label, test: (c) => new RegExp(`^${geCode}\\d`).test(c) || extra.has(c), browse: true, hint: `${geCode} courses` };
+  }
+  const list = ctx?.lists?.find((l) => l.category === category);
+  if (list) {
+    const lists = [list];
+    return { category, label, test: (c) => listCategory(lists, c) === category, browse: true, hint: `Courses on the official ${category} list` };
   }
   if (category === 'UE') return { category, label, test: null, browse: false, hint: 'Any course not already in your plan' };
   if (category === 'PE' && ctx?.majorPrefixes.length) {

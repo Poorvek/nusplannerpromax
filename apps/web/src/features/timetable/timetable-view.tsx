@@ -147,11 +147,11 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
   return (
     <div className="flex flex-col gap-4">
       <Card className="flex flex-col gap-2 p-3 sm:p-4">
-        <div ref={chipRow} className="flex items-center gap-2">
+        <div ref={chipRow} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
           <ChipGroup
             label="Timetable semester"
             size="sm"
-            className="-mx-3 min-w-0 flex-1 flex-nowrap overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap"
+            className="-mx-3 min-w-0 flex-1 basis-full flex-nowrap overflow-x-auto px-3 pb-1 sm:mx-0 sm:basis-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap"
             options={choosable.map((s) => ({ value: s.id, label: s.label, hint: s.academicLabel }))}
             value={semId}
             onChange={(id) => {
@@ -159,7 +159,7 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
               setPicking(null);
             }}
           />
-          <div role="radiogroup" aria-label="Timetable layout" className="flex shrink-0 overflow-hidden rounded-lg border border-line-strong">
+          <div role="radiogroup" aria-label="Timetable layout" className="flex shrink-0 overflow-hidden max-sm:ml-auto rounded-lg border border-line-strong">
             {(
               [
                 ['vertical', 'Vertical timetable', Columns3],
@@ -323,8 +323,9 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
                         weekday: 'short',
                         day: 'numeric',
                         month: 'short',
-                        hour: 'numeric',
+                        hour: '2-digit',
                         minute: '2-digit',
+                        hourCycle: 'h23',
                       })}
                     </span>
                   </li>

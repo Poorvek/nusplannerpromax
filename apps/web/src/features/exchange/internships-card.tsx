@@ -6,11 +6,17 @@ import { Card, CardTitle } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { newId } from '@/lib/utils';
-import { COURSE_CODE, INTERNSHIPS, internshipKind, periodFor, periodMode, periodOptions } from './internships';
+import { COURSE_CODE, INTERNSHIPS, internshipKind, periodFor, periodMode, periodOptions, syncInternshipSlots } from './internships';
 
 type Update = (reason: string, fn: (d: Plan) => void) => void;
 
-export function InternshipsCard({ plan, semesters, update }: { plan: Plan; semesters: readonly Semester[]; update: Update }) {
+export function InternshipsCard({ plan, semesters, update: save }: { plan: Plan; semesters: readonly Semester[]; update: Update }) {
+  // Every change also refreshes the internship's credit space on the board.
+  const update: Update = (label, fn) =>
+    save(label, (d) => {
+      fn(d);
+      syncInternshipSlots(d);
+    });
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   const free = (s: Semester) => s.index >= currentIndex && s.type !== 3 && !plan.exchangeSems.includes(s.id);
   const edit = (id: string, fn: (i: Internship) => void) =>
@@ -47,10 +53,10 @@ export function InternshipsCard({ plan, semesters, update }: { plan: Plan; semes
           />
         ))}
       </ul>
-      <div role="group" aria-label="Add an internship" className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[13px] text-muted">Add:</span>
+      <div role="group" aria-label="Add an internship" className="grid grid-cols-4 items-center gap-1.5 sm:flex sm:flex-wrap">
+        <span className="col-span-4 text-[13px] text-muted sm:col-span-1">Add:</span>
         {INTERNSHIPS.map((p) => (
-          <Button key={p.label} variant="ghost" title={p.hint} disabled={!semesters.some(free)} onClick={() => add(p)}>
+          <Button key={p.label} variant="ghost" title={p.hint} className="max-sm:px-1" disabled={!semesters.some(free)} onClick={() => add(p)}>
             <Plus aria-hidden /> {p.label}
           </Button>
         ))}

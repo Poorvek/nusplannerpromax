@@ -12,7 +12,7 @@ function sgt(now: Date) {
 export const clock = (hhmm: string) => {
   const m = minutes(hhmm);
   const h = Math.floor(m / 60);
-  return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+  return `${String(h).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 };
 
 export interface NextClass {
@@ -39,14 +39,14 @@ export function nextClass(lessons: readonly (PlacedLesson & { code: string })[],
   return null;
 }
 
-/** "CS2040S exam in 12 days · Tue 2 May, 1 pm" for the nearest exam that has not started yet. */
+/** "CS2040S exam in 12 days · Tue 2 May, 13:00" for the nearest exam that has not started yet. */
 export function examCountdown(exams: readonly { code: string; date: string }[], now = new Date()): string | null {
   const next = exams.filter((e) => Date.parse(e.date) > now.getTime()).sort((a, b) => Date.parse(a.date) - Date.parse(b.date))[0];
   if (!next) return null;
   const days = sgt(new Date(next.date)).dayNumber - sgt(now).dayNumber;
   const when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
   const fmt = (o: Intl.DateTimeFormatOptions) => new Date(next.date).toLocaleString('en-SG', { timeZone: 'Asia/Singapore', ...o });
-  const date = `${fmt({ weekday: 'short' })} ${fmt({ day: 'numeric', month: 'short' })}, ${fmt({ hour: 'numeric', minute: '2-digit' }).toLowerCase()}`;
+  const date = `${fmt({ weekday: 'short' })} ${fmt({ day: 'numeric', month: 'short' })}, ${fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`;
   return `${next.code} exam ${when} · ${date}`;
 }
 

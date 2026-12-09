@@ -41,3 +41,24 @@ describe('GPA', () => {
     expect(requiredAverage(current, 4.5, 0)).toBeNull();
   });
 });
+
+describe('internship grades', () => {
+  const internship = (grade?: string) =>
+    plan({
+      currentSem: 'Y2S1',
+      modules: [mod({ code: 'IS1108', sem: 'Y1S1', grade: 'A', final: true })],
+      internships: [{ id: 'i', sem: 'Y1S2', name: 'ATAP', code: 'CP3880', period: '', credit: '12 units', notes: '', grade }],
+      slots: [{ id: 's', sem: 'Y1S2', units: 12, category: 'UE', label: 'ATAP', detail: '', programme: '', codes: [], kind: 'internship' }],
+    });
+
+  it('a letter-graded internship counts towards GPA with its units', () => {
+    const r = cumulativeGpa(internship('B'), sems(), 'current');
+    expect(r.units).toBe(16);
+    expect(r.gpa).toBeCloseTo((5 * 4 + 3.5 * 12) / 16, 5);
+  });
+
+  it('CS/CU or no grade carries no grade point', () => {
+    expect(cumulativeGpa(internship('CS'), sems(), 'current').units).toBe(4);
+    expect(cumulativeGpa(internship(), sems(), 'current').units).toBe(4);
+  });
+});

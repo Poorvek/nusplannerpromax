@@ -1,5 +1,5 @@
 import type { Plan, Semester } from '@plannerpromax/domain';
-import { Check, ChevronDown, Download, ExternalLink, Plus, Trash2 } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, Download, ExternalLink, List, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { Field, Input } from '@/components/ui/field';
 import { nusmodsSem, useSemesterLessons } from '@/features/timetable/use-semester-lessons';
 import { academicCalendar } from '@/lib/academic-calendar';
 import { cn, newId } from '@/lib/utils';
+import { KeyDatesCalendar } from './key-dates-calendar';
 import { keyDates, keyDatesToIcs, lookOutFor, shortDate, todaySgt, type KeyDate, type KeyDateKind } from './key-dates';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -24,12 +25,10 @@ const KINDS: Record<KeyDateKind, { label: string; tone: 'neutral' | 'good' | 'wa
 };
 
 const clock = (local: string) => {
-  const h = Number(local.slice(11, 13));
-  const m = local.slice(14, 16);
-  return `${h % 12 || 12}${m === '00' ? '' : `:${m}`} ${h < 12 ? 'am' : 'pm'}`;
+  return local.slice(11, 16);
 };
 
-/** "11 Jan", "20 to 28 Feb", or for timed items "29 Dec, 9 am to 30 Dec, 12 pm". */
+/** "11 Jan", "20 to 28 Feb", or for timed items "29 Dec, 09:00 to 30 Dec, 12:00". */
 function when(d: KeyDate): string {
   if (d.date.includes('T')) {
     const a = `${shortDate(d.date)}, ${clock(d.date)}`;
@@ -53,6 +52,11 @@ function useExams(plan: Plan, sem: Semester) {
 export function KeyDates({ plan, semesters, update }: { plan: Plan; semesters: Semester[]; update: (label: string, fn: (d: Plan) => void) => void }) {
   const [now] = useState(() => new Date());
   const [showPast, setShowPast] = useState(false);
+  const [view, setView] = useState<'list' | 'calendar'>(() => (localStorage.getItem('keyDatesView') === 'calendar' ? 'calendar' : 'list'));
+  const pickView = (v: 'list' | 'calendar') => {
+    setView(v);
+    localStorage.setItem('keyDatesView', v);
+  };
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
@@ -69,7 +73,11 @@ export function KeyDates({ plan, semesters, update }: { plan: Plan; semesters: S
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const exams = useMemo(() => [...currentExams, ...nextExams], [examKey]);
 
-  const items = useMemo(() => keyDates(plan, semesters, academicCalendar, { now, exams, showPast }), [plan, semesters, now, exams, showPast]);
+  // The calendar always shows past dates too, so earlier months aren't empty.
+  const items = useMemo(
+    () => keyDates(plan, semesters, academicCalendar, { now, exams, showPast: showPast || view === 'calendar' }),
+    [plan, semesters, now, exams, showPast, view],
+  );
   const lookOut = useMemo(() => lookOutFor(plan, semesters), [plan, semesters]);
   const today = todaySgt(now);
   const isPast = (d: KeyDate) => (d.end ?? d.date).slice(0, 10) < today;
@@ -153,31 +161,61 @@ export function KeyDates({ plan, semesters, update }: { plan: Plan; semesters: S
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          aria-expanded={showPast}
-          onClick={() => setShowPast((v) => !v)}
-          className="flex min-h-9 items-center gap-1 text-[13px] font-medium text-muted hover:text-ink"
-        >
-          {showPast ? 'Hide' : 'Show'} past <ChevronDown className={cn('size-4 transition-transform', showPast && 'rotate-180')} aria-hidden />
-        </button>
+        <div role="group" aria-label="Show dates as" className="flex rounded-[9px] border border-line-strong bg-surface p-0.5">
+          {(
+            [
+              ['list', 'List', List],
+              ['calendar', 'Calendar', CalendarDays],
+            ] as const
+          ).map(([value, text, Icon]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={view === value}
+              onClick={() => pickView(value)}
+              className={cn(
+                'flex min-h-10 items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium md:min-h-8',
+                view === value ? 'bg-ink text-inverse' : 'text-muted hover:text-ink',
+              )}
+            >
+              <Icon className="size-4" aria-hidden /> {text}
+            </button>
+          ))}
+        </div>
         <Button onClick={exportIcs} disabled={!ahead.length}>
           <Download aria-hidden /> Add to calendar
         </Button>
       </div>
 
-      {showPast && past.length > 0 && <div className="flex flex-col gap-2">{groups(past)}</div>}
-
-      <div className="flex items-center gap-2" role="separator" aria-label="Today">
-        <Badge tone="accent">Now</Badge>
-        <span className="text-[13px] text-muted">{shortDate(today)}</span>
-        <span aria-hidden className="h-px flex-1 bg-accent" />
-      </div>
-
-      {ahead.length > 0 ? (
-        <div className="flex flex-col gap-2">{groups(ahead)}</div>
+      {view === 'calendar' ? (
+        <KeyDatesCalendar items={items} today={today} renderRow={row} />
       ) : (
-        <p className="m-0 text-[13px] text-muted">Nothing coming up. NUS adds new dates once it publishes them.</p>
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              aria-expanded={showPast}
+              onClick={() => setShowPast((v) => !v)}
+              className="flex min-h-9 items-center gap-1 text-[13px] font-medium text-muted hover:text-ink"
+            >
+              {showPast ? 'Hide' : 'Show'} past <ChevronDown className={cn('size-4 transition-transform', showPast && 'rotate-180')} aria-hidden />
+            </button>
+          </div>
+
+          {showPast && past.length > 0 && <div className="flex flex-col gap-2">{groups(past)}</div>}
+
+          <div className="flex items-center gap-2" role="separator" aria-label="Today">
+            <Badge tone="accent">Now</Badge>
+            <span className="text-[13px] text-muted">{shortDate(today)}</span>
+            <span aria-hidden className="h-px flex-1 bg-accent" />
+          </div>
+
+          {ahead.length > 0 ? (
+            <div className="flex flex-col gap-2">{groups(ahead)}</div>
+          ) : (
+            <p className="m-0 text-[13px] text-muted">Nothing coming up. NUS adds new dates once it publishes them.</p>
+          )}
+        </>
       )}
 
       {lookOut.length > 0 && (

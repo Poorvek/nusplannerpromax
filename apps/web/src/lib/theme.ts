@@ -36,6 +36,12 @@ export function setTheme(choice: ThemeChoice) {
   } catch {
     // private mode: still switch for this visit
   }
+  // Cross-fade colours while switching, unless the user prefers less motion.
+  const root = document.documentElement;
+  if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    root.classList.add('theme-switching');
+    window.setTimeout(() => root.classList.remove('theme-switching'), 350);
+  }
   apply(choice);
   listeners.forEach((l) => l());
 }

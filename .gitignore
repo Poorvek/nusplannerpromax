@@ -9,3 +9,4 @@ test-results/
 dist/
 dev-dist/
 *.tsbuildinfo
+.playwright-mcp/

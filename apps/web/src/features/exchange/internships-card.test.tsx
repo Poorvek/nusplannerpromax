@@ -12,7 +12,7 @@ const sem = (year: number, type: 1 | 2 | 3, index: number): Semester => {
 const semesters = [sem(1, 1, 0), sem(1, 2, 1), sem(1, 3, 2), sem(2, 1, 3), sem(2, 2, 4), sem(2, 3, 5)];
 
 function Harness({ exchange = [] as string[] }) {
-  const [plan, setPlan] = useState({ currentSem: 'Y1S2', exchangeSems: exchange, internships: [] } as unknown as Plan);
+  const [plan, setPlan] = useState({ currentSem: 'Y1S2', exchangeSems: exchange, internships: [], slots: [] } as unknown as Plan);
   const update = (_: string, fn: (d: Plan) => void) =>
     setPlan((p) => {
       const d = structuredClone(p);

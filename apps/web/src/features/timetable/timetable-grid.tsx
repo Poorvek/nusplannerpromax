@@ -20,7 +20,7 @@ const HOUR_W = 84; // horizontal: pixels per hour
 const LANE_H = 46; // horizontal: pixels per lane
 const LABEL_W = 52; // horizontal: day label column
 
-const pad = (h: number) => String(h).padStart(2, '0');
+const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
 
 /** One tappable lesson. Filled when it is the chosen class, dashed outline when it is an alternative. */
 function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSSProperties }) {

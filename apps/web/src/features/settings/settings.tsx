@@ -12,7 +12,7 @@ import { useMeta } from '@/lib/hooks';
 import { requestPersistentStorage, type PersistenceState } from '@/lib/persistence';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
-import { setTheme, THEME_OPTIONS, useTheme } from '@/lib/theme';
+import { ThemeMenu } from '@/components/theme-menu';
 import { SpreadsheetImport } from './spreadsheet-import';
 
 const persistenceText: Record<PersistenceState, string> = {
@@ -25,7 +25,6 @@ export function SettingsPage() {
   const { plan, semesters } = usePlan();
   const navigate = useNavigate();
   const lastExport = useMeta('lastExportAt');
-  const theme = useTheme();
   const [persistence, setPersistence] = useState<PersistenceState | null>(null);
   const [message, setMessage] = useState('');
 
@@ -165,7 +164,7 @@ export function SettingsPage() {
       <Card aria-labelledby="appearance-settings" className="flex flex-col gap-3">
         <CardTitle id="appearance-settings">Appearance</CardTitle>
         <ChoiceField label="Theme" hint="System follows your device.">
-          <ChipGroup label="Theme" size="sm" options={THEME_OPTIONS} value={theme} onChange={setTheme} />
+          <ThemeMenu labels />
         </ChoiceField>
       </Card>
 

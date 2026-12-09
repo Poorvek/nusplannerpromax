@@ -270,7 +270,7 @@ export function PlanBoard() {
                             {slots.map((x) => (
                               <li key={x.id}>
                                 <Draggable id={`slot:${x.id}`}>
-                                  <SlotRow slot={x} onPick={() => !justDragged() && setPicker({ slot: x })} />
+                                  <SlotRow slot={x} onPick={() => !justDragged() && setPicker({ slot: x })} internship={x.kind === 'internship' ? plan.internships.find((i) => i.sem === x.sem) : undefined} gradeDue={gradeDue} />
                                 </Draggable>
                               </li>
                             ))}

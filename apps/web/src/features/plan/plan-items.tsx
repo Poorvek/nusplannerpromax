@@ -1,4 +1,4 @@
-import { RESULT_GRADES, type Issue, type PlanModule, type ResultGrade, type Slot } from '@plannerpromax/domain';
+import { RESULT_GRADES, type Internship, type Issue, type PlanModule, type ResultGrade, type Slot } from '@plannerpromax/domain';
 import { AlertCircle, AlertTriangle, Plus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { useContext, useEffect, useRef, useState } from 'react';
@@ -29,9 +29,8 @@ export function recordResult(x: PlanModule, g: ResultGrade): void {
 /** Results a course can take: exchange courses are only credited (CS/CU). */
 export const resultOptions = (m: PlanModule) => RESULT_GRADES.filter((g) => g !== '' && (m.exchange ? g === 'CS' || g === 'CU' : true));
 
-/** "+ Grade" beside a finished course with no result, opening a small grade picker in place. */
-export function GradeButton({ m }: { m: PlanModule }) {
-  const planId = useContext(PlanContext)?.plan.id;
+/** "+ Grade" beside something finished with no result, opening a small grade picker in place. */
+export function GradePicker({ code, options, onPick, value }: { code: string; options: readonly string[]; onPick: (g: string) => void; value?: string }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -45,34 +44,33 @@ export function GradeButton({ m }: { m: PlanModule }) {
       document.removeEventListener('keydown', esc);
     };
   }, [open]);
-  if (!planId) return null;
   return (
     <div ref={box} className="relative shrink-0" onPointerDown={(e) => e.stopPropagation()}>
       <button
         type="button"
         aria-expanded={open}
-        aria-label={`Add grade for ${m.code}`}
+        aria-label={value ? `Grade for ${code}: ${value}. Change` : `Add grade for ${code}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-8 items-center gap-1 rounded-full border border-dashed border-accent/60 px-2.5 text-xs font-semibold text-accent hover:bg-accent-soft"
+        className={cn(
+          'flex min-h-8 items-center gap-1 rounded-full px-2.5 text-xs font-semibold hover:bg-accent-soft',
+          value ? 'border border-line text-ink' : 'border border-dashed border-accent/60 text-accent',
+        )}
       >
-        <Plus className="size-3.5" aria-hidden /> Grade
+        {value || (
+          <>
+            <Plus className="size-3.5" aria-hidden /> Grade
+          </>
+        )}
       </button>
       {open && (
-        <div
-          role="group"
-          aria-label={`Grade for ${m.code}`}
-          className="absolute right-0 top-full z-30 mt-1 grid w-max grid-cols-5 gap-1 rounded-xl border border-line bg-surface p-2 shadow-lg"
-        >
-          {resultOptions(m).map((g) => (
+        <div role="group" aria-label={`Grade for ${code}`} className="absolute right-0 top-full z-30 mt-1 grid w-max grid-cols-5 gap-1 rounded-xl border border-line bg-surface p-2 shadow-lg">
+          {options.map((g) => (
             <button
               key={g}
               type="button"
               onClick={() => {
                 setOpen(false);
-                void plans.update(planId, `Recorded result for ${m.code}`, (d) => {
-                  const x = d.modules.find((y) => y.id === m.id);
-                  if (x) recordResult(x, g);
-                });
+                onPick(g);
               }}
               className="min-h-9 min-w-10 rounded-lg border border-line px-2 text-[13px] font-semibold hover:border-accent hover:text-accent"
             >
@@ -84,6 +82,27 @@ export function GradeButton({ m }: { m: PlanModule }) {
     </div>
   );
 }
+
+/** The grade picker for a course: records the result on the course. */
+export function GradeButton({ m }: { m: PlanModule }) {
+  const planId = useContext(PlanContext)?.plan.id;
+  if (!planId) return null;
+  return (
+    <GradePicker
+      code={m.code}
+      options={resultOptions(m)}
+      onPick={(g) =>
+        void plans.update(planId, `Recorded result for ${m.code}`, (d) => {
+          const x = d.modules.find((y) => y.id === m.id);
+          if (x) recordResult(x, g as ResultGrade);
+        })
+      }
+    />
+  );
+}
+
+/** Results an internship course can take: usually CS/CU, but some are letter graded. */
+const INTERNSHIP_RESULTS = ['CS', 'CU', ...RESULT_GRADES.filter((g) => g !== '' && g !== 'CS' && g !== 'CU' && g !== 'S' && g !== 'U')];
 
 /** Where a course came from. Cards show a quiet dot for suggestions only; the sheet and list name every kind. */
 export function PlacementBadge({ m, card, showManual }: { m: PlanModule; card?: boolean; showManual?: boolean }) {
@@ -248,13 +267,31 @@ export function ModuleRow({ m, units, issues, onOpen, needsGrade }: { m: PlanMod
 }
 
 /** An elective or basket space still to be filled. Internship credit is fixed, so it shows as a plain row. */
-export function SlotRow({ slot, onPick }: { slot: Slot; onPick: () => void }) {
+export function SlotRow({ slot, onPick, internship, gradeDue }: { slot: Slot; onPick: () => void; internship?: Internship; gradeDue?: boolean }) {
+  const planId = useContext(PlanContext)?.plan.id;
   if (slot.kind === 'internship') {
+    const label = internship?.code || slot.label;
     return (
       <div className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-2 text-[13px]">
-        <span className="min-w-0 flex-1 font-medium">{slot.label}</span>
+        <span className="min-w-0 flex-1 font-medium">
+          {slot.label}
+          {internship?.code && <span className="font-normal text-muted"> {internship.code}</span>}
+        </span>
         <Badge>Internship</Badge>
         <span className="shrink-0 text-muted">{slot.units}u</span>
+        {gradeDue && internship?.code && planId && (
+          <GradePicker
+            code={label}
+            value={internship.grade}
+            options={INTERNSHIP_RESULTS}
+            onPick={(g) =>
+              void plans.update(planId, `Recorded result for ${label}`, (d) => {
+                const x = d.internships.find((y) => y.id === internship.id);
+                if (x) x.grade = g;
+              })
+            }
+          />
+        )}
       </div>
     );
   }

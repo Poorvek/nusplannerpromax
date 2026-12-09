@@ -82,3 +82,16 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Smooth cross-fade when the theme changes (added for 350ms by setTheme). */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    color 300ms ease,
+    fill 300ms ease,
+    stroke 300ms ease !important;
+}

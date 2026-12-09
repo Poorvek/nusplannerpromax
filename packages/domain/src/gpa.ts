@@ -33,11 +33,23 @@ function accumulate(mods: Iterable<PlanModule>, mode: GpaMode): GpaResult {
   return { gpa: units ? points / units : null, units, points };
 }
 
+/** Internships with a letter grade count like a graded course; CS/CU and ungraded ones carry no grade point. */
+function gradedInternships(plan: Plan): PlanModule[] {
+  return plan.internships
+    .filter((i) => i.grade && gradePoint(i.grade) !== undefined)
+    .map((i) => {
+      const units = plan.slots.filter((x) => x.kind === 'internship' && x.sem === i.sem).reduce((n, x) => n + x.units, 0);
+      return { sem: i.sem, units, grade: i.grade, final: true, grading: 'G', su: false, predicted: '' } as unknown as PlanModule;
+    });
+}
+
+const withInternships = (plan: Plan) => [...plan.modules, ...gradedInternships(plan)];
+
 /** Cumulative GPA up to and including the current semester. */
 export function cumulativeGpa(plan: Plan, semesters: readonly Semester[], mode: GpaMode): GpaResult {
   const current = semesterIndex(semesters, plan.currentSem);
   return accumulate(
-    plan.modules.filter((m) => semesterIndex(semesters, resultSemester(m, semesters)) <= current),
+    withInternships(plan).filter((m) => semesterIndex(semesters, resultSemester(m, semesters)) <= current),
     mode,
   );
 }
@@ -46,7 +58,7 @@ export function cumulativeGpa(plan: Plan, semesters: readonly Semester[], mode: 
 export function semesterGpa(plan: Plan, semesters: readonly Semester[], sem: string, mode: GpaMode): number | null {
   if (semesterIndex(semesters, sem) > semesterIndex(semesters, plan.currentSem)) return null;
   return accumulate(
-    plan.modules.filter((m) => resultSemester(m, semesters) === sem),
+    withInternships(plan).filter((m) => resultSemester(m, semesters) === sem),
     mode,
   ).gpa;
 }

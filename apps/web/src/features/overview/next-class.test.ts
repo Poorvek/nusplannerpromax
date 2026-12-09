@@ -9,10 +9,10 @@ const now = new Date('2026-12-09T05:35:00Z');
 
 describe('nextClass', () => {
   it('finds a later lesson today', () => {
-    expect(nextClass([lesson('Wednesday', '1400', '1600')], now)?.text).toBe('CS2030S LAB · 2:00 pm · COM1-B112 · in 25 min');
+    expect(nextClass([lesson('Wednesday', '1400', '1600')], now)?.text).toBe('CS2030S LAB · 14:00 · COM1-B112 · in 25 min');
   });
   it('uses the next day with a lesson', () => {
-    expect(nextClass([lesson('Friday', '0900', '1000')], now)?.text).toBe('CS2030S LAB · 9:00 am · COM1-B112 · Fri');
+    expect(nextClass([lesson('Friday', '0900', '1000')], now)?.text).toBe('CS2030S LAB · 09:00 · COM1-B112 · Fri');
   });
   it('is null with no lessons', () => {
     expect(nextClass([], now)).toBeNull();
@@ -29,7 +29,7 @@ describe('examCountdown', () => {
         ],
         now,
       ),
-    ).toBe('CS2040S exam in 12 days · Mon 21 Dec, 1:00 pm');
+    ).toBe('CS2040S exam in 12 days · Mon 21 Dec, 13:00');
   });
   it('is null when all exams are past', () => {
     expect(examCountdown([{ code: 'X', date: '2026-12-01T05:00:00Z' }], now)).toBeNull();

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { UnitRow } from './requirements-view';
 
 const row = (done: number, planned: number, toPick: number) => {
-  render(<UnitRow u={{ id: 'ue', name: 'Unrestricted electives', target: 40, done, planned, toPick }} onFind={() => {}} />);
+  render(<UnitRow u={{ id: 'ue', name: 'Unrestricted electives', target: 40, done, planned, toPick, issues: [] }} onFind={() => {}} />);
 };
 
 afterEach(cleanup);

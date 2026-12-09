@@ -201,7 +201,9 @@ export function UnitRow({ u, onFind }: { u: UnitLine; onFind: () => void }) {
   // Empty "Pick" spaces hold room in a semester but aren't courses yet, so they don't count as planned.
   const toPick = Math.max(0, Math.min(u.toPick, u.target - chosen));
   const [tone, label] =
-    u.done >= u.target
+    u.issues.length && (u.done >= u.target || short + toPick === 0)
+      ? (['warn', 'Check rules'] as const)
+      : u.done >= u.target
       ? (['good', 'Met'] as const)
       : short > 0
         ? (['bad', `${short}u short`] as const)
@@ -221,6 +223,11 @@ export function UnitRow({ u, onFind }: { u: UnitLine; onFind: () => void }) {
         </span>
       </div>
       <BreakdownBar target={u.target} values={{ done: u.done, planned: u.planned, toPick: u.toPick }} />
+      {u.issues.map((t) => (
+        <span key={t} className="text-left text-xs text-warn">
+          {t}
+        </span>
+      ))}
     </>
   );
   if (open === 0) return <div className="flex flex-col gap-1.5 border-b border-line py-2.5 last:border-0">{body}</div>;
