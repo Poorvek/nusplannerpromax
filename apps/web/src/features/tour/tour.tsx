@@ -30,6 +30,11 @@ export const TOUR_STEPS: TourStep[] = [
     anchors: ['a[href="/requirements"]'],
   },
   {
+    title: 'Explore',
+    body: 'Key NUS dates for your semesters, and a sandbox to try a minor, exchange or finishing early.',
+    anchors: ['a[href="/explore"]'],
+  },
+  {
     title: 'Search courses',
     body: 'Find any NUS course and add it to a semester. On a computer, press Ctrl K or ⌘K.',
     anchors: ['button[aria-label="Search courses"]', 'nav[aria-label="Main"] button:has(kbd)'],

@@ -1,0 +1,90 @@
+{
+  "notes": [
+    "Copied by hand from the NUS Registrar academic calendars (version dated 30/07/2026) and the CourseReg schedule for Semester 2 AY2026/27 (UG and CPE).",
+    "Dates are inclusive, ISO yyyy-mm-dd, Singapore time. Times are 24h Singapore time. Add a new year when NUS publishes it; anything missing is simply not shown."
+  ],
+  "sources": [
+    ["Academic calendar AY2026/27", "https://nus.edu.sg/registrar/docs/default-source/calendar/ay2026-2027.pdf"],
+    ["Academic calendar AY2027/28", "https://nus.edu.sg/registrar/docs/default-source/calendar/ay2027-2028.pdf"],
+    ["CourseReg schedule, Semester 2 AY2026/27", "https://www.nus.edu.sg/coursereg/docs/UGCPE_CourseRegSchedule.pdf"]
+  ],
+  "years": {
+    "2026": {
+      "sem1": {
+        "orientation": ["2026-08-03", "2026-08-08"],
+        "classesStart": "2026-08-10",
+        "recess": ["2026-09-19", "2026-09-27"],
+        "reading": ["2026-11-14", "2026-11-20"],
+        "exams": ["2026-11-21", "2026-12-05"],
+        "vacation": ["2026-12-06", "2027-01-10"],
+        "wGrade": ["2026-08-24", "2026-09-27"],
+        "fGradeFrom": "2026-09-28"
+      },
+      "sem2": {
+        "classesStart": "2027-01-11",
+        "recess": ["2027-02-20", "2027-02-28"],
+        "reading": ["2027-04-17", "2027-04-23"],
+        "exams": ["2027-04-24", "2027-05-08"],
+        "vacation": ["2027-05-09", "2027-08-01"],
+        "wGrade": ["2027-01-25", "2027-02-28"],
+        "fGradeFrom": "2027-03-01",
+        "courseReg": [
+          { "title": "Academic Plan Declaration", "start": "2026-12-28T09:00", "end": "2027-01-18T17:00" },
+          { "title": "Select Courses, Round 1", "start": "2026-12-29T09:00", "end": "2026-12-30T12:00", "results": "2027-01-04T09:00" },
+          { "title": "Select Courses, Round 2", "start": "2027-01-04T09:00", "end": "2027-01-05T12:00", "results": "2027-01-07T09:00" },
+          { "title": "Select Courses, Round 3", "start": "2027-01-07T09:00", "end": "2027-01-08T12:00", "results": "2027-01-09T18:00" },
+          { "title": "Appeal: unable to secure a course", "start": "2027-01-09T18:00", "end": "2027-01-21T18:00" },
+          { "title": "Select Tutorials/Labs, Round 1", "start": "2027-01-12T09:00", "end": "2027-01-12T17:00", "results": "2027-01-14T09:00" },
+          { "title": "Select Tutorials/Labs, Round 2", "start": "2027-01-14T09:00", "end": "2027-01-14T17:00", "results": "2027-01-18T09:00" },
+          { "title": "Add/Swap Tutorials", "start": "2027-01-18T09:00", "end": "2027-01-18T17:00" }
+        ]
+      },
+      "st1": { "term": ["2027-05-10", "2027-06-19"], "wGrade": ["2027-05-24", "2027-05-30"], "fGradeFrom": "2027-05-31" },
+      "st2": { "term": ["2027-06-21", "2027-07-31"], "wGrade": ["2027-07-05", "2027-07-11"], "fGradeFrom": "2027-07-12" },
+      "holidays": [
+        ["National Day", "2026-08-10"],
+        ["NUS Well-Being Day", "2026-10-09"],
+        ["Deepavali", "2026-11-09"],
+        ["Christmas Day", "2026-12-25"],
+        ["New Year's Day", "2027-01-01"],
+        ["Chinese New Year", "2027-02-08"],
+        ["Hari Raya Puasa", "2027-03-10"],
+        ["NUS Well-Being Day", "2027-03-11"],
+        ["Good Friday", "2027-03-26"],
+        ["Hari Raya Haji", "2027-05-17"],
+        ["Vesak Day", "2027-05-20"]
+      ]
+    },
+    "2027": {
+      "sem1": {
+        "orientation": ["2027-08-02", "2027-08-07"],
+        "classesStart": "2027-08-09",
+        "recess": ["2027-09-18", "2027-09-26"],
+        "reading": ["2027-11-13", "2027-11-19"],
+        "exams": ["2027-11-20", "2027-12-04"],
+        "vacation": ["2027-12-05", "2028-01-09"],
+        "wGrade": ["2027-08-23", "2027-09-26"],
+        "fGradeFrom": "2027-09-27"
+      },
+      "sem2": {
+        "classesStart": "2028-01-10",
+        "recess": ["2028-02-19", "2028-02-27"],
+        "reading": ["2028-04-15", "2028-04-21"],
+        "exams": ["2028-04-22", "2028-05-06"],
+        "vacation": ["2028-05-07", "2028-08-06"],
+        "wGrade": ["2028-01-24", "2028-02-27"],
+        "fGradeFrom": "2028-02-28"
+      },
+      "st1": { "term": ["2028-05-08", "2028-06-17"], "wGrade": ["2028-05-22", "2028-05-28"], "fGradeFrom": "2028-05-29" },
+      "st2": { "term": ["2028-06-19", "2028-07-29"], "wGrade": ["2028-07-03", "2028-07-09"], "fGradeFrom": "2028-07-10" },
+      "holidays": [
+        ["National Day", "2027-08-09"],
+        ["NUS Well-Being Day", "2027-10-01"],
+        ["Deepavali", "2027-10-28"],
+        ["Christmas Day", "2027-12-25"],
+        ["New Year's Day", "2028-01-01"],
+        ["Labour Day", "2028-05-01"]
+      ]
+    }
+  }
+}

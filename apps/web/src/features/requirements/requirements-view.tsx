@@ -124,8 +124,13 @@ export function RequirementsView() {
               onFind={() => {
                 const cats = progress.degree.requirements.find((q) => q.id === u.id)?.categories ?? [];
                 const filters = requirementFilters(cats, progress.degree.categories, ctx);
-                const need = Math.min(4, Math.max(1, u.target - u.done - u.planned - u.toPick));
-                setPicking({ slot: pickFor(u.name, [], 'Primary degree', filters[0]?.category ?? 'UE', need), filters });
+                const need = Math.min(4, Math.max(1, u.target - u.done - u.planned));
+                // Fill the earliest empty space for this category, so the course replaces it instead of counting twice.
+                const order = (id: string | null) => semesters.findIndex((x) => x.id === id);
+                const empty = plan.slots
+                  .filter((x) => x.sem !== null && cats.includes(x.category) && order(x.sem) >= order(plan.currentSem))
+                  .sort((a, b) => order(a.sem) - order(b.sem))[0];
+                setPicking({ slot: empty ?? pickFor(u.name, [], 'Primary degree', filters[0]?.category ?? 'UE', need), filters });
               }}
             />
           ))}
@@ -176,35 +181,54 @@ export function RequirementsView() {
 
       <p className="m-0 text-xs text-muted">Unofficial. Confirm on EduRec before you register.</p>
 
-      <CoursePicker plan={plan} semesters={semesters} facts={facts} open={picking !== null} onOpenChange={(o) => !o && setPicking(null)} slot={picking?.slot ?? null} filters={picking?.filters} initialSem={nextOpenSem(plan, semesters)} />
+      <CoursePicker
+        plan={plan}
+        semesters={semesters}
+        facts={facts}
+        open={picking !== null}
+        onOpenChange={(o) => !o && setPicking(null)}
+        slot={picking?.slot ?? null}
+        filters={picking?.filters}
+        initialSem={nextOpenSem(plan, semesters)}
+      />
     </div>
   );
 }
 
-function UnitRow({ u, onFind }: { u: UnitLine; onFind: () => void }) {
-  const covered = u.done + u.planned + u.toPick;
-  const short = Math.max(0, u.target - covered);
-  const tone = u.done >= u.target ? 'good' : covered >= u.target ? 'accent' : 'bad';
+export function UnitRow({ u, onFind }: { u: UnitLine; onFind: () => void }) {
+  const chosen = u.done + u.planned;
+  const short = Math.max(0, u.target - chosen - u.toPick);
+  // Empty "Pick" spaces hold room in a semester but aren't courses yet, so they don't count as planned.
+  const toPick = Math.max(0, Math.min(u.toPick, u.target - chosen));
+  const [tone, label] =
+    u.done >= u.target
+      ? (['good', 'Met'] as const)
+      : short > 0
+        ? (['bad', `${short}u short`] as const)
+        : toPick > 0
+          ? (['warn', `${toPick}u to pick`] as const)
+          : (['accent', 'Planned'] as const);
+  const open = short + toPick;
   const body = (
     <>
       <div className="flex items-baseline justify-between gap-3 text-[13px]">
         <span className="min-w-0 text-left font-medium">{u.name}</span>
         <span className="flex shrink-0 items-center gap-2">
           <span className="text-muted">
-            {Math.min(covered, 999)}/{u.target}u
+            {Math.min(chosen, 999)}/{u.target}u
           </span>
-          <Badge tone={tone}>{tone === 'good' ? 'Met' : tone === 'accent' ? 'Planned' : `${short}u short`}</Badge>
+          <Badge tone={tone}>{label}</Badge>
         </span>
       </div>
       <BreakdownBar target={u.target} values={{ done: u.done, planned: u.planned, toPick: u.toPick }} />
     </>
   );
-  if (short === 0) return <div className="flex flex-col gap-1.5 border-b border-line py-2.5 last:border-0">{body}</div>;
+  if (open === 0) return <div className="flex flex-col gap-1.5 border-b border-line py-2.5 last:border-0">{body}</div>;
   return (
     <button
       type="button"
       onClick={onFind}
-      aria-label={`${u.name}: ${short}u short. Find a course`}
+      aria-label={`${u.name}: ${label}. Find a course`}
       className="flex min-h-11 w-full flex-col gap-1.5 border-b border-line py-2.5 text-left last:border-0 hover:bg-canvas"
     >
       {body}

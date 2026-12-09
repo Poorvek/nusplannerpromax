@@ -93,7 +93,7 @@ export function Overview() {
         </div>
       )}
 
-      {current && <UpNext plan={plan} semester={current} />}
+      {current && <UpNext plan={plan} semester={current} semesters={semesters} />}
       <TimetableView plan={plan} semesters={semesters} onAddCourse={setPicker} />
       <CoursePicker
         plan={plan}

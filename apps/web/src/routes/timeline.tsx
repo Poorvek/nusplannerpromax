@@ -1,4 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { TimelineView } from '@/features/timeline/timeline-view';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-export const Route = createFileRoute('/timeline')({ component: TimelineView });
+/** Old bookmarks and installed shortcuts to the Timeline land on Explore, which replaced it. */
+export const Route = createFileRoute('/timeline')({
+  beforeLoad: () => {
+    throw redirect({ to: '/explore', replace: true });
+  },
+});
