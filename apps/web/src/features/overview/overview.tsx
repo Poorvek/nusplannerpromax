@@ -8,6 +8,7 @@ import {
   LETTER_GRADES,
   requiredAverage,
   semesterUnits,
+  suAllowedByLevel,
   suggestSu,
   suUsage,
   unitBreakdown,
@@ -53,8 +54,8 @@ export function Overview() {
   const units = unitBreakdown(plan, semesters, target, skip);
   const gpaNow = cumulativeGpa(plan, semesters, 'current');
   const su = suUsage(plan, semesters);
-  // NUSMods says which courses allow S/U; without it, assume only Level 1000 courses do.
-  const canSu = (code: string) => facts(code)?.su ?? /^[A-Z]+1\d{3}/.test(code);
+  // NUSMods says which courses allow S/U; without it, NUS's default rule by level applies.
+  const canSu = (code: string) => facts(code)?.su ?? suAllowedByLevel(code, !!facts(code)?.prereqTree);
   const suBest = useMemo(() => suggestSu(plan, semesters, (m) => canSu(m.code)), [plan, semesters, facts]);
   const suGuessed = suBest.picks.some((m) => facts(m.code)?.su === undefined);
   const [picker, setPicker] = useState<string | null>(null);
@@ -227,12 +228,12 @@ export function Overview() {
                 <>
                   <p className="m-0 text-[13px] text-muted">
                     {suBest.targeted === 0
-                      ? 'Add target grades to this semester’s courses to see what to S/U.'
+                      ? 'No graded course this academic year has a grade or target yet.'
                       : suBest.eligible === 0
                         ? 'None of your courses with target grades allow S/U.'
-                        : 'Your target grades are at or above your GPA, so S/U won’t help.'}
+                        : 'Your grades and targets are at or above your GPA, so S/U won’t help.'}
                   </p>
-                  <p className="m-0 text-xs text-muted">Past results are settled: S/U is chosen when they come out.</p>
+                  <p className="m-0 text-xs text-muted">Courses from earlier academic years can no longer be S/U'd.</p>
                 </>
               ) : (
                 <>
@@ -241,7 +242,7 @@ export function Overview() {
                       <li key={m.id} className="flex items-center justify-between gap-2 text-[13px]">
                         <span className="font-medium">{m.code}</span>
                         <span className="text-muted">
-                          Target {m.predicted} · {m.units}u
+                          {m.final ? `Got ${m.grade}` : `Target ${m.predicted}`} · {m.units}u
                         </span>
                       </li>
                     ))}

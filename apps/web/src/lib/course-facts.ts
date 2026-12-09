@@ -1,5 +1,5 @@
 import type { CurriculumData } from '@plannerpromax/curriculum';
-import { codesInText, type CourseFacts, type Plan, type PrereqTree, type Semester } from '@plannerpromax/domain';
+import { codesInText, studyYear, type CourseFacts, type Plan, type PrereqTree, type Semester } from '@plannerpromax/domain';
 import type { ModuleDetail } from '@plannerpromax/nusmods';
 import { useEffect, useMemo, useState } from 'react';
 import { catalogueFacts, useCurriculum } from './curriculum';
@@ -32,12 +32,13 @@ export function useCourseFacts(plan: Plan, semesters: readonly Semester[]) {
   const wanted = useMemo(() => {
     const out = new Map<string, number>();
     for (const m of plan.modules) {
-      if (m.final) continue;
+      // Finished courses only matter this academic year, while they can still be S/U'd.
+      if (m.final && studyYear(m.sem) < studyYear(plan.currentSem)) continue;
       const sem = semesters.find((s) => s.id === m.sem);
       out.set(m.code, Number(sem?.nusmodsYear.slice(0, 4) ?? plan.matricYear));
     }
     return out;
-  }, [plan.modules, plan.matricYear, semesters]);
+  }, [plan.modules, plan.matricYear, plan.currentSem, semesters]);
 
   useEffect(() => {
     let cancelled = false;

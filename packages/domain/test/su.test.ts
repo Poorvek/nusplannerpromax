@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { suggestSu, suUsage } from '../src';
+import { suAllowedByLevel, suggestSu, suUsage } from '../src';
 import { mod, plan, sems } from './fixtures';
 
 // Ported from tests/su-allowance.cjs in the single-file planner.
@@ -101,15 +101,15 @@ describe('suggestSu', () => {
 });
 
 describe('suggestSu timing', () => {
-  it('includes last semester but leaves older ones alone', () => {
+  it('includes this academic year but leaves earlier ones alone', () => {
     const p = plan({
       matricYear: 2025,
       currentSem: 'Y2S2',
       suTotal: 32,
       suCarryCap: 12,
       modules: [
-        mod({ code: 'OLD1001', units: 4, sem: 'Y1S2', predicted: 'C', grading: 'G' }),
-        mod({ code: 'LAST1001', units: 4, sem: 'Y2S1', predicted: 'C', grading: 'G' }),
+        mod({ code: 'OLD1001', units: 4, sem: 'Y1S2', grade: 'C', final: true, grading: 'G' }),
+        mod({ code: 'LAST1001', units: 4, sem: 'Y2S1', grade: 'C', final: true, grading: 'G' }),
         mod({ code: 'NOW1001', units: 4, sem: 'Y2S2', predicted: 'C', grading: 'G' }),
         mod({ code: 'TOP1001', units: 4, sem: 'Y2S2', predicted: 'A', grading: 'G' }),
       ],
@@ -128,5 +128,14 @@ describe('suggestSu reasons', () => {
       modules: [mod({ code: 'PAST1001', units: 4, sem: 'Y1S2', grade: 'C+', final: true, grading: 'G' }), mod({ code: 'NOW1001', units: 4, sem: 'Y2S2', grading: 'G' })],
     });
     expect(suggestSu(p, sems(2025), () => true)).toMatchObject({ picks: [], targeted: 0 });
+  });
+});
+
+describe('suAllowedByLevel', () => {
+  it('follows NUS: Level 1000, and Level 2000 without NUS prerequisites', () => {
+    expect(suAllowedByLevel('BT1101', true)).toBe(true);
+    expect(suAllowedByLevel('IS2218', false)).toBe(true);
+    expect(suAllowedByLevel('CS2030', true)).toBe(false);
+    expect(suAllowedByLevel('IS3103', false)).toBe(false);
   });
 });

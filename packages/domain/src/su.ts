@@ -1,4 +1,4 @@
-import { gpaTrend, openFromIndex } from './gpa';
+import { gpaTrend } from './gpa';
 import { gradePoint } from './grades';
 import { resultSemester } from './lifecycle';
 import type { Plan, PlanModule } from './schema';
@@ -88,9 +88,19 @@ export interface SuSuggestion {
 }
 
 /**
- * The S/U choices that raise projected GPA most within the allowance left. Only unfinished graded courses
- * with a target of D or better qualify (an S needs at least a D), and only when that grade is below the GPA.
- * `eligible` says whether a course can be S/U'd at all.
+ * NUS's default S/U eligibility when NUSMods does not say: every Level 1000 course, and Level 2000 courses
+ * with no NUS course as a prerequisite. Faculties may stipulate otherwise.
+ */
+export function suAllowedByLevel(code: string, hasPrereqs: boolean): boolean {
+  const level = /\d/.exec(code)?.[0];
+  return level === '1' || (level === '2' && !hasPrereqs);
+}
+
+/**
+ * The S/U choices that raise projected GPA most within the allowance left. Each S/U exercise covers courses
+ * completed in the current academic year, results already out included, and courses still to come; earlier
+ * academic years are settled. A grade (or target) of D or better is needed for an S, and it must sit below
+ * the GPA to help. `eligible` says whether a course can be S/U'd at all.
  */
 export function suggestSu(plan: Plan, semesters: readonly Semester[], eligible: (m: PlanModule) => boolean): SuSuggestion {
   const projected = (p: Plan) => gpaTrend(p, semesters).at(-1)?.cumulative ?? null;
@@ -98,11 +108,10 @@ export function suggestSu(plan: Plan, semesters: readonly Semester[], eligible: 
   const usage = suUsage(plan, semesters);
   let expiring = usage.projectedExpiring;
   let flexible = Math.max(0, usage.projectedFlexible);
-  const gp = (m: PlanModule) => gradePoint(m.predicted) ?? -1;
-  // Last semester stays open until its results are in; earlier ones are settled.
-  const from = openFromIndex(plan, semesters);
-  const open = (m: PlanModule) => semesterIndex(semesters, resultSemester(m, semesters)) >= from;
-  const targeted = plan.modules.filter((m) => m.grading === 'G' && !m.su && !m.final && !m.exchange && gp(m) >= 1 && open(m));
+  const gp = (m: PlanModule) => gradePoint(m.final ? m.grade : m.predicted) ?? -1;
+  const year = studyYear(plan.currentSem);
+  const open = (m: PlanModule) => studyYear(resultSemester(m, semesters)) >= year;
+  const targeted = plan.modules.filter((m) => m.grading === 'G' && !m.su && !m.exchange && gp(m) >= 1 && open(m));
   const candidates = targeted.filter((m) => eligible(m)).sort((a, b) => gp(a) - gp(b) || b.units - a.units);
   const draft = structuredClone(plan);
   const picks: PlanModule[] = [];
