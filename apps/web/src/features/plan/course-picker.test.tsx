@@ -1,5 +1,5 @@
 import { buildSemesters, emptyPlan, newModule, type Plan, type Slot } from '@plannerpromax/domain';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../../../../packages/curriculum/test/load';
 import { CoursePicker } from './course-picker';
@@ -38,7 +38,7 @@ describe('course category controls', () => {
 
   it('respects an explicit category selection in setup callbacks', async () => {
     const onAdd = vi.fn(); picker(makePlan(), onAdd);
-    fireEvent.change(screen.getByRole('combobox', { name: 'Count towards' }), { target: { value: 'UE' } });
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Count towards' })).getByRole('radio', { name: 'Unrestricted electives' }));
     await choose('GEN2062X');
     await waitFor(() => expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ category: 'UE' })));
   });
@@ -66,7 +66,7 @@ describe('course category controls', () => {
     expect(m.category).toBe('UE');
     fireEvent.click(screen.getByRole('button', { name: /Use suggested category/ }));
     await waitFor(() => expect(m.category).toBe('CD'));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Count towards' }), { target: { value: 'GE-CN' } });
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Count towards' })).getByRole('radio', { name: 'GE · Communities & Engagement' }));
     await waitFor(() => expect(m.category).toBe('GE-CN'));
   });
 });
@@ -88,7 +88,7 @@ describe('using a space for another requirement', () => {
   it('fills the other requirement here and moves this one to its semester', async () => {
     const p = { ...makePlan(), slots: [minor, major].map((x) => ({ ...x })) };
     picker(p, undefined, minor);
-    fireEvent.change(screen.getByRole('combobox', { name: 'Use this space for' }), { target: { value: 'major' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Major / programme requirements' }));
     expect(screen.getByText('Entrepreneurship: Advanced moves to Y3 Sem 1.')).toBeTruthy();
     await choose('MNO1706X');
     await waitFor(() => expect(p.modules[0]).toMatchObject({ code: 'MNO1706X', sem: 'Y2S2', category: 'MAJ' }));
@@ -98,7 +98,7 @@ describe('using a space for another requirement', () => {
   it('takes any course and leaves this requirement with no semester', async () => {
     const p = { ...makePlan(), slots: [minor, major].map((x) => ({ ...x })) };
     picker(p, undefined, minor);
-    fireEvent.change(screen.getByRole('combobox', { name: 'Use this space for' }), { target: { value: 'any' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Any course' }));
     await choose('MNO1706X');
     await waitFor(() => expect(p.modules[0]).toMatchObject({ code: 'MNO1706X', sem: 'Y2S2' }));
     expect(p.slots.find((x) => x.id === 'minor')?.sem).toBeNull();

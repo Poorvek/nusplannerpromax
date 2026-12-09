@@ -6,8 +6,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Field, Input, Select } from '@/components/ui/field';
-import { ChipGroup, SemesterPicker } from '@/components/ui/pickers';
+import { Input } from '@/components/ui/field';
+import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { factsFromDetail } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
 import { getModule, getModuleList } from '@/lib/nusmods';
@@ -262,17 +262,18 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
               </div>
             </details>
             {others.length > 0 && slot && (
-              <Field label="Use this space for" hint={spaceNote(slot, other, spaceFor, semLabel)}>
-                <Select aria-label="Use this space for" value={spaceFor} onChange={(e) => setSpaceFor(e.target.value)}>
-                  <option value="">{slot.label}</option>
-                  {others.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.label}
-                    </option>
-                  ))}
-                  <option value="any">Any course</option>
-                </Select>
-              </Field>
+              <ChoiceField label="Use this space for" hint={spaceNote(slot, other, spaceFor, semLabel)}>
+                <ChipGroup
+                  label="Use this space for"
+                  size="sm"
+                  options={[{ value: '', label: slot.label }, ...others.map((x) => ({ value: x.id, label: x.label })), { value: 'any', label: 'Any course' }]}
+                  value={spaceFor}
+                  onChange={(v) => {
+                    setSpaceFor(v);
+                    setCategory('');
+                  }}
+                />
+              </ChoiceField>
             )}
             {filters && filters.length > 1 && (
               <ChipGroup
@@ -294,16 +295,18 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                 </button>
               </p>
             )}
-            <Field label="Count towards" hint="Minors and second majors also recognise matching courses automatically. Units count once in your degree total.">
-              <Select aria-label="Count towards" value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="">{defaultCategory ? 'Use this requirement' : 'Suggest from my curriculum'}</option>
-                {Object.entries(categories).map(([id, label]) => (
-                  <option key={id} value={id}>
-                    {label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            {/* A chosen requirement decides what the course counts towards; otherwise the student can say. */}
+            {!space && (
+              <ChoiceField label="Count towards" hint={'Minors and second majors also recognise matching courses.\nUnits count once in your degree total.'}>
+                <ChipGroup
+                  label="Count towards"
+                  size="sm"
+                  options={[{ value: '', label: 'Suggest for me' }, ...Object.entries(categories).map(([id, label]) => ({ value: id, label }))]}
+                  value={category}
+                  onChange={setCategory}
+                />
+              </ChoiceField>
+            )}
             <Input
               autoFocus
               value={query}

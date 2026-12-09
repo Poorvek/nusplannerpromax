@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Field, Input, Select } from '@/components/ui/field';
+import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { useCurriculum } from '@/lib/curriculum';
 import { plans } from '@/lib/plans';
@@ -34,7 +34,11 @@ export function ModuleSheet({
   if (!m) return null;
   const categories = allocationCategories(data, plan);
   const suggested = suggestedCategory(data, plan, m.code);
-  const matches = data ? requirementProgress(data, plan)?.parts.filter((p) => [...p.groups, ...p.baskets].some((g) => g.matched.includes(m.code))).map((p) => `${p.kind}: ${p.name}`) ?? [] : [];
+  const matches = data
+    ? (requirementProgress(data, plan)
+        ?.parts.filter((p) => [...p.groups, ...p.baskets].some((g) => g.matched.includes(m.code)))
+        .map((p) => `${p.kind}: ${p.name}`) ?? [])
+    : [];
   const programmes = [...new Set([...m.programmes, ...matches])];
 
   const change = async (reason: string, edit: (x: PlanModule) => void) => {
@@ -103,20 +107,27 @@ export function ModuleSheet({
           )}
 
           <div className="flex flex-col gap-4">
-            <Field label="Count towards" hint="Matching minors and second majors are tracked separately; degree units count once.">
-              <Select
-                aria-label="Count towards"
+            <ChoiceField label="Count towards" hint={'Matching minors and second majors are tracked separately.\nDegree units count once.'}>
+              <ChipGroup
+                label="Count towards"
+                size="sm"
+                options={Object.entries(categories).map(([id, label]) => ({ value: id, label }))}
                 value={m.category}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  void change(`Changed category for ${m.code}`, (x) => { x.category = next; });
-                }}
-              >
-                {Object.entries(categories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-              </Select>
-            </Field>
+                onChange={(next) =>
+                  void change(`Changed category for ${m.code}`, (x) => {
+                    x.category = next;
+                  })
+                }
+              />
+            </ChoiceField>
             {suggested !== m.category && suggested !== 'UE' && (
-              <Button onClick={() => void change(`Applied suggested category for ${m.code}`, (x) => { x.category = suggested; })}>
+              <Button
+                onClick={() =>
+                  void change(`Applied suggested category for ${m.code}`, (x) => {
+                    x.category = suggested;
+                  })
+                }
+              >
                 Use suggested category: {categories[suggested] ?? suggested}
               </Button>
             )}
