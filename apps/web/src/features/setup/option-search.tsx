@@ -1,5 +1,5 @@
 import type { AdditionalProgramme } from '@plannerpromax/curriculum';
-import { Check, ChevronDown, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/field';
 import { abbreviations } from '@/lib/abbreviations';
@@ -70,11 +70,14 @@ export function ProgrammeSearch({
             on && 'bg-accent-soft dark:bg-line',
           )}
         >
-          <span className="min-w-0">
-            <span className="block font-medium">{nested ? o.track : o.name}</span>
-            <span className="block text-xs text-muted">
-              {o.track ? `${o.track} track` : (o.faculty ?? 'NUS')}
-              {o.minimumUnits ? ` · ${o.minimumUnits} units` : ''}
+          <span className="flex min-w-0 items-baseline gap-2.5">
+            {nested && <span className="size-1.5 shrink-0 -translate-y-0.5 rounded-full bg-muted" aria-hidden />}
+            <span className="min-w-0">
+              <span className="block font-medium">{nested ? o.track : o.name}</span>
+              <span className="block text-xs text-muted">
+                {o.track ? `${o.track} track` : (o.faculty ?? 'NUS')}
+                {o.minimumUnits ? ` · ${o.minimumUnits} units` : ''}
+              </span>
             </span>
           </span>
           {on && <Check className="size-4 shrink-0 text-accent dark:text-ink" aria-hidden />}
@@ -134,7 +137,6 @@ export function ProgrammeSearch({
                     <span className="block font-medium">{o.name}</span>
                     <span className="block text-xs text-muted">Choose one of {tracks.length} languages</span>
                   </span>
-                  <ChevronDown className={cn('size-4 shrink-0 text-muted transition-transform', open && 'rotate-180')} aria-hidden />
                 </button>
                 {open && <ul className="m-0 list-none p-0">{listed.map((t) => row(t, true))}</ul>}
               </li>
