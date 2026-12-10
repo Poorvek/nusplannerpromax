@@ -15,6 +15,28 @@ describe('course allocation and shared fulfilment', () => {
     expect(suggestedCategory(null, plan(), 'GEN2062X')).toBe('UE');
   });
 
+  it("counts a course in the major's own subject as a major elective, in every faculty", () => {
+    const of = (degreeId: string, code: string) => suggestedCategory(data, { ...plan(), degreeId }, code);
+    expect(of('chs-fass-economics', 'EC3371')).toBe('CORE');
+    expect(of('chs-fass-psychology', 'PL3236')).toBe('CORE');
+    expect(of('chs-fos-life-sciences', 'LSM3211')).toBe('CORE');
+    expect(of('cde-mechanical-engineering', 'ME4213')).toBe('CORE');
+    expect(of('soc-cs', 'CS4231')).toBe('PE');
+    // Outside the major it stays an unrestricted elective.
+    expect(of('chs-fass-economics', 'PL3236')).toBe('UE');
+    // Researched lists win over the subject rule: BAIS electives come from a list, and Computer Engineering has none from AY2025/26.
+    expect(of('soc-bais', 'IS4262')).toBe('PE');
+    expect(of('soc-bais', 'CS4231')).toBe('UE');
+    expect(of('cde-computer-engineering', 'EE4218')).toBe('UE');
+    // A GE course fills its pillar where the degree has one; CHS has no Cultures & Connections, Law has no GE.
+    expect(of('biz-finance', 'GES1010')).toBe('GE-SS');
+    expect(of('cde-mechanical-engineering', 'GEC1015')).toBe('GE-CC');
+    expect(of('music-piano', 'GEI1000')).toBe('GE-DL');
+    expect(of('chs-fass-economics', 'GEN2000')).toBe('GE-CN');
+    expect(of('chs-fass-economics', 'GEC1015')).toBe('UE');
+    expect(of('law-llb', 'GEC1015')).toBe('UE');
+  });
+
   it('a GE course in an elective space clears its pillar until the pillar is full', () => {
     expect(categoryInElectiveSpace(data, plan(), 'GEX1012')).toBe('GE-CE');
     const p = plan();

@@ -136,16 +136,36 @@
         "categories": {
           "COMMON": "Faculty / common curriculum",
           "CORE": "Major / programme requirements",
-          "UE": "Unrestricted electives"
+          "UE": "Unrestricted electives",
+          "GE-CC": "GE · Cultures & Connections",
+          "GE-SS": "GE · Singapore Studies"
         },
         "requirements": [
           {
             "id": "common",
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
-            "units": 40,
+            "units": 32,
             "categories": ["COMMON"],
             "codes": []
+          },
+          {
+            "id": "GE-CC",
+            "name": "GE · Cultures & Connections",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CC"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/college-of-design-and-engineering/undergraduate-education/"
+          },
+          {
+            "id": "GE-SS",
+            "name": "GE · Singapore Studies",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-SS"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/college-of-design-and-engineering/undergraduate-education/"
           },
           {
             "id": "major",
@@ -199,16 +219,36 @@
         "categories": {
           "COMMON": "Faculty / common curriculum",
           "CORE": "Major / programme requirements",
-          "UE": "Unrestricted electives"
+          "UE": "Unrestricted electives",
+          "GE-CC": "GE · Cultures & Connections",
+          "GE-SS": "GE · Singapore Studies"
         },
         "requirements": [
           {
             "id": "common",
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
-            "units": 40,
+            "units": 32,
             "categories": ["COMMON"],
             "codes": []
+          },
+          {
+            "id": "GE-CC",
+            "name": "GE · Cultures & Connections",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CC"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/college-of-design-and-engineering/undergraduate-education/"
+          },
+          {
+            "id": "GE-SS",
+            "name": "GE · Singapore Studies",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-SS"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/college-of-design-and-engineering/undergraduate-education/"
           },
           {
             "id": "major",

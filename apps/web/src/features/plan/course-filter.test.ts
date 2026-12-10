@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { categoryFilter, filterModules, GE_PREFIX, majorPrefixes, requirementFilters, type FilterContext } from './course-filter';
+import { majorPrefixes } from '@plannerpromax/curriculum';
+import { categoryFilter, filterModules, GE_PREFIX, requirementFilters, type FilterContext } from './course-filter';
 
 const list = [
   { moduleCode: 'GEA1000', title: 'Quantitative Reasoning with Data', semesters: [1, 2] },

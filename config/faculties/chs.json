@@ -13,16 +13,26 @@
         "categories": {
           "COMMON": "Faculty / common curriculum",
           "CORE": "Major / programme requirements",
-          "UE": "Unrestricted electives"
+          "UE": "Unrestricted electives",
+          "GE-CN": "GE · Communities & Engagement"
         },
         "requirements": [
           {
             "id": "common",
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
-            "units": 52,
+            "units": 48,
             "categories": ["COMMON"],
             "codes": []
+          },
+          {
+            "id": "GE-CN",
+            "name": "GE · Communities & Engagement",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CN"],
+            "codes": [],
+            "source": "https://chs.nus.edu.sg/programmes/common-curriculum/"
           },
           {
             "id": "major",
@@ -75,16 +85,26 @@
         "categories": {
           "COMMON": "Faculty / common curriculum",
           "CORE": "Major / programme requirements",
-          "UE": "Unrestricted electives"
+          "UE": "Unrestricted electives",
+          "GE-CN": "GE · Communities & Engagement"
         },
         "requirements": [
           {
             "id": "common",
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
-            "units": 52,
+            "units": 48,
             "categories": ["COMMON"],
             "codes": []
+          },
+          {
+            "id": "GE-CN",
+            "name": "GE · Communities & Engagement",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CN"],
+            "codes": [],
+            "source": "https://chs.nus.edu.sg/programmes/common-curriculum/"
           },
           {
             "id": "major",
@@ -137,16 +157,26 @@
         "categories": {
           "COMMON": "Faculty / common curriculum",
           "CORE": "Major / programme requirements",
-          "UE": "Unrestricted electives"
+          "UE": "Unrestricted electives",
+          "GE-CN": "GE · Communities & Engagement"
         },
         "requirements": [
           {
             "id": "common",
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
-            "units": 52,
+            "units": 48,
             "categories": ["COMMON"],
             "codes": []
+          },
+          {
+            "id": "GE-CN",
+            "name": "GE · Communities & Engagement",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CN"],
+            "codes": [],
+            "source": "https://chs.nus.edu.sg/programmes/common-curriculum/"
           },
           {
             "id": "major",
@@ -199,16 +229,26 @@
         "categories": {
           "COMMON": "Faculty / common curriculum",
           "CORE": "Major / programme requirements",
-          "UE": "Unrestricted electives"
+          "UE": "Unrestricted electives",
+          "GE-CN": "GE · Communities & Engagement"
         },
         "requirements": [
           {
             "id": "common",
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
-            "units": 52,
+            "units": 48,
             "categories": ["COMMON"],
             "codes": []
+          },
+          {
+            "id": "GE-CN",
+            "name": "GE · Communities & Engagement",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CN"],
+            "codes": [],
+            "source": "https://chs.nus.edu.sg/programmes/common-curriculum/"
           },
           {
             "id": "major",

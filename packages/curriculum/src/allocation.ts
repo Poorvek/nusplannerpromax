@@ -1,5 +1,5 @@
 import type { Plan } from '@plannerpromax/domain';
-import { requiredCategory, resolveDegree, type ResolvedDegree } from './resolve';
+import { electiveCategoryOf, requiredCategory, resolveDegree, type ResolvedDegree } from './resolve';
 import { listCategory, type CurriculumData } from './types';
 
 /** Suggest a primary allocation from the selected curriculum, without changing saved choices. */
@@ -18,6 +18,8 @@ export function suggestedCategoryForDegree(data: CurriculumData | null, degree: 
     code,
   );
   if (listed && degree.categories[listed]) return listed;
+  const elective = majorElectiveCategory(degree, code);
+  if (elective) return elective;
   const pillar = { GEA: 'GE-DA', GEI: 'GE-DL', GEX: 'GE-CE', GEC: 'GE-CC', GES: 'GE-SS', GEN: 'GE-CN' }[code.slice(0, 3)];
   return pillar && degree.categories[pillar] ? pillar : 'UE';
 }
@@ -39,4 +41,37 @@ export function categoryInElectiveSpace(data: CurriculumData | null, plan: Plan,
   if (!req) return natural;
   const have = plan.modules.filter((m) => req.categories.includes(m.category) && m.code !== code).reduce((n, m) => n + m.units, 0);
   return have < req.units! ? natural : 'UE';
+}
+
+const subjectOf = (code: string) => /^[A-Z]+/.exec(code)?.[0] ?? '';
+
+/** Subject prefixes that make up a real share of the compulsory courses. Skips GE pillar codes. */
+export function majorPrefixes(groups: readonly { codes: string[]; category?: string }[]): string[] {
+  const counts = new Map<string, number>();
+  let total = 0;
+  for (const g of groups) {
+    if (g.category && g.category !== 'CORE') continue;
+    for (const c of g.codes) {
+      const p = subjectOf(c);
+      if (!p || /^GE[A-Z]?$/.test(p)) continue;
+      counts.set(p, (counts.get(p) ?? 0) + 1);
+      total++;
+    }
+  }
+  return [...counts]
+    .filter(([, n]) => n / total >= 0.25)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([p]) => p);
+}
+
+/**
+ * The category a course counts for as a major elective, or null.
+ * Uses the programme's researched elective list when there is one; otherwise a course in the major's own subject counts.
+ */
+export function majorElectiveCategory(degree: ResolvedDegree, code: string): string | null {
+  if (degree.majorElectives?.length || degree.majorElectivesKnown) return listCategory(degree.majorElectives ?? [], code);
+  const target = electiveCategoryOf(degree.categories);
+  if (target === 'UE') return null;
+  return majorPrefixes(degree.requiredCourses).includes(subjectOf(code)) ? target : null;
 }

@@ -1,5 +1,5 @@
 import type { CourseList, CurriculumData } from '@plannerpromax/curriculum';
-import { listCategory, resolveDegree } from '@plannerpromax/curriculum';
+import { electiveCategoryOf, listCategory, majorPrefixes, resolveDegree } from '@plannerpromax/curriculum';
 import type { Plan } from '@plannerpromax/domain';
 import { searchModules, type ModuleSummary } from '@plannerpromax/nusmods';
 
@@ -21,8 +21,12 @@ export interface FilterContext {
   /** Degree family, for approved GE overlaps (for example CS1010 counts as Digital Literacy in computing). */
   family: string;
   overlaps: readonly { families: string[]; codes: string[]; category: string }[];
-  /** Subject prefixes of the major's compulsory courses, for the soft major-elective filter. */
+  /** Subject prefixes of the major's electives (researched, else those of its compulsory courses), for the soft major-elective filter. */
   majorPrefixes: string[];
+  /** Courses the research lists as major electives outside those prefixes. */
+  majorCodes?: string[];
+  /** The category major electives are counted in: PE where the degree tracks them apart, else CORE. */
+  electiveCategory?: string;
   /** Official course lists from the degree's requirements (for example the SoC ID and CD lists). */
   lists?: CourseList[];
 }
@@ -41,26 +45,6 @@ export interface CategoryFilter {
 const subject = (code: string) => /^[A-Z]+/.exec(code)?.[0] ?? '';
 export const levelOf = (code: string) => Number(/\d/.exec(code)?.[0] ?? '0');
 
-/** Subject prefixes that make up a real share of the compulsory courses. Skips GE pillar codes. */
-export function majorPrefixes(groups: readonly { codes: string[]; category?: string }[]): string[] {
-  const counts = new Map<string, number>();
-  let total = 0;
-  for (const g of groups) {
-    if (g.category && g.category !== 'CORE') continue;
-    for (const c of g.codes) {
-      const p = subject(c);
-      if (!p || /^GE[A-Z]?$/.test(p)) continue;
-      counts.set(p, (counts.get(p) ?? 0) + 1);
-      total++;
-    }
-  }
-  return [...counts]
-    .filter(([, n]) => n / total >= 0.25)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3)
-    .map(([p]) => p);
-}
-
 /** Filter context for a plan's degree, or null when the plan has no degree or the data is not loaded. */
 export function filterContext(data: CurriculumData | null, plan: Plan): FilterContext | null {
   if (!data || !plan.degreeId) return null;
@@ -69,7 +53,9 @@ export function filterContext(data: CurriculumData | null, plan: Plan): FilterCo
   return {
     family: degree.family,
     overlaps: data.guidance.overlaps ?? [],
-    majorPrefixes: majorPrefixes(degree.requiredCourses),
+    majorPrefixes: degree.majorElectives.length ? degree.majorElectives.flatMap((l) => l.prefixes ?? []) : majorPrefixes(degree.requiredCourses),
+    majorCodes: degree.majorElectives.flatMap((l) => l.codes),
+    electiveCategory: electiveCategoryOf(degree.categories),
     lists: degree.requirements.flatMap((r) => r.lists ?? []),
   };
 }
@@ -86,9 +72,18 @@ export function categoryFilter(category: string, label: string, ctx: FilterConte
     return { category, label, test: (c) => listCategory(lists, c) === category, browse: true, hint: `Courses on the official ${category} list` };
   }
   if (category === 'UE') return { category, label, test: null, browse: false, hint: 'Any course not already in your plan' };
-  if (category === 'PE' && ctx?.majorPrefixes.length) {
+  if (category === (ctx?.electiveCategory ?? 'PE') && ctx?.majorPrefixes.length) {
     const prefixes = ctx.majorPrefixes;
-    return { category, label, test: (c) => prefixes.includes(subject(c)) && levelOf(c) >= 3, browse: true, hint: `${prefixes.join(', ')} courses at level 3000 and above` };
+    const codes = new Set(ctx.majorCodes ?? []);
+    const minLevel = category === 'PE' ? 3 : 2;
+    return {
+      category,
+      label,
+      // Computing programme electives start at level 3000; other majors also count level-2000 electives.
+      test: (c) => codes.has(c) || (prefixes.includes(subject(c)) && levelOf(c) >= minLevel),
+      browse: true,
+      hint: `${prefixes.join(', ')} courses at level ${minLevel}000 and above`,
+    };
   }
   return { category, label, test: null, browse: false, hint: '' };
 }

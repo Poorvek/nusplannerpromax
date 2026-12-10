@@ -58,6 +58,69 @@
             "choose": 1,
             "category": "COMMON",
             "notes": "Use a course allowed by your programme. Prescribed major pillars replace this choice where applicable."
+          },
+          {
+            "id": "chs-scientific-inquiry-2",
+            "name": "Scientific Inquiry II",
+            "codes": [
+              "HSI2001",
+              "HSI2002",
+              "HSI2003",
+              "HSI2004",
+              "HSI2005",
+              "HSI2006",
+              "HSI2007",
+              "HSI2008",
+              "HSI2009",
+              "HSI2010",
+              "HSI2011",
+              "HSI2012",
+              "HSI2013",
+              "HSI2014",
+              "HSI2015",
+              "HSI2017"
+            ],
+            "units": 4,
+            "category": "COMMON",
+            "source": "https://chs.nus.edu.sg/programmes/common-curriculum/"
+          },
+          {
+            "id": "chs-interdisciplinary",
+            "name": "Interdisciplinary courses",
+            "codes": [
+              "HS2902",
+              "HS2904",
+              "HS2905",
+              "HS2906",
+              "HS2907",
+              "HS2908",
+              "HS2909",
+              "HS2911",
+              "HS2913",
+              "HS2914",
+              "HS2915",
+              "HS2916",
+              "HS2917",
+              "HS2918",
+              "HS2919",
+              "HS2920",
+              "HS2921",
+              "HS2922",
+              "HS2923",
+              "HS2924",
+              "HS2925",
+              "HS2926",
+              "HS2927",
+              "HS2928",
+              "HS2929",
+              "HS2930",
+              "HS2932",
+              "HS2933"
+            ],
+            "choose": 2,
+            "units": 8,
+            "category": "COMMON",
+            "source": "https://chs.nus.edu.sg/programmes/common-curriculum/"
           }
         ],
         "prerequisites": {},
@@ -65,7 +128,8 @@
           "Ordinary CHS only. AI/writing/digital-literacy options vary by faculty/major, so specific programmes add those groups.",
           "Scientific Inquiry II requires HSI20xx or SP3275. Communities & Engagement requires an approved basket course. Two distinct HS29xx interdisciplinary courses are required. These open baskets are manual requirements.",
           "NUSC, UTCP, RVRC and SPS substitutions require manual individual pathway review.",
-          "AY2023/24 cohort rules checked against the linked official curriculum. This remains a partial coded checklist; electives, approvals and all stated conditions require review."
+          "AY2023/24 cohort rules checked against the linked official curriculum. This remains a partial coded checklist; electives, approvals and all stated conditions require review.",
+          "Course lists for Scientific Inquiry II (HSI2xxx) and Interdisciplinary courses (HS29xx) are taken from NUSMods AY2025/26; earlier cohorts may have had other options."
         ],
         "coverage": "partial"
       },
@@ -127,13 +191,77 @@
             "choose": 1,
             "category": "COMMON",
             "notes": "DSE1101 is restricted to DSE students and is supplied by the separate DSE curriculum. ST1131, DSA1101 and BT1101 alternatives remain subject to prerequisites, quotas and host-department admission; prescribed-major rules override this general choice."
+          },
+          {
+            "id": "chs-scientific-inquiry-2",
+            "name": "Scientific Inquiry II",
+            "codes": [
+              "HSI2001",
+              "HSI2002",
+              "HSI2003",
+              "HSI2004",
+              "HSI2005",
+              "HSI2006",
+              "HSI2007",
+              "HSI2008",
+              "HSI2009",
+              "HSI2010",
+              "HSI2011",
+              "HSI2012",
+              "HSI2013",
+              "HSI2014",
+              "HSI2015",
+              "HSI2017"
+            ],
+            "units": 4,
+            "category": "COMMON",
+            "source": "https://chs.nus.edu.sg/programmes/common-curriculum/"
+          },
+          {
+            "id": "chs-interdisciplinary",
+            "name": "Interdisciplinary courses",
+            "codes": [
+              "HS2902",
+              "HS2904",
+              "HS2905",
+              "HS2906",
+              "HS2907",
+              "HS2908",
+              "HS2909",
+              "HS2911",
+              "HS2913",
+              "HS2914",
+              "HS2915",
+              "HS2916",
+              "HS2917",
+              "HS2918",
+              "HS2919",
+              "HS2920",
+              "HS2921",
+              "HS2922",
+              "HS2923",
+              "HS2924",
+              "HS2925",
+              "HS2926",
+              "HS2927",
+              "HS2928",
+              "HS2929",
+              "HS2930",
+              "HS2932",
+              "HS2933"
+            ],
+            "choose": 2,
+            "units": 8,
+            "category": "COMMON",
+            "source": "https://chs.nus.edu.sg/programmes/common-curriculum/"
           }
         ],
         "prerequisites": {},
         "notes": [
           "Ordinary CHS only. AI/writing/digital-literacy options vary by faculty/major, so specific programmes add those groups.",
           "Scientific Inquiry II requires HSI20xx or SP3275. Communities & Engagement requires an approved basket course. Two distinct HS29xx interdisciplinary courses are required. These open baskets are manual requirements.",
-          "NUSC, UTCP, RVRC and SPS substitutions require manual individual pathway review."
+          "NUSC, UTCP, RVRC and SPS substitutions require manual individual pathway review.",
+          "Course lists for Scientific Inquiry II (HSI2xxx) and Interdisciplinary courses (HS29xx) are taken from NUSMods AY2025/26; earlier cohorts may have had other options."
         ],
         "coverage": "partial"
       }

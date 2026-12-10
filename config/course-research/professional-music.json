@@ -4440,7 +4440,7 @@
             "codes": ["MUH1101"],
             "units": 4,
             "choose": 1,
-            "category": "CORE",
+            "category": "COMMON",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           },
           {
@@ -4449,7 +4449,7 @@
             "codes": ["GEA1000"],
             "units": 4,
             "choose": 1,
-            "category": "CORE",
+            "category": "COMMON",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           },
           {
@@ -4458,7 +4458,7 @@
             "codes": ["MUA2163"],
             "units": 4,
             "choose": 1,
-            "category": "CORE",
+            "category": "COMMON",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
@@ -4545,7 +4545,7 @@
             "codes": ["MUH1101"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "gea1000",
@@ -4553,7 +4553,7 @@
             "codes": ["GEA1000"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mua2163",
@@ -4561,7 +4561,7 @@
             "codes": ["MUA2163"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           }
         ],
         "sources": [["Music cohort curriculum", "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"]],
@@ -4647,7 +4647,7 @@
             "codes": ["MUH1101"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "gea1000",
@@ -4655,7 +4655,7 @@
             "codes": ["GEA1000"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mua2163",
@@ -4663,7 +4663,7 @@
             "codes": ["MUA2163"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           }
         ],
         "sources": [["Music cohort curriculum", "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"]],
@@ -4749,7 +4749,7 @@
             "codes": ["MUH1101"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "gea1000",
@@ -4757,7 +4757,7 @@
             "codes": ["GEA1000"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mua2163",
@@ -4765,7 +4765,7 @@
             "codes": ["MUA2163"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           }
         ],
         "sources": [["Music cohort curriculum", "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"]],

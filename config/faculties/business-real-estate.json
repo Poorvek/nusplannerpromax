@@ -79,16 +79,66 @@
         "categories": {
           "COMMON": "Faculty / common curriculum",
           "CORE": "Major / programme requirements",
-          "UE": "Unrestricted electives"
+          "UE": "Unrestricted electives",
+          "GE-CC": "GE · Cultures & Connections",
+          "GE-CE": "GE · Critique & Expression",
+          "GE-DA": "GE · Data Literacy",
+          "GE-SS": "GE · Singapore Studies",
+          "GE-CN": "GE · Communities & Engagement"
         },
         "requirements": [
           {
             "id": "common",
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
-            "units": 52,
+            "units": 32,
             "categories": ["COMMON"],
             "codes": []
+          },
+          {
+            "id": "GE-CC",
+            "name": "GE · Cultures & Connections",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CC"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
+          },
+          {
+            "id": "GE-CE",
+            "name": "GE · Critique & Expression",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CE"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
+          },
+          {
+            "id": "GE-DA",
+            "name": "GE · Data Literacy",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-DA"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
+          },
+          {
+            "id": "GE-SS",
+            "name": "GE · Singapore Studies",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-SS"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
+          },
+          {
+            "id": "GE-CN",
+            "name": "GE · Communities & Engagement",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CN"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
           },
           {
             "id": "major",
@@ -137,16 +187,66 @@
         "categories": {
           "COMMON": "Faculty / common curriculum",
           "CORE": "Major / programme requirements",
-          "UE": "Unrestricted electives"
+          "UE": "Unrestricted electives",
+          "GE-CC": "GE · Cultures & Connections",
+          "GE-CE": "GE · Critique & Expression",
+          "GE-DA": "GE · Data Literacy",
+          "GE-SS": "GE · Singapore Studies",
+          "GE-CN": "GE · Communities & Engagement"
         },
         "requirements": [
           {
             "id": "common",
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
-            "units": 52,
+            "units": 32,
             "categories": ["COMMON"],
             "codes": []
+          },
+          {
+            "id": "GE-CC",
+            "name": "GE · Cultures & Connections",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CC"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
+          },
+          {
+            "id": "GE-CE",
+            "name": "GE · Critique & Expression",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CE"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
+          },
+          {
+            "id": "GE-DA",
+            "name": "GE · Data Literacy",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-DA"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
+          },
+          {
+            "id": "GE-SS",
+            "name": "GE · Singapore Studies",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-SS"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
+          },
+          {
+            "id": "GE-CN",
+            "name": "GE · Communities & Engagement",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CN"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
           },
           {
             "id": "major",
@@ -195,16 +295,66 @@
         "categories": {
           "COMMON": "Faculty / common curriculum",
           "CORE": "Major / programme requirements",
-          "UE": "Unrestricted electives"
+          "UE": "Unrestricted electives",
+          "GE-CC": "GE · Cultures & Connections",
+          "GE-CE": "GE · Critique & Expression",
+          "GE-DA": "GE · Data Literacy",
+          "GE-SS": "GE · Singapore Studies",
+          "GE-CN": "GE · Communities & Engagement"
         },
         "requirements": [
           {
             "id": "common",
             "name": "Faculty / common curriculum",
             "group": "Curriculum unit targets",
-            "units": 52,
+            "units": 32,
             "categories": ["COMMON"],
             "codes": []
+          },
+          {
+            "id": "GE-CC",
+            "name": "GE · Cultures & Connections",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CC"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
+          },
+          {
+            "id": "GE-CE",
+            "name": "GE · Critique & Expression",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CE"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
+          },
+          {
+            "id": "GE-DA",
+            "name": "GE · Data Literacy",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-DA"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
+          },
+          {
+            "id": "GE-SS",
+            "name": "GE · Singapore Studies",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-SS"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
+          },
+          {
+            "id": "GE-CN",
+            "name": "GE · Communities & Engagement",
+            "group": "Curriculum unit targets",
+            "units": 4,
+            "categories": ["GE-CN"],
+            "codes": [],
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-business/undergraduate-education"
           },
           {
             "id": "major",

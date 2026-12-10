@@ -1,4 +1,4 @@
-import type { AdditionalProgramme, Basket, CourseBundleVersion, CurriculumData, DegreeListing, FrameworkConfig, ManualCheck, RequiredGroup, Source } from './types';
+import type { AdditionalProgramme, Basket, CourseBundleVersion, CourseList, CurriculumData, DegreeListing, FrameworkConfig, ManualCheck, RequiredGroup, Source } from './types';
 
 /** Picks the newest version that applies to a cohort: the latest `fromYear` not after it. */
 export function versionFor<T extends { fromYear: number }>(versions: readonly T[] | undefined, year: number): T | undefined {
@@ -59,6 +59,10 @@ export interface ResolvedDegree extends FrameworkConfig {
   /** "published" when the faculty framework was verified for this cohort, otherwise a dated baseline. */
   cohortStatus: 'published' | 'baseline';
   requiredCourses: (RequiredGroup & { source?: string })[];
+  /** Researched major-elective lists. Empty when only the compulsory courses are researched, or when the major has none. */
+  majorElectives: CourseList[];
+  /** True when the research covers electives; with an empty list it means the major has none (all compulsory). */
+  majorElectivesKnown: boolean;
   manualChecks: ManualCheck[];
   courseCoverage: 'researched' | 'unavailable';
   courseCohortVerified: boolean;
@@ -67,6 +71,9 @@ export interface ResolvedDegree extends FrameworkConfig {
 
 interface BundleResult {
   required: RequiredGroup[];
+  electives: NonNullable<CourseBundleVersion['electives']>;
+  /** True when research says what the electives are, even if the answer is "none". */
+  electivesKnown: boolean;
   manual: ManualCheck[];
   sources: Source[];
   notes: string[];
@@ -87,13 +94,15 @@ const PILLAR_FOR_CODE: Record<string, string> = {
 
 /** Composes a programme's compulsory course list for a cohort, following `includes` to shared bundles. */
 export function courseBundle(data: CurriculumData, id: string, year: number, seen = new Set<string>()): BundleResult {
-  if (seen.has(id)) return { required: [], manual: [], sources: [], notes: [], prerequisites: {}, verified: true, found: false };
+  if (seen.has(id)) return { required: [], electives: [], electivesKnown: false, manual: [], sources: [], notes: [], prerequisites: {}, verified: true, found: false };
   seen.add(id);
   const versions = data.courseBundles.filter((b) => b.programmeId === id).flatMap((b) => b.versions);
   const v: CourseBundleVersion | undefined = versionFor(versions, year);
   if (!v) {
     return {
       required: [],
+      electives: [],
+      electivesKnown: false,
       manual: [{ name: 'Course research unavailable', detail: 'No verified compulsory-course list for this programme/cohort. Check the official curriculum.' }],
       sources: [],
       notes: [],
@@ -111,6 +120,9 @@ export function courseBundle(data: CurriculumData, id: string, year: number, see
   return {
     prerequisites: Object.assign({}, ...parents.map((x) => x.prerequisites), v.prerequisites ?? {}),
     required: [...inherited, ...(v.required ?? [])].map((r) => ({ ...r, source: r.source ?? v.sources?.[0]?.[1] })),
+    // A programme's own elective list replaces what it inherits.
+    electives: v.electives ?? parents.flatMap((x) => x.electives),
+    electivesKnown: v.electives !== undefined || parents.some((x) => x.electivesKnown),
     manual: [...parents.flatMap((x) => x.manual), ...(v.manual ?? [])],
     sources: [...parents.flatMap((x) => x.sources), ...(v.sources ?? [])],
     notes: [...parents.flatMap((x) => x.notes), ...(v.notes ?? [])],
@@ -126,6 +138,11 @@ const clone = <T>(x: T): T => structuredClone(x);
  * Where internship credit counts. Degrees with an industry experience route (BAIS, IS, BZA) take it
  * inside their programme requirements; elsewhere it is an unrestricted elective (null).
  */
+/** Where a major elective is counted: programme electives when the degree tracks them apart, else the major's core. */
+export function electiveCategoryOf(categories: Record<string, string>): string {
+  return categories.PE ? 'PE' : categories.CORE ? 'CORE' : 'UE';
+}
+
 export function industryCategory(degree: ResolvedDegree): string | null {
   if (!degree.manualChecks.some((m) => /industry/i.test(m.name))) return null;
   return degree.requirements.find((r) => r.categories.includes('CORE'))?.categories[0] ?? null;
@@ -155,6 +172,9 @@ export function resolveDegree(data: CurriculumData, id: string, year: number): R
   if (p.source && !c.sources.some((s) => s[1] === p.source)) c.sources.push(['Degree programme', p.source]);
   const courses = courseBundle(data, p.courseProgrammeId ?? id, year);
   c.requiredCourses = [...new Map(courses.required.map((r) => [`${[...r.codes].sort().join('|')}:${r.choose ?? 1}`, r])).values()];
+  const electiveCategory = electiveCategoryOf(c.categories);
+  c.majorElectivesKnown = courses.electivesKnown;
+  c.majorElectives = courses.electives.map((l) => ({ ...l, codes: l.codes ?? [], category: l.category ?? electiveCategory }));
   c.prereq = { ...(c.prereq ?? {}), ...courses.prerequisites };
   c.manualChecks = courses.manual;
   c.courseCoverage = courses.found ? 'researched' : 'unavailable';
@@ -318,7 +338,15 @@ const GE_PILLAR_PREFIX: readonly [string, string][] = [
 /** The General Education pillar a course clears for this degree, if any: a GE course, or a recognised substitute such as CS1010A. */
 export function pillarFor(data: CurriculumData, degree: ResolvedDegree, code: string): string | null {
   const overlap = data.guidance.overlaps?.find((x) => x.families.includes(degree.family) && x.codes.includes(code));
-  return overlap?.pillar ?? GE_PILLAR_PREFIX.find(([p]) => code.startsWith(p))?.[1] ?? null;
+  if (overlap?.pillar) return overlap.pillar;
+  const pillar = GE_PILLAR_PREFIX.find(([p]) => code.startsWith(p))?.[1] ?? null;
+  // Law, Medicine, Dentistry and part-time degrees have no GE pillars, so a GE course clears nothing there.
+  return pillar && hasPillar(degree, pillar) ? pillar : null;
+}
+
+/** Whether the degree asks for this GE pillar, as its own category or a named compulsory group. */
+function hasPillar(degree: ResolvedDegree, pillar: string): boolean {
+  return Object.values(degree.categories).some((c) => c.includes(pillar)) || degree.requiredCourses.some((r) => r.name.includes(pillar));
 }
 
 export function requiredCategory(data: CurriculumData, degree: ResolvedDegree, code: string, group?: RequiredGroup): { category: string; pillar: string | null } {

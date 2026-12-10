@@ -542,7 +542,15 @@
             "source": "https://www.comp.nus.edu.sg/cug/per-cohort/cs/cs-25-26/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "prefixes": ["CS", "IFS", "CP"],
+            "codes": [],
+            "rule": "CS Breadth & Depth 32u of computing courses: one Focus Area (3 Area Primaries, ≥1 at Level 4000), ≥12u at Level 4000+, 6-12u Industry Experience (CP3880/CP3200/CP3202/CP3107/CP3110/IS4010/ETP3201L/ETP3205) or CP4101; non-IE courses must be CS/IFS/CP-coded, ≤12u CP-coded",
+            "source": "https://www.comp.nus.edu.sg/cug/per-cohort/cs/cs-25-26/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -1152,7 +1160,36 @@
             "source": "https://www.comp.nus.edu.sg/cug/per-cohort/isc/isc-25-26/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "prefixes": ["CS", "IS", "CP"],
+            "codes": [
+              "CS4230",
+              "CS4236",
+              "MA4261",
+              "CS4238",
+              "CS4239",
+              "CS4257",
+              "CS4276",
+              "CS5231",
+              "CS5321",
+              "CS5322",
+              "CS5331",
+              "CS5332",
+              "IFS4101",
+              "IFS4102",
+              "IFS4103",
+              "IS4204",
+              "IS4233",
+              "IS4234",
+              "IS4238",
+              "IS4302"
+            ],
+            "rule": "8u from the listed InfoSec electives (or other Level 4000+ approved); plus 12u of CS/IS-coded Level 3000+ or CP-coded courses, of which ≥6u industry experience",
+            "source": "https://www.comp.nus.edu.sg/cug/per-cohort/isc/isc-25-26/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -1699,7 +1736,51 @@
             "source": "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-25-26/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "prefixes": ["BT"],
+            "codes": [
+              "IE3120",
+              "IS3150",
+              "IS3240",
+              "BT4013",
+              "BT4016",
+              "BT4211",
+              "BT4212",
+              "DBA4811",
+              "IS4241",
+              "IS4250",
+              "IS4262",
+              "BT3017",
+              "BT3102",
+              "BT3104",
+              "CP3100",
+              "CS3243",
+              "CS3244",
+              "CS4248",
+              "BT4012",
+              "BT4015",
+              "BT4221",
+              "BT4222",
+              "BT4240",
+              "BT4241",
+              "ST4245",
+              "IS3107",
+              "IS3221",
+              "BT4014",
+              "BT4301",
+              "IS4226",
+              "IS4228",
+              "IS4234",
+              "IS4246",
+              "IS4302",
+              "IS4303"
+            ],
+            "rule": "List-based: 5 programme electives (20u) from the listed courses; ≥3 at Level 4000 and ≥3 BT-coded",
+            "source": "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-25-26/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -2091,7 +2172,55 @@
             "source": "https://www.comp.nus.edu.sg/cug/per-cohort/is/is-24-25/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "IS3150",
+              "IS3240",
+              "IS4151",
+              "IS4262",
+              "IS4226",
+              "IS4228",
+              "IS4302",
+              "IS4303",
+              "CS2105",
+              "BT3017",
+              "CS3240",
+              "CS3243",
+              "IS3107",
+              "IS3221",
+              "BT4014",
+              "BT4221",
+              "IS4100",
+              "IS4234",
+              "IS4236",
+              "IS4243",
+              "IS4246",
+              "IS4248",
+              "IS4250",
+              "IS4301",
+              "CP3100",
+              "IS2109",
+              "IS3109",
+              "IS3251",
+              "IS4152",
+              "IS4241",
+              "IS4242",
+              "IS4261",
+              "IS4400",
+              "IS4401",
+              "IS4402",
+              "CS2107",
+              "IFS4101",
+              "IS4231",
+              "IS4233",
+              "IS4238"
+            ],
+            "rule": "List-based: 5 programme electives (20u) from the listed courses, ≥3 at Level 4000. No AY2025/26 IS cohort page exists (404; IS replaced by BAIS) - data is from the AY2024/25 cohort page",
+            "source": "https://www.comp.nus.edu.sg/cug/per-cohort/is/is-24-25/"
+          }
+        ]
       }
     ]
   },
@@ -2356,7 +2485,55 @@
             "source": "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-25-26/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "IS3150",
+              "IS3240",
+              "IS4262",
+              "IS4226",
+              "IS4228",
+              "IS4302",
+              "IS4303",
+              "CS2105",
+              "IS2102",
+              "IS3108",
+              "IS3221",
+              "IS4100",
+              "IS4234",
+              "IS4236",
+              "IS4243",
+              "IS4248",
+              "IS4250",
+              "IS4301",
+              "BT3017",
+              "BT4014",
+              "BT4221",
+              "BT4301",
+              "IS3107",
+              "IS3109",
+              "IS4151",
+              "IS4246",
+              "IS4400",
+              "IS4401",
+              "IS4402",
+              "IS4403",
+              "CP3100",
+              "IS3251",
+              "IS4152",
+              "IS4241",
+              "IS4261",
+              "CS2107",
+              "IFS4101",
+              "IS4231",
+              "IS4233",
+              "IS4238"
+            ],
+            "rule": "List-based: 5 programme electives (20u) from the listed courses, ≥3 at Level 4000",
+            "source": "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-25-26/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -2654,7 +2831,15 @@
             "source": "https://www.comp.nus.edu.sg/cug/per-cohort/ai/ai-25-26/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "prefixes": ["CS", "IFS", "IS", "CP"],
+            "codes": ["CS4220", "CS4225", "CS4240", "CS4244", "CS4246", "CS4261", "CS4262", "CS4277", "CS4278", "CS4347", "CS4354"],
+            "rule": "AI Breadth & Depth 20u: ≥12u from the AI Technical Electives list, ≥12u at Level 4000+, 6-12u industry experience (or CP4101); all non-IE courses CS/IFS/IS/CP-coded, ≤12u CP-coded",
+            "source": "https://www.comp.nus.edu.sg/cug/per-cohort/ai/ai-25-26/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -5903,7 +6088,8 @@
           "This version is transcribed from the standard CEG programme page, not carried forward from the 2024 iDP schedule.",
           "40 common curriculum + 80 major requirements + 40 UE units. The major includes 20 engineering-core units and 60 discipline-core units.",
           "The exact common-course list is included here; do not additionally import cde-common, which may duplicate or apply different degree defaults.",
-          "For AY2026/27, CG3201 and CG3207 are offered in both semesters; later offerings may change."
+          "For AY2026/27, CG3201 and CG3207 are offered in both semesters; later offerings may change.",
+          "From AY2025/26 the 80-unit major has no electives; CEG technical electives count under unrestricted electives."
         ],
         "includes": [],
         "manual": [
@@ -5923,7 +6109,8 @@
             "source": "https://ceg.nus.edu.sg/curriculum/requirements/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": []
       },
       {
         "fromYear": 2026,

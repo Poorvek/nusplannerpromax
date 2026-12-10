@@ -123,6 +123,8 @@ export interface CourseBundleVersion {
   includes?: string[];
   manual?: ManualCheck[];
   coverage?: string;
+  /** Courses that count as major or programme electives, by code or subject prefix. Category defaults to the major's elective category. */
+  electives?: (Omit<CourseList, 'category'> & { category?: string; rule?: string })[];
 }
 
 export interface CourseBundle {
