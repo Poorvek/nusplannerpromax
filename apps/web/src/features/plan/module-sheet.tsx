@@ -20,6 +20,7 @@ export function ModuleSheet({
   issues,
   onClose,
   onMessage,
+  csu,
 }: {
   plan: Plan;
   semesters: Semester[];
@@ -27,6 +28,8 @@ export function ModuleSheet({
   issues: Issue[];
   onClose: () => void;
   onMessage: (text: string) => void;
+  /** NUSMods grades this course CS/CU only. */
+  csu?: boolean;
 }) {
   const [error, setError] = useState('');
   const [allCategories, setAllCategories] = useState(false);
@@ -49,7 +52,7 @@ export function ModuleSheet({
   const nowAt = semesterIndex(semesters, plan.currentSem);
   const resultsDue = m.final || semAt < nowAt || (semAt === nowAt && plan.gradesOut);
   const showFinal = plan.hideGpa || (gradeMode ?? (resultsDue ? 'final' : 'target')) === 'final';
-  const credited = m.exchange || m.grading === 'CSU';
+  const credited = m.exchange || m.grading === 'CSU' || csu === true;
   const fitted: ResultGrade[] = credited ? ['', 'CS', 'CU'] : ['', ...LETTER_GRADES];
   const current = m.final ? m.grade : '';
   const expanded = allGrades || !fitted.includes(current);

@@ -49,7 +49,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   const [query, setQuery] = useState('');
   const [list, setList] = useState<ModuleSummary[] | null>(null);
   const [status, setStatus] = useState('');
-  const [pending, setPending] = useState<{ candidate: Candidate; issues: Issue[]; units: number; title: string } | null>(null);
+  const [pending, setPending] = useState<{ candidate: Candidate; issues: Issue[]; units: number; title: string; csu: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [filterIndex, setFilterIndex] = useState(0);
   const [showAll, setShowAll] = useState(false);
@@ -193,10 +193,12 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     let title = candidate.title;
     let units = candidate.units ?? slot?.units ?? 4;
     let issues = issuesFor(candidate.code);
+    let csu = false;
     try {
       const { value } = await getModule(startYear, candidate.code);
       title = value.title;
       units = value.moduleCredit;
+      csu = /satisfactory/i.test(value.gradingBasisDescription ?? '');
       const merged = factsFromDetail(value, facts(candidate.code));
       issues = checkCourse(plan, semesters, candidate.code, target.id, (c) => (c === candidate.code ? merged : facts(c)), { exchange: slot?.kind === 'exchange' });
     } catch {
@@ -204,11 +206,11 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     }
     setBusy(false);
     setStatus('');
-    if (issues.some((i) => i.severity === 'error')) setPending({ candidate, issues, units, title });
-    else await add(candidate.code, title, units);
+    if (issues.some((i) => i.severity === 'error')) setPending({ candidate, issues, units, title, csu });
+    else await add(candidate.code, title, units, csu);
   }
 
-  async function add(code: string, title: string, units: number) {
+  async function add(code: string, title: string, units: number, csu = false) {
     if (onAdd) {
       onAdd({ code, title, units, sem: target.id, category: categoryFor(code), programmes: space?.programme ? [space.programme] : [] });
       setPending(null);
@@ -228,7 +230,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
             category: categoryFor(code),
             programmes: space?.programme ? [space.programme] : [],
             exchange: slot?.kind === 'exchange',
-            grading: slot?.kind === 'exchange' ? 'EXCH' : 'G',
+            grading: slot?.kind === 'exchange' ? 'EXCH' : csu ? 'CSU' : 'G',
           }),
         );
         if (slot) {
@@ -275,7 +277,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <Button onClick={() => setPending(null)}>Choose something else</Button>
-              <Button variant="danger" disabled={busy} onClick={() => void add(pending.candidate.code, pending.title, pending.units)}>
+              <Button variant="danger" disabled={busy} onClick={() => void add(pending.candidate.code, pending.title, pending.units, pending.csu)}>
                 Add anyway
               </Button>
             </div>

@@ -15,6 +15,7 @@ export function factsFromDetail(detail: ModuleDetail, base?: CourseFacts): Cours
     preclusions: detail.preclusion ? codesInText(detail.preclusion, detail.moduleCode) : base?.preclusions,
     exams,
     su: detail.attributes ? detail.attributes.su === true : undefined,
+    csu: detail.gradingBasisDescription ? /satisfactory/i.test(detail.gradingBasisDescription) : undefined,
   };
 }
 

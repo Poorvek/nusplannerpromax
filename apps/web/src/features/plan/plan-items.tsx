@@ -29,8 +29,9 @@ export function recordResult(x: PlanModule, g: ResultGrade): void {
   x.assumed = false;
 }
 
-/** Results a course can take: exchange courses are only credited (CS/CU). */
-export const resultOptions = (m: PlanModule) => RESULT_GRADES.filter((g) => g !== '' && (m.exchange ? g === 'CS' || g === 'CU' : true));
+/** Results a course can take: exchange and CS/CU-graded courses are only credited (CS/CU). */
+export const resultOptions = (m: PlanModule, csu?: boolean) =>
+  RESULT_GRADES.filter((g) => g !== '' && (m.exchange || m.grading === 'CSU' || csu ? g === 'CS' || g === 'CU' : true));
 
 /** "+ Grade" beside something finished with no result, opening a small grade picker in place. */
 export function GradePicker({ code, options, onPick, value }: { code: string; options: readonly string[]; onPick: (g: string) => void; value?: string }) {
@@ -91,13 +92,13 @@ export function GradePicker({ code, options, onPick, value }: { code: string; op
 }
 
 /** The grade picker for a course: records the result on the course. */
-export function GradeButton({ m }: { m: PlanModule }) {
+export function GradeButton({ m, csu }: { m: PlanModule; csu?: boolean }) {
   const planId = useContext(PlanContext)?.plan.id;
   if (!planId) return null;
   return (
     <GradePicker
       code={m.code}
-      options={resultOptions(m)}
+      options={resultOptions(m, csu)}
       onPick={(g) =>
         void plans.update(planId, `Recorded result for ${m.code}`, (d) => {
           const x = d.modules.find((y) => y.id === m.id);
@@ -249,7 +250,22 @@ export function IssueBadge({ issues }: { issues: Issue[] | undefined }) {
 }
 
 /** One course as a tappable row. Opens its sheet for details, moves and swaps. */
-export function ModuleRow({ m, units, issues, onOpen, needsGrade }: { m: PlanModule; units: number; issues?: Issue[]; onOpen: () => void; needsGrade?: boolean }) {
+export function ModuleRow({
+  m,
+  units,
+  issues,
+  onOpen,
+  needsGrade,
+  csu,
+}: {
+  m: PlanModule;
+  units: number;
+  issues?: Issue[];
+  onOpen: () => void;
+  needsGrade?: boolean;
+  /** NUSMods grades this course CS/CU only. */
+  csu?: boolean;
+}) {
   const result = resultLabel(m, useContext(PlanContext)?.plan.hideGpa);
   return (
     <div
@@ -268,7 +284,7 @@ export function ModuleRow({ m, units, issues, onOpen, needsGrade }: { m: PlanMod
         {result && <Badge>{result}</Badge>}
         <span className="shrink-0 text-muted">{units}u</span>
       </button>
-      {needsGrade && !m.final && <GradeButton m={m} />}
+      {needsGrade && !m.final && <GradeButton m={m} csu={csu} />}
     </div>
   );
 }

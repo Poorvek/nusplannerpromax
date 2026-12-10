@@ -14,6 +14,8 @@ export interface CourseFacts {
   exams?: Readonly<Record<number, string>>;
   /** Whether the course can be S/U'd, when NUSMods says. */
   su?: boolean;
+  /** Graded Completed Satisfactory / Unsatisfactory only, when NUSMods says. */
+  csu?: boolean;
 }
 
 export type IssueKind = 'prereq' | 'prereq-unknown' | 'not-offered' | 'precluded' | 'exam-clash';

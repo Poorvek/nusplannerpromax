@@ -293,7 +293,14 @@ export function PlanBoard() {
                             {mods.map((m) => (
                               <li key={m.id}>
                                 <Draggable id={`module:${m.id}`} disabled={!!m.split}>
-                                  <ModuleRow m={m} units={unitsFor(m, s.id)} issues={issues.get(m.id)} onOpen={() => !justDragged() && setOpenId(m.id)} needsGrade={gradeDue} />
+                                  <ModuleRow
+                                    m={m}
+                                    units={unitsFor(m, s.id)}
+                                    issues={issues.get(m.id)}
+                                    onOpen={() => !justDragged() && setOpenId(m.id)}
+                                    needsGrade={gradeDue}
+                                    csu={facts(m.code)?.csu}
+                                  />
                                 </Draggable>
                               </li>
                             ))}
@@ -361,6 +368,7 @@ export function PlanBoard() {
         plan={plan}
         semesters={semesters}
         module={open}
+        csu={open ? facts(open.code)?.csu : undefined}
         issues={open ? (issues.get(open.id) ?? []) : []}
         onClose={() => setOpenId(null)}
         onMessage={setMessage}
