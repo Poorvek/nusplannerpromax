@@ -122,7 +122,13 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
   const parts = plan.combination
     ? additionalParts(
         data,
-        { secondDegree: plan.combination.secondDegree, secondMajors: plan.combination.secondMajors, minors: plan.combination.minors, totalUnits: plan.combination.totalUnits },
+        {
+          secondDegree: plan.combination.secondDegree,
+          secondMajors: plan.combination.secondMajors,
+          minors: plan.combination.minors,
+          specialisations: plan.combination.specialisations ?? [],
+          totalUnits: plan.combination.totalUnits,
+        },
         plan.matricYear,
       )
     : [];

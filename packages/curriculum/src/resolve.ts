@@ -186,40 +186,51 @@ export function resolveDegree(data: CurriculumData, id: string, year: number): R
 
 /* ----- Second degrees, second majors and minors ----- */
 
-export type AdditionalKind = 'major' | 'minor';
+export type AdditionalKind = 'major' | 'minor' | 'specialisation';
 
 export interface Combination {
   secondDegree: string | null;
   secondMajors: string[];
   minors: string[];
+  /** Older plans have none stored. */
+  specialisations?: string[];
   totalUnits: number | null;
 }
 
 export function emptyCombination(): Combination {
-  return { secondDegree: null, secondMajors: [], minors: [], totalUnits: null };
+  return { secondDegree: null, secondMajors: [], minors: [], specialisations: [], totalUnits: null };
 }
 
 function additionalList(data: CurriculumData, kind: AdditionalKind): AdditionalProgramme[] {
-  return kind === 'major' ? data.additional.secondMajors : data.additional.minors;
+  return kind === 'major' ? data.additional.secondMajors : kind === 'minor' ? data.additional.minors : (data.additional.specialisations ?? []);
+}
+
+export const ADDITIONAL_LABEL: Record<AdditionalKind, 'Second major' | 'Minor' | 'Specialisation'> = { major: 'Second major', minor: 'Minor', specialisation: 'Specialisation' };
+
+/** A programme's name, or its id when it is no longer offered. */
+export function additionalName(data: CurriculumData, kind: AdditionalKind, id: string): string {
+  return additionalList(data, kind).find((p) => p.id === id)?.name ?? id;
 }
 
 export function additionalAvailable(entry: { startYear?: number; endYear?: number }, year: number): boolean {
   return year >= (entry.startYear ?? 2000) && (entry.endYear === undefined || year <= entry.endYear);
 }
 
-/** Second majors or minors open to a cohort, excluding a second major that is already the student's degree. */
+/**
+ * Add-ons open to a cohort. A second major that is already the student's degree is left out,
+ * and a specialisation is offered only to students of a degree that has it.
+ */
 export function additionalOptions(data: CurriculumData, kind: AdditionalKind, year: number, primaryDegree?: string | null): AdditionalProgramme[] {
   const primary = primaryDegree ? canonicalDegree(data, primaryDegree) : null;
-  return additionalList(data, kind).filter(
-    (p) => additionalAvailable(p, year) && !(kind === 'major' && primary && (p.primaryProgrammeIds ?? []).some((id) => canonicalDegree(data, id) === primary)),
-  );
+  const ofPrimary = (p: AdditionalProgramme) => !!primary && (p.primaryProgrammeIds ?? []).some((id) => canonicalDegree(data, id) === primary);
+  return additionalList(data, kind).filter((p) => additionalAvailable(p, year) && (kind === 'specialisation' ? ofPrimary(p) : !(kind === 'major' && ofPrimary(p))));
 }
 
 export interface ProgrammePart {
   key: string;
   id: string;
   type: 'degree' | AdditionalKind;
-  kind: 'Second degree' | 'Second major' | 'Minor';
+  kind: 'Second degree' | 'Second major' | 'Minor' | 'Specialisation';
   name: string;
   units: number | null;
   required: RequiredGroup[];
@@ -255,6 +266,7 @@ export function additionalParts(data: CurriculumData, combination: Combination, 
   for (const [kind, ids] of [
     ['major', combination.secondMajors],
     ['minor', combination.minors],
+    ['specialisation', combination.specialisations ?? []],
   ] as const) {
     for (const id of ids) {
       const entry = additionalList(data, kind).find((x) => x.id === id);
@@ -264,7 +276,7 @@ export function additionalParts(data: CurriculumData, combination: Combination, 
         key: `${kind}-${id}`,
         id,
         type: kind,
-        kind: kind === 'major' ? 'Second major' : 'Minor',
+        kind: ADDITIONAL_LABEL[kind],
         name: entry.name,
         units: v?.units ?? entry.minimumUnits ?? null,
         required: v?.required ?? [],

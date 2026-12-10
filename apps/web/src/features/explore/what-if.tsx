@@ -1,4 +1,13 @@
-import { additionalOptions, whatIf, type AdditionalProgramme, type CurriculumData, type WhatIfChange, type WhatIfSide } from '@plannerpromax/curriculum';
+import {
+  additionalName,
+  additionalOptions,
+  whatIf,
+  type AdditionalKind,
+  type AdditionalProgramme,
+  type CurriculumData,
+  type WhatIfChange,
+  type WhatIfSide,
+} from '@plannerpromax/curriculum';
 import { buildSemesters, planSchema, semesterIndex, type Plan, type Semester } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
 import { Check, TriangleAlert } from 'lucide-react';
@@ -16,25 +25,45 @@ export type ChangeKind = WhatIfChange['kind'];
 export const KIND_LABELS: Record<ChangeKind, string> = {
   addMinor: 'Add a minor',
   addSecondMajor: 'Add a second major',
+  addSpecialisation: 'Add a specialisation',
   addExchange: 'Go on exchange',
   addInternship: 'Do an internship',
   finishEarly: 'Finish a semester early',
   dropMinor: 'Drop a minor',
   dropSecondMajor: 'Drop a second major',
+  dropSpecialisation: 'Drop a specialisation',
   dropExchange: 'Skip exchange',
 };
 
-/** The changes worth offering: every "add", and a "drop" only for what the plan already has. */
-export function availableKinds(plan: Plan): ChangeKind[] {
+/** Add-on changes and the kind of programme each one is about. */
+const PROGRAMME_KIND: Partial<Record<ChangeKind, AdditionalKind>> = {
+  addMinor: 'minor',
+  dropMinor: 'minor',
+  addSecondMajor: 'major',
+  dropSecondMajor: 'major',
+  addSpecialisation: 'specialisation',
+  dropSpecialisation: 'specialisation',
+};
+
+/** The add-ons of one kind the plan already has. */
+function programmesIn(plan: Plan, kind: AdditionalKind): string[] {
+  const c = plan.combination;
+  return (kind === 'minor' ? c?.minors : kind === 'major' ? c?.secondMajors : c?.specialisations) ?? [];
+}
+
+/** The changes worth offering: every "add" (a specialisation only where the degree has one), and a "drop" only for what the plan already has. */
+export function availableKinds(plan: Plan, data?: CurriculumData | null): ChangeKind[] {
   const c = plan.combination;
   return [
     'addMinor',
     'addSecondMajor',
+    ...((data && programmeChoices(data, plan, 'specialisation').length ? ['addSpecialisation'] : []) as ChangeKind[]),
     'addExchange',
     'addInternship',
     'finishEarly',
     ...((c?.minors.length ? ['dropMinor'] : []) as ChangeKind[]),
     ...((c?.secondMajors.length ? ['dropSecondMajor'] : []) as ChangeKind[]),
+    ...((c?.specialisations?.length ? ['dropSpecialisation'] : []) as ChangeKind[]),
     ...((plan.exchangeSems.length ? ['dropExchange'] : []) as ChangeKind[]),
   ];
 }
@@ -45,11 +74,17 @@ export function freeSemesters(plan: Plan, semesters: readonly Semester[]): Semes
   return semesters.filter((s) => s.index > now && s.type !== 3 && !plan.exchangeSems.includes(s.id) && !plan.internships.some((i) => i.sem === s.id));
 }
 
-/** Minors or second majors open to this cohort and degree that the plan does not have yet. */
-export function programmeChoices(data: CurriculumData, plan: Plan, kind: 'minor' | 'major'): AdditionalProgramme[] {
-  const have = kind === 'minor' ? (plan.combination?.minors ?? []) : (plan.combination?.secondMajors ?? []);
+/** Add-ons open to this cohort and degree that the plan does not have yet. */
+export function programmeChoices(data: CurriculumData, plan: Plan, kind: AdditionalKind): AdditionalProgramme[] {
+  const have = programmesIn(plan, kind);
   return additionalOptions(data, kind, plan.matricYear, plan.degreeId).filter((p) => !have.includes(p.id));
 }
+
+const PICK_TEXT: Record<AdditionalKind, { question: string; label: string; search: string }> = {
+  minor: { question: 'Which minor?', label: 'Minor', search: 'Search minors' },
+  major: { question: 'Which second major?', label: 'Second major', search: 'Search second majors' },
+  specialisation: { question: 'Which specialisation?', label: 'Specialisation', search: 'Search specialisations' },
+};
 
 export const UNIT_CHOICES = [0, 4, 6, 8, 10, 12, 20] as const;
 
@@ -100,6 +135,8 @@ function changeFrom(kind: ChangeKind | null, p: Picks): WhatIfChange | null {
     case 'dropMinor':
     case 'addSecondMajor':
     case 'dropSecondMajor':
+    case 'addSpecialisation':
+    case 'dropSpecialisation':
       return p.id ? { kind, id: p.id } : null;
     case 'addExchange':
     case 'dropExchange':
@@ -170,38 +207,33 @@ export function WhatIf({ plan }: { plan: Plan }) {
   }
 
   const label = (id: string) => semesters.find((s) => s.id === id)?.label ?? id;
-  const name = (kind: 'minor' | 'major', id: string) => (kind === 'minor' ? data?.additional.minors : data?.additional.secondMajors)?.find((p) => p.id === id)?.name ?? id;
+  const programmeKind = kind ? PROGRAMME_KIND[kind] : undefined;
 
   return (
     <Card className="flex flex-col gap-4">
-      <ChipGroup label="Change to try" size="sm" options={availableKinds(plan).map((k) => ({ value: k, label: KIND_LABELS[k] }))} value={kind} onChange={choose} />
+      <ChipGroup label="Change to try" size="sm" options={availableKinds(plan, data).map((k) => ({ value: k, label: KIND_LABELS[k] }))} value={kind} onChange={choose} />
 
       {kind && !data && <p className="m-0 text-[13px] text-muted">{curriculum.status === 'error' ? 'Course data could not load.' : 'Loading course data…'}</p>}
 
-      {data && (kind === 'addMinor' || kind === 'addSecondMajor') && (
-        <ChoiceField label={kind === 'addMinor' ? 'Which minor?' : 'Which second major?'}>
+      {data && programmeKind && kind?.startsWith('add') && (
+        <ChoiceField label={PICK_TEXT[programmeKind].question}>
           <SearchPicker
             key={kind}
-            label={kind === 'addMinor' ? 'Minor' : 'Second major'}
-            placeholder={kind === 'addMinor' ? 'Search minors' : 'Search second majors'}
-            options={programmeChoices(data, plan, kind === 'addMinor' ? 'minor' : 'major').map((p) => ({ value: p.id, label: p.name, hint: p.faculty }))}
+            label={PICK_TEXT[programmeKind].label}
+            placeholder={PICK_TEXT[programmeKind].search}
+            options={programmeChoices(data, plan, programmeKind).map((p) => ({ value: p.id, label: p.name, hint: p.faculty }))}
             value={picks.id}
             onChange={(id) => pick({ id })}
           />
         </ChoiceField>
       )}
 
-      {data && (kind === 'dropMinor' || kind === 'dropSecondMajor') && (
+      {data && programmeKind && kind?.startsWith('drop') && (
         <ChoiceField label="Which one?">
           <ChipGroup
             label="Programme to drop"
             size="sm"
-            options={
-              (kind === 'dropMinor' ? plan.combination?.minors : plan.combination?.secondMajors)?.map((id) => ({
-                value: id,
-                label: name(kind === 'dropMinor' ? 'minor' : 'major', id),
-              })) ?? []
-            }
+            options={programmesIn(plan, programmeKind).map((id) => ({ value: id, label: additionalName(data, programmeKind, id) }))}
             value={picks.id}
             onChange={(id) => pick({ id })}
           />

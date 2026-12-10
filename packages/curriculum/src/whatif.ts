@@ -14,7 +14,7 @@ import {
 } from '@plannerpromax/domain';
 import { draftToPlanContent, type DraftPlan, type SetupAnswers } from './draft';
 import { generatePlan, loadBand } from './generate';
-import { additionalParts, emptyCombination, requiredCategory, resolveDegree } from './resolve';
+import { additionalName, additionalParts, emptyCombination, requiredCategory, resolveDegree } from './resolve';
 import { requirementProgress } from './requirements';
 import { generateSlots } from './slots';
 import type { CurriculumData } from './types';
@@ -29,6 +29,8 @@ export type WhatIfChange =
   | { kind: 'dropMinor'; id: string }
   | { kind: 'addSecondMajor'; id: string }
   | { kind: 'dropSecondMajor'; id: string }
+  | { kind: 'addSpecialisation'; id: string }
+  | { kind: 'dropSpecialisation'; id: string }
   | { kind: 'addExchange'; sem: string }
   | { kind: 'dropExchange'; sem: string }
   | { kind: 'addInternship'; sem: string; name: string; units: number; code?: string }
@@ -207,9 +209,7 @@ export function whatIfSide(data: CurriculumData, plan: Plan, facts: (code: strin
   };
 }
 
-function programmeName(data: CurriculumData, kind: 'minor' | 'major', id: string): string {
-  return (kind === 'minor' ? data.additional.minors : data.additional.secondMajors).find((p) => p.id === id)?.name ?? id;
-}
+const programmeName = additionalName;
 
 /** A plain name for the change, used to name a saved scenario. */
 export function changeLabel(data: CurriculumData, plan: Plan, change: WhatIfChange): string {
@@ -223,6 +223,10 @@ export function changeLabel(data: CurriculumData, plan: Plan, change: WhatIfChan
       return `Second major in ${programmeName(data, 'major', change.id)}`;
     case 'dropSecondMajor':
       return `No second major in ${programmeName(data, 'major', change.id)}`;
+    case 'addSpecialisation':
+      return `Specialisation in ${programmeName(data, 'specialisation', change.id)}`;
+    case 'dropSpecialisation':
+      return `No specialisation in ${programmeName(data, 'specialisation', change.id)}`;
     case 'addExchange':
       return `Exchange ${sem(change.sem)}`;
     case 'dropExchange':
@@ -251,6 +255,10 @@ function blocker(data: CurriculumData, plan: Plan, change: WhatIfChange, semeste
       return combo.secondMajors.includes(change.id) ? 'You already have this second major.' : null;
     case 'dropSecondMajor':
       return combo.secondMajors.includes(change.id) ? null : 'This second major is not in your plan.';
+    case 'addSpecialisation':
+      return (combo.specialisations ?? []).includes(change.id) ? 'You already have this specialisation.' : null;
+    case 'dropSpecialisation':
+      return (combo.specialisations ?? []).includes(change.id) ? null : 'This specialisation is not in your plan.';
     case 'addExchange':
     case 'addInternship':
       if (!ahead(change.sem)) return `${label(change.sem)} is already past.`;
@@ -361,6 +369,13 @@ export function whatIf(
     case 'dropSecondMajor':
       a.combination.secondMajors = a.combination.secondMajors.filter((x) => x !== change.id);
       dropped = `Second major: ${programmeName(data, 'major', change.id)}`;
+      break;
+    case 'addSpecialisation':
+      a.combination.specialisations = [...(a.combination.specialisations ?? []), change.id];
+      break;
+    case 'dropSpecialisation':
+      a.combination.specialisations = (a.combination.specialisations ?? []).filter((x) => x !== change.id);
+      dropped = `Specialisation: ${programmeName(data, 'specialisation', change.id)}`;
       break;
     case 'addExchange':
       a.exchangeSems = [...a.exchangeSems, change.sem];

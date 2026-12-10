@@ -102,17 +102,21 @@ export function StepDegree({ data, a, set }: StepProps) {
 export function StepProgrammes({ data, a, set }: StepProps) {
   const majors = additionalOptions(data, 'major', a.matricYear, a.degreeId);
   const minors = additionalOptions(data, 'minor', a.matricYear, a.degreeId);
+  const specialisations = additionalOptions(data, 'specialisation', a.matricYear, a.degreeId);
   const [doubleOpen, setDoubleOpen] = useState(Boolean(a.secondFacultyId));
   const secondDegrees = a.secondFacultyId ? degreeOptions(data, a.secondFacultyId, a.matricYear).filter((d) => d.id !== a.degreeId) : [];
-  const toggle = (key: 'secondMajors' | 'minors') => (id: string) =>
+  const toggle = (key: 'secondMajors' | 'minors' | 'specialisations') => (id: string) =>
     set((d) => {
-      const list = d.combination[key];
+      const list = d.combination[key] ?? [];
       d.combination[key] = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
     });
 
   return (
     <div className="flex flex-col gap-6">
       <p className="m-0 text-muted">Optional.</p>
+      {specialisations.length > 0 && (
+        <ProgrammeSearch label="Specialisations" options={specialisations} selected={a.combination.specialisations ?? []} onToggle={toggle('specialisations')} />
+      )}
       <ProgrammeSearch label="Minors" options={minors} selected={a.combination.minors} onToggle={toggle('minors')} />
       <ProgrammeSearch label="Second majors" options={majors} selected={a.combination.secondMajors} onToggle={toggle('secondMajors')} max={2} />
       {/* A button, not <details>: Safari would not open the styled summary. */}

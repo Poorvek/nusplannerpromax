@@ -49,7 +49,7 @@ export function initialAnswers(): WizardState {
     facultyId: '',
     degreeId: '',
     secondFacultyId: '',
-    combination: { secondDegree: null, secondMajors: [], minors: [], totalUnits: null },
+    combination: { secondDegree: null, secondMajors: [], minors: [], specialisations: [], totalUnits: null },
     currentSem: guessCurrentSem(matricYear),
     currentSemManual: false,
     exchangeSems: [],

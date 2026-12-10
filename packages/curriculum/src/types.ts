@@ -171,6 +171,8 @@ export interface AdditionalProgrammes {
   sources?: Source[];
   secondMajors: AdditionalProgramme[];
   minors: AdditionalProgramme[];
+  /** Optional focus areas inside one degree; `primaryProgrammeIds` names the degrees that offer each. */
+  specialisations?: AdditionalProgramme[];
 }
 
 export interface StudySchedule {

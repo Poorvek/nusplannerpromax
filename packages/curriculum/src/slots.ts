@@ -1,5 +1,6 @@
 import type { Semester } from '@plannerpromax/domain';
 import { loadBand, type DraftModule } from './generate';
+import { majorElectiveCategory } from './allocation';
 import { industryCategory, type ProgrammePart, type ResolvedDegree } from './resolve';
 
 /**
@@ -87,22 +88,26 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
   for (const p of parts) {
     if (p.type === 'degree') continue;
     const programme = `${p.kind}: ${p.name}`;
+    // A specialisation's spaces sit in the major when its courses are major electives, else in unrestricted electives.
+    const codes = [...new Set(p.baskets.flatMap((b) => b.codes ?? []))];
+    const inMajor = p.type === 'specialisation' && codes.length > 0 ? majorElectiveCategory(degree, codes[0]!) : null;
+    const category = inMajor && codes.every((c) => majorElectiveCategory(degree, c) === inMajor) ? inMajor : electiveCategory;
     const requiredUnits = taken.filter((t) => p.required.some((r) => r.codes.includes(t.code))).reduce((n, t) => n + t.units, 0);
     let left = Math.max(0, (p.units ?? 0) - requiredUnits);
     for (const b of p.baskets) {
       const count = basketCount(b.detail);
       if (!count) continue;
       for (let i = 0; i < count && left > 0; i++) {
-        slots.push({ sem: null, units: SLOT, category: electiveCategory, label: `${p.name}: ${b.name}`, detail: b.detail ?? '', programme, codes: b.codes ?? [], kind: 'basket' });
+        slots.push({ sem: null, units: SLOT, category, label: `${p.name}: ${b.name}`, detail: b.detail ?? '', programme, codes: b.codes ?? [], kind: 'basket' });
         left -= SLOT;
       }
     }
-    const anyBasket = [...new Set(p.baskets.flatMap((b) => b.codes ?? []))];
+    const anyBasket = codes;
     for (const u of chunks(left)) {
       slots.push({
         sem: null,
         units: u,
-        category: electiveCategory,
+        category,
         label: `${p.name} course`,
         detail: anyBasket.length ? 'Any course from this programme’s baskets.' : 'Check the programme’s course list on its official page.',
         programme,

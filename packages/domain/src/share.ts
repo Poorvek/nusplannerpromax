@@ -54,7 +54,13 @@ function toPayload(plan: Plan): Payload {
     durationYears: plan.durationYears,
     degreeId: plan.degreeId,
     combination: plan.combination
-      ? { secondDegree: plan.combination.secondDegree, secondMajors: plan.combination.secondMajors, minors: plan.combination.minors, totalUnits: plan.combination.totalUnits }
+      ? {
+          secondDegree: plan.combination.secondDegree,
+          secondMajors: plan.combination.secondMajors,
+          minors: plan.combination.minors,
+          ...(plan.combination.specialisations?.length ? { specialisations: plan.combination.specialisations } : {}),
+          totalUnits: plan.combination.totalUnits,
+        }
       : null,
     currentSem: plan.currentSem,
     exchangeSems: plan.exchangeSems,

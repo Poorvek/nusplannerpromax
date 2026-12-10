@@ -11253,5 +11253,3983 @@
       }
     ]
   },
-  "minorResearchAsOf": "2026-12-09"
+  "minorResearchAsOf": "2026-12-09",
+  "specialisations": [
+    {
+      "id": "spec-soc-cs-algorithms-and-theory",
+      "name": "Algorithms & Theory",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/programmes/ug/focus/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["soc-cs"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 12,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Area Primaries",
+              "detail": "3 courses from the Area Primaries, at least 1 at Level 4000 or above.",
+              "codes": ["CS3230", "CS3231", "CS3236", "CS4231", "CS4232", "CS4234", "CS4330", "CS4430"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Satisfying at least one focus area is compulsory inside the 32-unit CS Breadth & Depth block of the major.",
+            "A CS Foundation Course (CFC) on the primaries list counts as one of the 3 courses.",
+            "Focus-area electives on the SoC page are only a guide and are not listed here.",
+            "CS3230 is a CFC.",
+            "CS4232 is no longer offered.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: CS4232 (last 2020-2021)."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/programmes/ug/focus/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-cs-artificial-intelligence",
+      "name": "Artificial Intelligence",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/programmes/ug/focus/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["soc-cs"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 12,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Area Primaries",
+              "detail": "3 courses from the Area Primaries, at least 1 at Level 4000 or above.",
+              "codes": ["CS2109S", "CS3243", "CS3244", "CS3263", "CS3264", "CS3268", "CS4243", "CS4244", "CS4246", "CS4248", "CS4262"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Satisfying at least one focus area is compulsory inside the 32-unit CS Breadth & Depth block of the major.",
+            "A CS Foundation Course (CFC) on the primaries list counts as one of the 3 courses.",
+            "Focus-area electives on the SoC page are only a guide and are not listed here.",
+            "CS2109S is a CFC.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: CS4244 (last 2022-2023)."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/programmes/ug/focus/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-cs-computer-graphics-and-games",
+      "name": "Computer Graphics and Games",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/programmes/ug/focus/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["soc-cs"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 12,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Area Primaries",
+              "detail": "3 courses from the Area Primaries, at least 1 at Level 4000 or above.",
+              "codes": ["CS3241", "CS3242", "CS3247", "CS4247", "CS4350"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Satisfying at least one focus area is compulsory inside the 32-unit CS Breadth & Depth block of the major.",
+            "A CS Foundation Course (CFC) on the primaries list counts as one of the 3 courses.",
+            "Focus-area electives on the SoC page are only a guide and are not listed here."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/programmes/ug/focus/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-cs-computer-security",
+      "name": "Computer Security",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/programmes/ug/focus/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["soc-cs"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 12,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Area Primaries",
+              "detail": "3 courses from the Area Primaries, at least 1 at Level 4000 or above.",
+              "codes": ["CS2107", "CS3235", "CS4105", "CS4236", "CS4230", "CS4238", "CS4239"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Satisfying at least one focus area is compulsory inside the 32-unit CS Breadth & Depth block of the major.",
+            "A CS Foundation Course (CFC) on the primaries list counts as one of the 3 courses.",
+            "Focus-area electives on the SoC page are only a guide and are not listed here.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): CS4105."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/programmes/ug/focus/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-cs-database-systems",
+      "name": "Database Systems",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/programmes/ug/focus/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["soc-cs"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 12,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Area Primaries",
+              "detail": "3 courses from the Area Primaries, at least 1 at Level 4000 or above.",
+              "codes": ["CS2102", "CS3223", "CS4221", "CS4224", "CS4225"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Satisfying at least one focus area is compulsory inside the 32-unit CS Breadth & Depth block of the major.",
+            "A CS Foundation Course (CFC) on the primaries list counts as one of the 3 courses.",
+            "Focus-area electives on the SoC page are only a guide and are not listed here."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/programmes/ug/focus/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-cs-human-computer-interaction",
+      "name": "Human-Computer Interaction",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/programmes/ug/focus/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["soc-cs"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [],
+          "units": 12,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Area Primaries",
+              "detail": "3 courses from the Area Primaries, at least 1 at Level 4000 or above.",
+              "codes": ["CS2111", "CS3240", "CS3249", "CS4249", "CS4353"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Satisfying at least one focus area is compulsory inside the 32-unit CS Breadth & Depth block of the major.",
+            "A CS Foundation Course (CFC) on the primaries list counts as one of the 3 courses.",
+            "Focus-area electives on the SoC page are only a guide and are not listed here.",
+            "New area, only for CS cohort 2025 and after.",
+            "The 2025/26 cohort page still lists ten areas without HCI; the focus-area page says it applies from cohort 2025."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/programmes/ug/focus/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-cs-multimedia-information-retrieval",
+      "name": "Multimedia Information Retrieval",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/programmes/ug/focus/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["soc-cs"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 12,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Area Primaries",
+              "detail": "3 courses from the Area Primaries, at least 1 at Level 4000 or above.",
+              "codes": ["CS2108", "CS3245", "CS4242", "CS4248", "CS4347"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Satisfying at least one focus area is compulsory inside the 32-unit CS Breadth & Depth block of the major.",
+            "A CS Foundation Course (CFC) on the primaries list counts as one of the 3 courses.",
+            "Focus-area electives on the SoC page are only a guide and are not listed here.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: CS4242 (last 2024-2025)."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/programmes/ug/focus/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-cs-networking-and-distributed-systems",
+      "name": "Networking and Distributed Systems",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/programmes/ug/focus/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["soc-cs"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 12,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Area Primaries",
+              "detail": "3 courses from the Area Primaries, at least 1 at Level 4000 or above.",
+              "codes": ["CS2105", "CS3103", "CS4222", "CS4226", "CS4231"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Satisfying at least one focus area is compulsory inside the 32-unit CS Breadth & Depth block of the major.",
+            "A CS Foundation Course (CFC) on the primaries list counts as one of the 3 courses.",
+            "Focus-area electives on the SoC page are only a guide and are not listed here.",
+            "CS2105 is a CFC."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/programmes/ug/focus/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-cs-parallel-computing",
+      "name": "Parallel Computing",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/programmes/ug/focus/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["soc-cs"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 12,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Area Primaries",
+              "detail": "3 courses from the Area Primaries, at least 1 at Level 4000 or above.",
+              "codes": ["CS3210", "CS3211", "CS4231", "CS4223", "CS4310"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Satisfying at least one focus area is compulsory inside the 32-unit CS Breadth & Depth block of the major.",
+            "A CS Foundation Course (CFC) on the primaries list counts as one of the 3 courses.",
+            "Focus-area electives on the SoC page are only a guide and are not listed here.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): CS4310."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/programmes/ug/focus/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-cs-programming-languages",
+      "name": "Programming Languages",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/programmes/ug/focus/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["soc-cs"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 12,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Area Primaries",
+              "detail": "3 courses from the Area Primaries, at least 1 at Level 4000 or above.",
+              "codes": ["CS2104", "CS3211", "CS4212", "CS4215"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Satisfying at least one focus area is compulsory inside the 32-unit CS Breadth & Depth block of the major.",
+            "A CS Foundation Course (CFC) on the primaries list counts as one of the 3 courses.",
+            "Focus-area electives on the SoC page are only a guide and are not listed here."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/programmes/ug/focus/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-cs-software-engineering",
+      "name": "Software Engineering",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/programmes/ug/focus/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["soc-cs"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 12,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Area Primaries",
+              "detail": "3 courses from the Area Primaries, at least 1 at Level 4000 or above.",
+              "codes": ["CS2103T", "CS3213", "CS3217", "CS3219", "CS3227", "CS3282", "CS4211", "CS4218", "CS4239"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Satisfying at least one focus area is compulsory inside the 32-unit CS Breadth & Depth block of the major.",
+            "A CS Foundation Course (CFC) on the primaries list counts as one of the 3 courses.",
+            "Focus-area electives on the SoC page are only a guide and are not listed here.",
+            "CS2103T is a CFC (listed as CS2103/T).",
+            "CS3217 and CS3282 have an enforced selection process.",
+            "A course that is a core in your degree cannot also count towards Breadth & Depth."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/programmes/ug/focus/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-bza-financial-analytics",
+      "name": "Financial Analytics",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-25-26/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["soc-bza"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Financial Analytics list",
+              "detail": "5 courses (20 units) from the list.",
+              "codes": ["BT3102", "BT4012", "BT4013", "BT4016", "BT4221", "IS4226", "IS4228", "IS4234", "IS4302", "IS4303"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Optional; you may read more than one.",
+            "Most listed courses are also BZA programme electives, so they can count inside the 20-unit PE block of the major.",
+            "At most 8 units may double count between specialisations, and a course sits in at most 2 specialisations.",
+            "At least 60% must be read at NUS."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-25-26/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-bza-machine-learning-based-analytics",
+      "name": "Machine Learning-based Analytics",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-25-26/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["soc-bza"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "ML-based Analytics list",
+              "detail": "5 courses (20 units) from the list.",
+              "codes": ["BT3017", "BT4012", "BT4014", "BT4221", "BT4222", "BT4240", "BT4241", "BT4301", "CS3243", "CS4248", "IS4246"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Optional; you may read more than one.",
+            "Most listed courses are also BZA programme electives, so they can count inside the 20-unit PE block of the major.",
+            "At most 8 units may double count between specialisations, and a course sits in at most 2 specialisations.",
+            "At least 60% must be read at NUS."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-25-26/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-bza-marketing-analytics",
+      "name": "Marketing Analytics",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-25-26/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["soc-bza"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Marketing Analytics list",
+              "detail": "5 courses (20 units) from the list.",
+              "codes": ["BT3017", "BT4014", "BT4015", "BT4211", "BT4212", "BT4222", "IS3150", "IS4241", "IS4262"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Optional; you may read more than one.",
+            "Most listed courses are also BZA programme electives, so they can count inside the 20-unit PE block of the major.",
+            "At most 8 units may double count between specialisations, and a course sits in at most 2 specialisations.",
+            "At least 60% must be read at NUS.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: IS4241 (last 2024-2025)."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-25-26/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-bais-ai-governance-and-management",
+      "name": "AI Governance and Management",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-25-26/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["soc-bais"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "AI Governance list",
+              "detail": "5 courses (20 units) from the list.",
+              "codes": ["IS4233", "IS4234", "IS4236", "IS4238", "IS4243", "IS4246", "IS4400"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Optional; you may read more than one.",
+            "Most listed courses are also BAIS programme electives, so they can count inside the 20-unit PE block of the major.",
+            "At most 8 units may double count between specialisations.",
+            "At least 60% must be read at NUS."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-25-26/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-bais-digital-product-and-platform-management",
+      "name": "Digital Product and Platform Management",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-25-26/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["soc-bais"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Digital Product list",
+              "detail": "5 courses (20 units) from the list.",
+              "codes": ["IS3150", "IS3240", "IS4233", "IS4236", "IS4241", "IS4243", "IS4250", "IS4261", "IS4262"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Optional; you may read more than one.",
+            "Most listed courses are also BAIS programme electives, so they can count inside the 20-unit PE block of the major.",
+            "At most 8 units may double count between specialisations.",
+            "At least 60% must be read at NUS.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: IS4241 (last 2024-2025)."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-25-26/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-soc-bais-financial-technology",
+      "name": "Financial Technology",
+      "faculty": "School of Computing",
+      "source": "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-25-26/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["soc-bais"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "FinTech list",
+              "detail": "5 courses (20 units) from the list.",
+              "codes": ["BT4014", "IS3107", "IS4226", "IS4228", "IS4234", "IS4246", "IS4302", "IS4303"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Optional; you may read more than one.",
+            "Most listed courses are also BAIS programme electives, so they can count inside the 20-unit PE block of the major.",
+            "At most 8 units may double count between specialisations.",
+            "At least 60% must be read at NUS."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-25-26/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-computer-engineering-advanced-electronics",
+      "name": "Advanced Electronics",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/specialisation-in-advanced-electronics-ae/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-computer-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Integrated Analog Design",
+              "codes": ["EE3408C"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Microelectronic Materials and Devices",
+              "codes": ["EE3431C"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "AE electives",
+              "detail": "3 courses (at least 12 units) from the list.",
+              "codes": ["EE4101", "EE4218", "EE4407", "EE4415", "EE5507", "CG3207", "EE4409", "EE4435", "EE4436", "EE4437", "EE4438"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Electives are grouped as Circuits and Systems or Devices and Technology.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [
+            [
+              "Official specialisation requirements",
+              "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/specialisation-in-advanced-electronics-ae/"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-computer-engineering-industry-4-0",
+      "name": "Industry 4.0",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/specialisation-in-industry-4-0/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-computer-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Feedback Control Systems",
+              "codes": ["EE3331C", "ME2142", "ME3142"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Introduction to Cyber Physical Systems",
+              "codes": ["EE3306", "ME3163"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Industry 4.0 electives",
+              "detail": "3 courses (12 units) from the list.",
+              "codes": [
+                "EE4211",
+                "EE4212",
+                "EE4302",
+                "EE4307",
+                "EE4311",
+                "EE4312",
+                "EE4314",
+                "EE4315",
+                "ME3242",
+                "ME4262",
+                "ME4248",
+                "ME4246",
+                "ME5405",
+                "CN4227R",
+                "CN4221R",
+                "RB4301"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Open to CEG, EE, ME and ChemE.",
+            "Apply at admission or in Stage 3 with GPA 3.5 or higher.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): ME4246.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: ME2142 (last 2024-2025), EE4302 (last 2024-2025), EE4307 (last 2021-2022), ME3242 (last 2024-2025), ME4248 (last 2024-2025), CN4227R (last 2023-2024)."
+          ],
+          "sources": [
+            ["Official specialisation requirements", "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/specialisation-in-industry-4-0/"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-computer-engineering-internet-of-things",
+      "name": "Internet of Things",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/internet-of-things-iot/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-computer-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Introduction to Internet of Things",
+              "codes": ["CS3237"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Data Science for the Internet of Things",
+              "codes": ["EE4211"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-3",
+              "name": "Modern Microelectronic Devices & Sensors",
+              "codes": ["EE4409"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "IoT electives",
+              "detail": "2 courses (at least 8 units) from the list; the capstone counts only if IoT-related.",
+              "codes": ["CG4002", "CS4222", "EE4204", "EE4216", "EE4218", "CS3244", "EE4002D", "EE4002R", "CP4106"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "EE4204 and CG4002 are already CEG major courses, so they double count.",
+            "If the capstone is used for this specialisation, no other elective may double count with another programme.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/internet-of-things-iot/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-computer-engineering-robotics",
+      "name": "Robotics",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/robotics/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-computer-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Robotics electives",
+              "detail": "Either 5 courses (20 units), or 3 courses (12 units) plus a robotics capstone.",
+              "codes": [
+                "BN4203",
+                "BN4207",
+                "BN4601",
+                "EE3305",
+                "ME3243",
+                "EE4115",
+                "EE4305",
+                "EE4308",
+                "EE4309",
+                "EE4311",
+                "EE4312",
+                "EE4314",
+                "EE4705",
+                "ME2143",
+                "ME4242",
+                "ME4245",
+                "ME5406",
+                "MLE4228",
+                "RB4301"
+              ]
+            },
+            {
+              "name": "Robotics capstone (optional route)",
+              "detail": "8-unit final-year capstone in robotics, replacing 2 electives.",
+              "codes": ["EE4002D", "EE4002R"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "EE3305 and ME3243 are the same course.",
+            "ME5406 needs Stage 4 standing and GPA 3.5 or higher.",
+            "ME3241 does not count for CEG/EE students.",
+            "Electives are grouped into 3 suggested tracks: Smart Mechanism Design, Robot Intelligence, Collaborative Systems.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): BN4601.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: EE4305 (last 2023-2024)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/robotics/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-computer-engineering-space-technology",
+      "name": "Space Technology",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/spacetechnology/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-computer-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Beyond Sky - New Space Technology and Applications",
+              "codes": ["EE3105"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Capstone or dissertation on a space-related project",
+              "codes": ["EE4002D", "EE4002R", "CG4001", "ME4101A", "CDE4301"],
+              "choose": 1,
+              "units": 8
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Space Technology electives",
+              "detail": "2 courses (8 units) from the list.",
+              "codes": [
+                "EE3131C",
+                "EE3104C",
+                "EE3331C",
+                "EE4115",
+                "EE4218",
+                "EE4314",
+                "EE4503",
+                "EE4101",
+                "EE4112",
+                "ME3101",
+                "ME3261",
+                "ME3263",
+                "ME4291",
+                "ME4223",
+                "ME4255",
+                "ME5309",
+                "ME5422"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Open to EE, ME and CEG students.",
+            "CG4001 and CDE4301 are 12 units; only 8 count towards this specialisation.",
+            "Core is 12 units including the space-related capstone, which is also a major requirement.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/spacetechnology/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-electrical-engineering-advanced-electronics",
+      "name": "Advanced Electronics",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/specialisation-in-advanced-electronics-ae/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-electrical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Integrated Analog Design",
+              "codes": ["EE3408C"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Microelectronic Materials and Devices",
+              "codes": ["EE3431C"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "AE electives",
+              "detail": "3 courses (at least 12 units) from the list.",
+              "codes": ["EE4101", "EE4218", "EE4407", "EE4415", "EE5507", "CG3207", "EE4409", "EE4435", "EE4436", "EE4437", "EE4438"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Electives are grouped as Circuits and Systems or Devices and Technology.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [
+            [
+              "Official specialisation requirements",
+              "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/specialisation-in-advanced-electronics-ae/"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-electrical-engineering-industry-4-0",
+      "name": "Industry 4.0",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/specialisation-in-industry-4-0/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-electrical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Feedback Control Systems",
+              "codes": ["EE3331C", "ME2142", "ME3142"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Introduction to Cyber Physical Systems",
+              "codes": ["EE3306", "ME3163"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Industry 4.0 electives",
+              "detail": "3 courses (12 units) from the list.",
+              "codes": [
+                "EE4211",
+                "EE4212",
+                "EE4302",
+                "EE4307",
+                "EE4311",
+                "EE4312",
+                "EE4314",
+                "EE4315",
+                "ME3242",
+                "ME4262",
+                "ME4248",
+                "ME4246",
+                "ME5405",
+                "CN4227R",
+                "CN4221R",
+                "RB4301"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Open to CEG, EE, ME and ChemE.",
+            "Apply at admission or in Stage 3 with GPA 3.5 or higher.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): ME4246.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: ME2142 (last 2024-2025), EE4302 (last 2024-2025), EE4307 (last 2021-2022), ME3242 (last 2024-2025), ME4248 (last 2024-2025), CN4227R (last 2023-2024)."
+          ],
+          "sources": [
+            ["Official specialisation requirements", "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/specialisation-in-industry-4-0/"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-electrical-engineering-internet-of-things",
+      "name": "Internet of Things",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/internet-of-things-iot/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-electrical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Introduction to Internet of Things",
+              "codes": ["CS3237"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Data Science for the Internet of Things",
+              "codes": ["EE4211"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-3",
+              "name": "Modern Microelectronic Devices & Sensors",
+              "codes": ["EE4409"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "IoT electives",
+              "detail": "2 courses (at least 8 units) from the list; the capstone counts only if IoT-related.",
+              "codes": ["CG4002", "CS4222", "EE4204", "EE4216", "EE4218", "CS3244", "EE4002D", "EE4002R", "CP4106"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "If the capstone is used for this specialisation, no other elective may double count with another programme.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/internet-of-things-iot/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-electrical-engineering-robotics",
+      "name": "Robotics",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/robotics/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-electrical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Robotics electives",
+              "detail": "Either 5 courses (20 units), or 3 courses (12 units) plus a robotics capstone.",
+              "codes": [
+                "BN4203",
+                "BN4207",
+                "BN4601",
+                "EE3305",
+                "ME3243",
+                "EE4115",
+                "EE4305",
+                "EE4308",
+                "EE4309",
+                "EE4311",
+                "EE4312",
+                "EE4314",
+                "EE4705",
+                "ME2143",
+                "ME4242",
+                "ME4245",
+                "ME5406",
+                "MLE4228",
+                "RB4301"
+              ]
+            },
+            {
+              "name": "Robotics capstone (optional route)",
+              "detail": "8-unit final-year capstone in robotics, replacing 2 electives.",
+              "codes": ["EE4002D", "EE4002R"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "EE3305 and ME3243 are the same course.",
+            "ME5406 needs Stage 4 standing and GPA 3.5 or higher.",
+            "ME3241 does not count for CEG/EE students.",
+            "Electives are grouped into 3 suggested tracks: Smart Mechanism Design, Robot Intelligence, Collaborative Systems.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): BN4601.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: EE4305 (last 2023-2024)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/robotics/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-electrical-engineering-space-technology",
+      "name": "Space Technology",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/spacetechnology/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-electrical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Beyond Sky - New Space Technology and Applications",
+              "codes": ["EE3105"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Capstone or dissertation on a space-related project",
+              "codes": ["EE4002D", "EE4002R", "CG4001", "ME4101A", "CDE4301"],
+              "choose": 1,
+              "units": 8
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Space Technology electives",
+              "detail": "2 courses (8 units) from the list.",
+              "codes": [
+                "EE3131C",
+                "EE3104C",
+                "EE3331C",
+                "EE4115",
+                "EE4218",
+                "EE4314",
+                "EE4503",
+                "EE4101",
+                "EE4112",
+                "ME3101",
+                "ME3261",
+                "ME3263",
+                "ME4291",
+                "ME4223",
+                "ME4255",
+                "ME5309",
+                "ME5422"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Open to EE, ME and CEG students.",
+            "CG4001 and CDE4301 are 12 units; only 8 count towards this specialisation.",
+            "Core is 12 units including the space-related capstone, which is also a major requirement.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/spacetechnology/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-electrical-engineering-microelectronics-quantum-materials",
+      "name": "Microelectronics & Quantum Materials",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/specialisation-in-microelectronics-quantum-materials/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-electrical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Electronic Circuits",
+              "codes": ["EE2027"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Electronic Properties of Materials",
+              "codes": ["MLE2105"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "MQM electives",
+              "detail": "3 courses (at least 12 units) from the list; a related 2-semester project may count.",
+              "codes": [
+                "EE3431C",
+                "EE4409",
+                "EE4435",
+                "EE4437",
+                "EE4438",
+                "MLE3105",
+                "MLE4201",
+                "MLE4207",
+                "EE4436",
+                "MLE4219",
+                "MLE4220",
+                "MLE4222",
+                "MLE4101B",
+                "EE4002D",
+                "EE4002R"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Required courses are inferred from the 'MQM core (2 mandatory courses)' column.",
+            "MLE4207 and EE4436 are alternatives; take only one.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: MLE3105 (last 2022-2023), MLE4219 (last 2024-2025)."
+          ],
+          "sources": [
+            [
+              "Official specialisation requirements",
+              "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/specialisation-in-microelectronics-quantum-materials/"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-electrical-engineering-sustainable-electric-transportation",
+      "name": "Sustainable Electric Transportation",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/specialisation-in-sustainable-electric-transportation-set/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-electrical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Electric Drives and Control",
+              "codes": ["EE4502"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Power Electronics for Sustainable Energy Technologies",
+              "codes": ["EE4503"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-3",
+              "name": "Electric Vehicles and their Grid Integration",
+              "codes": ["EE4513"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "SET electives",
+              "detail": "2 courses (8 units) from the list.",
+              "codes": ["EE4501", "EE4505", "EE4438", "EE4511"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pre-requisites: EE2022 and EE2027.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: EE4505 (last 2024-2025)."
+          ],
+          "sources": [
+            [
+              "Official specialisation requirements",
+              "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/specialisation-in-sustainable-electric-transportation-set/"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-biomedical-engineering-digital-healthcare-and-medical-ai",
+      "name": "Digital Healthcare and Medical AI",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/bme/undergraduate/degree-programme/beng-bme/specializations/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-biomedical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "DHMAI list",
+              "detail": "20 units from the list.",
+              "codes": ["BN2001", "BN3406", "BN4101", "BN4202A", "BN4206", "BN4601A", "BN4701"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "New; missing from the CDE specialisation table of Dec 2025.",
+            "Apply in Stage 3; places are limited.",
+            "BN2001, EG2605 and BN4101 count only if the project is approved as relevant.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/bme/undergraduate/degree-programme/beng-bme/specializations/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-biomedical-engineering-community-healthcare-and-technology",
+      "name": "Community Healthcare and Technology",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/bme/undergraduate/degree-programme/beng-bme/specializations/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-biomedical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Community Healthcare list",
+              "detail": "20 units from the list.",
+              "codes": ["BN4102", "BN4103", "BN4108", "BN4701", "SPH2402", "BN2001", "EG2605", "BN4101"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Apply in Stage 3; places are limited.",
+            "BN2001, EG2605 and BN4101 count only if the project is approved as relevant.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/bme/undergraduate/degree-programme/beng-bme/specializations/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-biomedical-engineering-tissue-engineering",
+      "name": "Tissue Engineering",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/bme/undergraduate/degree-programme/beng-bme/specializations/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-biomedical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Tissue Engineering list",
+              "detail": "20 units from the list.",
+              "codes": ["BN4301", "BN4403", "BN4302", "BN4303", "BN4304", "BN5203", "BN2001", "EG2605", "BN4101"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Apply in Stage 3; places are limited.",
+            "BN2001, EG2605 and BN4101 count only if the project is approved as relevant.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/bme/undergraduate/degree-programme/beng-bme/specializations/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-biomedical-engineering-biomedical-materials",
+      "name": "Biomedical Materials",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/bme/undergraduate/degree-programme/beng-bme/specializations/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-biomedical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Biomedical Materials list",
+              "detail": "20 units from the list.",
+              "codes": ["MLE3202", "MLE4239", "MLE4203", "MLE4201", "BN3301", "BN4404", "BN5201", "BN2001", "EG2605", "BN4101"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Shared with BEng MSE.",
+            "MLE3202 was recoded to MLE4239.",
+            "Apply in Stage 3; places are limited.",
+            "BN2001, EG2605 and BN4101 count only if the project is approved as relevant.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: BN4404 (last 2024-2025)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/bme/undergraduate/degree-programme/beng-bme/specializations/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-biomedical-engineering-robotics",
+      "name": "Robotics",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/robotics/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-biomedical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Robotics electives",
+              "detail": "Either 5 courses (20 units), or 3 courses (12 units) plus a robotics final-year project.",
+              "codes": [
+                "BN4203",
+                "BN4207",
+                "BN4601",
+                "EE3305",
+                "ME3243",
+                "EE4115",
+                "EE4305",
+                "EE4308",
+                "EE4309",
+                "EE4311",
+                "EE4312",
+                "EE4314",
+                "EE4705",
+                "ME2143",
+                "ME4242",
+                "ME4245",
+                "ME5406",
+                "MLE4228",
+                "RB4301"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "The BME page links to the ECE Robotics page for details; list taken from there.",
+            "Which BME final-year project code counts (e.g. BN4101) is not stated.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): BN4601.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: EE4305 (last 2023-2024)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/specialisations-and-minor/robotics/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-chemical-engineering-biopharmaceutical-engineering",
+      "name": "Biopharmaceutical Engineering",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/chbe/undergraduate/beng-che/specialization/specialisation-in-biopharmaceutical-engineering/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-chemical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Biopharma electives",
+              "detail": "5 courses (20 units) from the list.",
+              "codes": ["CN4218", "CN4233R", "CN4247R", "CN4249", "CN4271", "CN5172", "CN5173", "BN4304"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Cohort 2025/26 rules: CN4119 Final Year Design Project no longer counts.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [
+            ["Official specialisation requirements", "https://cde.nus.edu.sg/chbe/undergraduate/beng-che/specialization/specialisation-in-biopharmaceutical-engineering/"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-chemical-engineering-process-engineering",
+      "name": "Process Engineering",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/chbe/undergraduate/beng-che/specialization/specialisation-in-process-engineering/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-chemical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Process Engineering electives",
+              "detail": "5 courses (20 units) from the list.",
+              "codes": [
+                "CN4201R",
+                "CN4203R",
+                "CN4205R",
+                "CN4215R",
+                "CN4218",
+                "CN4221R",
+                "CN4227R",
+                "CN4235",
+                "CN4240R",
+                "CN4248",
+                "CN4251",
+                "CN4271",
+                "CN5111",
+                "CN5124",
+                "CN5190",
+                "CN5191",
+                "CN5246",
+                "CN5203",
+                "CN5204",
+                "CN5205",
+                "CN5206",
+                "CN5251"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Cohort 2025/26 rules: CN4119 Final Year Design Project no longer counts.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: CN4227R (last 2023-2024), CN4248 (last 2024-2025), CN5205 (last 2024-2025)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/chbe/undergraduate/beng-che/specialization/specialisation-in-process-engineering/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-chemical-engineering-safety-and-sustainability",
+      "name": "Safety and Sustainability",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/chbe/undergraduate/beng-che/specialisation/specialisation-in-safety-and-sustainability/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-chemical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Chemical Process Safety",
+              "codes": ["CN4235"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Safety and Sustainability electives",
+              "detail": "4 courses (16 units) from the list.",
+              "codes": ["CN4205R", "CN4221R", "CN4248", "CN4252", "CN5203", "CN5204", "CN5207", "CN5301", "CN5303", "SH5003", "SH5407", "SH5409", "CN5190"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Cohort 2025/26 rules: CN4119 Final Year Design Project no longer counts.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: CN4248 (last 2024-2025), CN5301 (last 2024-2025)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/chbe/undergraduate/beng-che/specialisation/specialisation-in-safety-and-sustainability/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-chemical-engineering-industry-4-0",
+      "name": "Industry 4.0",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/chbe/undergraduate/beng-che/specialisation/specialisation-in-industry-4-0/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-chemical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Feedback Control Systems",
+              "codes": ["EE3331C", "ME2142", "ME3142"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Introduction to Cyber Physical Systems",
+              "codes": ["EE3306", "ME3163"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Industry 4.0 electives",
+              "detail": "3 courses (12 units) from the list.",
+              "codes": [
+                "EE4211",
+                "EE4212",
+                "EE4302",
+                "EE4303",
+                "EE4307",
+                "EE4311",
+                "EE4312",
+                "EE4314",
+                "EE4315",
+                "ME2143",
+                "ME3242",
+                "ME4262",
+                "ME4248",
+                "ME5405",
+                "ME5422",
+                "CN4227R",
+                "CN4221R",
+                "RB4301"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "The ChBE page lists a slightly different elective set from the ECE page.",
+            "The page does not split rules by cohort.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: ME2142 (last 2024-2025), EE4302 (last 2024-2025), EE4303 (last 2024-2025), EE4307 (last 2021-2022), ME3242 (last 2024-2025), ME4248 (last 2024-2025), CN4227R (last 2023-2024)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/chbe/undergraduate/beng-che/specialisation/specialisation-in-industry-4-0/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-civil-engineering-digitalisation-in-urban-infrastructure",
+      "name": "Digitalisation in Urban Infrastructure",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/cee/undergraduate/beng-civil/specialization-in-digitalization-of-urban-infrastructure/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-civil-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Civil Engineering Analytics and Data Visualization",
+              "codes": ["CE3201"],
+              "choose": 1,
+              "units": 2
+            },
+            {
+              "id": "course-2",
+              "name": "Data Acquisition for Civil Engineering Applications",
+              "codes": ["CE3202"],
+              "choose": 1,
+              "units": 2
+            },
+            {
+              "id": "course-3",
+              "name": "Optimization Methods and Algorithms for Civil Engineers",
+              "codes": ["CE3203"],
+              "choose": 1,
+              "units": 2
+            },
+            {
+              "id": "course-4",
+              "name": "Data Management for Civil Engineers",
+              "codes": ["CE3204"],
+              "choose": 1,
+              "units": 2
+            }
+          ],
+          "baskets": [
+            {
+              "name": "DUI electives",
+              "detail": "12 units from the list (3 courses).",
+              "codes": ["CE5206", "CE5208", "CE5209", "CE5515", "CE5113", "CE5805", "CE5807", "CE5808", "CE5310", "CE5316"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Offered at admission, or to strong Year 1 students; capped at 35 places.",
+            "All electives are level 5000.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): CE5316.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: CE5206 (last 2021-2022), CE5805 (last 2021-2022), CE5807 (last 2021-2022), CE5808 (last 2021-2022)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/cee/undergraduate/beng-civil/specialization-in-digitalization-of-urban-infrastructure/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-environmental-sustainability-engineering-digitalisation-in-urban-infrastructure",
+      "name": "Digitalisation in Urban Infrastructure",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/cee/undergraduate/beng-civil/specialization-in-digitalization-of-urban-infrastructure/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-environmental-sustainability-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Civil Engineering Analytics and Data Visualization",
+              "codes": ["CE3201"],
+              "choose": 1,
+              "units": 2
+            },
+            {
+              "id": "course-2",
+              "name": "Data Acquisition for Civil Engineering Applications",
+              "codes": ["CE3202"],
+              "choose": 1,
+              "units": 2
+            },
+            {
+              "id": "course-3",
+              "name": "Optimization Methods and Algorithms for Civil Engineers",
+              "codes": ["CE3203"],
+              "choose": 1,
+              "units": 2
+            },
+            {
+              "id": "course-4",
+              "name": "Data Management for Civil Engineers",
+              "codes": ["CE3204"],
+              "choose": 1,
+              "units": 2
+            }
+          ],
+          "baskets": [
+            {
+              "name": "DUI electives",
+              "detail": "12 units from the list (3 courses).",
+              "codes": ["CE5206", "CE5208", "CE5209", "CE5515", "CE5113", "CE5805", "CE5807", "CE5808", "CE5310", "CE5316"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Offered by CEE; the page sits under BEng Civil but the CDE table also lists it for ESE.",
+            "Offered at admission, or to strong Year 1 students; capped at 35 places.",
+            "All electives are level 5000.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): CE5316.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: CE5206 (last 2021-2022), CE5805 (last 2021-2022), CE5807 (last 2021-2022), CE5808 (last 2021-2022)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/cee/undergraduate/beng-civil/specialization-in-digitalization-of-urban-infrastructure/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-engineering-science-nanoscience-and-technology",
+      "name": "Nanoscience and Technology",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/esp/undergraduate/b-eng-engineering-science/specialisation/ay2025-cohort/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-engineering-science"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "NANO electives",
+              "detail": "Any 5 courses from the list.",
+              "codes": [
+                "CM3296",
+                "EE3104C",
+                "ME3252",
+                "ME4252",
+                "MLE3101A",
+                "MLE4112",
+                "MLE4214",
+                "PC3232",
+                "PC3233",
+                "PC3242",
+                "PC3243",
+                "PC3247",
+                "PC3251",
+                "PC4240",
+                "PC4253",
+                "PC4259"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "CM3296 needs PC2130B and an appeal in CourseReg.",
+            "AY2025 cohort onwards.",
+            "For two specialisations, at most 8 units may double count between them.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): MLE4214.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: PC3242 (last 2024-2025), PC4259 (last 2021-2022)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/esp/undergraduate/b-eng-engineering-science/specialisation/ay2025-cohort/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-engineering-science-energy-science-and-technology",
+      "name": "Energy Science and Technology",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/esp/undergraduate/b-eng-engineering-science/specialisation/ay2025-cohort/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-engineering-science"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "EST electives",
+              "detail": "Any 5 courses from the list.",
+              "codes": [
+                "EE2022",
+                "EE4501",
+                "EE4503",
+                "EE4511",
+                "EE4513",
+                "ESE4406",
+                "ESP4401",
+                "ESP5402",
+                "ESP4403",
+                "ME3122",
+                "ME3221",
+                "ME4223",
+                "ME4226",
+                "ME4227",
+                "ME4252",
+                "PC3242"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "ME3221 no longer offered from AY2025/26.",
+            "ESP5402 and ESP4403 are alternatives.",
+            "AY2025 cohort onwards.",
+            "For two specialisations, at most 8 units may double count between them.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): ESP4403.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: ESP5402 (last 2023-2024), ME3122 (last 2024-2025), ME3221 (last 2023-2024), PC3242 (last 2024-2025)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/esp/undergraduate/b-eng-engineering-science/specialisation/ay2025-cohort/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-engineering-science-computational-engineering-science",
+      "name": "Computational Engineering Science",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/esp/undergraduate/b-eng-engineering-science/specialisation/ay2025-cohort/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-engineering-science"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "CES electives",
+              "detail": "Any 5 courses from the list.",
+              "codes": [
+                "CM3296",
+                "EE4115",
+                "EE4212",
+                "EE4307",
+                "EE4308",
+                "EE4309",
+                "EE4311",
+                "EE4312",
+                "EE4704",
+                "EE4705",
+                "ESP5402",
+                "ESP4403",
+                "MA2116",
+                "ST2131",
+                "MA3236",
+                "MA3252",
+                "MA3264",
+                "MA3270",
+                "MA4254",
+                "ME4233",
+                "ME4245",
+                "ME4291",
+                "MLE4112",
+                "MLE4214",
+                "PC3236",
+                "PC3274A"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "MA2116 and ST2131 are alternatives.",
+            "AY2025 cohort onwards.",
+            "For two specialisations, at most 8 units may double count between them.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): ESP4403, MLE4214.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: EE4307 (last 2021-2022), ESP5402 (last 2023-2024)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/esp/undergraduate/b-eng-engineering-science/specialisation/ay2025-cohort/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-engineering-science-engineering-science-in-medicine",
+      "name": "Engineering Science in Medicine",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/esp/undergraduate/b-eng-engineering-science/specialisation/ay2025-cohort/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-engineering-science"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "ESM electives",
+              "detail": "Any 5 courses from the list.",
+              "codes": [
+                "BN3202",
+                "BN3402",
+                "BN4202",
+                "BN4202A",
+                "BN4203",
+                "BN4207",
+                "EE4704",
+                "EE4705",
+                "ME3281",
+                "ME4253",
+                "PC3232",
+                "PC3243",
+                "PC3247",
+                "PC3267",
+                "PC3294",
+                "PC3295"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "BN4202 was recoded to BN4202A.",
+            "AY2025 cohort onwards.",
+            "For two specialisations, at most 8 units may double count between them.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: BN4202 (last 2023-2024)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/esp/undergraduate/b-eng-engineering-science/specialisation/ay2025-cohort/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-industrial-systems-engineering-supply-chain-analytics",
+      "name": "Supply Chain Analytics",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/isem/undergraduate/beng/courses-in-industrial-systems-engineering-specialisations/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-industrial-systems-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "B.Eng. Dissertation",
+              "codes": ["IE4100R"],
+              "choose": 1,
+              "units": 8
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Supply Chain electives",
+              "detail": "3 courses (12 units) from the list.",
+              "codes": ["IE3120", "IE4108", "IE4220", "IE4210", "IE4214", "IE4229", "IE5108", "IE5202", "IE5221"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "The dissertation topic must relate to the specialisation.",
+            "For two specialisations, IE4100R counts for the first only; at most 8 units double count between them.",
+            "At most 2 level-5000 courses (8 units) per specialisation.",
+            "IE4100R is part of the major, so it double counts.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): IE4229."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/isem/undergraduate/beng/courses-in-industrial-systems-engineering-specialisations/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-industrial-systems-engineering-analytics-and-decision-intelligence",
+      "name": "Analytics & Decision Intelligence",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/isem/undergraduate/beng/courses-in-industrial-systems-engineering-specialisations/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-industrial-systems-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "B.Eng. Dissertation",
+              "codes": ["IE4100R"],
+              "choose": 1,
+              "units": 8
+            }
+          ],
+          "baskets": [
+            {
+              "name": "ADI electives",
+              "detail": "3 courses (12 units) from the list.",
+              "codes": ["IE4210", "IE4211", "IE4213", "IE4215", "IE4243", "IE4280", "IE5202", "IE5205", "IE5231", "IE5603", "IE5604"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "The dissertation topic must relate to the specialisation.",
+            "For two specialisations, IE4100R counts for the first only; at most 8 units double count between them.",
+            "At most 2 level-5000 courses (8 units) per specialisation.",
+            "IE4100R is part of the major, so it double counts.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: IE4215 (last 2023-2024)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/isem/undergraduate/beng/courses-in-industrial-systems-engineering-specialisations/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-industrial-systems-engineering-sustainability-analytics",
+      "name": "Sustainability Analytics",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/isem/undergraduate/beng/courses-in-industrial-systems-engineering-specialisations/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-industrial-systems-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Basket A",
+              "detail": "Option A: IE4100R (on sustainability analytics) plus 3 electives with at least 1 from each basket; Option B: 5 electives with at least 2 from each basket.",
+              "codes": ["IE4211", "IE4213", "IE5202"]
+            },
+            {
+              "name": "Basket B",
+              "detail": "See Basket A for the rule.",
+              "codes": ["IE4246", "IE4248", "IE5207", "IE5210"]
+            },
+            {
+              "name": "Dissertation (Option A only)",
+              "detail": "IE4100R (8 units) on a sustainability analytics topic.",
+              "codes": ["IE4100R"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "The dissertation topic must relate to the specialisation.",
+            "For two specialisations, IE4100R counts for the first only; at most 8 units double count between them.",
+            "At most 2 level-5000 courses (8 units) per specialisation.",
+            "IE4100R is part of the major, so it double counts.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/isem/undergraduate/beng/courses-in-industrial-systems-engineering-specialisations/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-mechanical-engineering-aeronautical-engineering",
+      "name": "Aeronautical Engineering",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/me/undergraduate/beng-me/courses/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-mechanical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Intermediate Fluid Mechanics or Applied Thermofluids",
+              "codes": ["ME2135", "ME3123"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Group A",
+              "detail": "2 courses from Group A.",
+              "codes": ["ME3252", "ME4231", "ME4241", "ME5309"]
+            },
+            {
+              "name": "Group B",
+              "detail": "2 courses from Group B.",
+              "codes": ["ME4212", "ME4233", "ME3291", "ME4291", "ME5304"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "ME3252 in Group A is only for cohorts AY2024/25 and before.",
+            "ME4233 and ME3291 are alternatives.",
+            "ME3123 is offered from AY2026/27.",
+            "Level-5000 courses need level 4 standing and GPA 3.5 or higher.",
+            "At least 12 units must be read at NUS.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/me/undergraduate/beng-me/courses/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-mechanical-engineering-energy-and-sustainability",
+      "name": "Energy and Sustainability",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/me/undergraduate/beng-me/courses/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-mechanical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Energy and Sustainability list",
+              "detail": "Either 5 courses, or 3 courses plus an energy-related ME4101A dissertation; at most 2 ME5000-level.",
+              "codes": ["ME3123", "ME4223", "ME4226", "ME4227", "ME5205", "ME5207", "ME5516", "ESP4401"]
+            },
+            {
+              "name": "Dissertation (optional route)",
+              "detail": "ME4101A on an energy and sustainability topic, presented at a poster session.",
+              "codes": ["ME4101A"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Level-5000 courses need level 4 standing and GPA 3.5 or higher.",
+            "At least 12 units must be read at NUS.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/me/undergraduate/beng-me/courses/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-mechanical-engineering-industry-4-0",
+      "name": "Industry 4.0",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/me/undergraduate/beng-me/courses/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-mechanical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Feedback Control Systems",
+              "codes": ["EE3331C", "ME3142"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Introduction to Cyber Physical Systems",
+              "codes": ["EE3306", "ME3163"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Industry 4.0 electives",
+              "detail": "3 courses (12 units) from the list.",
+              "codes": [
+                "EE4211",
+                "EE4212",
+                "EE4302",
+                "EE4303",
+                "EE4307",
+                "EE4311",
+                "EE4312",
+                "EE4314",
+                "EE4315",
+                "ME2143",
+                "ME3242",
+                "ME4262",
+                "ME4248",
+                "ME5405",
+                "ME5422",
+                "CN4227R",
+                "CN4221R",
+                "RB4301"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "ME2143 counts only for cohorts AY22/23 to AY24/25.",
+            "Level-5000 courses need level 4 standing and GPA 3.5 or higher.",
+            "At least 12 units must be read at NUS.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: EE4302 (last 2024-2025), EE4303 (last 2024-2025), EE4307 (last 2021-2022), ME3242 (last 2024-2025), ME4248 (last 2024-2025), CN4227R (last 2023-2024)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/me/undergraduate/beng-me/courses/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-mechanical-engineering-robotics",
+      "name": "Robotics",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/me/undergraduate/beng-me/courses/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-mechanical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Robotics list",
+              "detail": "Either 5 courses, or 3 courses plus a robotics-related ME4101A dissertation.",
+              "codes": [
+                "BN4203",
+                "BN4207",
+                "BN4601A",
+                "EE4115",
+                "EE4311",
+                "EE4312",
+                "EE4314",
+                "EE4308",
+                "EE4309",
+                "EE4705",
+                "ME2143",
+                "ME3243",
+                "ME4242",
+                "ME4245",
+                "ME5406",
+                "MLE4228",
+                "RB4301"
+              ]
+            },
+            {
+              "name": "Dissertation (optional route)",
+              "detail": "ME4101A on a robotics topic, approved by the coordinator.",
+              "codes": ["ME4101A"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Electives are grouped into 3 suggested tracks.",
+            "Level-5000 courses need level 4 standing and GPA 3.5 or higher.",
+            "At least 12 units must be read at NUS.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/me/undergraduate/beng-me/courses/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-mechanical-engineering-space-technology",
+      "name": "Space Technology",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/me/undergraduate/beng-me/courses/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-mechanical-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Beyond Sky - New Space Technology and Applications",
+              "codes": ["EE3105"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Capstone or dissertation on a space-related project",
+              "codes": ["EE4002D", "EE4002R", "CG4001", "ME4101A", "CDE4301"],
+              "choose": 1,
+              "units": 8
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Space Technology electives",
+              "detail": "2 courses (8 units) from the list.",
+              "codes": [
+                "EE3131C",
+                "EE3104C",
+                "EE3331C",
+                "EE4115",
+                "EE4218",
+                "EE4314",
+                "EE4503",
+                "EE4101",
+                "EE4112",
+                "ME3101",
+                "ME3261",
+                "ME3263",
+                "ME4291",
+                "ME4223",
+                "ME4255",
+                "ME5309",
+                "ME5422"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Listed on the ME courses page, but not marked for ME in the CDE specialisation table.",
+            "Open to EE, ME and CEG students.",
+            "CG4001 and CDE4301 are 12 units; only 8 count towards this specialisation.",
+            "Core is 12 units including the space-related capstone, which is also a major requirement.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/me/undergraduate/beng-me/courses/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-materials-science-engineering-nanostructured-materials-nanotechnology",
+      "name": "Nanostructured Materials & Nanotechnology",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-materials-science-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "NANO electives",
+              "detail": "Electives from the list, with a final-year project in a related area, to 20 units.",
+              "codes": ["MLE4201", "MLE4204", "MLE4205", "MLE4206", "MLE4207", "MLE4208", "MLE4210", "MLE4211", "MLE4220", "PC4253", "CN4223R"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "The PDF lists 'FYP in related area' above the electives; how many FYP units count is not stated.",
+            "Prerequisites of MLE courses can be waived for non-MSE students.",
+            "Level-5000 courses need level 4 standing and GPA 3.5 or higher.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): MLE4204, MLE4211.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: CN4223R (last 2022-2023)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-materials-science-engineering-artificial-intelligence-in-mse",
+      "name": "Artificial Intelligence in MSE",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-materials-science-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Introduction to Machine Learning or Introduction to Artificial Intelligence",
+              "codes": ["EE2211", "EE2213"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "AI in MSE electives",
+              "detail": "Electives from the list to reach 20 units.",
+              "codes": ["MLE4101B", "MLE4112", "MLE4214", "MLE4217", "MLE4218", "MLE4230", "MLE5215", "MLE5223"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "EE2211/EE2213 is also a Common Curriculum course, so it double counts.",
+            "Only 4 units of MLE4101B count.",
+            "Prerequisites of MLE courses can be waived for non-MSE students.",
+            "Level-5000 courses need level 4 standing and GPA 3.5 or higher.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): MLE4214, MLE4218.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: MLE5223 (last 2024-2025)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-materials-science-engineering-biomedical-materials",
+      "name": "Biomedical Materials",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-materials-science-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Biomedical Materials list",
+              "detail": "20 units from the list.",
+              "codes": ["MLE3202", "MLE4239", "MLE4203", "MLE4201", "BN3301", "BN4404", "BN5201", "BN2001", "CDE2605", "BN4101", "MLE4101B", "MLE4101"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Shared with BEng BME.",
+            "Project courses count only if approved as biomedical materials; 8 units of a dissertation count.",
+            "Prerequisites of MLE courses can be waived for non-MSE students.",
+            "Level-5000 courses need level 4 standing and GPA 3.5 or higher.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: BN4404 (last 2024-2025)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-materials-science-engineering-materials-for-renewable-energy-and-sustainability",
+      "name": "Materials for Renewable Energy and Sustainability",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-materials-science-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Thermodynamics and Renewable Energy Technologies",
+              "codes": ["MLE2102"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Renewable Energy electives",
+              "detail": "Electives from the list to reach 20 units.",
+              "codes": ["MLE3102", "MLE4224", "MLE4208", "MLE4210", "MLE4221", "MLE4225", "MLE4227", "MLE4101B", "MLE5245"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "MLE2102 is also an MSE major core.",
+            "Only 4 units of MLE4101B count.",
+            "MLE3102 was recoded to MLE4224.",
+            "Prerequisites of MLE courses can be waived for non-MSE students.",
+            "Level-5000 courses need level 4 standing and GPA 3.5 or higher.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): MLE4227, MLE5245.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: MLE3102 (last 2024-2025)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-materials-science-engineering-robotics",
+      "name": "Robotics",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-materials-science-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Robotics electives",
+              "detail": "Either 5 courses (20 units), or 3 courses (12 units) plus a robotics final-year project (8 units).",
+              "codes": [
+                "BN4203",
+                "BN4207",
+                "BN4601",
+                "EE4115",
+                "EE4308",
+                "EE4309",
+                "EE4311",
+                "EE4312",
+                "EE4314",
+                "EE4705",
+                "ME2143",
+                "ME4242",
+                "ME3243",
+                "EE3305",
+                "ME4245",
+                "ME5406",
+                "MLE4228",
+                "RB4301"
+              ]
+            },
+            {
+              "name": "Robotics FYP (optional route)",
+              "detail": "8-unit final-year project in robotics.",
+              "codes": ["MLE4101B"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "ME3243 and EE3305 are the same course.",
+            "Prerequisites of MLE courses can be waived for non-MSE students.",
+            "Level-5000 courses need level 4 standing and GPA 3.5 or higher.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not found on NUSMods AY2019/20-AY2026/27 (listed by the source; may be new or renamed): BN4601."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-materials-science-engineering-microelectronics-quantum-materials",
+      "name": "Microelectronics & Quantum Materials",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-materials-science-engineering"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Electronic Circuits",
+              "codes": ["EE2027"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Electronic Properties of Materials",
+              "codes": ["MLE2105"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "MQM electives",
+              "detail": "3 courses (at least 12 units) from the list; a related 2-semester project may count.",
+              "codes": [
+                "EE3431C",
+                "EE4409",
+                "EE4435",
+                "EE4437",
+                "EE4438",
+                "MLE3105",
+                "MLE4201",
+                "MLE4207",
+                "EE4436",
+                "MLE4219",
+                "MLE4220",
+                "MLE4222",
+                "MLE4101B",
+                "EE4002D",
+                "EE4002R"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "MLE2105 is also an MSE major core.",
+            "Only 4 units of a related project count.",
+            "MLE4207 and EE4436 are alternatives; take only one.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major.",
+            "Not on NUSMods for AY2025/26 or AY2026/27: MLE3105 (last 2022-2023), MLE4219 (last 2024-2025)."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-infrastructure-project-management-sustainable-green-buildings",
+      "name": "Sustainable Green Buildings",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/dbe/ipm-curriculum-and-programme-structure-2-5/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-infrastructure-project-management"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Green Buildings list",
+              "detail": "20 units from the list.",
+              "codes": ["IPM1104", "PF3504", "PF4213", "PF4502", "IPM4101"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Open only to BEng IPM.",
+            "IPM4101 counts only on a green-buildings topic vetted by the department.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/dbe/ipm-curriculum-and-programme-structure-2-5/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-infrastructure-project-management-contract-management-and-cost-engineering",
+      "name": "Contract Management and Cost Engineering",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/dbe/ipm-curriculum-and-programme-structure-2-5/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-infrastructure-project-management"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Project Cost Management",
+              "codes": ["IPM2104"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Contract and Procurement Management",
+              "codes": ["IPM4103"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Contract and Cost electives",
+              "detail": "3 courses (12 units) from the list.",
+              "codes": ["PF3205", "PF3207", "PF4203", "IPM3101"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Open only to BEng IPM.",
+            "New; missing from the CDE specialisation table of Dec 2025; start cohort not stated.",
+            "NUS rule (quoted on CDE pages): up to 8 units (40%) of a 20-unit specialisation may double count with another requirement; at least 12 units must be distinct, and at least 60% must be read at NUS.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/dbe/ipm-curriculum-and-programme-structure-2-5/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-architecture-integrated-design",
+      "name": "Integrated Design",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-arts-in-architecture/curriculum/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-architecture"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Design 7",
+              "codes": ["AR4101"],
+              "choose": 1,
+              "units": 8
+            },
+            {
+              "id": "course-2",
+              "name": "Contemporary Theories",
+              "codes": ["AR4220"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-3",
+              "name": "Advanced Architectural Integration",
+              "codes": ["AR4321"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-4",
+              "name": "Urban Design Theory and Praxis",
+              "codes": ["AR4601"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [],
+          "coverage": "partial",
+          "notes": [
+            "Read in Year 4 Semester 2 in place of 20 units of unrestricted electives.",
+            "Leads into the Master of Architecture.",
+            "AY2025/26 CDE curriculum: specialisations are read mainly in the 40-unit Unrestricted Elective space, not inside the 80-unit major."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/arch/programmes/bachelor-of-arts-in-architecture/curriculum/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-landscape-architecture-landscape-practice",
+      "name": "Landscape Practice",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-landscape-architecture"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Design 7",
+              "codes": ["LAD4008"],
+              "choose": 1,
+              "units": 8
+            },
+            {
+              "id": "course-2",
+              "name": "Design 8",
+              "codes": ["LAD4010"],
+              "choose": 1,
+              "units": 8
+            },
+            {
+              "id": "course-3",
+              "name": "Landscape Construction II",
+              "codes": ["LAD4003"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [],
+          "coverage": "partial",
+          "notes": ["Read in the 40-unit unrestricted elective space.", "Supports SILA professional accreditation."],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-landscape-architecture-landscape-studies",
+      "name": "Landscape Studies",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-landscape-architecture"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Design 7",
+              "codes": ["LAD4008"],
+              "choose": 1,
+              "units": 8
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Landscape Studies electives",
+              "detail": "3 courses (12 units) from the list.",
+              "codes": ["AR5301", "LAD4006", "LAD4007", "LAD4012", "LA5222", "LA5901"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": ["Read in the 40-unit unrestricted elective space.", "Older cohorts list LAD4004 Geodesign instead of AR5301."],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-industrial-design-design-futures-and-critical-inquiry",
+      "name": "Design Futures & Critical Inquiry",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/dd/undergraduate/curriculum-and-programme-structure/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-industrial-design"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Project Research",
+              "codes": ["ID4121"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Design Thesis Project",
+              "codes": ["ID4106"],
+              "choose": 1,
+              "units": 12
+            }
+          ],
+          "baskets": [
+            {
+              "name": "DFCI electives",
+              "detail": "1 course (4 units) from the list.",
+              "codes": ["ID3124", "ID2115", "CDE2605", "CDE2605R"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Project Research and the Design Thesis must be in the specialisation area.",
+            "External electives such as CDE2605 need approval from the Specialisation Leader."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/dd/undergraduate/curriculum-and-programme-structure/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-industrial-design-product-innovation",
+      "name": "Product Innovation",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/dd/undergraduate/curriculum-and-programme-structure/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-industrial-design"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Project Research",
+              "codes": ["ID4121"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Design Thesis Project",
+              "codes": ["ID4106"],
+              "choose": 1,
+              "units": 12
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Product Innovation electives",
+              "detail": "1 course (4 units) from the list.",
+              "codes": ["ID3125", "ID2122", "ID2114", "CDE2605", "CDE2605R"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Project Research and the Design Thesis must be in the specialisation area.",
+            "External electives such as CDE2605 need approval from the Specialisation Leader."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/dd/undergraduate/curriculum-and-programme-structure/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-cde-industrial-design-social-and-service-transformation",
+      "name": "Social & Service Transformation",
+      "faculty": "College of Design and Engineering",
+      "source": "https://cde.nus.edu.sg/dd/undergraduate/curriculum-and-programme-structure/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["cde-industrial-design"],
+      "startYear": 2025,
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Project Research",
+              "codes": ["ID4121"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Design Thesis Project",
+              "codes": ["ID4106"],
+              "choose": 1,
+              "units": 12
+            }
+          ],
+          "baskets": [
+            {
+              "name": "SST electives",
+              "detail": "1 course (4 units) from the list.",
+              "codes": ["ID3126", "ID3131", "CDE2605", "CDE2605R"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Project Research and the Design Thesis must be in the specialisation area.",
+            "External electives such as CDE2605 need approval from the Specialisation Leader."
+          ],
+          "sources": [["Official specialisation requirements", "https://cde.nus.edu.sg/dd/undergraduate/curriculum-and-programme-structure/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-chemistry-chemical-research",
+      "name": "Chemical Research",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-chemistry"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Advanced UROPS in Chemistry I (any variant)",
+              "codes": ["CM3288", "CM3288R", "CM3288N", "CM3288NR", "CM3288S", "CM3288SR", "CM3288M", "CM3288MR"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Final Year Research Project in Chemistry",
+              "codes": ["CM4288"],
+              "choose": 1,
+              "units": 12
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Any Level 3000/4000 CM course",
+              "detail": "Pass one more CM course at Level 3000 or 4000 (4 units), excluding CM3289, CM3289x and UPIP courses.",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Total 20 units: UROPS 4 + CM4288 12 + one CM elective 4.",
+            "CM4288 is open only to students reading this specialisation.",
+            "The major's 4 elective CM courses exclude CM3288, CM3288x and CM4288, so most of these units sit on top of the 60-unit major.",
+            "Only the free CM elective can also count as a major elective; the sheet gives no explicit double-count rule."
+          ],
+          "sources": [
+            ["Official specialisation requirements", "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-chemistry-sustainable-chemistry",
+      "name": "Sustainable Chemistry",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-chemistry"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Sustainable Chemistry list",
+              "detail": "Pass any five courses (20 units) from this list.",
+              "codes": ["CM3254", "CM3261", "CM3267", "CM3288S", "CM3288SR", "CM4228", "CM4254", "CM4269", "CM4282"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "CM3288S and CM3288SR are alternatives (count once).",
+            "CM-coded courses here can likely also fill the major's four Level 3000/4000 CM electives; the sheet gives no explicit double-count rule."
+          ],
+          "sources": [
+            ["Official specialisation requirements", "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-chemistry-medicinal-chemistry",
+      "name": "Medicinal Chemistry",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-chemistry"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Medicinal Chemistry list",
+              "detail": "Pass any five courses (20 units) from this list.",
+              "codes": ["CM3221", "CM3225", "CM3288M", "CM3288MR", "CM4215", "CM4227", "CM4236", "CM4271", "CM4274", "LSM3211", "PHS3102"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "CM3288M and CM3288MR are alternatives (count once).",
+            "LSM3211 and PHS3102 are outside the CM major, so they always sit on top of the major.",
+            "The sheet gives no explicit double-count rule for the CM courses."
+          ],
+          "sources": [
+            ["Official specialisation requirements", "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-life-sciences-biomedical-science",
+      "name": "Biomedical Science",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.dbs.nus.edu.sg/wp-content/uploads/sites/7/2024/07/lifesciencesAY2122.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-life-sciences"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Research Project in Life Sciences (BMS)",
+              "codes": ["LSM4288M"],
+              "choose": 1,
+              "units": 8
+            }
+          ],
+          "baskets": [
+            {
+              "name": "BMS electives",
+              "detail": "Pass three more courses (12 units) from the BMS-classified LSM32xx/42xx list.",
+              "codes": [
+                "LSM3210A",
+                "LSM3210B",
+                "LSM3211",
+                "LSM3212",
+                "LSM3214",
+                "LSM3215",
+                "LSM3216",
+                "LSM3217",
+                "LSM3218",
+                "LSM3219",
+                "LSM3220",
+                "LSM3222",
+                "LSM3223",
+                "LSM3225",
+                "LSM3226",
+                "LSM3227",
+                "LSM3228",
+                "LSM3231",
+                "LSM3232",
+                "LSM3233",
+                "LSM3234",
+                "LSM3235",
+                "LSM3236",
+                "LSM3241",
+                "LSM3242",
+                "LSM3243",
+                "LSM3244",
+                "LSM3245",
+                "LSM3246",
+                "LSM3247",
+                "LSM4210",
+                "LSM4211",
+                "LSM4213",
+                "LSM4214",
+                "LSM4215",
+                "LSM4216",
+                "LSM4217",
+                "LSM4218",
+                "LSM4219",
+                "LSM4220",
+                "LSM4221",
+                "LSM4222",
+                "LSM4223",
+                "LSM4225",
+                "LSM4226",
+                "LSM4227",
+                "LSM4228",
+                "LSM4229",
+                "LSM4231",
+                "LSM4232",
+                "LSM4234",
+                "LSM4236",
+                "LSM4237",
+                "LSM4241",
+                "LSM4242",
+                "LSM4243",
+                "LSM4245",
+                "LSM4252"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass the specialisation's LSM4288 variant (8 units) plus three more LSM32xx/42xx electives listed under it.",
+            "Major electives rise from 40 to 52 units, so the major goes from 60 to 72 units.",
+            "Unrestricted electives drop from 48 to 36 units: 12 of the 20 units sit on top of the major.",
+            "The LSM4288 variant also meets the major's Level-4000 and research-experience rules.",
+            "LSM3233 is printed under both BMS and EEB on the AY2021/22-onwards sheet; the AY2026/27 course listing tags it BMS only.",
+            "The AY2026/27 course listing also tags newer courses as BMS: LSM3237, LSM3238, LSM3248, LSM4238.",
+            "LSM4219 is on the sheet but not on NUSMods for AY2025/26."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.dbs.nus.edu.sg/wp-content/uploads/sites/7/2024/07/lifesciencesAY2122.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-life-sciences-ecology-evolution-biodiversity",
+      "name": "Ecology, Evolution and Biodiversity",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.dbs.nus.edu.sg/wp-content/uploads/sites/7/2024/07/lifesciencesAY2122.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-life-sciences"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Research Project in Life Sciences (EEB)",
+              "codes": ["LSM4288E"],
+              "choose": 1,
+              "units": 8
+            }
+          ],
+          "baskets": [
+            {
+              "name": "EEB electives",
+              "detail": "Pass three more courses (12 units) from the EEB-classified LSM32xx/42xx list.",
+              "codes": [
+                "LSM3233",
+                "LSM3252",
+                "LSM3254",
+                "LSM3255",
+                "LSM3256",
+                "LSM3257",
+                "LSM3258",
+                "LSM3259",
+                "LSM3260",
+                "LSM3265",
+                "LSM3266",
+                "LSM3267",
+                "LSM3272",
+                "LSM3275",
+                "LSM4251",
+                "LSM4254",
+                "LSM4255",
+                "LSM4256",
+                "LSM4257",
+                "LSM4258",
+                "LSM4259",
+                "LSM4260",
+                "LSM4261",
+                "LSM4262",
+                "LSM4263",
+                "LSM4264",
+                "LSM4267",
+                "LSM4268",
+                "LSM4269",
+                "LSM4270"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass the specialisation's LSM4288 variant (8 units) plus three more LSM32xx/42xx electives listed under it.",
+            "Major electives rise from 40 to 52 units, so the major goes from 60 to 72 units.",
+            "Unrestricted electives drop from 48 to 36 units: 12 of the 20 units sit on top of the major.",
+            "The LSM4288 variant also meets the major's Level-4000 and research-experience rules.",
+            "The AY2026/27 course listing also tags LSM4266 Aquatic Invertebrate Diversity as EEB."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.dbs.nus.edu.sg/wp-content/uploads/sites/7/2024/07/lifesciencesAY2122.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-food-science-technology-research-innovation",
+      "name": "Food Science and Technology Research and Innovation",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.fst.nus.edu.sg/education/undergraduate-programme/course-structure/primary-major-in-fst/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-food-science-technology"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Honours Project in Food Science & Technology",
+              "codes": ["FST4288"],
+              "choose": 1,
+              "units": 12
+            }
+          ],
+          "baskets": [
+            {
+              "name": "R&I electives",
+              "detail": "Pass two courses (8 units) from this list; FST3288 may replace one of them.",
+              "codes": [
+                "FST3288",
+                "FST4102",
+                "FST4201",
+                "FST4202",
+                "FST4203",
+                "FST4205",
+                "FST5201",
+                "FST5202A",
+                "FST5203A",
+                "FST5225",
+                "FST5226",
+                "FST5227",
+                "FST5301A",
+                "FST5303A",
+                "FST4991"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "FST4288 is open only to students in this specialisation.",
+            "At most one Level-5000 course; Year 4 only, quota not guaranteed, needs department approval.",
+            "The 60-unit FST major is all compulsory, so all 20 units sit on top of the major (in UE space).",
+            "FST4205 is marked as a new course; it is not listed on NUSMods for AY2025/26."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.fst.nus.edu.sg/education/undergraduate-programme/course-structure/primary-major-in-fst/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-food-science-technology-industrial-applications",
+      "name": "Food Science and Technology Industrial Applications",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.fst.nus.edu.sg/education/undergraduate-programme/course-structure/primary-major-in-fst/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-food-science-technology"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Professional Internship in Food Science & Technology",
+              "codes": ["FST4277"],
+              "choose": 1,
+              "units": 12
+            },
+            {
+              "id": "course-2",
+              "name": "Independent Study during Internship",
+              "codes": ["FST4278"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [
+            {
+              "name": "IA elective",
+              "detail": "Pass one course (4 units) from this list.",
+              "codes": [
+                "FST3287",
+                "FST2202",
+                "FST2203",
+                "FST2204",
+                "FST2205",
+                "SP2201",
+                "FST4102",
+                "FST4201",
+                "FST4202",
+                "FST4203",
+                "FST4205",
+                "FST5201",
+                "FST5202A",
+                "FST5203A",
+                "FST5225",
+                "FST5226",
+                "FST5227",
+                "FST5301A",
+                "FST5303A",
+                "FST4991"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "FST4277 is a full-semester internship and is open only to students in this specialisation.",
+            "At most one Level-5000 course; Year 4 only, quota not guaranteed, needs department approval.",
+            "The 60-unit FST major is all compulsory, so all 20 units sit on top of the major (in UE space)."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.fst.nus.edu.sg/education/undergraduate-programme/course-structure/primary-major-in-fst/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-mathematics-operations-research-data-analytics",
+      "name": "Operations Research and Data Analytics",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/06/MA_ORDA_2122_15062026.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-mathematics"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "List ORDA",
+              "detail": "Pass five courses from List ORDA, none of them used for major items 3 or 4.",
+              "codes": [
+                "DSA4212",
+                "MA4229",
+                "MA4230",
+                "MA4235",
+                "MA4251",
+                "ST4238",
+                "MA4254",
+                "MA4255",
+                "MA4260",
+                "MA4261",
+                "MA4264",
+                "MA4268",
+                "MA4270",
+                "MA4275",
+                "MA4288O",
+                "QF4103"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass five courses (20 units) from the list.",
+            "They cannot also count for major items 3 or 4 (the MA22xx-42xx electives), so the major grows from 60-66 to 80-86 units.",
+            "All 20 units sit on top of the major.",
+            "MA4251 and ST4238 are the same course (count once)."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/06/MA_ORDA_2122_15062026.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-mathematics-pure-mathematics",
+      "name": "Pure Mathematics",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/09/MA_PM_2122_03092026.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-mathematics"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "List PM",
+              "detail": "Pass five courses from List PM, none of them used for major items 3 or 4.",
+              "codes": ["MA4203", "MA4207", "MA4211", "MA4221", "MA4233", "MA4235", "MA4262", "MA4263", "MA4266", "MA4271", "MA4273", "MA4276", "MA4288P"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass five courses (20 units) from the list.",
+            "They cannot also count for major items 3 or 4 (the MA22xx-42xx electives), so the major grows from 60-66 to 80-86 units.",
+            "All 20 units sit on top of the major.",
+            "MA4276 is on the sheet but not on NUSMods for AY2025/26."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/09/MA_PM_2122_03092026.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-physics-astrophysics",
+      "name": "Astrophysics",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.physics.nus.edu.sg/student/specialisation-in-astrophysics/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-physics"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Astrophysics list",
+              "detail": "Pass any 20 units from this list.",
+              "codes": ["PC3261", "PC3232", "PC3246", "PC3288A", "PC4248", "PC4249", "PC4288A"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass any 20 units from the list.",
+            "Only up to 8 units can double count with the major, so at least 12 units sit on top of it.",
+            "PC4288A Honours Project in Astrophysics is 8 units."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.physics.nus.edu.sg/student/specialisation-in-astrophysics/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-physics-nanophysics",
+      "name": "Nanophysics",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.physics.nus.edu.sg/student/specialisation-in-nanophysics/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-physics"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Nanophysics list",
+              "detail": "Pass any 20 units from this list.",
+              "codes": ["SP2251", "PC3235", "PC3242", "PC3243", "PC3251", "PC3288N", "PC4246", "PC4253", "PC4264", "PC4288N"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass any 20 units from the list.",
+            "Only up to 8 units can double count with the major, so at least 12 units sit on top of it.",
+            "List is for cohort AY2022/23 onwards.",
+            "PC4288N Honours Project in Nanophysics is 8 units."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.physics.nus.edu.sg/student/specialisation-in-nanophysics/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-physics-quantum-technologies",
+      "name": "Quantum Technologies",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.physics.nus.edu.sg/student/specialisation-in-quantum-technologies/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-physics"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Quantum Technologies list",
+              "detail": "Pass any 20 units from this list.",
+              "codes": ["PC3233", "PC3130", "PC3288Q", "PC4228", "PC4230", "PC4243", "PC4246", "PC4288Q"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass any 20 units from the list.",
+            "Only up to 8 units can double count with the major, so at least 12 units sit on top of it.",
+            "PC4288Q Honours Project in Quantum Technologies is 8 units."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.physics.nus.edu.sg/student/specialisation-in-quantum-technologies/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-statistics-data-science",
+      "name": "Data Science",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-statistics"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "List DS1",
+              "detail": "At least 8 units must come from DS1.",
+              "codes": ["CS3243", "CS3244", "MA3270", "ST3248", "DSA4213", "MA4275", "ST4248", "ST4250"]
+            },
+            {
+              "name": "List DS2",
+              "detail": "The rest of the 20 units may come from DS1 or DS2.",
+              "codes": ["CS3210", "MA3252", "ST3247", "CS4231", "DSA4211", "DSA4212", "DSE4211", "QF4211", "DSE4212", "QF4212", "MA4268", "ST4234"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Requirement sheet is for cohorts AY2021/22 onwards (version updated July 2026).",
+            "Courses marked ^ on the sheet (CS, DSE/QF, MA4268, QF4103) may need extra prerequisites.",
+            "No double-count rule is printed; ST32xx/42xx courses can presumably also fill the major's ST electives.",
+            "DSE4211/QF4211 and DSE4212/QF4212 are cross-listed pairs (count once)."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-statistics-finance-business-statistics",
+      "name": "Finance and Business Statistics",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-statistics"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "List FBS1",
+              "detail": "At least 8 units must come from FBS1.",
+              "codes": ["ST3234", "ST3246", "DSE4211", "QF4211", "DSE4212", "QF4212", "QF4103", "ST4245", "ST4253"]
+            },
+            {
+              "name": "List FBS2",
+              "detail": "At least 8 units must come from FBS2.",
+              "codes": ["ST3232", "ST3236", "MA3238", "MA3238S", "ST3239", "ST3244", "ST4238", "ST4252"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Requirement sheet is for cohorts AY2021/22 onwards (version updated July 2026).",
+            "Courses marked ^ on the sheet (CS, DSE/QF, MA4268, QF4103) may need extra prerequisites.",
+            "No double-count rule is printed; ST32xx/42xx courses can presumably also fill the major's ST electives.",
+            "Total 20 units, with at least 8 units from each list."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-dsa-operations-research",
+      "name": "Operations Research",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/DSAHON-AY22-23-AY25-26_updated-July-2026.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-dsa"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Level 3000 (max 8 units)",
+              "detail": "At most 8 units may come from these Level-3000 courses.",
+              "codes": ["MA3227", "MA3252", "MA3270", "ST3236", "MA3238", "MA3238S"]
+            },
+            {
+              "name": "Level 4000",
+              "detail": "Make up the rest of the 20 units here.",
+              "codes": ["DSA4288M", "MA4230", "MA4260", "MA4268", "MA4270", "MA4275", "ST4238", "MA4251"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 20 units from the list, with no more than 8 units at Level 3000.",
+            "The DSA4288 variant can double count (max 8 units) toward the major's Level-4000 Option B and the specialisation.",
+            "Other courses sit on top of the 60-unit major.",
+            "Sheet covers cohorts AY2022/23 to AY2025/26; from AY2026/27 DSA is replaced by Data Science and Applied AI.",
+            "DSA4288M Honours Project in DSA (Operations Research) is 8 units."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/DSAHON-AY22-23-AY25-26_updated-July-2026.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-fos-dsa-statistical-methodology",
+      "name": "Statistical Methodology",
+      "faculty": "Faculty of Science (CHS; Pharmacy has a separate curriculum)",
+      "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/DSAHON-AY22-23-AY25-26_updated-July-2026.pdf",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["fos-dsa"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Level 3000 (max 8 units)",
+              "detail": "At most 8 units may come from these Level-3000 courses.",
+              "codes": ["ST3232", "ST3239", "ST3247", "ST3248"]
+            },
+            {
+              "name": "Level 4000",
+              "detail": "Make up the rest of the 20 units here.",
+              "codes": ["DSA4288S", "ST4231", "ST4234", "ST4248", "ST4250", "ST4253"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 20 units from the list, with no more than 8 units at Level 3000.",
+            "The DSA4288 variant can double count (max 8 units) toward the major's Level-4000 Option B and the specialisation.",
+            "Other courses sit on top of the 60-unit major.",
+            "Sheet covers cohorts AY2022/23 to AY2025/26; from AY2026/27 DSA is replaced by Data Science and Applied AI.",
+            "DSA4288S Honours Project in DSA (Statistical Methodology) is 8 units."
+          ],
+          "sources": [["Official specialisation requirements", "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/DSAHON-AY22-23-AY25-26_updated-July-2026.pdf"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-biz-finance-sustainable-finance",
+      "name": "Sustainable Finance",
+      "faculty": "NUS Business School",
+      "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/",
+      "type": "Specialisation",
+      "minimumUnits": 20,
+      "primaryProgrammeIds": ["biz-finance"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [2025],
+          "units": 20,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Carbon Accounting and Management",
+              "codes": ["ACC3717"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Economics of Sustainability",
+              "codes": ["RE3905"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-3",
+              "name": "Sustainability Risk Management",
+              "codes": ["FIN3722"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-4",
+              "name": "Measuring Success in Philanthropy and Impact Investing",
+              "codes": ["FIN4715"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-5",
+              "name": "Sustainability and Finance",
+              "codes": ["FIN4720"],
+              "choose": 1,
+              "units": 4
+            }
+          ],
+          "baskets": [],
+          "coverage": "partial",
+          "notes": [
+            "All five courses are compulsory.",
+            "Open to BBA students from Cohort 2023 with Finance as primary major; Finance second-majors may also declare it.",
+            "All courses can double count with the Finance major, which has only four electives (two L3000, two L4000).",
+            "So the third Level-3000 course is read with unrestricted-elective units: about 4 units sit on top."
+          ],
+          "sources": [["Official specialisation requirements", "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"]]
+        }
+      ]
+    },
+    {
+      "id": "spec-nursing-bsc-hons-research-track",
+      "name": "Research Track",
+      "faculty": "Alice Lee Centre for Nursing Studies (NUS Medicine)",
+      "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["nursing-bsc-hons"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [],
+          "units": 12,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Applied Research Methods",
+              "codes": ["NUR4103C"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Final Year Project (Research)",
+              "codes": ["NUR4104C"],
+              "choose": 1,
+              "units": 8
+            }
+          ],
+          "baskets": [],
+          "coverage": "partial",
+          "notes": [
+            "Honours year (Year 4) choice: Research Track or Coursework Track.",
+            "Both tracks also take NUR4101C (Sem 1) and NUR4102C (Sem 2).",
+            "Track courses are inside the honours programme, not extra to it.",
+            "NUR4103C is not on NUSMods for AY2025/26, so its 4 units are assumed."
+          ],
+          "sources": [
+            [
+              "Official specialisation requirements",
+              "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spec-nursing-bsc-hons-coursework-track",
+      "name": "Coursework Track",
+      "faculty": "Alice Lee Centre for Nursing Studies (NUS Medicine)",
+      "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/",
+      "type": "Specialisation",
+      "minimumUnits": 12,
+      "primaryProgrammeIds": ["nursing-bsc-hons"],
+      "versions": [
+        {
+          "fromYear": 2023,
+          "verifiedCohorts": [],
+          "units": 12,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "Systematic Review",
+              "codes": ["NUR4105"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-2",
+              "name": "Honours Coursework",
+              "codes": ["NUR4108"],
+              "choose": 1,
+              "units": 8
+            }
+          ],
+          "baskets": [],
+          "coverage": "partial",
+          "notes": [
+            "Honours year (Year 4) choice: Research Track or Coursework Track.",
+            "Both tracks also take NUR4101C (Sem 1) and NUR4102C (Sem 2).",
+            "Track courses are inside the honours programme, not extra to it.",
+            "NUR4105 is not on NUSMods for AY2025/26, so its 4 units are assumed."
+          ],
+          "sources": [
+            [
+              "Official specialisation requirements",
+              "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-loo-lin-school-of-medicine-including-nursing/undergraduate-education/"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
 }
