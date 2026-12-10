@@ -15,6 +15,7 @@ import { BoardDnd, Draggable, DropSemester, justDragged } from './board-dnd';
 import { CoursePicker } from './course-picker';
 import { ModuleSheet } from './module-sheet';
 import { checksText, FixList, type FixItem, IssueMark, issueCounts, ModuleRow, plainSpace, problemsText, SlotRow, SpaceGroup } from './plan-items';
+import { useUnneededSlots } from '@/lib/unneeded';
 
 const folds = (slots: readonly Slot[]) => slots.filter(plainSpace).length >= 2;
 import { PlanList } from './plan-list';
@@ -105,7 +106,9 @@ export function PlanBoard() {
     setMessage(`Confirmed ${mods.length} ${mods.length === 1 ? 'course' : 'courses'}. Undo is available.`);
   }
 
-  const unitsIn = (sem: string) => semesterUnits(plan, sem) + plan.slots.filter((s) => s.sem === sem).reduce((n, s) => n + s.units, 0);
+  // Spaces the plan's courses already fill don't count, and show apart as "Not needed".
+  const unneeded = useUnneededSlots();
+  const unitsIn = (sem: string) => semesterUnits(plan, sem) + plan.slots.filter((s) => s.sem === sem && !unneeded.has(s.id)).reduce((n, s) => n + s.units, 0);
   const years = [...new Set(semesters.map((s) => s.year))];
   const specialUsed = (sems: typeof semesters) => sems.some((s) => s.type === 3 && (plan.modules.some((m) => m.sem === s.id) || plan.slots.some((x) => x.sem === s.id)));
   const unitsFor = (m: PlanModule, sem: string) => (m.split ? (m.split[sem] ?? 0) : m.units);
@@ -236,7 +239,8 @@ export function PlanBoard() {
                   <div className={cn('grid gap-3 sm:grid-cols-2', specialUsed(yearSems) && 'lg:grid-cols-3')}>
                     {yearSems.map((s) => {
                       const mods = plan.modules.filter((m) => m.sem === s.id || Object.hasOwn(m.split ?? {}, s.id));
-                      const slots = plan.slots.filter((x) => x.sem === s.id);
+                      const slots = plan.slots.filter((x) => x.sem === s.id && !unneeded.has(x.id));
+                      const stale = plan.slots.filter((x) => x.sem === s.id && unneeded.has(x.id));
                       const units = unitsIn(s.id);
                       const isCurrent = s.id === plan.currentSem;
                       const isPast = s.index < currentIndex;
@@ -317,6 +321,11 @@ export function PlanBoard() {
                                   </Draggable>
                                 </li>
                               ))}
+                            {stale.map((x) => (
+                              <li key={x.id}>
+                                <SlotRow slot={x} onPick={() => setPicker({ slot: x })} />
+                              </li>
+                            ))}
                           </ul>
                           {
                             <button

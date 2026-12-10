@@ -1,6 +1,17 @@
 import { emptyPlan, planSchema } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
-import { additionalOptions, additionalParts, buildDraftPlan, draftToPlanContent, emptyCombination, whatIf, type SetupAnswers } from '../src';
+import { newModule } from '@plannerpromax/domain';
+import {
+  additionalOptions,
+  additionalParts,
+  buildDraftPlan,
+  draftToPlanContent,
+  emptyCombination,
+  requirementProgress,
+  suggestedCategory,
+  whatIf,
+  type SetupAnswers,
+} from '../src';
 import { loadConfig } from './load';
 
 const data = loadConfig();
@@ -63,5 +74,16 @@ describe('specialisations', () => {
     expect(r.plan.combination?.specialisations).toEqual(['spec-soc-cs-algorithms-and-theory']);
     expect(planSchema.safeParse(r.plan).success).toBe(true);
     expect(whatIf(data, r.plan, { kind: 'addSpecialisation', id: 'spec-soc-cs-algorithms-and-theory' }).summary.verdict).toBe('You already have this specialisation.');
+  });
+
+  it('lose a space when one of their courses is added directly', () => {
+    const a = fresher('soc-bais', ['spec-soc-bais-digital-product-and-platform-management']);
+    let n = 0;
+    const content = draftToPlanContent(data, a, buildDraftPlan(data, a)!, () => `x${n++}`);
+    const plan = { ...emptyPlan({ id: 'p', name: 'P', matricYear: 2025, degreeId: 'soc-bais' }), ...content, combination: { ...a.combination, totalUnits: null } };
+    const spaces = plan.slots.filter((s) => s.programme.startsWith('Specialisation'));
+    expect(requirementProgress(data, plan)!.unneeded.filter((id) => spaces.some((s) => s.id === id))).toEqual([]);
+    plan.modules = [...plan.modules, newModule({ id: 'added', code: 'IS3150', sem: 'Y2S2', units: 4, category: suggestedCategory(data, plan, 'IS3150') })];
+    expect(requirementProgress(data, plan)!.unneeded.filter((id) => spaces.some((s) => s.id === id))).toHaveLength(1);
   });
 });

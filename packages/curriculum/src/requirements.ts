@@ -165,10 +165,10 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
   // Empty spaces made at setup go stale once courses fill their requirement. Past spaces stand for courses taken, so they stay.
   const unneeded = new Set<string>();
   const open = (s: Slot) => s.kind !== 'internship' && !slotDone(s);
-  for (const p of parts) {
-    if (p.units && sum(partMods(p)) >= p.units) for (const s of plan.slots) if (open(s) && s.programme === `${p.kind}: ${p.name}`) unneeded.add(s.id);
-  }
   const order = (s: Slot) => (s.sem === null ? Infinity : semesterIndex(semesters, s.sem));
+  // A programme needs only as many open spaces as its units still missing: a course added directly fills one too.
+  // Spaces whose list already has a course in the plan go first; the rest stay in semester order.
+
   for (const r of degree.requirements) {
     if (!r.units) continue;
     const credit = sum(modules.filter((m) => r.categories.includes(m.category))) + sum(plan.slots.filter((s) => !open(s) && inReq(r.categories)(s)));
@@ -177,6 +177,28 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
     for (const s of spaces) {
       if (need > 0) need -= s.units;
       else unneeded.add(s.id);
+    }
+  }
+  // A programme needs only as many open spaces as its units still missing: a course added directly fills one too.
+  // Spaces whose list already has a course in the plan go first; the rest stay in semester order.
+  // A space also holds units for its degree category, so until the programme is complete it stays while that category would fall short without it.
+  const inPlan = new Set(modules.map((m) => m.code));
+  const slack = (s: Slot) =>
+    Math.min(
+      ...degree.requirements
+        .filter((r) => r.units && inReq(r.categories)(s))
+        .map((r) => sum(modules.filter((m) => r.categories.includes(m.category))) + sum(plan.slots.filter((x) => !unneeded.has(x.id) && inReq(r.categories)(x))) - r.units!),
+    );
+  for (const p of parts) {
+    if (!p.units) continue;
+    const mine = plan.slots.filter((s) => s.programme === `${p.kind}: ${p.name}`);
+    let need = p.units - sum(partMods(p)) - sum(mine.filter((s) => s.kind !== 'internship' && slotDone(s)));
+    const filled = sum(partMods(p)) >= p.units;
+    const covered = (s: Slot) => (s.codes.some((c) => inPlan.has(c)) ? 1 : 0);
+    const spaces = mine.filter(open).sort((a, b) => covered(a) - covered(b) || order(a) - order(b));
+    for (const s of spaces) {
+      if (need > 0) need -= s.units;
+      else if (filled || slack(s) >= s.units) unneeded.add(s.id);
     }
   }
   const slots = plan.slots.filter((s) => !unneeded.has(s.id));
