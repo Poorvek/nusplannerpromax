@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 /** Short names for broad requirements a course only counts towards. */
 const SHORT: Record<string, string> = {
   CORE: 'Major core',
+  COMMON: 'Common curriculum',
   PE: 'Major elective',
   ID: 'Interdisciplinary',
   CD: 'Cross-disciplinary',
@@ -18,7 +19,8 @@ export function requirementLabel(data: CurriculumData, degree: ResolvedDegree, c
   if (cat === 'ETH') return { text: `Clears ${degree.categories.ETH ?? 'Ethics'}`, clears: true };
   // A named common-curriculum course, such as Writing or Scientific Inquiry I.
   const group = degree.requiredCourses.find((g) => g.codes.includes(code));
-  if (cat === 'COMMON' && group) return { text: `Clears ${group.name}`, clears: true };
+  // Name the requirement only when it isn't just this course (Writing, with several options); otherwise it repeats the title.
+  if (cat === 'COMMON' && group && group.codes.length > 1) return { text: `Clears ${group.name}`, clears: true };
   const short = SHORT[cat] ?? degree.categories[cat];
   return short ? { text: short, clears: false } : null;
 }
