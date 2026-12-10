@@ -3867,7 +3867,11 @@
         "prerequisites": {},
         "notes": [
           "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
-          "Transition: students who completed BOTH ACC2709 and ACC3701 by AY2025/26 Semester 1 need not read the new ACC2727+ACC3727 pair. This requires a joint/date check, not independent substitutions."
+          "Transition: students who completed BOTH ACC2709 and ACC3701 by AY2025/26 Semester 1 need not read the new ACC2727+ACC3727 pair. This requires a joint/date check, not independent substitutions.",
+          "Fully prescribed: ACC2706, ACC2707, ACC2708, ACC2727, ACC3702, ACC3703, ACC3706, ACC3727, ACC4701 (capstone), ACC4702, ACC4703 (44 Units restricted).",
+          "Official page: accounting elective courses (ACC2711, ACC2712, ACC3711, ACC3713-ACC3717, ACC4711-ACC4715, ACC4751, ACC4761...) 'can only be read as Unrestricted Electives'.",
+          "Cohort 2025 only: students who completed ACC2709 and ACC3701 by AY2025/26 Sem 1 need not read ACC2727/ACC3727 (footnote dropped on the AY2026/27 page).",
+          "Source: https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/ ; AY2026/27 page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) is identical for majors."
         ],
         "includes": ["biz-common"],
         "manual": [
@@ -3877,7 +3881,8 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": []
       },
       {
         "fromYear": 2026,
@@ -3974,7 +3979,13 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Fully prescribed: ACC2706, ACC2707, ACC2708, ACC2727, ACC3702, ACC3703, ACC3706, ACC3727, ACC4701 (capstone), ACC4702, ACC4703 (44 Units restricted).",
+          "Official page: accounting elective courses (ACC2711, ACC2712, ACC3711, ACC3713-ACC3717, ACC4711-ACC4715, ACC4751, ACC4761...) 'can only be read as Unrestricted Electives'.",
+          "Cohort 2025 only: students who completed ACC2709 and ACC3701 by AY2025/26 Sem 1 need not read ACC2727/ACC3727 (footnote dropped on the AY2026/27 page).",
+          "Source: https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/ ; AY2026/27 page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) is identical for majors."
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -3983,7 +3994,8 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": []
       }
     ]
   },
@@ -4095,7 +4107,18 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): DBA3702, DBA3803, IT3010, MNO2705, BSP4701 (capstone).",
+          "Page marks MKT3811 last offered AY2020/21 Sem 1, IS3221 to be discontinued from AY2026/27, MNO4716 discontinued.",
+          "IE4214 and DBA3712: only one of the two may count towards the ABA major.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): DBA3761, MKT3811",
+          "Not in NUSMods AY2025/26 module list but exist in other years: DBA3712, ACC3715, DBA4712, DBA4713, DBA4761, DBA4761A, DBA4812, DBA4813, MNO4716, IS4241"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -4104,7 +4127,40 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["DBA3701", "DBA3711", "DBA3712", "DBA3713", "DBA3751", "DBA3761", "ACC3715", "DOS3811", "MKT3811", "IS3221"],
+            "rule": "Any 2 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": [
+              "DBA4711",
+              "DBA4712",
+              "DBA4713",
+              "DBA4714",
+              "DBA4715",
+              "DBA4751",
+              "DBA4761",
+              "DBA4761A",
+              "DBA4811",
+              "DBA4812",
+              "DBA4813",
+              "DBA4814",
+              "DOS4811",
+              "DOS4813",
+              "MKT4812",
+              "MNO4716",
+              "IE4214",
+              "IS4241",
+              "BT4212",
+              "BT4222"
+            ],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -4153,7 +4209,18 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): DBA3702, DBA3803, IT3010, MNO2705, BSP4701 (capstone).",
+          "Page marks MKT3811 last offered AY2020/21 Sem 1, IS3221 to be discontinued from AY2026/27, MNO4716 discontinued.",
+          "IE4214 and DBA3712: only one of the two may count towards the ABA major.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): DBA3761, MKT3811",
+          "Not in NUSMods AY2025/26 module list but exist in other years: DBA3712, ACC3715, DBA4712, DBA4713, DBA4761, DBA4761A, DBA4812, DBA4813, MNO4716, IS4241"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -4162,7 +4229,40 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["DBA3701", "DBA3711", "DBA3712", "DBA3713", "DBA3751", "DBA3761", "ACC3715", "DOS3811", "MKT3811", "IS3221"],
+            "rule": "Any 2 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": [
+              "DBA4711",
+              "DBA4712",
+              "DBA4713",
+              "DBA4714",
+              "DBA4715",
+              "DBA4751",
+              "DBA4761",
+              "DBA4761A",
+              "DBA4811",
+              "DBA4812",
+              "DBA4813",
+              "DBA4814",
+              "DOS4811",
+              "DOS4813",
+              "MKT4812",
+              "MNO4716",
+              "IE4214",
+              "IS4241",
+              "BT4212",
+              "BT4222"
+            ],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       }
     ]
   },
@@ -4258,7 +4358,17 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): BSE3702, BSE3703, MNO2705, BSP4701 (capstone).",
+          "BSN4811A is 5 Units. MNO4711 last offered AY2022/23 Sem 1.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): BSE3761A, EC3378, BSE4712, BSE4761, DOS4812",
+          "Not in NUSMods AY2025/26 module list but exist in other years: BSE3712, BSE3761, MKT3812, EC3373, BSN4811A, MNO4711"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -4267,7 +4377,37 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "BSE3701",
+              "BSE3711",
+              "BSE3712",
+              "BSE3713",
+              "BSE3751",
+              "BSE3761",
+              "BSE3761A",
+              "MKT3812",
+              "DBA3702",
+              "DBA3803",
+              "EC3322",
+              "EC3332",
+              "EC3373",
+              "EC3375",
+              "EC3378",
+              "EC3394",
+              "EC3396"
+            ],
+            "rule": "Any 3 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": ["BSE4711", "BSE4712", "BSE4751", "BSE4761", "BSN4811", "BSN4811A", "DBA4811", "DOS4811", "DOS4812", "MKT4811", "MNO4711", "RE4808"],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -4308,7 +4448,17 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): BSE3702, BSE3703, MNO2705, BSP4701 (capstone).",
+          "BSN4811A is 5 Units. MNO4711 last offered AY2022/23 Sem 1.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): BSE3761A, EC3378, BSE4712, BSE4761, DOS4812",
+          "Not in NUSMods AY2025/26 module list but exist in other years: BSE3712, BSE3761, MKT3812, EC3373, BSN4811A, MNO4711"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -4317,7 +4467,37 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "BSE3701",
+              "BSE3711",
+              "BSE3712",
+              "BSE3713",
+              "BSE3751",
+              "BSE3761",
+              "BSE3761A",
+              "MKT3812",
+              "DBA3702",
+              "DBA3803",
+              "EC3322",
+              "EC3332",
+              "EC3373",
+              "EC3375",
+              "EC3378",
+              "EC3394",
+              "EC3396"
+            ],
+            "rule": "Any 3 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": ["BSE4711", "BSE4712", "BSE4751", "BSE4761", "BSN4811", "BSN4811A", "DBA4811", "DOS4811", "DOS4812", "MKT4811", "MNO4711", "RE4808"],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       }
     ]
   },
@@ -4429,7 +4609,19 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): FIN3701, FIN3702, FIN3703, MNO2705, BSP4701 (capstone).",
+          "Confirmed: exactly four electives (two Level-3000, two Level-4000), list-based, not 'any FIN'.",
+          "FIN4711 not offered since AY2020/21.",
+          "Specialisation in Sustainable Finance (optional, Finance majors cohort 2023+) requires ACC3717, RE3905, FIN3722, FIN4715, FIN4720; these double count as major electives, and the third Level-3000 course goes into UE space.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): FIN3718, FIN3761, FIN3761B, FIN3761C, FIN3761D, FIN4711, FIN4761, FIN4761B",
+          "Not in NUSMods AY2025/26 module list but exist in other years: FIN3723, FIN4713, FIN4725, RE4810"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -4438,7 +4630,64 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "ACC3717",
+              "FIN3711",
+              "FIN3712",
+              "FIN3713",
+              "FIN3714",
+              "FIN3715",
+              "FIN3716",
+              "FIN3717",
+              "FIN3718",
+              "FIN3719",
+              "FIN3720",
+              "FIN3721",
+              "FIN3722",
+              "FIN3723",
+              "FIN3751",
+              "FIN3761",
+              "FIN3761A",
+              "FIN3761B",
+              "FIN3761C",
+              "FIN3761D",
+              "RE3905"
+            ],
+            "rule": "Any 2 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": [
+              "FIN4711",
+              "FIN4713",
+              "FIN4714",
+              "FIN4715",
+              "FIN4716",
+              "FIN4717",
+              "FIN4718",
+              "FIN4719",
+              "FIN4720",
+              "FIN4721",
+              "FIN4722",
+              "FIN4723",
+              "FIN4724",
+              "FIN4725",
+              "FIN4751",
+              "FIN4761",
+              "FIN4761A",
+              "FIN4761B",
+              "FIN4761C",
+              "FIN4761D",
+              "RE4803",
+              "RE4810"
+            ],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -4487,7 +4736,19 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): FIN3701, FIN3702, FIN3703, MNO2705, BSP4701 (capstone).",
+          "Confirmed: exactly four electives (two Level-3000, two Level-4000), list-based, not 'any FIN'.",
+          "FIN4711 not offered since AY2020/21.",
+          "Specialisation in Sustainable Finance (optional, Finance majors cohort 2023+) requires ACC3717, RE3905, FIN3722, FIN4715, FIN4720; these double count as major electives, and the third Level-3000 course goes into UE space.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): FIN3718, FIN3761, FIN3761B, FIN3761C, FIN3761D, FIN4711, FIN4761, FIN4761B",
+          "Not in NUSMods AY2025/26 module list but exist in other years: FIN3723, FIN4713, FIN4725, RE4810"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -4496,7 +4757,64 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "ACC3717",
+              "FIN3711",
+              "FIN3712",
+              "FIN3713",
+              "FIN3714",
+              "FIN3715",
+              "FIN3716",
+              "FIN3717",
+              "FIN3718",
+              "FIN3719",
+              "FIN3720",
+              "FIN3721",
+              "FIN3722",
+              "FIN3723",
+              "FIN3751",
+              "FIN3761",
+              "FIN3761A",
+              "FIN3761B",
+              "FIN3761C",
+              "FIN3761D",
+              "RE3905"
+            ],
+            "rule": "Any 2 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": [
+              "FIN4711",
+              "FIN4713",
+              "FIN4714",
+              "FIN4715",
+              "FIN4716",
+              "FIN4717",
+              "FIN4718",
+              "FIN4719",
+              "FIN4720",
+              "FIN4721",
+              "FIN4722",
+              "FIN4723",
+              "FIN4724",
+              "FIN4725",
+              "FIN4751",
+              "FIN4761",
+              "FIN4761A",
+              "FIN4761B",
+              "FIN4761C",
+              "FIN4761D",
+              "RE4803",
+              "RE4810"
+            ],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       }
     ]
   },
@@ -4597,7 +4915,15 @@
         "prerequisites": {},
         "notes": [
           "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
-          "TR3002N/ETP3211 are approved New Venture Creation substitutions with NOC/letter-grading conditions."
+          "TR3002N/ETP3211 are approved New Venture Creation substitutions with NOC/letter-grading conditions.",
+          "Compulsory (excluded): BSN3701, BSN3702 (or TR3002N / ETP3211), MNO2705, BSP4701 (capstone).",
+          "BSN4811A is 5 Units. MNO4761C discontinued.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): BSN3711, BSN3712, BSN3716, BSN3811, BSN4712",
+          "Not in NUSMods AY2025/26 module list but exist in other years: BSN3715, BSN3717, BSN3718, BSN4713, BSN4811A, MNO4761C, MNO4861C"
         ],
         "includes": ["biz-common"],
         "manual": [
@@ -4607,7 +4933,19 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["BSN3703", "BSN3711", "BSN3712", "BSN3713", "BSN3714", "BSN3715", "BSN3716", "BSN3717", "BSN3718", "BSN3751", "BSN3811", "MNO3811"],
+            "rule": "Any 3 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": ["BSN4711", "BSN4712", "BSN4713", "BSN4714", "BSN4751", "BSN4811", "BSN4811A", "MNO4761C", "MNO4861C"],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -4650,7 +4988,15 @@
         "prerequisites": {},
         "notes": [
           "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
-          "TR3002N/ETP3211 are approved New Venture Creation substitutions with NOC/letter-grading conditions."
+          "TR3002N/ETP3211 are approved New Venture Creation substitutions with NOC/letter-grading conditions.",
+          "Compulsory (excluded): BSN3701, BSN3702 (or TR3002N / ETP3211), MNO2705, BSP4701 (capstone).",
+          "BSN4811A is 5 Units. MNO4761C discontinued.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): BSN3711, BSN3712, BSN3716, BSN3811, BSN4712",
+          "Not in NUSMods AY2025/26 module list but exist in other years: BSN3715, BSN3717, BSN3718, BSN4713, BSN4811A, MNO4761C, MNO4861C"
         ],
         "includes": ["biz-common"],
         "manual": [
@@ -4660,7 +5006,19 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["BSN3703", "BSN3711", "BSN3712", "BSN3713", "BSN3714", "BSN3715", "BSN3716", "BSN3717", "BSN3718", "BSN3751", "BSN3811", "MNO3811"],
+            "rule": "Any 3 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": ["BSN4711", "BSN4712", "BSN4713", "BSN4714", "BSN4751", "BSN4811", "BSN4811A", "MNO4761C", "MNO4861C"],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       }
     ]
   },
@@ -4772,7 +5130,17 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): MNO3701, MNO3702, MNO3703, MNO2705, BSP4701 (capstone).",
+          "Discontinued per page: MNO3711, MNO3712, MNO3761B, MNO3761C, MNO4713, MNO4714, MNO4716, MNO4761B, MNO4761C, MNO4761D; MNO4711 last offered AY2022/23 Sem 1.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): MNO3711, MNO3712, MNO3761, MNO3761B, BSN3811, MNO4713, MNO4714, MNO4761, MNO4761B",
+          "Not in NUSMods AY2025/26 module list but exist in other years: MNO3715, MNO3761A, MNO3761C, MNO4711, MNO4716, MNO4761C, MNO4761D, MNO4861C"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -4781,7 +5149,34 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["MNO3711", "MNO3712", "MNO3713", "MNO3714", "MNO3715", "MNO3716", "MNO3751", "MNO3761", "MNO3761A", "MNO3761B", "MNO3761C", "MNO3811", "BSN3811"],
+            "rule": "Any 2 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": [
+              "MNO4711",
+              "MNO4712",
+              "MNO4713",
+              "MNO4714",
+              "MNO4715",
+              "MNO4716",
+              "MNO4717",
+              "MNO4751",
+              "MNO4761",
+              "MNO4761A",
+              "MNO4761B",
+              "MNO4761C",
+              "MNO4761D",
+              "MNO4861C"
+            ],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -4830,7 +5225,17 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): MNO3701, MNO3702, MNO3703, MNO2705, BSP4701 (capstone).",
+          "Discontinued per page: MNO3711, MNO3712, MNO3761B, MNO3761C, MNO4713, MNO4714, MNO4716, MNO4761B, MNO4761C, MNO4761D; MNO4711 last offered AY2022/23 Sem 1.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): MNO3711, MNO3712, MNO3761, MNO3761B, BSN3811, MNO4713, MNO4714, MNO4761, MNO4761B",
+          "Not in NUSMods AY2025/26 module list but exist in other years: MNO3715, MNO3761A, MNO3761C, MNO4711, MNO4716, MNO4761C, MNO4761D, MNO4861C"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -4839,7 +5244,34 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["MNO3711", "MNO3712", "MNO3713", "MNO3714", "MNO3715", "MNO3716", "MNO3751", "MNO3761", "MNO3761A", "MNO3761B", "MNO3761C", "MNO3811", "BSN3811"],
+            "rule": "Any 2 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": [
+              "MNO4711",
+              "MNO4712",
+              "MNO4713",
+              "MNO4714",
+              "MNO4715",
+              "MNO4716",
+              "MNO4717",
+              "MNO4751",
+              "MNO4761",
+              "MNO4761A",
+              "MNO4761B",
+              "MNO4761C",
+              "MNO4761D",
+              "MNO4861C"
+            ],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       }
     ]
   },
@@ -4935,7 +5367,19 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): MKT3701, MKT3702, MNO2705, BSP4701 (capstone).",
+          "Page lists renumbered pairs as one course: MKT3761A/MKT3723, MKT3761D/MKT3724, MKT4761E/MKT4719, MKT4761G/MKT4720, MKT4761B/MKT4721, MKT4761D/MKT4722.",
+          "MKT3761C and MKT3811 last offered AY2020/21 Sem 1.",
+          "MKT2711 does NOT count towards the Marketing major.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): MKT3720, MKT3761D, MKT3761, MKT3761C, MKT3761E, MKT3811, MKT4714, MKT4761",
+          "Not in NUSMods AY2025/26 module list but exist in other years: MKT3722, MKT3761A, MKT3723, MKT3724, MKT3761B, MKT3812, MKT4761E, MKT4761G, MKT4720, MKT4761B, MKT4761D, MKT4761C"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -4944,7 +5388,61 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "MKT3711",
+              "MKT3714",
+              "MKT3715",
+              "MKT3716",
+              "MKT3717",
+              "MKT3718",
+              "MKT3720",
+              "MKT3722",
+              "MKT3761A",
+              "MKT3723",
+              "MKT3761D",
+              "MKT3724",
+              "MKT3751",
+              "MKT3761",
+              "MKT3761B",
+              "MKT3761C",
+              "MKT3761E",
+              "MKT3811",
+              "MKT3812"
+            ],
+            "rule": "Any 3 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": [
+              "MKT4714",
+              "MKT4716",
+              "MKT4761E",
+              "MKT4719",
+              "MKT4761G",
+              "MKT4720",
+              "MKT4761B",
+              "MKT4721",
+              "MKT4761D",
+              "MKT4722",
+              "MKT4761H",
+              "MKT4761J",
+              "MKT4761K",
+              "MKT4723",
+              "MKT4751",
+              "MKT4761",
+              "MKT4761A",
+              "MKT4761C",
+              "MKT4761F",
+              "MKT4811",
+              "MKT4812"
+            ],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -4985,7 +5483,19 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): MKT3701, MKT3702, MNO2705, BSP4701 (capstone).",
+          "Page lists renumbered pairs as one course: MKT3761A/MKT3723, MKT3761D/MKT3724, MKT4761E/MKT4719, MKT4761G/MKT4720, MKT4761B/MKT4721, MKT4761D/MKT4722.",
+          "MKT3761C and MKT3811 last offered AY2020/21 Sem 1.",
+          "MKT2711 does NOT count towards the Marketing major.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): MKT3720, MKT3761D, MKT3761, MKT3761C, MKT3761E, MKT3811, MKT4714, MKT4761",
+          "Not in NUSMods AY2025/26 module list but exist in other years: MKT3722, MKT3761A, MKT3723, MKT3724, MKT3761B, MKT3812, MKT4761E, MKT4761G, MKT4720, MKT4761B, MKT4761D, MKT4761C"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -4994,7 +5504,61 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "MKT3711",
+              "MKT3714",
+              "MKT3715",
+              "MKT3716",
+              "MKT3717",
+              "MKT3718",
+              "MKT3720",
+              "MKT3722",
+              "MKT3761A",
+              "MKT3723",
+              "MKT3761D",
+              "MKT3724",
+              "MKT3751",
+              "MKT3761",
+              "MKT3761B",
+              "MKT3761C",
+              "MKT3761E",
+              "MKT3811",
+              "MKT3812"
+            ],
+            "rule": "Any 3 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": [
+              "MKT4714",
+              "MKT4716",
+              "MKT4761E",
+              "MKT4719",
+              "MKT4761G",
+              "MKT4720",
+              "MKT4761B",
+              "MKT4721",
+              "MKT4761D",
+              "MKT4722",
+              "MKT4761H",
+              "MKT4761J",
+              "MKT4761K",
+              "MKT4723",
+              "MKT4751",
+              "MKT4761",
+              "MKT4761A",
+              "MKT4761C",
+              "MKT4761F",
+              "MKT4811",
+              "MKT4812"
+            ],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       }
     ]
   },
@@ -5106,7 +5670,17 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): DOS3701, DOS3703, DOS3704, MNO2705, BSP4701 (capstone).",
+          "IE4214 and DBA3712: only one of the two may count towards the OSCM major.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): DOS3761, DOS4711, DOS4761, DOS4812",
+          "Not in NUSMods AY2025/26 module list but exist in other years: DOS3712, DOS3713, DBA3712, DOS4714, DOS4716, DBA4761A, DBA4812, DBA4813"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -5115,7 +5689,36 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["DOS3702", "DOS3712", "DOS3713", "DOS3714", "DOS3751", "DOS3761", "DOS3811", "DBA3701", "DBA3711", "DBA3712"],
+            "rule": "Any 2 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": [
+              "DOS4711",
+              "DOS4712",
+              "DOS4714",
+              "DOS4715",
+              "DOS4716",
+              "DOS4751",
+              "DOS4761",
+              "DOS4811",
+              "DOS4812",
+              "DOS4813",
+              "DBA4761A",
+              "DBA4811",
+              "DBA4812",
+              "DBA4813",
+              "DBA4814",
+              "IE4214"
+            ],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -5164,7 +5767,17 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): DOS3701, DOS3703, DOS3704, MNO2705, BSP4701 (capstone).",
+          "IE4214 and DBA3712: only one of the two may count towards the OSCM major.",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): DOS3761, DOS4711, DOS4761, DOS4812",
+          "Not in NUSMods AY2025/26 module list but exist in other years: DOS3712, DOS3713, DBA3712, DOS4714, DOS4716, DBA4761A, DBA4812, DBA4813"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -5173,7 +5786,36 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["DOS3702", "DOS3712", "DOS3713", "DOS3714", "DOS3751", "DOS3761", "DOS3811", "DBA3701", "DBA3711", "DBA3712"],
+            "rule": "Any 2 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": [
+              "DOS4711",
+              "DOS4712",
+              "DOS4714",
+              "DOS4715",
+              "DOS4716",
+              "DOS4751",
+              "DOS4761",
+              "DOS4811",
+              "DOS4812",
+              "DOS4813",
+              "DBA4761A",
+              "DBA4811",
+              "DBA4812",
+              "DBA4813",
+              "DBA4814",
+              "IE4214"
+            ],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       }
     ]
   },
@@ -5568,7 +6210,18 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): RE2702, RE2705, RE3701, RE3705, RE3706, RE4701 (capstone). No MNO2705 or BSP4701 for this major.",
+          "RE3703 last offered AY2025/26 Sem 1.",
+          "Real Estate restricted courses total 40 Units (UE 44).",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): RE4809",
+          "Not in NUSMods AY2025/26 module list but exist in other years: RE4810"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -5577,7 +6230,19 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["RE3703", "RE3808", "RE3809", "RE3810", "RE3811", "RE3905"],
+            "rule": "Any 2 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": ["RE4803", "RE4808", "RE4809", "RE4810", "RE4811"],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -5634,7 +6299,18 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Compulsory (excluded): RE2702, RE2705, RE3701, RE3705, RE3706, RE4701 (capstone). No MNO2705 or BSP4701 for this major.",
+          "RE3703 last offered AY2025/26 Sem 1.",
+          "Real Estate restricted courses total 40 Units (UE 44).",
+          "BHD4002 BBA Dissertation (8 Units) may be taken as a level-4000 elective under the Restricted courses of every BIZ major.",
+          "Independent study (x751) courses: at most 4 Units may count towards a BIZ major.",
+          "Courses cross-listed in two BIZ majors: max 16 Units may double count between primary and second major.",
+          "AY2026/27 curriculum page (https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/) lists the same electives for this major; no separate 2026 entry needed.",
+          "Official codes not found in NUSMods module lists AY2021/22-AY2026/27 (kept anyway): RE4809",
+          "Not in NUSMods AY2025/26 module list but exist in other years: RE4810"
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -5643,7 +6319,19 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["RE3703", "RE3808", "RE3809", "RE3810", "RE3811", "RE3905"],
+            "rule": "Any 2 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": ["RE4803", "RE4808", "RE4809", "RE4810", "RE4811"],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ]
       }
     ]
   },
@@ -5813,7 +6501,12 @@
         "sources": [["NUS BBA curriculum", "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"]],
         "required": [],
         "prerequisites": {},
-        "notes": ["Primary major undecided: shared faculty courses are available, but a major must be selected before its compulsory-course list can be determined."],
+        "notes": [
+          "Primary major undecided: shared faculty courses are available, but a major must be selected before its compulsory-course list can be determined.",
+          "Not a major: applicants may choose 'Major to be decided later' and must declare one of the 9 primary majors no later than the end of the 4th active semester (BBA Common Admissions FAQ, https://bba.nus.edu.sg/wp-content/uploads/sites/51/2024/08/20240822_BBA-Common-Admissions-FAQs-for-Cohort-2024-and-RNS.pdf).",
+          "The 3-year general BBA without a major/honours is no longer offered, so major electives are those of whichever major is later declared.",
+          "Empty electives here means 'none until a major is declared', not a fully prescribed major. FAQ dated Aug 2024 (cohort 2024), hence medium."
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -5822,7 +6515,8 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": []
       },
       {
         "fromYear": 2026,
@@ -5830,7 +6524,12 @@
         "sources": [["NUS BBA curriculum", "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"]],
         "required": [],
         "prerequisites": {},
-        "notes": ["Primary major undecided: shared faculty courses are available, but a major must be selected before its compulsory-course list can be determined."],
+        "notes": [
+          "Primary major undecided: shared faculty courses are available, but a major must be selected before its compulsory-course list can be determined.",
+          "Not a major: applicants may choose 'Major to be decided later' and must declare one of the 9 primary majors no later than the end of the 4th active semester (BBA Common Admissions FAQ, https://bba.nus.edu.sg/wp-content/uploads/sites/51/2024/08/20240822_BBA-Common-Admissions-FAQs-for-Cohort-2024-and-RNS.pdf).",
+          "The 3-year general BBA without a major/honours is no longer offered, so major electives are those of whichever major is later declared.",
+          "Empty electives here means 'none until a major is declared', not a fully prescribed major. FAQ dated Aug 2024 (cohort 2024), hence medium."
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -5839,7 +6538,8 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2026-2027-onwards/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": []
       }
     ]
   },

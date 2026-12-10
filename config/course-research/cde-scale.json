@@ -360,7 +360,9 @@
         ],
         "prerequisites": {},
         "notes": [
-          "Add the standard CDE common group. Technical electives8 units are a choice basket rather than individual compulsory modules. Internship substitutions/exemptions need approval."
+          "Add the standard CDE common group. Technical electives8 units are a choice basket rather than individual compulsory modules. Internship substitutions/exemptions need approval.",
+          "PDF 'Requirements for cohort AY2025/2026 onwards' (linked from https://cde.nus.edu.sg/bme/undergraduate/degree-programme/beng-bme/curriculum/): BME Major Programme 60u = 11 core courses + BN4101 8u + BME Technical Electives 8u.",
+          "Not in NUSMods 2025-26 or 2026-27 lists: BN3501 BN4202 BN4402 BN4404. BN4601A only in 2026-27."
         ],
         "coverage": "partial",
         "includes": ["cde-common"],
@@ -369,6 +371,38 @@
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/bme/wp-content/uploads/sites/8/2025/05/BME-requirements-2025-2026.pdf"
+          }
+        ],
+        "electives": [
+          {
+            "codes": [
+              "BN2001",
+              "BN3202",
+              "BN3301",
+              "BN3402",
+              "BN3501",
+              "BN4102",
+              "BN4103",
+              "BN4108",
+              "BN4109",
+              "BN4202",
+              "BN4203",
+              "BN4206",
+              "BN4207",
+              "BN4301",
+              "BN4302",
+              "BN4303",
+              "BN4304",
+              "BN4402",
+              "BN4403",
+              "BN4404",
+              "BN4406",
+              "BN4501",
+              "BN4601A",
+              "BN4701"
+            ],
+            "rule": "8u of BME technical electives from the list (all 4u)",
+            "source": "https://cde.nus.edu.sg/bme/wp-content/uploads/sites/8/2026/09/BME-requirements-and-schedules-2025-2026-onward.pdf"
           }
         ]
       },
@@ -561,7 +595,9 @@
         ],
         "prerequisites": {},
         "notes": [
-          "Only primary-major courses are transcribed; optional iDP courses excluded. BN3101A/BN3101B alternative is stated in the 2026 schedule notes. Approved internship and capstone substitutes require manual review."
+          "Only primary-major courses are transcribed; optional iDP courses excluded. BN3101A/BN3101B alternative is stated in the 2026 schedule notes. Approved internship and capstone substitutes require manual review.",
+          "PDF 'Requirements for cohort AY2025/2026 onwards' (linked from https://cde.nus.edu.sg/bme/undergraduate/degree-programme/beng-bme/curriculum/): BME Major Programme 60u = 11 core courses + BN4101 8u + BME Technical Electives 8u.",
+          "Not in NUSMods 2025-26 or 2026-27 lists: BN3501 BN4202 BN4402 BN4404. BN4601A only in 2026-27."
         ],
         "coverage": "partial",
         "includes": ["cde-common"],
@@ -570,6 +606,38 @@
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2026/10/BME-with-iDP-minor-cohort-2026-updated-Oct-2026.pdf"
+          }
+        ],
+        "electives": [
+          {
+            "codes": [
+              "BN2001",
+              "BN3202",
+              "BN3301",
+              "BN3402",
+              "BN3501",
+              "BN4102",
+              "BN4103",
+              "BN4108",
+              "BN4109",
+              "BN4202",
+              "BN4203",
+              "BN4206",
+              "BN4207",
+              "BN4301",
+              "BN4302",
+              "BN4303",
+              "BN4304",
+              "BN4402",
+              "BN4403",
+              "BN4404",
+              "BN4406",
+              "BN4501",
+              "BN4601A",
+              "BN4701"
+            ],
+            "rule": "8u of BME technical electives from the list (all 4u)",
+            "source": "https://cde.nus.edu.sg/bme/wp-content/uploads/sites/8/2026/09/BME-requirements-and-schedules-2025-2026-onward.pdf"
           }
         ]
       }
@@ -977,7 +1045,12 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Only the primary major is included; optional iDP minor courses are excluded. Approved project and internship substitutions need manual review."],
+        "notes": [
+          "Only the primary major is included; optional iDP minor courses are excluded. Approved project and internship substitutions need manual review.",
+          "No major electives: the official recommended schedule lists every major course (CN1101A CN2102 CN2103 CN2104 CN2105 CN2109 CN2110 CN2111 CN3104 CN3105 CN3106 CN4101 CN4102 CN4119 = 60u, plus the 20u engineering core); all other slots are GE/UE.",
+          "Source read: https://cde.nus.edu.sg/chbe/wp-content/uploads/sites/5/2026/07/Direct-Entry-Students_AY2026-2027-Cohort.pdf (AY2026/27 intake). The curriculum page (https://cde.nus.edu.sg/chbe/undergraduate/beng-che/curriculum/) only links the AY2026/27 schedules; no separate AY2025/26 document was found, so the 2025 cohort is inferred from the same new-curriculum structure (hence medium).",
+          "Specialisation/minor courses are read in UE."
+        ],
         "coverage": "partial",
         "includes": ["cde-common"],
         "manual": [
@@ -986,7 +1059,8 @@
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2025/07/CHE-with-iDP-minor-cohort-2025.pdf"
           }
-        ]
+        ],
+        "electives": []
       },
       {
         "fromYear": 2026,
@@ -1189,7 +1263,12 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Standard direct-entry route. Cohort 2025 course changes require separate verification; do not backdate 2026 CN2109/CN2110/CN2111/CN3105/CN3106."],
+        "notes": [
+          "Standard direct-entry route. Cohort 2025 course changes require separate verification; do not backdate 2026 CN2109/CN2110/CN2111/CN3105/CN3106.",
+          "No major electives: the official recommended schedule lists every major course (CN1101A CN2102 CN2103 CN2104 CN2105 CN2109 CN2110 CN2111 CN3104 CN3105 CN3106 CN4101 CN4102 CN4119 = 60u, plus the 20u engineering core); all other slots are GE/UE.",
+          "Source read: https://cde.nus.edu.sg/chbe/wp-content/uploads/sites/5/2026/07/Direct-Entry-Students_AY2026-2027-Cohort.pdf (AY2026/27 intake). The curriculum page (https://cde.nus.edu.sg/chbe/undergraduate/beng-che/curriculum/) only links the AY2026/27 schedules; no separate AY2025/26 document was found, so the 2025 cohort is inferred from the same new-curriculum structure (hence medium).",
+          "Specialisation/minor courses are read in UE."
+        ],
         "coverage": "partial",
         "includes": ["cde-common"],
         "manual": [
@@ -1198,7 +1277,8 @@
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/chbe/wp-content/uploads/sites/5/2026/07/Direct-Entry-Students_AY2026-2027-Cohort.pdf"
           }
-        ]
+        ],
+        "electives": []
       }
     ]
   },
@@ -1619,7 +1699,10 @@
         ],
         "prerequisites": {},
         "notes": [
-          "CS1010E is the default of approved CS1010 variants; other variants and exemptions require checking. Add standard CDE commongroup;  civil MakerSpace specifiesEG1311BE. This list does not assert course-specific prerequisites."
+          "CS1010E is the default of approved CS1010 variants; other variants and exemptions require checking. Add standard CDE commongroup;  civil MakerSpace specifiesEG1311BE. This list does not assert course-specific prerequisites.",
+          "Everything else in the 60u Major Programme is fixed (CE1109 CE2112 CE2155 CE2134 CE3115 CE3116 CE3121 CE3132 CE3155A CE3155B CE3165 CE3166 CE4103 CE4104).",
+          "The AY2026/27 document (https://cde.nus.edu.sg/cee/wp-content/uploads/sites/7/2026/07/CVE_Degree-Requirements-AY2026-recommended-schedule.docx) has the same elective, so no separate 2026 entry.",
+          "Specialisation in Digitalisation in Urban Infrastructure is read in UE - not recorded."
         ],
         "coverage": "partial",
         "includes": ["cde-common"],
@@ -1628,6 +1711,13 @@
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/cee/undergraduate/beng-civil/courses/"
+          }
+        ],
+        "electives": [
+          {
+            "codes": ["CE4002", "ESE4408"],
+            "rule": "Sustainable/Environmental Elective: one of the two courses (4u)",
+            "source": "https://cde.nus.edu.sg/cee/wp-content/uploads/sites/7/2025/06/CVE_Degree-Requirements-AY2025-recommended-schedule_r.docx"
           }
         ]
       }
@@ -2422,7 +2512,13 @@
         ],
         "prerequisites": {},
         "notes": [
-          "Select one extended core elective and 8 units of technical electives. Polytechnic direct-entry bridging and approved project/internship substitutions require review."
+          "Select one extended core elective and 8 units of technical electives. Polytechnic direct-entry bridging and approved project/internship substitutions require review.",
+          "Structure from https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/ee-curriculum-structure-ay2025-26/ : Major Programme 60u = 10 core courses (40u) + Extended Core Elective 4u + Technical Electives 8u + EE4002D/EE4002R 8u.",
+          "The pages do not say whether a second extended-core course can count toward the 8u of technical electives; not assumed.",
+          "EE4032 Blockchain Engineering is 2u.",
+          "The EE courses page also lists EE3703, EE4434 and EE4707, which are not on the technical-electives page; not recorded.",
+          "Not in NUSMods 2025-26 or 2026-27 lists: EE4205 EE4210 EE4302 EE4307 EE4505 EE4509 EE4104. EE4315 only in 2026-27.",
+          "Specialisations (Robotics, IoT, Advanced Electronics, Space Tech, Industry 4.0, SET, Microelectronics & Quantum Materials) are read in UE - not recorded."
         ],
         "coverage": "partial",
         "includes": ["cde-common"],
@@ -2431,6 +2527,64 @@
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/ee-curriculum-structure-ay2025-26/"
+          }
+        ],
+        "electives": [
+          {
+            "codes": ["EE3131C", "EE3408C", "EE3331C", "EE3431C", "EE3731C", "EE3104C"],
+            "rule": "Extended Core Elective: 4u (one course) from the extended-core list",
+            "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/technical-electives/"
+          },
+          {
+            "codes": [
+              "EE4204",
+              "EE4205",
+              "EE4210",
+              "EE4211",
+              "EE4216",
+              "CG3207",
+              "EE4407",
+              "EE4218",
+              "EE4415",
+              "EE3305",
+              "ME3243",
+              "EE3306",
+              "ME3163",
+              "EE4302",
+              "EE4307",
+              "EE4308",
+              "EE4311",
+              "EE4312",
+              "EE4314",
+              "EE4315",
+              "EE4705",
+              "EE4409",
+              "EE4435",
+              "EE4436",
+              "EE4437",
+              "EE4438",
+              "EE4501",
+              "EE4502",
+              "EE4503",
+              "EE4505",
+              "EE4509",
+              "EE4511",
+              "EE4513",
+              "EE4212",
+              "EE4309",
+              "EE4704",
+              "EE3105",
+              "EE4101",
+              "EE4104",
+              "EE4112",
+              "EE4115",
+              "EE3801",
+              "EE4802",
+              "IE4213",
+              "EE4032"
+            ],
+            "rule": "Technical Electives: 8u from the EE elective list (by concentration area)",
+            "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/technical-electives/"
           }
         ]
       }
@@ -2808,7 +2962,12 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Approved equivalent industrial attachment routes are available."],
+        "notes": [
+          "Approved equivalent industrial attachment routes are available.",
+          "The major is fully prescribed (https://cde.nus.edu.sg/esp/wp-content/uploads/sites/10/2026/06/Graduation_requirements_ESP_AY2526-updated.pdf and https://cde.nus.edu.sg/esp/undergraduate/b-eng-engineering-science/curriculum-structure/).",
+          "The only choice is ONE of EE3331C or ME3142 (both 'Feedback Control Systems', 4u). This is an equivalent-course alternative inside the core, not an elective basket.",
+          "ESP specialisations are read in UE. The AY2026/27 PDF is identical."
+        ],
         "coverage": "partial",
         "includes": ["cde-common"],
         "manual": [
@@ -2817,7 +2976,8 @@
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/esp/undergraduate/b-eng-engineering-science/curriculum-structure/"
           }
-        ]
+        ],
+        "electives": []
       }
     ]
   },
@@ -3192,7 +3352,14 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["GEA1000 and CS1010E are default GE courses; approved alternatives exist. Technical electives total 8 units."],
+        "notes": [
+          "GEA1000 and CS1010E are default GE courses; approved alternatives exist. Technical electives total 8 units.",
+          "The 8u 'Technical Electives' requirement is confirmed for cohort 2025 by https://cde.nus.edu.sg/cee/wp-content/uploads/sites/7/2025/06/ESE_Degree-Requirements-AY2025-recommended-schedule_r.docx and https://cde.nus.edu.sg/cee/wp-content/uploads/sites/7/2025/03/ESEDegreeRequirementsAY2025_26-Feb.pdf, but neither document lists the courses.",
+          "The course list comes from the 'Technical Electives' section of the ESE courses page, which is not tied to a cohort (hence medium). It may not be the full allowed set; the department may accept other courses.",
+          "ESE5880A and ESE5602 are level-5000 courses; no level/GPA condition is stated on the page.",
+          "Not in NUSMods 2025-26 or 2026-27 lists: ESE4404 ESE3011 ESE4403 ESE4405.",
+          "The AY2026/27 docx (https://cde.nus.edu.sg/cee/wp-content/uploads/sites/7/2026/07/ESE_Degree-Requirements-AY2026-recommended-schedule.docx) keeps 8u Technical Electives."
+        ],
         "coverage": "partial",
         "includes": ["cde-common"],
         "manual": [
@@ -3200,6 +3367,13 @@
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/cee/wp-content/uploads/sites/7/2025/03/ESEDegreeRequirementsAY2025_26-Feb.pdf"
+          }
+        ],
+        "electives": [
+          {
+            "codes": ["ESE4404", "ESE3011", "ESE5880A", "ESE4401", "ESE4403", "ESE4405", "ESE4406", "ESE5602"],
+            "rule": "8u of technical electives",
+            "source": "https://cde.nus.edu.sg/cee/undergraduate/beng-env/courses/"
           }
         ]
       }
@@ -3534,7 +3708,12 @@
         ],
         "prerequisites": {},
         "notes": [
-          "Add standard CDE commongroup. IE1111R also fulfilsDataLiteracy; do not addGEA1000 as compulsory. Additional4UE needed becauseIE1111R overlaps. Technicalelectives16 are chosen, not all compulsory."
+          "Add standard CDE commongroup. IE1111R also fulfilsDataLiteracy; do not addGEA1000 as compulsory. Additional4UE needed becauseIE1111R overlaps. Technicalelectives16 are chosen, not all compulsory.",
+          "Degree Requirements for students matriculated in AY2025/2026 (linked from https://cde.nus.edu.sg/isem/undergraduate/beng/curriculum/). The discipline core is IE1111R IE2111 IE2100 IE2110 IE2141 IE3100R IE3101 IE3110R CS2040DE ST2334 (44u) + 16u of TEs.",
+          "Level-5000 courses need level-4 standing and GPA >= 3.5; at most four level-5000 courses (16u) count toward Major Requirements.",
+          "IE4100R BEng Dissertation (8u) is on the TE list.",
+          "The AY2026/27 PDF (https://cde.nus.edu.sg/isem/wp-content/uploads/sites/12/2026/06/AY2026-27-ISE-Curriculum_v3.pdf) has the same core and the same TE list.",
+          "Not in NUSMods 2025-26 or 2026-27 lists: IE4215 IE4221 IE4229 IE4239 IE4259 IE4299. Only in 2026-27: IE3103 IE5213 IE5221."
         ],
         "coverage": "partial",
         "includes": ["cde-common"],
@@ -3542,6 +3721,51 @@
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://cde.nus.edu.sg/isem/wp-content/uploads/sites/12/2025/02/AY2025-26-ISE-Curriculum-_Nov2026.pdf"
+          }
+        ],
+        "electives": [
+          {
+            "codes": [
+              "IE3103",
+              "IE3105",
+              "IE3120",
+              "IE4100R",
+              "IE4108",
+              "IE4210",
+              "IE4211",
+              "IE4213",
+              "IE4214",
+              "IE4215",
+              "IE4220",
+              "IE4221",
+              "IE4229",
+              "IE4239",
+              "IE4242",
+              "IE4243",
+              "IE4246",
+              "IE4248",
+              "IE4259",
+              "IE4280",
+              "IE4299",
+              "CS2103DE",
+              "IE5108",
+              "IE5121",
+              "IE5202",
+              "IE5205",
+              "IE5206",
+              "IE5207",
+              "IE5208",
+              "IE5210",
+              "IE5213",
+              "IE5221",
+              "IE5231",
+              "IE5301",
+              "IE5603",
+              "IE5604",
+              "MT5023G"
+            ],
+            "rule": "16u of ISE technical electives from Annex B",
             "source": "https://cde.nus.edu.sg/isem/wp-content/uploads/sites/12/2025/02/AY2025-26-ISE-Curriculum-_Nov2026.pdf"
           }
         ]
@@ -3698,7 +3922,12 @@
         ],
         "prerequisites": {},
         "notes": [
-          "Add standard CDE commongroup. IE1111R also fulfilsDataLiteracy; do not addGEA1000 as compulsory. Additional4UE needed becauseIE1111R overlaps. Technicalelectives16 are chosen, not all compulsory."
+          "Add standard CDE commongroup. IE1111R also fulfilsDataLiteracy; do not addGEA1000 as compulsory. Additional4UE needed becauseIE1111R overlaps. Technicalelectives16 are chosen, not all compulsory.",
+          "Degree Requirements for students matriculated in AY2025/2026 (linked from https://cde.nus.edu.sg/isem/undergraduate/beng/curriculum/). The discipline core is IE1111R IE2111 IE2100 IE2110 IE2141 IE3100R IE3101 IE3110R CS2040DE ST2334 (44u) + 16u of TEs.",
+          "Level-5000 courses need level-4 standing and GPA >= 3.5; at most four level-5000 courses (16u) count toward Major Requirements.",
+          "IE4100R BEng Dissertation (8u) is on the TE list.",
+          "The AY2026/27 PDF (https://cde.nus.edu.sg/isem/wp-content/uploads/sites/12/2026/06/AY2026-27-ISE-Curriculum_v3.pdf) has the same core and the same TE list.",
+          "Not in NUSMods 2025-26 or 2026-27 lists: IE4215 IE4221 IE4229 IE4239 IE4259 IE4299. Only in 2026-27: IE3103 IE5213 IE5221."
         ],
         "coverage": "partial",
         "includes": ["cde-common"],
@@ -3707,6 +3936,51 @@
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/isem/wp-content/uploads/sites/12/2026/06/AY2026-27-ISE-Curriculum_v3.pdf"
+          }
+        ],
+        "electives": [
+          {
+            "codes": [
+              "IE3103",
+              "IE3105",
+              "IE3120",
+              "IE4100R",
+              "IE4108",
+              "IE4210",
+              "IE4211",
+              "IE4213",
+              "IE4214",
+              "IE4215",
+              "IE4220",
+              "IE4221",
+              "IE4229",
+              "IE4239",
+              "IE4242",
+              "IE4243",
+              "IE4246",
+              "IE4248",
+              "IE4259",
+              "IE4280",
+              "IE4299",
+              "CS2103DE",
+              "IE5108",
+              "IE5121",
+              "IE5202",
+              "IE5205",
+              "IE5206",
+              "IE5207",
+              "IE5208",
+              "IE5210",
+              "IE5213",
+              "IE5221",
+              "IE5231",
+              "IE5301",
+              "IE5603",
+              "IE5604",
+              "MT5023G"
+            ],
+            "rule": "16u of ISE technical electives from Annex B",
+            "source": "https://cde.nus.edu.sg/isem/wp-content/uploads/sites/12/2025/02/AY2025-26-ISE-Curriculum-_Nov2026.pdf"
           }
         ]
       }
@@ -4113,7 +4387,11 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Approved industrial attachment alternatives and residential-college GE substitutions require manual verification."],
+        "notes": [
+          "Approved industrial attachment alternatives and residential-college GE substitutions require manual verification.",
+          "The 60u Discipline Core is fully fixed (IPM1102 IPM1103I IPM1104 IPM2101-IPM2106 IPM3102 IPM3103 IPM4101 IPM4102 IPM4103) per https://cde.nus.edu.sg/dbe/wp-content/uploads/sites/26/2026/07/ProgrammeStructure_AY2025_VJul2026.pdf ('AY2025/26 intake and after').",
+          "The schedule also shows 'IPM Elective Courses' (e.g. IPM3101, IPM3505, PF-coded courses) in the UE rows. These are suggested UE / specialisation options, not major requirements."
+        ],
         "coverage": "partial",
         "includes": ["cde-common"],
         "manual": [
@@ -4122,7 +4400,8 @@
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/dbe/wp-content/uploads/sites/26/2026/07/ProgrammeStructure_AY2025_VJul2026.pdf"
           }
-        ]
+        ],
+        "electives": []
       }
     ]
   },
@@ -4519,7 +4798,12 @@
         "prerequisites": {},
         "notes": [
           "Standard A-level intake. Polytechnic intake has separate exemptions. Two technical electives are selected, not all options compulsory.",
-          "Historical document is the current department-maintained version; in-flight additional graduation requirements need manual review."
+          "Historical document is the current department-maintained version; in-flight additional graduation requirements need manual review.",
+          "Level-5000 courses (MLE5215 MLE5220 MLE5223 MLE5245) need level-4 standing and GPA >= 3.5.",
+          "MLE2301 counts as a TE only for students who did not take MLE2001A (transfer gateway mapping); it is 'not applicable to those who take MLE1001B, MLE2001A'.",
+          "MLE3102 was recoded to MLE4224 (AY25/26 Sem 2); MLE3202 was recoded to MLE4239 (AY26/27 Sem 1).",
+          "Not in NUSMods 2025-26 or 2026-27 lists: MLE3102 MLE3105 MLE4204 MLE4211 MLE4212 MLE4213 MLE4214 MLE4218 MLE4219 MLE4227 MLE5223 MLE5245.",
+          "Specialisation lists are not recorded."
         ],
         "coverage": "partial",
         "includes": ["cde-common"],
@@ -4527,6 +4811,49 @@
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf"
+          }
+        ],
+        "electives": [
+          {
+            "codes": [
+              "MLE2301",
+              "MLE3102",
+              "MLE4224",
+              "MLE3105",
+              "MLE3202",
+              "MLE4239",
+              "MLE4112",
+              "MLE4201",
+              "MLE4202",
+              "MLE4203",
+              "MLE4204",
+              "MLE4205",
+              "MLE4206",
+              "MLE4207",
+              "MLE4208",
+              "MLE4210",
+              "MLE4211",
+              "MLE4212",
+              "MLE4213",
+              "MLE4214",
+              "MLE4217",
+              "MLE4218",
+              "MLE4219",
+              "MLE4220",
+              "MLE4221",
+              "MLE4222",
+              "MLE4225",
+              "MLE4227",
+              "MLE4228",
+              "MLE4230",
+              "MLE4231",
+              "MLE5215",
+              "MLE5220",
+              "MLE5223",
+              "MLE5245"
+            ],
+            "rule": "Two technical electives (8u) at any level 3000-5000 from Table 4",
             "source": "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2526.pdf"
           }
         ]
@@ -4724,7 +5051,13 @@
         "prerequisites": {},
         "notes": [
           "Standard A-level intake. Polytechnic intake has separate exemptions. Two technical electives are selected, not all options compulsory.",
-          "Historical document is the current department-maintained version; in-flight additional graduation requirements need manual review."
+          "Historical document is the current department-maintained version; in-flight additional graduation requirements need manual review.",
+          "For cohort 2026, MLE4112 moved into the core and was dropped from the TE list. The core also changed: MLE4103 replaces MLE3103, and MLE3111A/MLE3112 are no longer listed.",
+          "Level-5000 courses (MLE5215 MLE5220 MLE5223 MLE5245) need level-4 standing and GPA >= 3.5.",
+          "MLE2301 counts as a TE only for students who did not take MLE2001A (transfer gateway mapping); it is 'not applicable to those who take MLE1001B, MLE2001A'.",
+          "MLE3102 was recoded to MLE4224 (AY25/26 Sem 2); MLE3202 was recoded to MLE4239 (AY26/27 Sem 1).",
+          "Not in NUSMods 2025-26 or 2026-27 lists: MLE3102 MLE3105 MLE4204 MLE4211 MLE4212 MLE4213 MLE4214 MLE4218 MLE4219 MLE4227 MLE5223 MLE5245.",
+          "Specialisation lists are not recorded."
         ],
         "coverage": "partial",
         "includes": ["cde-common"],
@@ -4732,6 +5065,48 @@
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2627.pdf"
+          }
+        ],
+        "electives": [
+          {
+            "codes": [
+              "MLE2301",
+              "MLE3102",
+              "MLE4224",
+              "MLE3105",
+              "MLE3202",
+              "MLE4239",
+              "MLE4201",
+              "MLE4202",
+              "MLE4203",
+              "MLE4204",
+              "MLE4205",
+              "MLE4206",
+              "MLE4207",
+              "MLE4208",
+              "MLE4210",
+              "MLE4211",
+              "MLE4212",
+              "MLE4213",
+              "MLE4214",
+              "MLE4217",
+              "MLE4218",
+              "MLE4219",
+              "MLE4220",
+              "MLE4221",
+              "MLE4222",
+              "MLE4225",
+              "MLE4227",
+              "MLE4228",
+              "MLE4230",
+              "MLE4231",
+              "MLE5215",
+              "MLE5220",
+              "MLE5223",
+              "MLE5245"
+            ],
+            "rule": "Two technical electives (8u) at any level 3000-5000 from Table 4",
             "source": "https://cde.nus.edu.sg/mse/wp-content/uploads/sites/4/2026/08/Matriculated_fm_AY2627.pdf"
           }
         ]
@@ -5094,7 +5469,14 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["ME2116 and ME3123 are offered from AY2026/27 for students admitted from 2025. Choose 12 units of technical electives."],
+        "notes": [
+          "ME2116 and ME3123 are offered from AY2026/27 for students admitted from 2025. Choose 12 units of technical electives.",
+          "Curriculum page (https://cde.nus.edu.sg/me/undergraduate/beng-me/curriculum/) and AY2025/26 PDF give: ME1103, ME2105, Core Courses 32u, ME Technical Electives 12u, FYP ME4101A 8u.",
+          "Core (32u) for cohort 2025 per the courses page: ME2102 ME2116 ME2121 ME2134 ME2162 ME3115 ME3123 ME3142.",
+          "Technical-elective list excludes ME2114 (cohort AY24/25 and before only) and ME3123 (core for cohort 2025).",
+          "ME4105 is listed as 'Specialisation Study Course (Offshore Oil & Gas Technology)' - that specialisation is closed to new students; kept because it is on the TE list.",
+          "Specialisation lists (Aeronautical, Energy, Industry 4.0, Robotics, Space Tech) are NOT recorded; they are read in UE."
+        ],
         "coverage": "partial",
         "includes": ["cde-common"],
         "manual": [
@@ -5102,6 +5484,44 @@
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2025/07/ME-with-iDP-minor-cohort-2025.pdf"
+          }
+        ],
+        "electives": [
+          {
+            "codes": [
+              "ME2135",
+              "ME2143",
+              "ME3000",
+              "ME3001",
+              "ME3101",
+              "ME3102",
+              "ME3163",
+              "ME3211",
+              "ME3243",
+              "ME3252",
+              "ME3261",
+              "ME3263",
+              "ME3281",
+              "ME3291",
+              "ME4105",
+              "ME4212",
+              "ME4223",
+              "ME4226",
+              "ME4227",
+              "ME4231",
+              "ME4233",
+              "ME4241",
+              "ME4242",
+              "ME4245",
+              "ME4252",
+              "ME4253",
+              "ME4261",
+              "ME4262",
+              "ME4263",
+              "ME4291"
+            ],
+            "rule": "12u of ME Technical Electives from the department's list",
+            "source": "https://cde.nus.edu.sg/me/undergraduate/beng-me/courses/"
           }
         ]
       }
@@ -5353,7 +5773,12 @@
             "notes": "Official prerequisite column; dash is recorded as no course prerequisite. Offering semesters not encoded."
           }
         },
-        "notes": ["Programme first admits in 2025; no 2024 cohort. Four technical electives require selection. RB courses are introduced progressively."],
+        "notes": [
+          "Programme first admits in 2025; no 2024 cohort. Four technical electives require selection. RB courses are introduced progressively.",
+          "Curriculum structure (Cohort AY2025/26 onwards): RB1101, RB2101, Core 28u, RMI Technical Electives 16u, FYP RB4101A 8u (https://cde.nus.edu.sg/me/undergraduate/beng-rmi/curriculum-structure/).",
+          "RB3201, RB4107, RB4301, EE4707 are only in the NUSMods 2026-2027 list (RB courses roll out progressively from AY2025/26).",
+          "EE4210 is not in NUSMods 2025-2026 or 2026-2027 module lists; kept as official."
+        ],
         "coverage": "partial",
         "includes": ["cde-common"],
         "manual": [
@@ -5365,6 +5790,13 @@
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://cde.nus.edu.sg/me/undergraduate/beng-rmi/courses/"
+          }
+        ],
+        "electives": [
+          {
+            "codes": ["RB3201", "RB4107", "RB4301", "BN4203", "EE4210", "EE4308", "EE4309", "EE4311", "EE4705", "EE4707", "ME4242", "MLE4228"],
+            "rule": "Any 4 technical electives (16u) from the list",
             "source": "https://cde.nus.edu.sg/me/undergraduate/beng-rmi/courses/"
           }
         ]
@@ -5924,7 +6356,10 @@
         ],
         "prerequisites": {},
         "notes": [
-          "Year 4 specialisation is optional; AR4101/AR4220/AR4321/AR4601 and internship AR4421A are not universal compulsory courses. GE and approved digital-literacy alternatives need manual review."
+          "Year 4 specialisation is optional; AR4101/AR4220/AR4321/AR4601 and internship AR4421A are not universal compulsory courses. GE and approved digital-literacy alternatives need manual review.",
+          "For the AY2025/26 cohort the 80u major is fixed (https://cde.nus.edu.sg/arch/programmes/bachelor-of-arts-in-architecture/curriculum/): AR1101A AR1102 AR2101 AR2102 AR3101 AR3102 (8u studios) + AR2227 AR1328A AR2228 AR2328A AR1329 AR3223 AR3328 AR3722.",
+          "Year 4 (AR4421A internship / exchange / NOC, 'AR Graduate Elective' courses, and the Integrated Design Pathway specialisation AR4101 AR4220 AR4321 AR4601) is in the UE space. It is not a major elective.",
+          "Common-curriculum substitutions: DTK2234 for Design Thinking, AR2524 (or CS1010 variant) for Digital Literacy, CDE2212 for AI. The AY2026/27 cohort has the same major."
         ],
         "coverage": "partial",
         "manual": [
@@ -5933,7 +6368,8 @@
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-arts-in-architecture/curriculum/"
           }
-        ]
+        ],
+        "electives": []
       },
       {
         "fromYear": 2026,
@@ -6112,7 +6548,10 @@
         ],
         "prerequisites": {},
         "notes": [
-          "Year 4 specialisation is optional; AR4101/AR4220/AR4321/AR4601 and internship AR4421A are not universal compulsory courses. GE and approved digital-literacy alternatives need manual review."
+          "Year 4 specialisation is optional; AR4101/AR4220/AR4321/AR4601 and internship AR4421A are not universal compulsory courses. GE and approved digital-literacy alternatives need manual review.",
+          "For the AY2025/26 cohort the 80u major is fixed (https://cde.nus.edu.sg/arch/programmes/bachelor-of-arts-in-architecture/curriculum/): AR1101A AR1102 AR2101 AR2102 AR3101 AR3102 (8u studios) + AR2227 AR1328A AR2228 AR2328A AR1329 AR3223 AR3328 AR3722.",
+          "Year 4 (AR4421A internship / exchange / NOC, 'AR Graduate Elective' courses, and the Integrated Design Pathway specialisation AR4101 AR4220 AR4321 AR4601) is in the UE space. It is not a major elective.",
+          "Common-curriculum substitutions: DTK2234 for Design Thinking, AR2524 (or CS1010 variant) for Digital Literacy, CDE2212 for AI. The AY2026/27 cohort has the same major."
         ],
         "coverage": "partial",
         "manual": [
@@ -6121,7 +6560,8 @@
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-arts-in-architecture/curriculum/"
           }
-        ]
+        ],
+        "electives": []
       }
     ]
   },
@@ -6638,7 +7078,12 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Optional iDP minor courses excluded; approved GE alternatives require manual review."],
+        "notes": [
+          "Optional iDP minor courses excluded; approved GE alternatives require manual review.",
+          "The 'AY25/26 DID Curriculum Structure' PDF (https://cde.nus.edu.sg/did/wp-content/uploads/sites/27/2026/05/AY2526-DID-Curriculum-Structure.pdf, linked from https://cde.nus.edu.sg/dd/undergraduate/curriculum-and-programme-structure/) fixes all 80u of ID major courses: ID1114-ID1119, ID1121, ID1223, ID2100, ID2107-ID2110, ID2200, ID2300, ID2322, ID3107-ID3111, ID4107, ID4122. The rest is UE.",
+          "Specialisation courses (ID4106, ID4121, a specialisation elective) take up UE space.",
+          "Medium because the page labels this document 'Cohort AY25/26 onwards (Applicable to AY26/27 Freshmen)', which is ambiguous about the 2025 intake. The PDF title itself says AY25/26."
+        ],
         "coverage": "partial",
         "manual": [
           {
@@ -6646,7 +7091,8 @@
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://cde.nus.edu.sg/edic/wp-content/uploads/sites/37/2025/07/IDS-with-iDP-minor-cohort-2025.pdf"
           }
-        ]
+        ],
+        "electives": []
       }
     ]
   },
@@ -6981,12 +7427,25 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Select one BLA recognized elective (4 units). Year 4 tracks use the unrestricted elective space; their courses are not universal requirements."],
+        "notes": [
+          "Select one BLA recognized elective (4 units). Year 4 tracks use the unrestricted elective space; their courses are not universal requirements.",
+          "For cohorts joining in AY25/26 and after, the core is 80u: 13 fixed LAD courses + 1 BLA Recognized elective (4u). The graduation checklist (https://cde.nus.edu.sg/arch/wp-content/uploads/sites/32/2026/07/BLA-Handbook-26-27_MyGraduationChecklist.pdf) says 'BLA Recognized elective: LAD ___'.",
+          "The curriculum page gives two different lists for the AY25/26+ cohort: (a) LAD3005, LAD3006, LAD4005 and (b) LAD3003, LAD3005, LAD4005. The union is recorded. The full list is on 'page 17' of the student handbook, which is hosted on issuu.com (not an NUS site) and was not read.",
+          "Not in NUSMods 2025-26 or 2026-27 lists: LAD3006 LAD4005. LAD3003 only in 2026-27.",
+          "LAD4008/LAD4010/LAD4003 and the Landscape Studies track are UE specialisations - not recorded."
+        ],
         "coverage": "partial",
         "manual": [
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
+          }
+        ],
+        "electives": [
+          {
+            "codes": ["LAD3003", "LAD3005", "LAD3006", "LAD4005"],
+            "rule": "1 BLA Recognized Elective (4u) - a LAD course",
             "source": "https://cde.nus.edu.sg/arch/programmes/bachelor-of-landscape-architecture/curriculum/"
           }
         ]
@@ -7257,13 +7716,23 @@
         ],
         "prerequisites": {},
         "notes": [
-          "GE courses and20-unit focusarea electives are selections, not individually compulsory. TCX2001 andTCX2002 alsofulfilGEI/GEA. Source degree120 includes20UE APC; programme72 in source is net of8doublecount."
+          "GE courses and20-unit focusarea electives are selections, not individually compulsory. TCX2001 andTCX2002 alsofulfilGEI/GEA. Source degree120 includes20UE APC; programme72 in source is net of8doublecount.",
+          "Same list on the SCALE BIT page (https://scale.nus.edu.sg/programmes/undergraduate-programmes/bachelor-of-information-technology) and in the AY2026/27 Bulletin, so no separate cohort-2026 entry.",
+          "120-Unit non-honours degree; 20 Units UE normally granted as APCs.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TCX3215 (only in 2026-27), TCX3235 (only in 2026-27)"
         ],
         "coverage": "partial",
         "manual": [
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          }
+        ],
+        "electives": [
+          {
+            "codes": ["TCX3211", "TCX3212", "TCX3213", "TCX3214", "TCX3215", "TCX3221", "TCX3222", "TCX3223", "TCX3224", "TCX3225", "TCX3231", "TCX3232", "TCX3235"],
+            "rule": "20 Units of electives, including at least three courses from a single focus area: Business Analytics (TCX3211-TCX3215), Software Engineering (TCX3221-TCX3225), Cybersecurity (TCX3231, TCX3232, TCX3235).",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
           }
         ]
@@ -7388,7 +7857,10 @@
         ],
         "prerequisites": {},
         "notes": [
-          "GE courses and20-unit focusarea electives are selections, not individually compulsory. TCX2001 andTCX2002 alsofulfilGEI/GEA. Source degree120 includes20UE APC; programme72 in source is net of8doublecount."
+          "GE courses and20-unit focusarea electives are selections, not individually compulsory. TCX2001 andTCX2002 alsofulfilGEI/GEA. Source degree120 includes20UE APC; programme72 in source is net of8doublecount.",
+          "Same list on the SCALE BIT page (https://scale.nus.edu.sg/programmes/undergraduate-programmes/bachelor-of-information-technology) and in the AY2026/27 Bulletin, so no separate cohort-2026 entry.",
+          "120-Unit non-honours degree; 20 Units UE normally granted as APCs.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TCX3215 (only in 2026-27), TCX3235 (only in 2026-27)"
         ],
         "coverage": "partial",
         "manual": [
@@ -7396,6 +7868,13 @@
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          }
+        ],
+        "electives": [
+          {
+            "codes": ["TCX3211", "TCX3212", "TCX3213", "TCX3214", "TCX3215", "TCX3221", "TCX3222", "TCX3223", "TCX3224", "TCX3225", "TCX3231", "TCX3232", "TCX3235"],
+            "rule": "20 Units of electives, including at least three courses from a single focus area: Business Analytics (TCX3211-TCX3215), Software Engineering (TCX3221-TCX3225), Cybersecurity (TCX3231, TCX3232, TCX3235).",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
           }
         ]
       }
@@ -7451,6 +7930,64 @@
           }
         ],
         "coverage": "partial"
+      },
+      {
+        "fromYear": 2025,
+        "toYear": 2025,
+        "verifiedCohorts": [],
+        "sources": [
+          [
+            "NUS Bulletin AY2024/25 SCALE engineering structure",
+            "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          ],
+          [
+            "SCALE current chemical-engineering degree requirements (page updated October 2026; cohort not specified)",
+            "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-chemical-engineering"
+          ]
+        ],
+        "required": [],
+        "prerequisites": {},
+        "notes": [
+          "Historical AY2024/25 and AY2025/26 compulsory course codes are not verified. The dated Bulletin links to current programme pages, which no longer certify those older cohorts.",
+          "Use your SCALE student portal cohort curriculum or import your own verified configuration. Do not substitute the full-time BEng curriculum.",
+          "Source is the current SCALE programme page (last updated 31 Oct 2026, advertising the Aug 2027 intake); the AY2025/26 Bulletin links to these SCALE pages for BTech degree requirements, so the cohort-2025 list is not separately confirmed. SCALE pages say current students should follow the SCALE Student Portal (login required, not read).",
+          "Many BTech (T-prefixed) electives are offered only occasionally, so absence from NUSMods is common.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TCN4203, TCN4210, TCN4211, TCN4215, TCN4216, TCN4217, TCN4227, TCN4229, TCN4231, TCN4233, TCN4238, TCN4240, TCN4242"
+        ],
+        "manual": [
+          {
+            "name": "Historical compulsory courses need verification",
+            "detail": "Obtain the cohort-specific essential course list from the SCALE student portal; the public current list is saved separately under 2026 with no verified cohort claim.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          }
+        ],
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "TCN4119",
+              "TCN4203",
+              "TCN4205",
+              "TCN4208",
+              "TCN4210",
+              "TCN4211",
+              "TCN4215",
+              "TCN4216",
+              "TCN4217",
+              "TCN4227",
+              "TCN4229",
+              "TCN4231",
+              "TCN4233",
+              "TCN4238",
+              "TCN4240",
+              "TCN4242",
+              "TCN4246",
+              "TCN4248"
+            ],
+            "rule": "Major Requirements - Elective Courses: 20 Units from the list (TCN4119 BTech Dissertation is 8 Units).",
+            "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-chemical-engineering"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -7610,13 +8147,42 @@
         "prerequisites": {},
         "notes": [
           "Current published compulsory list; admission cohort is not explicitly identified on this page. Do not treat this as a verified AY2024/25 or AY2025/26 historical curriculum.",
-          "Elective baskets and General Education choices need manual selection. Advanced placement and diploma exemptions must be confirmed individually."
+          "Elective baskets and General Education choices need manual selection. Advanced placement and diploma exemptions must be confirmed individually.",
+          "Source is the current SCALE programme page (last updated 31 Oct 2026, advertising the Aug 2027 intake); the AY2025/26 Bulletin links to these SCALE pages for BTech degree requirements, so the cohort-2025 list is not separately confirmed. SCALE pages say current students should follow the SCALE Student Portal (login required, not read).",
+          "Many BTech (T-prefixed) electives are offered only occasionally, so absence from NUSMods is common.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TCN4203, TCN4210, TCN4211, TCN4215, TCN4216, TCN4217, TCN4227, TCN4229, TCN4231, TCN4233, TCN4238, TCN4240, TCN4242"
         ],
         "coverage": "partial",
         "manual": [
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-chemical-engineering"
+          }
+        ],
+        "electives": [
+          {
+            "codes": [
+              "TCN4119",
+              "TCN4203",
+              "TCN4205",
+              "TCN4208",
+              "TCN4210",
+              "TCN4211",
+              "TCN4215",
+              "TCN4216",
+              "TCN4217",
+              "TCN4227",
+              "TCN4229",
+              "TCN4231",
+              "TCN4233",
+              "TCN4238",
+              "TCN4240",
+              "TCN4242",
+              "TCN4246",
+              "TCN4248"
+            ],
+            "rule": "Major Requirements - Elective Courses: 20 Units from the list (TCN4119 BTech Dissertation is 8 Units).",
             "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-chemical-engineering"
           }
         ]
@@ -7673,6 +8239,67 @@
           }
         ],
         "coverage": "partial"
+      },
+      {
+        "fromYear": 2025,
+        "toYear": 2025,
+        "verifiedCohorts": [],
+        "sources": [
+          [
+            "NUS Bulletin AY2024/25 SCALE engineering structure",
+            "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          ],
+          [
+            "SCALE current civil-engineering degree requirements (page updated October 2026; cohort not specified)",
+            "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-civil-engineering"
+          ]
+        ],
+        "required": [],
+        "prerequisites": {},
+        "notes": [
+          "Historical AY2024/25 and AY2025/26 compulsory course codes are not verified. The dated Bulletin links to current programme pages, which no longer certify those older cohorts.",
+          "Use your SCALE student portal cohort curriculum or import your own verified configuration. Do not substitute the full-time BEng curriculum.",
+          "Source is the current SCALE programme page (last updated 31 Oct 2026, advertising the Aug 2027 intake); the AY2025/26 Bulletin links to these SCALE pages for BTech degree requirements, so the cohort-2025 list is not separately confirmed. SCALE pages say current students should follow the SCALE Student Portal (login required, not read).",
+          "Many BTech (T-prefixed) electives are offered only occasionally, so absence from NUSMods is common.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TCE5604, TCE5611 (only in 2026-27), TCE5805, TCE4247, TCE4401, TCE3001, TCE5106, TCE5108, TCE5113, TCE5202, TCE5206, TCE4257, TCE4258, TCE5509, TCE4221, TCE5025, TCE5026"
+        ],
+        "manual": [
+          {
+            "name": "Historical compulsory courses need verification",
+            "detail": "Obtain the cohort-specific essential course list from the SCALE student portal; the public current list is saved separately under 2026 with no verified cohort claim.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          }
+        ],
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "TCE4282",
+              "TCE5604",
+              "TCE5611",
+              "TCE5805",
+              "TCE4247",
+              "TCE4401",
+              "TCE4408",
+              "TCE3001",
+              "TCE5106",
+              "TCE5107",
+              "TCE5108",
+              "TCE5113",
+              "TCE5202",
+              "TCE5206",
+              "TCE4257",
+              "TCE4258",
+              "TCE5509",
+              "TCE5510",
+              "TCE4221",
+              "TCE5025",
+              "TCE5026"
+            ],
+            "rule": "Major Requirements - Elective Courses: 12 Units from the list (grouped as Construction, Environmental Engineering and Hydraulics, Geotechnical, Offshore, Structural, Transportation; no per-group minimum stated).",
+            "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-civil-engineering"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -7848,13 +8475,45 @@
         "prerequisites": {},
         "notes": [
           "Current published compulsory list; admission cohort is not explicitly identified on this page. Do not treat this as a verified AY2024/25 or AY2025/26 historical curriculum.",
-          "Elective baskets and General Education choices need manual selection. Advanced placement and diploma exemptions must be confirmed individually."
+          "Elective baskets and General Education choices need manual selection. Advanced placement and diploma exemptions must be confirmed individually.",
+          "Source is the current SCALE programme page (last updated 31 Oct 2026, advertising the Aug 2027 intake); the AY2025/26 Bulletin links to these SCALE pages for BTech degree requirements, so the cohort-2025 list is not separately confirmed. SCALE pages say current students should follow the SCALE Student Portal (login required, not read).",
+          "Many BTech (T-prefixed) electives are offered only occasionally, so absence from NUSMods is common.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TCE5604, TCE5611 (only in 2026-27), TCE5805, TCE4247, TCE4401, TCE3001, TCE5106, TCE5108, TCE5113, TCE5202, TCE5206, TCE4257, TCE4258, TCE5509, TCE4221, TCE5025, TCE5026"
         ],
         "coverage": "partial",
         "manual": [
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-civil-engineering"
+          }
+        ],
+        "electives": [
+          {
+            "codes": [
+              "TCE4282",
+              "TCE5604",
+              "TCE5611",
+              "TCE5805",
+              "TCE4247",
+              "TCE4401",
+              "TCE4408",
+              "TCE3001",
+              "TCE5106",
+              "TCE5107",
+              "TCE5108",
+              "TCE5113",
+              "TCE5202",
+              "TCE5206",
+              "TCE4257",
+              "TCE4258",
+              "TCE5509",
+              "TCE5510",
+              "TCE4221",
+              "TCE5025",
+              "TCE5026"
+            ],
+            "rule": "Major Requirements - Elective Courses: 12 Units from the list (grouped as Construction, Environmental Engineering and Hydraulics, Geotechnical, Offshore, Structural, Transportation; no per-group minimum stated).",
             "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-civil-engineering"
           }
         ]
@@ -7911,6 +8570,45 @@
           }
         ],
         "coverage": "partial"
+      },
+      {
+        "fromYear": 2025,
+        "toYear": 2025,
+        "verifiedCohorts": [],
+        "sources": [
+          [
+            "NUS Bulletin AY2024/25 SCALE engineering structure",
+            "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          ],
+          [
+            "SCALE current electronics-engineering degree requirements (page updated October 2026; cohort not specified)",
+            "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-electronics-engineering"
+          ]
+        ],
+        "required": [],
+        "prerequisites": {},
+        "notes": [
+          "Historical AY2024/25 and AY2025/26 compulsory course codes are not verified. The dated Bulletin links to current programme pages, which no longer certify those older cohorts.",
+          "Use your SCALE student portal cohort curriculum or import your own verified configuration. Do not substitute the full-time BEng curriculum.",
+          "Source is the current SCALE programme page (last updated 31 Oct 2026, advertising the Aug 2027 intake); the AY2025/26 Bulletin links to these SCALE pages for BTech degree requirements, so the cohort-2025 list is not separately confirmed. SCALE pages say current students should follow the SCALE Student Portal (login required, not read).",
+          "Many BTech (T-prefixed) electives are offered only occasionally, so absence from NUSMods is common.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TEE4101, TEE3201, TEE4210, TEE4407, TEE3331, TEE4305"
+        ],
+        "manual": [
+          {
+            "name": "Historical compulsory courses need verification",
+            "detail": "Obtain the cohort-specific essential course list from the SCALE student portal; the public current list is saved separately under 2026 with no verified cohort claim.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          }
+        ],
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["TEE3131", "TEE4101", "TEE3201", "TEE4204", "TEE4210", "TEE4407", "TEE4436", "TIE2130", "TEE3331", "TEE3501", "TEE4305", "TEE4211", "TME4245"],
+            "rule": "Major Requirements - Elective Courses: 20 Units; at least two Level-4000 electives and three other electives from the list (unless exempted by SCALE and ECE).",
+            "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-electronics-engineering"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -8046,13 +8744,23 @@
         "prerequisites": {},
         "notes": [
           "Current published compulsory list; admission cohort is not explicitly identified on this page. Do not treat this as a verified AY2024/25 or AY2025/26 historical curriculum.",
-          "Elective baskets and General Education choices need manual selection. Advanced placement and diploma exemptions must be confirmed individually."
+          "Elective baskets and General Education choices need manual selection. Advanced placement and diploma exemptions must be confirmed individually.",
+          "Source is the current SCALE programme page (last updated 31 Oct 2026, advertising the Aug 2027 intake); the AY2025/26 Bulletin links to these SCALE pages for BTech degree requirements, so the cohort-2025 list is not separately confirmed. SCALE pages say current students should follow the SCALE Student Portal (login required, not read).",
+          "Many BTech (T-prefixed) electives are offered only occasionally, so absence from NUSMods is common.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TEE4101, TEE3201, TEE4210, TEE4407, TEE3331, TEE4305"
         ],
         "coverage": "partial",
         "manual": [
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-electronics-engineering"
+          }
+        ],
+        "electives": [
+          {
+            "codes": ["TEE3131", "TEE4101", "TEE3201", "TEE4204", "TEE4210", "TEE4407", "TEE4436", "TIE2130", "TEE3331", "TEE3501", "TEE4305", "TEE4211", "TME4245"],
+            "rule": "Major Requirements - Elective Courses: 20 Units; at least two Level-4000 electives and three other electives from the list (unless exempted by SCALE and ECE).",
             "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-electronics-engineering"
           }
         ]
@@ -8109,6 +8817,62 @@
           }
         ],
         "coverage": "partial"
+      },
+      {
+        "fromYear": 2025,
+        "toYear": 2025,
+        "verifiedCohorts": [],
+        "sources": [
+          [
+            "NUS Bulletin AY2024/25 SCALE engineering structure",
+            "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          ],
+          [
+            "SCALE current industrial-management-engineering degree requirements (page updated October 2026; cohort not specified)",
+            "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-industrial-management-engineering"
+          ]
+        ],
+        "required": [],
+        "prerequisites": {},
+        "notes": [
+          "Historical AY2024/25 and AY2025/26 compulsory course codes are not verified. The dated Bulletin links to current programme pages, which no longer certify those older cohorts.",
+          "Use your SCALE student portal cohort curriculum or import your own verified configuration. Do not substitute the full-time BEng curriculum.",
+          "Source is the current SCALE programme page (last updated 31 Oct 2026, advertising the Aug 2027 intake); the AY2025/26 Bulletin links to these SCALE pages for BTech degree requirements, so the cohort-2025 list is not separately confirmed. SCALE pages say current students should follow the SCALE Student Portal (login required, not read).",
+          "The page titles TIE4230 \"Quality Engineering I\" (same as core TIE2130); likely a typo for Quality Engineering II.",
+          "Many BTech (T-prefixed) electives are offered only occasionally, so absence from NUSMods is common.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TIE2150, TIE4203, TIE4213, TIE4220 (only in 2026-27), TIE4239, TIE4242, TIE4249, TIE4259, TIE4299"
+        ],
+        "manual": [
+          {
+            "name": "Historical compulsory courses need verification",
+            "detail": "Obtain the cohort-specific essential course list from the SCALE student portal; the public current list is saved separately under 2026 with no verified cohort claim.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          }
+        ],
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "TIE2150",
+              "TIE4203",
+              "TIE4212",
+              "TIE4213",
+              "TIE4220",
+              "TIE4230",
+              "TIE4239",
+              "TIE4242",
+              "TIE4246",
+              "TIE4249",
+              "TIE4252",
+              "TIE4259",
+              "TIE4299",
+              "IE5121",
+              "IE5301"
+            ],
+            "rule": "Major Requirements - Elective Courses: 20 Units from the list.",
+            "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-industrial-management-engineering"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -8252,13 +9016,40 @@
         "prerequisites": {},
         "notes": [
           "Current published compulsory list; admission cohort is not explicitly identified on this page. Do not treat this as a verified AY2024/25 or AY2025/26 historical curriculum.",
-          "Elective baskets and General Education choices need manual selection. Advanced placement and diploma exemptions must be confirmed individually."
+          "Elective baskets and General Education choices need manual selection. Advanced placement and diploma exemptions must be confirmed individually.",
+          "Source is the current SCALE programme page (last updated 31 Oct 2026, advertising the Aug 2027 intake); the AY2025/26 Bulletin links to these SCALE pages for BTech degree requirements, so the cohort-2025 list is not separately confirmed. SCALE pages say current students should follow the SCALE Student Portal (login required, not read).",
+          "The page titles TIE4230 \"Quality Engineering I\" (same as core TIE2130); likely a typo for Quality Engineering II.",
+          "Many BTech (T-prefixed) electives are offered only occasionally, so absence from NUSMods is common.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TIE2150, TIE4203, TIE4213, TIE4220 (only in 2026-27), TIE4239, TIE4242, TIE4249, TIE4259, TIE4299"
         ],
         "coverage": "partial",
         "manual": [
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-industrial-management-engineering"
+          }
+        ],
+        "electives": [
+          {
+            "codes": [
+              "TIE2150",
+              "TIE4203",
+              "TIE4212",
+              "TIE4213",
+              "TIE4220",
+              "TIE4230",
+              "TIE4239",
+              "TIE4242",
+              "TIE4246",
+              "TIE4249",
+              "TIE4252",
+              "TIE4259",
+              "TIE4299",
+              "IE5121",
+              "IE5301"
+            ],
+            "rule": "Major Requirements - Elective Courses: 20 Units from the list.",
             "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-industrial-management-engineering"
           }
         ]
@@ -8315,6 +9106,71 @@
           }
         ],
         "coverage": "partial"
+      },
+      {
+        "fromYear": 2025,
+        "toYear": 2025,
+        "verifiedCohorts": [],
+        "sources": [
+          [
+            "NUS Bulletin AY2024/25 SCALE engineering structure",
+            "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          ],
+          [
+            "SCALE current mechanical-engineering degree requirements (page updated October 2026; cohort not specified)",
+            "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-mechanical-engineering"
+          ]
+        ],
+        "required": [],
+        "prerequisites": {},
+        "notes": [
+          "Historical AY2024/25 and AY2025/26 compulsory course codes are not verified. The dated Bulletin links to current programme pages, which no longer certify those older cohorts.",
+          "Use your SCALE student portal cohort curriculum or import your own verified configuration. Do not substitute the full-time BEng curriculum.",
+          "Source is the current SCALE programme page (last updated 31 Oct 2026, advertising the Aug 2027 intake); the AY2025/26 Bulletin links to these SCALE pages for BTech degree requirements, so the cohort-2025 list is not separately confirmed. SCALE pages say current students should follow the SCALE Student Portal (login required, not read).",
+          "Many BTech (T-prefixed) electives are offered only occasionally, so absence from NUSMods is common.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TME3211, TME3233, TME3251 (only in 2026-27), TME3241, TME3242, TME3261, TME3263, TME3291, TME4213, TME4225, TME4254, TME4261, TME4262, TME4283, TME4209, TME4251, TME4256, TME5304"
+        ],
+        "manual": [
+          {
+            "name": "Historical compulsory courses need verification",
+            "detail": "Obtain the cohort-specific essential course list from the SCALE student portal; the public current list is saved separately under 2026 with no verified cohort claim.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          }
+        ],
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "TME3211",
+              "TME3233",
+              "TME3251",
+              "TME3241",
+              "TME3242",
+              "TME3261",
+              "TME3263",
+              "TME3273",
+              "TME3291",
+              "TME4213",
+              "TME4223",
+              "TME4225",
+              "TME4245",
+              "TME4254",
+              "TME4261",
+              "TME4262",
+              "TME4283",
+              "TIE2010",
+              "TIE2130",
+              "TME4209",
+              "TME4251",
+              "TME4256",
+              "TME4263",
+              "TME4264",
+              "TME5304"
+            ],
+            "rule": "Major Requirements - Elective Courses: 20 Units from the list.",
+            "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-mechanical-engineering"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -8466,13 +9322,49 @@
         "prerequisites": {},
         "notes": [
           "Current published compulsory list; admission cohort is not explicitly identified on this page. Do not treat this as a verified AY2024/25 or AY2025/26 historical curriculum.",
-          "Elective baskets and General Education choices need manual selection. Advanced placement and diploma exemptions must be confirmed individually."
+          "Elective baskets and General Education choices need manual selection. Advanced placement and diploma exemptions must be confirmed individually.",
+          "Source is the current SCALE programme page (last updated 31 Oct 2026, advertising the Aug 2027 intake); the AY2025/26 Bulletin links to these SCALE pages for BTech degree requirements, so the cohort-2025 list is not separately confirmed. SCALE pages say current students should follow the SCALE Student Portal (login required, not read).",
+          "Many BTech (T-prefixed) electives are offered only occasionally, so absence from NUSMods is common.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TME3211, TME3233, TME3251 (only in 2026-27), TME3241, TME3242, TME3261, TME3263, TME3291, TME4213, TME4225, TME4254, TME4261, TME4262, TME4283, TME4209, TME4251, TME4256, TME5304"
         ],
         "coverage": "partial",
         "manual": [
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-mechanical-engineering"
+          }
+        ],
+        "electives": [
+          {
+            "codes": [
+              "TME3211",
+              "TME3233",
+              "TME3251",
+              "TME3241",
+              "TME3242",
+              "TME3261",
+              "TME3263",
+              "TME3273",
+              "TME3291",
+              "TME4213",
+              "TME4223",
+              "TME4225",
+              "TME4245",
+              "TME4254",
+              "TME4261",
+              "TME4262",
+              "TME4283",
+              "TIE2010",
+              "TIE2130",
+              "TME4209",
+              "TME4251",
+              "TME4256",
+              "TME4263",
+              "TME4264",
+              "TME5304"
+            ],
+            "rule": "Major Requirements - Elective Courses: 20 Units from the list.",
             "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-mechanical-engineering"
           }
         ]
@@ -8529,6 +9421,45 @@
           }
         ],
         "coverage": "partial"
+      },
+      {
+        "fromYear": 2025,
+        "toYear": 2025,
+        "verifiedCohorts": [],
+        "sources": [
+          [
+            "NUS Bulletin AY2024/25 SCALE engineering structure",
+            "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          ],
+          [
+            "SCALE current supply-chain-management degree requirements (page updated October 2026; cohort not specified)",
+            "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-supply-chain-management"
+          ]
+        ],
+        "required": [],
+        "prerequisites": {},
+        "notes": [
+          "Historical AY2024/25 and AY2025/26 compulsory course codes are not verified. The dated Bulletin links to current programme pages, which no longer certify those older cohorts.",
+          "Use your SCALE student portal cohort curriculum or import your own verified configuration. Do not substitute the full-time BEng curriculum.",
+          "Source is the current SCALE programme page (last updated 31 Oct 2026, advertising the Aug 2027 intake); the AY2025/26 Bulletin links to these SCALE pages for BTech degree requirements, so the cohort-2025 list is not separately confirmed. SCALE pages say current students should follow the SCALE Student Portal (login required, not read).",
+          "Many BTech (T-prefixed) electives are offered only occasionally, so absence from NUSMods is common.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TIE4242, TIE4203, TIE4213, TIE4229, TIE4249, TIE4259, TIE4299"
+        ],
+        "manual": [
+          {
+            "name": "Historical compulsory courses need verification",
+            "detail": "Obtain the cohort-specific essential course list from the SCALE student portal; the public current list is saved separately under 2026 with no verified cohort claim.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          }
+        ],
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["TIE3010", "TIE3110", "TIE4242", "TIE4240", "TIE4203", "TIE4212", "TIE4213", "TIE4252", "TIE4229", "TIE4249", "TIE4259", "TIE4299"],
+            "rule": "Major Requirements - Elective Courses: 16 or 17 Units from the list (TIE3110 is 5 Units; taking 17 Units reduces UE to 11 Units).",
+            "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-supply-chain-management"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -8680,13 +9611,23 @@
         "prerequisites": {},
         "notes": [
           "Current published compulsory list; admission cohort is not explicitly identified on this page. Do not treat this as a verified AY2024/25 or AY2025/26 historical curriculum.",
-          "Elective baskets and General Education choices need manual selection. Advanced placement and diploma exemptions must be confirmed individually."
+          "Elective baskets and General Education choices need manual selection. Advanced placement and diploma exemptions must be confirmed individually.",
+          "Source is the current SCALE programme page (last updated 31 Oct 2026, advertising the Aug 2027 intake); the AY2025/26 Bulletin links to these SCALE pages for BTech degree requirements, so the cohort-2025 list is not separately confirmed. SCALE pages say current students should follow the SCALE Student Portal (login required, not read).",
+          "Many BTech (T-prefixed) electives are offered only occasionally, so absence from NUSMods is common.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TIE4242, TIE4203, TIE4213, TIE4229, TIE4249, TIE4259, TIE4299"
         ],
         "coverage": "partial",
         "manual": [
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-supply-chain-management"
+          }
+        ],
+        "electives": [
+          {
+            "codes": ["TIE3010", "TIE3110", "TIE4242", "TIE4240", "TIE4203", "TIE4212", "TIE4213", "TIE4252", "TIE4229", "TIE4249", "TIE4259", "TIE4299"],
+            "rule": "Major Requirements - Elective Courses: 16 or 17 Units from the list (TIE3110 is 5 Units; taking 17 Units reduces UE to 11 Units).",
             "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-supply-chain-management"
           }
         ]
@@ -9033,13 +9974,22 @@
         ],
         "prerequisites": {},
         "notes": [
-          "Legacy programme; use only eligible admitted cohort. Select 20 units of major electives, at least 12 at level 4000. TIC2001 also fulfils GEI; count its units once."
+          "Legacy programme; use only eligible admitted cohort. Select 20 units of major electives, at least 12 at level 4000. TIC2001 also fulfils GEI; count its units once.",
+          "Legacy BTech Computing route: listed in the AY2024/25 Bulletin but absent from the AY2025/26 and AY2026/27 Bulletins, and scale.nus.edu.sg/.../btech-computing now redirects to the Bachelor of Information Technology page. Treat as closed to new intakes (no cohort-2025 intake); the exact last intake year was not stated. Entry below is the AY2024/25 Bulletin rule, for existing students.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TBA3150, TBA4215"
         ],
         "coverage": "partial",
         "manual": [
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          }
+        ],
+        "electives": [
+          {
+            "codes": ["TBA3150", "TBA3222", "TBA4204", "TBA4215", "TBA4220", "TBA4230", "TBA4250"],
+            "rule": "Major Requirements - Elective Courses: 20 Units (5 courses); at least 3 of the 5 must be Level-4000.",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
           }
         ]
@@ -9417,12 +10367,23 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Legacy programme; use only eligible admitted cohort. Select 12 units of major electives. Individual cohort instructions are on the SCALE student portal."],
+        "notes": [
+          "Legacy programme; use only eligible admitted cohort. Select 12 units of major electives. Individual cohort instructions are on the SCALE student portal.",
+          "Legacy BTech Computing route: listed in the AY2024/25 Bulletin but absent from the AY2025/26 and AY2026/27 Bulletins, and scale.nus.edu.sg/.../btech-computing now redirects to the Bachelor of Information Technology page. Treat as closed to new intakes (no cohort-2025 intake); the exact last intake year was not stated. Entry below is the AY2024/25 Bulletin rule, for existing students.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TIC4306"
+        ],
         "coverage": "partial",
         "manual": [
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          }
+        ],
+        "electives": [
+          {
+            "codes": ["TIC4303", "TIC4304", "TIC4305", "TIC4306"],
+            "rule": "Major Requirements - Elective Courses: 12 Units from the list.",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
           }
         ]
@@ -9800,12 +10761,23 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Legacy programme; use only eligible admitted cohort. Select 12 units of major electives. Individual cohort instructions are on the SCALE student portal."],
+        "notes": [
+          "Legacy programme; use only eligible admitted cohort. Select 12 units of major electives. Individual cohort instructions are on the SCALE student portal.",
+          "Legacy BTech Computing route: listed in the AY2024/25 Bulletin but absent from the AY2025/26 and AY2026/27 Bulletins, and scale.nus.edu.sg/.../btech-computing now redirects to the Bachelor of Information Technology page. Treat as closed to new intakes (no cohort-2025 intake); the exact last intake year was not stated. Entry below is the AY2024/25 Bulletin rule, for existing students.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): TIC4005"
+        ],
         "coverage": "partial",
         "manual": [
           {
             "name": "Verify elective baskets and individual substitutions",
             "detail": "This is a partial compulsory-course checklist. Check the linked cohort curriculum for elective units, general education choices, approved alternative projects/internships, residential-college substitutions, exemptions and other graduation conditions.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
+          }
+        ],
+        "electives": [
+          {
+            "codes": ["TIC4003", "TIC4004", "TIC4005", "TIC4303"],
+            "rule": "Major Requirements - Elective Courses: 12 Units from the list.",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
           }
         ]

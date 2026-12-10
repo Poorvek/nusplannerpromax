@@ -702,8 +702,13 @@
             "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_25_26.pdf"
           }
         ],
-        "notes": [],
-        "coverage": "partial"
+        "notes": [
+          "BPharm (Hons) 'For Cohort 2025/26 and onwards': 116u major fully prescribed (PR-coded integrated courses incl. PR4196 project and PR4170 internship).",
+          "Only choice is PR4271A or PR4271B (Pharmacy Practice Internship II variants) - an either/or core, not an elective.",
+          "Remaining 24u are unrestricted electives; 20u Common Curriculum for Healthcare Professionals (SPH1901, MD1902, SPH1904, MD1903, BMI1101A)."
+        ],
+        "coverage": "partial",
+        "electives": []
       }
     ]
   },
@@ -4823,6 +4828,36 @@
         "notes": [],
         "coverage": "partial",
         "includes": ["music-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "required": [],
+        "sources": [],
+        "prerequisites": {},
+        "manual": [
+          {
+            "name": "Choose your music major",
+            "detail": "Select the specific music major in Settings to load its compulsory major courses.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+          }
+        ],
+        "notes": [
+          "There is no \"general\" BMus major: every student is admitted to one of 20 majors; major electives are listed under the specific major ids.",
+          "Other faculty requirements are fixed: MUT1101, MUT1102, MUT2101, MUT2102, MUA1163, MUA1167, MUA3163. MUH1101 (GEX) and MUA2163 (GEN) are GE pillars.",
+          "40 Units of Unrestricted Electives.",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry."
+        ],
+        "coverage": "partial",
+        "includes": ["music-common"],
+        "electives": [
+          {
+            "prefixes": ["MUH2", "MUH3", "MUH4"],
+            "codes": [],
+            "rule": "Contextual Studies: 1 course (4 Units), any Level-2000 or above MUH-coded course. Faculty requirement for every BMus major.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+          }
+        ]
       }
     ]
   },
@@ -5129,9 +5164,22 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "Also required within Collaborative Music (28 Units): pass 8 Units of Chamber Music courses and 8 Units of Conservatory Orchestra (category requirements, level chosen by semester), plus MUA3117. Pedagogy MUA3116 compulsory.",
+          "Conservatory Orchestra / OpusNovus course codes are not printed on the Bulletin. NUSMods titles show Conservatory Orchestra as MUA1107, MUA1108, MUA2107, MUA2108, MUA3107, MUA3108, MUA4107, MUA4108 and further Chamber Music levels MUA4209, MUA4210, MUA4309, MUA4310, MUA4409, MUA4410 (unverified on an official requirements page). An old YST major page gives OpusNovus as MUA2131, which is not in NUSMods 2022-27.",
+          "One programme id covers all 14 orchestral instruments (strings, winds, brass, percussion, harp).",
+          "YST website major pages (ystmusic.nus.edu.sg/majors-*) still show an old MC-based curriculum and were not used.",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry."
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": [
+          {
+            "codes": ["MUA2109", "MUA3109", "MUA4109", "MUA2110", "MUA3110", "MUA4110", "MUA3226", "MUA3227", "MUA4226", "MUA4227"],
+            "rule": "Ensemble Study basket: pass 8 Units from Chamber Music, Conservatory Orchestra, OpusNovus or Collaboratory. Codes listed are the Chamber Music and Collaboratory courses named on the Bulletin (MCP basket); Conservatory Orchestra and OpusNovus codes are not given on the page.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -5227,9 +5275,22 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "Also required within Collaborative Music (28 Units): pass 8 Units of Chamber Music courses and 8 Units of Conservatory Orchestra (category requirements, level chosen by semester), plus MUA3117. Pedagogy MUA3116 compulsory.",
+          "Conservatory Orchestra / OpusNovus course codes are not printed on the Bulletin. NUSMods titles show Conservatory Orchestra as MUA1107, MUA1108, MUA2107, MUA2108, MUA3107, MUA3108, MUA4107, MUA4108 and further Chamber Music levels MUA4209, MUA4210, MUA4309, MUA4310, MUA4409, MUA4410 (unverified on an official requirements page). An old YST major page gives OpusNovus as MUA2131, which is not in NUSMods 2022-27.",
+          "One programme id covers all 14 orchestral instruments (strings, winds, brass, percussion, harp).",
+          "YST website major pages (ystmusic.nus.edu.sg/majors-*) still show an old MC-based curriculum and were not used.",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry."
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": [
+          {
+            "codes": ["MUA2109", "MUA3109", "MUA4109", "MUA2110", "MUA3110", "MUA4110", "MUA3226", "MUA3227", "MUA4226", "MUA4227"],
+            "rule": "Ensemble Study basket: pass 8 Units from Chamber Music, Conservatory Orchestra, OpusNovus or Collaboratory. Codes listed are the Chamber Music and Collaboratory courses named on the Bulletin (MCP basket); Conservatory Orchestra and OpusNovus codes are not given on the page.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+          }
+        ]
       }
     ]
   },
@@ -5711,9 +5772,20 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "Keyboard Literature MUA2203 + MUA2204 (8 Units) are both required, so not electives.",
+          "NUSMods also lists higher-numbered Collaborative Piano levels (MUA4340-MUA4343, MUA4440-MUA4443, MUA4540-MUA4543) not named on the Bulletin.",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry."
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": [
+          {
+            "codes": ["MUA2240", "MUA2241", "MUA2242", "MUA2243", "MUA3240", "MUA3241", "MUA3242", "MUA3243", "MUA4240", "MUA4241", "MUA4242", "MUA4243"],
+            "rule": "Pass 6 Units of Collaborative Piano courses, from Year 2. Codes are the Collaborative Piano courses named on the same Bulletin page (MCP basket).",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -5865,9 +5937,20 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "Keyboard Literature MUA2203 + MUA2204 (8 Units) are both required, so not electives.",
+          "NUSMods also lists higher-numbered Collaborative Piano levels (MUA4340-MUA4343, MUA4440-MUA4443, MUA4540-MUA4543) not named on the Bulletin.",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry."
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": [
+          {
+            "codes": ["MUA2240", "MUA2241", "MUA2242", "MUA2243", "MUA3240", "MUA3241", "MUA3242", "MUA3243", "MUA4240", "MUA4241", "MUA4242", "MUA4243"],
+            "rule": "Pass 6 Units of Collaborative Piano courses, from Year 2. Codes are the Collaborative Piano courses named on the same Bulletin page (MCP basket).",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+          }
+        ]
       }
     ]
   },
@@ -6424,9 +6507,14 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "No major electives: the 68-Unit Voice major is fully prescribed (applied study, diction, voice literature, opera workshops, MUL1105/MUL2107/MUL2109, MUA4215).",
+          "Voice students are also expected to take MUL1106, MUL2108, MUL2110; these count as Unrestricted Electives, not major electives.",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry."
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": []
       },
       {
         "fromYear": 2026,
@@ -6602,9 +6690,14 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "No major electives: the 68-Unit Voice major is fully prescribed (applied study, diction, voice literature, opera workshops, MUL1105/MUL2107/MUL2109, MUA4215).",
+          "Voice students are also expected to take MUL1106, MUL2108, MUL2110; these count as Unrestricted Electives, not major electives.",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry."
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": []
       }
     ]
   },
@@ -7061,9 +7154,20 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "\"2 x 2-Unit Collaboratory (4 Units)\" counts as one of the 2 choices; Collaboratory codes MUA3226/MUA3227/MUA4226/MUA4227 are taken from the same page (MCP basket).",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): MUA1166, MUA2251, MUA2270, MUA2271, MUA3274, MUA3275, MUT3220, MUT3221"
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": [
+          {
+            "codes": ["MUA1166", "MUA1223", "MUA2251", "MUA2270", "MUA2271", "MUA3274", "MUA3275", "MUA3226", "MUA3227", "MUA4226", "MUA4227", "MUT3220", "MUT3221", "MUT3222"],
+            "rule": "Composition Area Electives: pass any 2 courses (8 Units) from Sound and Music Computing (MUA1166, MUA1223, MUA2251, MUA2270, MUA2271, MUA3274, MUA3275, or 2 x 2-Unit Collaboratory) or Arrangement/Orchestration (MUT3220, MUT3221, MUT3222).",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -7207,9 +7311,20 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "\"2 x 2-Unit Collaboratory (4 Units)\" counts as one of the 2 choices; Collaboratory codes MUA3226/MUA3227/MUA4226/MUA4227 are taken from the same page (MCP basket).",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): MUA1166, MUA2251, MUA2270, MUA2271, MUA3274, MUA3275, MUT3220, MUT3221"
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": [
+          {
+            "codes": ["MUA1166", "MUA1223", "MUA2251", "MUA2270", "MUA2271", "MUA3274", "MUA3275", "MUA3226", "MUA3227", "MUA4226", "MUA4227", "MUT3220", "MUT3221", "MUT3222"],
+            "rule": "Composition Area Electives: pass any 2 courses (8 Units) from Sound and Music Computing (MUA1166, MUA1223, MUA2251, MUA2270, MUA2271, MUA3274, MUA3275, or 2 x 2-Unit Collaboratory) or Arrangement/Orchestration (MUT3220, MUT3221, MUT3222).",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+          }
+        ]
       }
     ]
   },
@@ -7717,9 +7832,13 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "No major electives: the 68-Unit Audio Arts and Sciences major is a fully prescribed semester-by-semester list (MUA1170 ... MUA4179).",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry."
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": []
       },
       {
         "fromYear": 2026,
@@ -7884,9 +8003,13 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "No major electives: the 68-Unit Audio Arts and Sciences major is a fully prescribed semester-by-semester list (MUA1170 ... MUA4179).",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry."
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": []
       }
     ]
   },
@@ -8251,9 +8374,21 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "Bulletin: \"Other NUS courses may also be applicable\" with approval of the Music and Society Academic Coordinator, so the list is not exhaustive.",
+          "The YST website now lists only \"MCP\" in its major navigation (page slug majors-msmcp); whether Music and Society still takes new students was not confirmed.",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): SE3210, SE3214 (only in 2026-27), SE3230"
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": [
+          {
+            "codes": ["SE1101E", "SE2210", "SE2214", "SE2221", "SE2224", "SE3210", "SE3214", "SE3219", "SE3221", "SE3230", "NM1101E", "NM2101", "NM2103", "NM2104", "NM3243"],
+            "rule": "MS Electives: choose 2 courses (8 Units) from the Southeast Asian Studies or Communications and New Media basket.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -8373,9 +8508,21 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "Bulletin: \"Other NUS courses may also be applicable\" with approval of the Music and Society Academic Coordinator, so the list is not exhaustive.",
+          "The YST website now lists only \"MCP\" in its major navigation (page slug majors-msmcp); whether Music and Society still takes new students was not confirmed.",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): SE3210, SE3214 (only in 2026-27), SE3230"
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": [
+          {
+            "codes": ["SE1101E", "SE2210", "SE2214", "SE2221", "SE2224", "SE3210", "SE3214", "SE3219", "SE3221", "SE3230", "NM1101E", "NM2101", "NM2103", "NM2104", "NM3243"],
+            "rule": "MS Electives: choose 2 courses (8 Units) from the Southeast Asian Studies or Communications and New Media basket.",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+          }
+        ]
       }
     ]
   },
@@ -8740,9 +8887,62 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "Unit count conflict on the Bulletin: heading \"MCP Electives (8 Units)\" vs instruction \"Pass 12 Units\". 16+32+12+8 = 68 matches the 68-Unit major, so 8 Units is likely correct; confirm with YST.",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): MUA2267, MUA3266, MUA3267, MUT3224"
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": [
+          {
+            "codes": [
+              "MUA1192",
+              "MUA1193",
+              "MUA2109",
+              "MUA3109",
+              "MUA4109",
+              "MUA2110",
+              "MUA3110",
+              "MUA4110",
+              "MUA2240",
+              "MUA3240",
+              "MUA4240",
+              "MUA2241",
+              "MUA3241",
+              "MUA4241",
+              "MUA2242",
+              "MUA3242",
+              "MUA4242",
+              "MUA2243",
+              "MUA3243",
+              "MUA4243",
+              "MUA2266",
+              "MUA2267",
+              "MUA3266",
+              "MUA3267",
+              "MUA3208",
+              "MUA3216",
+              "MUA3261",
+              "MUA3264",
+              "MUA3265",
+              "MUA3226",
+              "MUA3227",
+              "MUA4226",
+              "MUA4227",
+              "MUA3271",
+              "MUA3105",
+              "MUA4203",
+              "MUA4205",
+              "MUA3116",
+              "MUA4113",
+              "MUA4215",
+              "MUT3224"
+            ],
+            "rule": "MCP Electives from the basket. Bulletin heading says 8 Units but the text says \"Pass 12 Units from the basket below\".",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+          }
+        ]
       },
       {
         "fromYear": 2026,
@@ -8862,9 +9062,62 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "Unit count conflict on the Bulletin: heading \"MCP Electives (8 Units)\" vs instruction \"Pass 12 Units\". 16+32+12+8 = 68 matches the 68-Unit major, so 8 Units is likely correct; confirm with YST.",
+          "AY2026/27 Bulletin YST page text is identical to AY2025/26 (requirements \"for students admitted from AY2023/2024\"), so no separate cohort-2026 entry.",
+          "Not in NUSMods 2025-26 module list (kept as officially listed): MUA2267, MUA3266, MUA3267, MUT3224"
+        ],
         "coverage": "partial",
-        "includes": ["music-common"]
+        "includes": ["music-common"],
+        "electives": [
+          {
+            "codes": [
+              "MUA1192",
+              "MUA1193",
+              "MUA2109",
+              "MUA3109",
+              "MUA4109",
+              "MUA2110",
+              "MUA3110",
+              "MUA4110",
+              "MUA2240",
+              "MUA3240",
+              "MUA4240",
+              "MUA2241",
+              "MUA3241",
+              "MUA4241",
+              "MUA2242",
+              "MUA3242",
+              "MUA4242",
+              "MUA2243",
+              "MUA3243",
+              "MUA4243",
+              "MUA2266",
+              "MUA2267",
+              "MUA3266",
+              "MUA3267",
+              "MUA3208",
+              "MUA3216",
+              "MUA3261",
+              "MUA3264",
+              "MUA3265",
+              "MUA3226",
+              "MUA3227",
+              "MUA4226",
+              "MUA4227",
+              "MUA3271",
+              "MUA3105",
+              "MUA4203",
+              "MUA4205",
+              "MUA3116",
+              "MUA4113",
+              "MUA4215",
+              "MUT3224"
+            ],
+            "rule": "MCP Electives from the basket. Bulletin heading says 8 Units but the text says \"Pass 12 Units from the basket below\".",
+            "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
+          }
+        ]
       }
     ]
   }

@@ -317,6 +317,62 @@
         "notes": ["Cohort2024onward:60units;≥28unitsL3000+, including≥12EL-codedL4000+ excluding thesis/ISC;max8EL-recognised units."],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/elts/single-major-b-a-honours-in-english-language-and-linguistics/"]],
+        "required": [
+          {
+            "id": "el1101e",
+            "name": "The Nature of Language",
+            "codes": ["EL1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Cohort2024onward:60units;≥28unitsL3000+, including≥12EL-codedL4000+ excluding thesis/ISC;max8EL-recognised units.",
+          "Section 'Cohort 2024 onwards (CHS students)'.",
+          "Core (excluded): EL1101E only. All other units are electives; cohort 2024+ has no fixed level-2000 list (cohorts 2022-2023 did).",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): CH3210, CL2280, CL2281, CL2291, CL3201, CL3214, CL3217, CL3317, EN3245, INT2101, PH4242, TRA2101"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["EL"],
+            "codes": [],
+            "rule": "EL courses to make up 60u: at least 28u at level 3000 or higher, including at least 12u of EL-coded level-4000+ (EL4401 Honours Thesis and EL4660 do not count toward the 12u); at most 4u at EL level 5000 (department approval)",
+            "source": "https://fass.nus.edu.sg/ell/single-major-b-a-honours-in-english-language/"
+          },
+          {
+            "codes": [
+              "CL2280",
+              "TRA2101",
+              "CL2281",
+              "INT2101",
+              "CL2291",
+              "CH3210",
+              "CL3201",
+              "CL3207",
+              "CL3317",
+              "CL3213",
+              "CL3214",
+              "CL3217",
+              "EN3245",
+              "PH2242",
+              "PH3245",
+              "PH4242",
+              "PS4220",
+              "TRA2111"
+            ],
+            "rule": "EL-recognised courses: at most 8u count",
+            "source": "https://fass.nus.edu.sg/ell/single-major-b-a-honours-in-english-language/"
+          }
+        ]
       }
     ]
   },
@@ -362,6 +418,68 @@
         "notes": ["Cohort2024onward:60units;≥4ENL2000units,≥8units literature before1800 from prescribed list,≥28L3000+,including≥12L4000+units excluding thesis/ISC."],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/elts/single-major-b-a-honours-in-english-literature/"]],
+        "required": [
+          {
+            "id": "en1101e",
+            "name": "An Introduction to Literary Studies",
+            "codes": ["EN1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Cohort2024onward:60units;≥4ENL2000units,≥8units literature before1800 from prescribed list,≥28L3000+,including≥12L4000+units excluding thesis/ISC.",
+          "Section 'Cohort 2024 onwards (CHS students)'.",
+          "Core (excluded): EN1101E only.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): EL3222, EL3258, EL4221, EN2201, EN2205, EN3221, EN3222, EN3226, EN3227, EN3228, EN3229, EN4221, EN4227, EN4880A, PH3214, TS2241, TS3246"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["EN"],
+            "codes": [],
+            "rule": "EN courses to make up 60u: at least 4u at EN level 2000; at least 28u at level 3000 or higher, including at least 12u at level 4000+ (EN4401/EN4660 do not count; at most 4u of these 12u may be EN-recognised); at most 4u at EN level 5000",
+            "source": "https://fass.nus.edu.sg/ell/single-major-b-a-honours-in-english-literature/"
+          },
+          {
+            "codes": [
+              "EN2201",
+              "EN2205",
+              "EN2209",
+              "EN2214",
+              "EN2216",
+              "EN3218",
+              "EN3220",
+              "EN3221",
+              "EN3222",
+              "EN3226",
+              "EN3227",
+              "EN3228",
+              "EN3229",
+              "EN4221",
+              "EN4222",
+              "EN4227",
+              "EN4251",
+              "EN4269",
+              "EN4880A"
+            ],
+            "rule": "Pre-1800 literature: at least 8u from this list (these are EN electives that also meet this rule)",
+            "source": "https://fass.nus.edu.sg/ell/single-major-b-a-honours-in-english-literature/"
+          },
+          {
+            "codes": ["EL3222", "EL3258", "EL4221", "EL4253", "PH2209", "PH2219", "PH2224", "PH3214", "PS4220", "TS2239", "TS2241", "TS2880C", "TS3246", "TS4212", "TS4220"],
+            "rule": "EN-recognised courses: at most 8u count",
+            "source": "https://fass.nus.edu.sg/ell/single-major-b-a-honours-in-english-literature/"
+          }
+        ]
       }
     ]
   },
@@ -423,6 +541,70 @@
         "notes": ["Cohort2024onward:60units;≥4units from each of three strands;≥28L3000+units includingTS3103;≥12L4000+units excluding thesis/ISC."],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/elts/single-major-b-a-honours-in-theatre-and-performance-studies/"]],
+        "required": [
+          {
+            "id": "ts1101e",
+            "name": "Introduction to Theatre and Performance",
+            "codes": ["TS1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ts3103",
+            "name": "Theatre Lab",
+            "codes": ["TS3103"],
+            "units": 8,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Cohort2024onward:60units;≥4units from each of three strands;≥28L3000+units includingTS3103;≥12L4000+units excluding thesis/ISC.",
+          "Section 'Cohort 2024 onwards (CHS students)'.",
+          "Core (excluded): TS1101E, TS3103 (8u Theatre Lab).",
+          "The requirements page does not say which TS courses belong to each strand, so strand membership is not recorded here.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): CFA2112, EN3226, EN4242, EN4244, EN4271, NHT2209"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["TS"],
+            "codes": [],
+            "rule": "TS courses to make up 60u: at least 4u from each strand (Framing Histories; Cultures in Practice; Researching Performance, where TS3103 counts); at least 28u at level 3000 or higher (TS3103 counts), including at least 12u at level 4000+ (TS4401/TS4660 do not count; at most 4u may be TS-recognised); at most 4u at TS level 5000",
+            "source": "https://fass.nus.edu.sg/ell/single-major-b-a-honours-in-theatre-and-performance-studies/"
+          },
+          {
+            "codes": [
+              "EL4222",
+              "EN2203",
+              "EN2206",
+              "EN3220",
+              "EN3226",
+              "EN3242",
+              "EN3248",
+              "EN4242",
+              "EN4244",
+              "EN4271",
+              "GESS1021",
+              "CFA1112",
+              "CFA2112",
+              "CFA3160",
+              "NHT2209",
+              "NHT2212",
+              "SE2224"
+            ],
+            "rule": "TS-recognised courses: at most 8u count",
+            "source": "https://fass.nus.edu.sg/ell/single-major-b-a-honours-in-theatre-and-performance-studies/"
+          }
+        ]
       }
     ]
   },
@@ -549,6 +731,154 @@
         "notes": ["Cohort2021onward:60units;≥16L3000units;≥20L4000+units."],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/geog/graduation-requirements-after-ay2021/"]],
+        "required": [
+          {
+            "id": "ge1101e",
+            "name": "Geographical Journeys",
+            "codes": ["GE1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ge2101",
+            "name": "Methods and Practices in Geography",
+            "codes": ["GE2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ge2102",
+            "name": "Politics, Economies and Space",
+            "codes": ["GE2102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ge2103",
+            "name": "Our Planet",
+            "codes": ["GE2103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ge2215",
+            "name": "Introduction to GIS",
+            "codes": ["GE2215"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ge2231",
+            "name": "Living Space: Introducing Social and Cultural Geography",
+            "codes": ["GE2231"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Cohort2021onward:60units;≥16L3000units;≥20L4000+units.",
+          "Section 'Cohort 2021 to 2025'.",
+          "Core (excluded): GE1101E, GE2101, GE2102, GE2103, GE2215, GE2231.",
+          "The page refers to 'GE-recognised' courses but gives no list.",
+          "Prefixes cover levels 3000-5000; extra GE level-2000 courses may also count toward the 60u (the page sets no limit)."
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["GE3", "GE4", "GE5"],
+            "codes": [],
+            "rule": "GE or GE-recognised courses to make up 60u: at least 16u at level 3000 and at least 20u at level 4000 or higher; at most one level-5000 GE course (department approval)",
+            "source": "https://fass.nus.edu.sg/geog/first-major/"
+          }
+        ]
+      },
+      {
+        "fromYear": 2026,
+        "verifiedCohorts": [2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/geog/graduation-requirements-after-ay2021/"]],
+        "required": [
+          {
+            "id": "ge1101e",
+            "name": "Geographical Journeys",
+            "codes": ["GE1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ge2101",
+            "name": "Methods and Practices in Geography",
+            "codes": ["GE2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ge2102",
+            "name": "Politics, Economies and Space",
+            "codes": ["GE2102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ge2103",
+            "name": "Our Planet",
+            "codes": ["GE2103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ge2215",
+            "name": "Introduction to GIS",
+            "codes": ["GE2215"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ge2231",
+            "name": "Living Space: Introducing Social and Cultural Geography",
+            "codes": ["GE2231"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Cohort2021onward:60units;≥16L3000units;≥20L4000+units.",
+          "Section 'Cohort 2021 to 2025'.",
+          "Core (excluded): GE1101E, GE2101, GE2102, GE2103, GE2215, GE2231.",
+          "The page refers to 'GE-recognised' courses but gives no list.",
+          "Prefixes cover levels 3000-5000; extra GE level-2000 courses may also count toward the 60u (the page sets no limit).",
+          "Section 'Cohort 2026 onwards': the five fixed level-2000 core courses are gone (any 20u of GE level 2000) and the level-4000 minimum falls from 20u to 12u.",
+          "Core (excluded): GE1101E only."
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["GE2", "GE3", "GE4", "GE5"],
+            "codes": [],
+            "rule": "GE or GE-recognised courses: at least 20u at level 2000, at least 16u at level 3000, at least 12u at level 4000 or higher; at most one level-5000 GE course",
+            "source": "https://fass.nus.edu.sg/geog/first-major/"
+          }
+        ]
       }
     ]
   },
@@ -707,6 +1037,146 @@
         "notes": ["Cohort2021onward:60units;≥16L3000ECunits;≥20L4000+units. Source lists conditional MA/ST/DSC substitutions forEC2104/EC2303; manual override required."],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/ecs/academic-year-2021-22-and-after/"]],
+        "required": [
+          {
+            "id": "ec1101e",
+            "name": "Introduction to Economic Analysis",
+            "codes": ["EC1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec2101",
+            "name": "Microeconomic Analysis I",
+            "codes": ["EC2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec2102",
+            "name": "Macroeconomic Analysis I",
+            "codes": ["EC2102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec2104",
+            "name": "Quantitative Methods for Economic Analysis",
+            "codes": ["EC2104"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec2303",
+            "name": "Foundations for Econometrics",
+            "codes": ["EC2303"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec3101",
+            "name": "Microeconomic Analysis II",
+            "codes": ["EC3101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec3102",
+            "name": "Macroeconomic Analysis II",
+            "codes": ["EC3102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec3303-or-st3131",
+            "name": "Econometrics I or approved regression substitute",
+            "codes": ["EC3303", "ST3131"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Cohort2021onward:60units;≥16L3000ECunits;≥20L4000+units. Source lists conditional MA/ST/DSC substitutions forEC2104/EC2303; manual override required.",
+          "Page heading: 'AY 2021/22 and onwards'; no separate cohort-2026 rules shown.",
+          "Core (excluded): EC1101E, EC2101, EC2102, EC2104, EC2303, EC3101, EC3102, EC3303.",
+          "At most 8u of EC5000 courses count toward the level-4000 requirement. EC4401 Honours Thesis (8u, optional) and level-4000 ISC count toward it too.",
+          "MA1511/MA1512/MA1513 (2u each): need two of the three in place of one 4u level-2000 elective, and at most 4u count.",
+          "Passing certain MA/ST courses lets a student replace EC2104/EC2303 with any level-2000/3000 EC elective (Notes 1-2).",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): ACC1701X, ACC1701XE, BSN4811A, BSS4003A, MA1101R, MA1102R, MA1506, MA1507, MA1508, MA2216, MA3110, PP5141, RE1704"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["EC2", "EC3", "EC4", "EC5"],
+            "codes": [],
+            "rule": "EC electives filling the 60u major: at least 16u of EC at level 3000 (EC3101, EC3102, EC3303 count toward this) and at least 20u of EC at level 4000 or higher",
+            "source": "https://fass.nus.edu.sg/ecs/requirements-for-economics-major/"
+          },
+          {
+            "codes": ["PE4101E", "PE4102E", "FE5213"],
+            "rule": "Count toward the 20u level-4000+ requirement (not capped by the 8u recognised limit)",
+            "source": "https://fass.nus.edu.sg/ecs/requirements-for-economics-major/"
+          },
+          {
+            "codes": [
+              "ACC1701X",
+              "ACC1701XA",
+              "ACC1701XB",
+              "ACC1701XC",
+              "ACC1701XD",
+              "ACC1701XE",
+              "BSE3701",
+              "BSP1703",
+              "BSS4003A",
+              "BSN4811",
+              "BSN4811A",
+              "BT1101",
+              "BT1101HS",
+              "MA1101R",
+              "MA2001",
+              "MA1102R",
+              "MA2002",
+              "MA1505",
+              "PC2174A",
+              "MA1506",
+              "MA1507",
+              "MA1508",
+              "MA1508E",
+              "MA1511",
+              "MA1512",
+              "MA1513",
+              "MA1521",
+              "MA1531",
+              "MA2108",
+              "MA3110",
+              "ST1131",
+              "ST2131",
+              "MA2216",
+              "MA2116",
+              "ST3131",
+              "PP5141",
+              "RE1704",
+              "RE2705"
+            ],
+            "rule": "EC-recognised courses: at most 8u in total count toward the major",
+            "source": "https://fass.nus.edu.sg/ecs/requirements-for-economics-major/"
+          }
+        ]
       }
     ]
   },
@@ -792,6 +1262,123 @@
         "notes": ["Source labels cohorts2024–2026 effectiveAY2027/28. SC4101 omitted for these cohorts.60units;≥36L3000+units including≥20L4000+units."],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/socanth/b-soc-sci-hons-sociology/"]],
+        "required": [
+          {
+            "id": "sc1101e",
+            "name": "Making Sense of Society",
+            "codes": ["SC1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "sc2101",
+            "name": "Methods of Social Research",
+            "codes": ["SC2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "sc3101",
+            "name": "Social Thought and Social Theory",
+            "codes": ["SC3101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Source labels cohorts2024–2026 effectiveAY2027/28. SC4101 omitted for these cohorts.60units;≥36L3000+units including≥20L4000+units.",
+          "Section 'Cohort 2024 to 2026, with effect from AY2027/28' covers cohorts 2025 and 2026 alike; cohort 2027+ adds 'at most 20u of SC-recognised courses'.",
+          "Core (excluded): SC1101E, SC2101, SC3101. SC4101 is no longer core for cohort 2024+ (it was for 2021-2023).",
+          "AN2203 and AN3208 are marked 'newly added wef AY2027/28 Sem 1'.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): AN2207, AN3204, AS4219, EU4214, EU4224, GL4888A, GL4889A, HY4210, HY4211, HY4212, HY4219, HY4225, HY4227, HY4230, MS4201, MS4880B, PL4880M, PS4201, PS4208, PS4217A, PS4221, PS4228, PS4231, PS4882A, PS4882E, PS4882F, PS4884A, SE4217, SE4226, SN4101, SN4233, SN4261, SN4262, SN4263, SW3215, SW3219"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["SC"],
+            "codes": [],
+            "rule": "SC courses to make up 60u: at least 36u at level 3000 or higher (SC3101 counts), including at least 20u at level 4000+; at most 2 level-5000 SC courses (department approval)",
+            "source": "https://fass.nus.edu.sg/socanth/b-soc-sci-hons-sociology/"
+          },
+          {
+            "codes": [
+              "AN2202",
+              "AN2203",
+              "AN2204",
+              "AN2205",
+              "AN2207",
+              "SW2104",
+              "AN3204",
+              "AN3207",
+              "AN3208",
+              "SW3215",
+              "SW3219",
+              "AN4201",
+              "AN4202",
+              "GL4881A",
+              "GL4888A",
+              "GL4889A",
+              "HY4205",
+              "EU4224",
+              "HY4207",
+              "HY4210",
+              "HY4211",
+              "HY4212",
+              "EU4214",
+              "HY4215",
+              "HY4216",
+              "HY4219",
+              "AS4219",
+              "HY4222",
+              "HY4225",
+              "HY4227",
+              "HY4229",
+              "HY4230",
+              "JS4230",
+              "MS4101",
+              "MS4201",
+              "MS4204",
+              "MS4880A",
+              "MS4880B",
+              "PS4201",
+              "PS4208",
+              "PS4217A",
+              "PS4218",
+              "PS4219",
+              "PS4221",
+              "PS4228",
+              "PS4230",
+              "PS4231",
+              "PS4332",
+              "PS4881B",
+              "PS4882A",
+              "PS4882E",
+              "PS4882F",
+              "PS4883A",
+              "PS4884A",
+              "PL4880M",
+              "SE4217",
+              "SE4226",
+              "SN4101",
+              "SN4233",
+              "SN4261",
+              "SN4262",
+              "SN4263"
+            ],
+            "rule": "SC-recognised courses: at most 2 at level 4000 (no overall unit cap stated for cohorts 2024-2026)",
+            "source": "https://fass.nus.edu.sg/socanth/recognised-courses-undergraduate/"
+          }
+        ]
       }
     ]
   },
@@ -877,6 +1464,59 @@
         "notes": ["Source labels cohort2024onward effectiveAY2027/28.60units;≥36L3000+units including≥20L4000+units. SC4101 applies oldercohorts, not2024+."],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/socanth/b-soc-sci-hons-anthropology/"]],
+        "required": [
+          {
+            "id": "an1101e",
+            "name": "Anthropology and the Human Condition",
+            "codes": ["AN1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "an2101",
+            "name": "Research Methods in Anthropology",
+            "codes": ["AN2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "an3101",
+            "name": "Anthropology and Theory",
+            "codes": ["AN3101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Source labels cohort2024onward effectiveAY2027/28.60units;≥36L3000+units including≥20L4000+units. SC4101 applies oldercohorts, not2024+.",
+          "Section 'Cohort 2024 onwards with effect from AY2027/28' (covers cohorts 2025 and 2026).",
+          "Core (excluded): AN1101E, AN2101, AN3101. SC4101 was core only for cohorts 2022-2023.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): SC2217, SC4880A"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["AN"],
+            "codes": [],
+            "rule": "AN courses to make up 60u: at least 36u at level 3000 or higher (AN3101 counts), including at least 20u at level 4000+",
+            "source": "https://fass.nus.edu.sg/socanth/b-soc-sci-hons-anthropology/"
+          },
+          {
+            "codes": ["SC2209", "SC2217", "SC2220", "SC3203", "SC3204", "SC3213", "SC4205", "SC4880A", "SC4880B", "SC4880C", "SC4880D"],
+            "rule": "AN-recognised courses: at most 20u in total, at most 8u at level 4000 and at most 8u at level 5000 (department approval)",
+            "source": "https://fass.nus.edu.sg/socanth/recognised-courses-undergraduate/"
+          }
+        ]
       }
     ]
   },
@@ -1048,9 +1688,24 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["2025onward addsNM2105;60major+52CHScommon+8project+40UE=160.≥16L3000units excluding internship;≥20L4000+units."],
+        "notes": [
+          "2025onward addsNM2105;60major+52CHScommon+8project+40UE=160.≥16L3000units excluding internship;≥20L4000+units.",
+          "Read in the 'For Cohort 2025 (CHS Students)' section.",
+          "Core (excluded): NM1101E/NM1101X, NM2101, NM2103, NM2104, NM2105; NM3550C (8u internship) sits in the CHS project requirement, not the 60u.",
+          "Cohort 2025 adds NM2105 to the core (cohorts 2021-2024 did not have it).",
+          "The page refers to 'NM-recognised' courses but gives no list of them; ask the department.",
+          "No cohort-2026 section was on the page when read."
+        ],
         "coverage": "complete",
-        "includes": ["chs-fass-common"]
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["NM"],
+            "codes": [],
+            "rule": "NM or NM-recognised courses to make up 60u: at least 16u at level 3000 (NM3550C does not count) and at least 20u at level 4000 or higher (at most 2 level-5000 NM courses, with department approval)",
+            "source": "https://fass.nus.edu.sg/cnm/undergraduate-major/"
+          }
+        ]
       }
     ]
   },
@@ -1289,6 +1944,248 @@
         "includes": ["chs-fass-common"]
       },
       {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025],
+        "sources": [
+          ["Official NUS curriculum", "https://fass.nus.edu.sg/psy/honours-programme/"],
+          ["Psychology official curriculum chart", "https://fass.nus.edu.sg/psy/wp-content/uploads/sites/24/2024/12/2420-Curriculum-Chart-v1.6-2024-12-14.pdf"]
+        ],
+        "required": [
+          {
+            "id": "pl1101e",
+            "name": "Introduction to Psychology",
+            "codes": ["PL1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pl2131",
+            "name": "Research and Statistical Methods I",
+            "codes": ["PL2131"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pl2132",
+            "name": "Research and Statistical Methods II",
+            "codes": ["PL2132"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pl3102",
+            "name": "Biological Psychology",
+            "codes": ["PL3102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pl3103",
+            "name": "Cognitive Psychology",
+            "codes": ["PL3103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pl3104",
+            "name": "Developmental Psychology",
+            "codes": ["PL3104"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pl3105",
+            "name": "Social Psychology",
+            "codes": ["PL3105"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pl3106",
+            "name": "Mental Health and Distress",
+            "codes": ["PL3106"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pl3231-approved-alternatives",
+            "name": "Independent Research Project or approved laboratory course",
+            "codes": [
+              "PL3231",
+              "PL3281",
+              "PL3281A",
+              "PL3281B",
+              "PL3281C",
+              "PL3281D",
+              "PL3281E",
+              "PL3281F",
+              "PL3281G",
+              "PL3282",
+              "PL3282A",
+              "PL3282C",
+              "PL3282D",
+              "PL3282E",
+              "PL3282F",
+              "PL3283",
+              "PL3283A",
+              "PL3283B",
+              "PL3283C",
+              "PL3284",
+              "PL3285",
+              "PL3286",
+              "PL3287",
+              "PL3287A",
+              "PL3287B",
+              "PL3289"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60units;≥4L2000/3000elective units and≥20L4000+units across specified capstone/content baskets. Only one research/lab choice is mandatory; see current lab offerings and preclusions.",
+          "Section 'Cohort 2021-2025'.",
+          "Core (excluded): PL1101E, PL2131, PL2132, PL3102, PL3103, PL3104, PL3105, PL3106.",
+          "The lab code list holds the base PL328x codes; NUSMods also has lettered variants (e.g. PL3281A-G, PL3282A-F, PL3283A-C, PL3287A-B) that are PL328x labs.",
+          "PL4401 (Honours Thesis), PL4501 and PL4660 sit in a 'Research' group on the course page and are not in any of the three required groups.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): ID3127, NM3234, NM3234Y, NM3239, NM3239Y, PH3201, PH3242, PL3286, PL3289, PL4202, PL4207, PL4216, PL4221, PL4222, PL4225, PL4231, PL4232, PL4233, PL4235, PL4238, PL4240, PL4247, PL4248, PL4249, PL4251, PL4880C, PL4880G, PL4880J, PL4880M, PL4880Q, PL4880S, PL5304, PL5306, PL5307, PL5308, PL5309"
+        ],
+        "coverage": "partial",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "codes": ["PL3231", "PL3281", "PL3282", "PL3283", "PL3284", "PL3285", "PL3286", "PL3287", "PL3289"],
+            "rule": "Research requirement: PL3231 or one PL328x lab course (part of the core). At most 2 of these in total; they cannot meet the level-2000/3000 elective rule",
+            "source": "https://fass.nus.edu.sg/psy/honours-programme/"
+          },
+          {
+            "prefixes": ["PL2", "PL3"],
+            "codes": [],
+            "rule": "At least 4u of PL level-2000/3000 electives beyond the core (at most 1 PL-recognised course; PL3231 and extra PL328x labs do not count)",
+            "source": "https://fass.nus.edu.sg/psy/honours-programme/"
+          },
+          {
+            "codes": ["PL4201", "PL4202", "PL4242", "PL4245", "PL4246"],
+            "rule": "Level 4000: at least 4u from the Capstone group",
+            "source": "https://fass.nus.edu.sg/psy/courses-undergraduate/"
+          },
+          {
+            "codes": [
+              "PL4205",
+              "PL4221",
+              "PL4222",
+              "PL4235",
+              "PL4238",
+              "PL4243",
+              "PL4244",
+              "PL4247",
+              "PL4249",
+              "PL4251",
+              "PL4253",
+              "PL4254",
+              "PL4880J",
+              "PL4880K",
+              "PL4880L",
+              "PL4880Q",
+              "PL4880R",
+              "PL4880V",
+              "PL5303",
+              "PL5304",
+              "PL5308"
+            ],
+            "rule": "Level 4000: at least 4u from the Biological, Cognitive and Developmental group",
+            "source": "https://fass.nus.edu.sg/psy/courses-undergraduate/"
+          },
+          {
+            "codes": [
+              "PL4207",
+              "PL4208",
+              "PL4214",
+              "PL4216",
+              "PL4218",
+              "PL4219",
+              "PL4223",
+              "PL4224",
+              "PL4225",
+              "PL4226",
+              "PL4228",
+              "PL4229",
+              "PL4230",
+              "PL4231",
+              "PL4232",
+              "PL4233",
+              "PL4234",
+              "PL4236",
+              "PL4237",
+              "PL4239",
+              "PL4240",
+              "PL4248",
+              "PL4252",
+              "PL4256",
+              "PL4257",
+              "PL4880C",
+              "PL4880F",
+              "PL4880G",
+              "PL4880H",
+              "PL4880M",
+              "PL4880P",
+              "PL4880S",
+              "PL4880T",
+              "PL5221",
+              "PL5222",
+              "PL5225",
+              "PL5305",
+              "PL5306",
+              "PL5307",
+              "PL5309"
+            ],
+            "rule": "Level 4000: at least 4u from the Abnormal/Clinical, Social and Applied group",
+            "source": "https://fass.nus.edu.sg/psy/courses-undergraduate/"
+          },
+          {
+            "prefixes": ["PL4", "PL5"],
+            "codes": [],
+            "rule": "At least 20u at level 4000 or higher in total (at most 4u mapped from exchange; at most 4u at level 5000)",
+            "source": "https://fass.nus.edu.sg/psy/honours-programme/"
+          },
+          {
+            "codes": [
+              "EC3305",
+              "EC3394",
+              "EL3206",
+              "ID3127",
+              "LSM3215",
+              "LSM3216",
+              "MUA3230",
+              "NM3234",
+              "NM3234Y",
+              "NM3239",
+              "NM3239Y",
+              "NM3242",
+              "PH2201",
+              "PH2241",
+              "PH3201",
+              "PH3241",
+              "PH3242",
+              "SW3208",
+              "SW3209"
+            ],
+            "rule": "PL-recognised courses",
+            "source": "https://fass.nus.edu.sg/psy/honours-programme/"
+          }
+        ]
+      },
+      {
         "fromYear": 2026,
         "verifiedCohorts": [2026],
         "sources": [
@@ -1398,10 +2295,138 @@
         ],
         "prerequisites": {},
         "notes": [
-          "Same mandatory empirical/core courses.60units;≥16L4000+units across specified groups instead of20; remaining4units flexible from specified lower/upper groups. Lab basket/offerings may change."
+          "Same mandatory empirical/core courses.60units;≥16L4000+units across specified groups instead of20; remaining4units flexible from specified lower/upper groups. Lab basket/offerings may change.",
+          "Section 'Cohort 2021-2025'.",
+          "Core (excluded): PL1101E, PL2131, PL2132, PL3102, PL3103, PL3104, PL3105, PL3106.",
+          "The lab code list holds the base PL328x codes; NUSMods also has lettered variants (e.g. PL3281A-G, PL3282A-F, PL3283A-C, PL3287A-B) that are PL328x labs.",
+          "PL4401 (Honours Thesis), PL4501 and PL4660 sit in a 'Research' group on the course page and are not in any of the three required groups.",
+          "Section 'Cohort 2026 onwards': the level-4000+ minimum is 16u (it was 20u). The remaining 4u may come from #10 or #11 (level-2000/3000 electives or level-4000).",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): ID3127, NM3234, NM3234Y, NM3239, NM3239Y, PH3201, PH3242, PL3286, PL3289, PL4202, PL4207, PL4216, PL4221, PL4222, PL4225, PL4231, PL4232, PL4233, PL4235, PL4238, PL4240, PL4247, PL4248, PL4249, PL4251, PL4880C, PL4880G, PL4880J, PL4880M, PL4880Q, PL4880S, PL5304, PL5306, PL5307, PL5308, PL5309"
         ],
         "coverage": "partial",
-        "includes": ["chs-fass-common"]
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "codes": ["PL3231", "PL3281", "PL3282", "PL3283", "PL3284", "PL3285", "PL3286", "PL3287", "PL3289"],
+            "rule": "Research requirement: PL3231 or one PL328x lab course (part of the core). At most 2 of these in total; they cannot meet the level-2000/3000 elective rule",
+            "source": "https://fass.nus.edu.sg/psy/honours-programme/"
+          },
+          {
+            "prefixes": ["PL2", "PL3"],
+            "codes": [],
+            "rule": "At least 4u of PL level-2000/3000 electives beyond the core (at most 1 PL-recognised course; PL3231 and extra PL328x labs do not count)",
+            "source": "https://fass.nus.edu.sg/psy/honours-programme/"
+          },
+          {
+            "codes": ["PL4201", "PL4202", "PL4242", "PL4245", "PL4246"],
+            "rule": "Level 4000: at least 4u from the Capstone group",
+            "source": "https://fass.nus.edu.sg/psy/courses-undergraduate/"
+          },
+          {
+            "codes": [
+              "PL4205",
+              "PL4221",
+              "PL4222",
+              "PL4235",
+              "PL4238",
+              "PL4243",
+              "PL4244",
+              "PL4247",
+              "PL4249",
+              "PL4251",
+              "PL4253",
+              "PL4254",
+              "PL4880J",
+              "PL4880K",
+              "PL4880L",
+              "PL4880Q",
+              "PL4880R",
+              "PL4880V",
+              "PL5303",
+              "PL5304",
+              "PL5308"
+            ],
+            "rule": "Level 4000: at least 4u from the Biological, Cognitive and Developmental group",
+            "source": "https://fass.nus.edu.sg/psy/courses-undergraduate/"
+          },
+          {
+            "codes": [
+              "PL4207",
+              "PL4208",
+              "PL4214",
+              "PL4216",
+              "PL4218",
+              "PL4219",
+              "PL4223",
+              "PL4224",
+              "PL4225",
+              "PL4226",
+              "PL4228",
+              "PL4229",
+              "PL4230",
+              "PL4231",
+              "PL4232",
+              "PL4233",
+              "PL4234",
+              "PL4236",
+              "PL4237",
+              "PL4239",
+              "PL4240",
+              "PL4248",
+              "PL4252",
+              "PL4256",
+              "PL4257",
+              "PL4880C",
+              "PL4880F",
+              "PL4880G",
+              "PL4880H",
+              "PL4880M",
+              "PL4880P",
+              "PL4880S",
+              "PL4880T",
+              "PL5221",
+              "PL5222",
+              "PL5225",
+              "PL5305",
+              "PL5306",
+              "PL5307",
+              "PL5309"
+            ],
+            "rule": "Level 4000: at least 4u from the Abnormal/Clinical, Social and Applied group",
+            "source": "https://fass.nus.edu.sg/psy/courses-undergraduate/"
+          },
+          {
+            "prefixes": ["PL4", "PL5"],
+            "codes": [],
+            "rule": "At least 16u at level 4000 or higher in total (at most 4u mapped from exchange; at most 4u at level 5000)",
+            "source": "https://fass.nus.edu.sg/psy/honours-programme/"
+          },
+          {
+            "codes": [
+              "EC3305",
+              "EC3394",
+              "EL3206",
+              "ID3127",
+              "LSM3215",
+              "LSM3216",
+              "MUA3230",
+              "NM3234",
+              "NM3234Y",
+              "NM3239",
+              "NM3239Y",
+              "NM3242",
+              "PH2201",
+              "PH2241",
+              "PH3201",
+              "PH3241",
+              "PH3242",
+              "SW3208",
+              "SW3209"
+            ],
+            "rule": "PL-recognised courses",
+            "source": "https://fass.nus.edu.sg/psy/honours-programme/"
+          }
+        ]
       }
     ]
   },
@@ -1466,6 +2491,46 @@
         "includes": ["chs-fass-common"]
       },
       {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/mls/honours-programme-and-single-major/"]],
+        "required": [
+          {
+            "id": "ms1102e",
+            "name": "Understanding the Contemporary Malay World",
+            "codes": ["MS1102E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ms4101",
+            "name": "Theory and Practice in Malay Studies",
+            "codes": ["MS4101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60units;≥16L3000units;≥20L4000+units. Major eligibility may require Malay qualification orLAM1201; not a universally compulsory course.",
+          "Section 'Cohort 2021 to 2025'. The page asks for '60 Units of MS courses' and, for these cohorts, gives no list of MS-recognised courses.",
+          "Core (excluded): MS1102E, MS4101.",
+          "MTBP (Malay) students must take at least 8u of MS2xxx/MS3xxx literature courses taught in Malay (note on the 2016-2020 section)."
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["MS"],
+            "codes": [],
+            "rule": "MS courses to make up 60u: at least 16u at level 3000 and at least 20u at level 4000 or higher (MS4101 counts)",
+            "source": "https://fass.nus.edu.sg/mls/honours-programme-and-single-major/"
+          }
+        ]
+      },
+      {
         "fromYear": 2026,
         "verifiedCohorts": [2026],
         "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/mls/honours-programme-and-single-major/"]],
@@ -1488,9 +2553,23 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["60units;≥16L3000units;≥12L4000+units. Major eligibility may require Malay qualification orLAM1201; not a universally compulsory course."],
+        "notes": [
+          "60units;≥16L3000units;≥12L4000+units. Major eligibility may require Malay qualification orLAM1201; not a universally compulsory course.",
+          "Section 'Cohort 2021 to 2025'. The page asks for '60 Units of MS courses' and, for these cohorts, gives no list of MS-recognised courses.",
+          "MTBP (Malay) students must take at least 8u of MS2xxx/MS3xxx literature courses taught in Malay (note on the 2016-2020 section).",
+          "Section 'Cohort 2026 onwards': the level-4000 minimum falls from 20u to 12u.",
+          "Core (excluded): MS1102E, MS4101."
+        ],
         "coverage": "complete",
-        "includes": ["chs-fass-common"]
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["MS"],
+            "codes": [],
+            "rule": "MS courses to make up 60u: at least 16u at level 3000 and at least 12u at level 4000 or higher",
+            "source": "https://fass.nus.edu.sg/mls/honours-programme-and-single-major/"
+          }
+        ]
       }
     ]
   },
@@ -1697,6 +2776,124 @@
         "notes": ["60 major units; at least36atL3000+,including20atL4000+. Field practice8units belongs separate CHS project requirement;52otherCHSunits;40UE."],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/swk/entry-graduation-requirement-undergraduate/"]],
+        "required": [
+          {
+            "id": "sw1101e",
+            "name": "SW1101E",
+            "codes": ["SW1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "sw2101",
+            "name": "SW2101",
+            "codes": ["SW2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "sw2104",
+            "name": "SW2104",
+            "codes": ["SW2104"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "sw2105",
+            "name": "SW2105",
+            "codes": ["SW2105"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "sw2106",
+            "name": "SW2106",
+            "codes": ["SW2106"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "sw3101-or-pl2131-or-sc2101",
+            "name": "SW3101/PL2131/SC2101",
+            "codes": ["SW3101", "PL2131", "SC2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "sw3105",
+            "name": "SW3105",
+            "codes": ["SW3105"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "sw4102",
+            "name": "SW4102",
+            "codes": ["SW4102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "sw4103",
+            "name": "SW4103",
+            "codes": ["SW4103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "sw3103c",
+            "name": "SW3103C",
+            "codes": ["SW3103C"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "sw3104b",
+            "name": "SW3104B",
+            "codes": ["SW3104B"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60 major units; at least36atL3000+,including20atL4000+. Field practice8units belongs separate CHS project requirement;52otherCHSunits;40UE.",
+          "Section 'For Students Admitted From AY2021/22'.",
+          "Core (excluded): SW1101E, SW2101, SW2104, SW2105, SW2106, SW3101 (or PL2131 / SC2101), SW3105, SW4102, SW4103. Field practice SW3103C and SW3104B (8u) sit in the CHS project requirement, not the 60u.",
+          "So about 24u are electives, of which at least 20u must be level 3000+ and at least 12u level 4000+.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): PL3254"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["SW"],
+            "codes": [],
+            "rule": "SW courses to make up 60u: at least 36u at level 3000 or higher (core counts), including at least 20u at level 4000+ (SW4102, SW4103 count); at most 1 SW course at level 5000 (department approval)",
+            "source": "https://fass.nus.edu.sg/swk/entry-graduation-requirement-undergraduate/"
+          },
+          {
+            "codes": ["PL3254", "SC2204", "SC2212", "SC3221"],
+            "rule": "SW-recognised courses (Cohort 2017 onwards list)",
+            "source": "https://fass.nus.edu.sg/swk/entry-graduation-requirement-undergraduate/"
+          }
+        ]
       }
     ]
   },
@@ -1855,6 +3052,102 @@
         "notes": ["Major60–66units; two approved MA22/32/42 courses plus five approved advanced courses; exclusion lists and maximum12MA52/62units require manual review."],
         "coverage": "complete",
         "includes": ["chs-fos-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/06/MA_2122_15062026.pdf"]],
+        "required": [
+          {
+            "id": "ma1100-or-ma1100t",
+            "name": "MA1100/MA1100T",
+            "codes": ["MA1100", "MA1100T"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2001",
+            "name": "MA2001",
+            "codes": ["MA2001"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2002",
+            "name": "MA2002",
+            "codes": ["MA2002"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2101-or-ma2101s",
+            "name": "MA2101/MA2101S",
+            "codes": ["MA2101", "MA2101S"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2104",
+            "name": "MA2104",
+            "codes": ["MA2104"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2108-or-ma2108s",
+            "name": "MA2108/MA2108S",
+            "codes": ["MA2108", "MA2108S"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2116-or-ma2116t-or-ma2216-or-st2131",
+            "name": "MA2116/MA2116T/MA2216/ST2131",
+            "codes": ["MA2116", "MA2116T", "MA2216", "ST2131"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma4198",
+            "name": "MA4198",
+            "codes": ["MA4198"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Major60–66units; two approved MA22/32/42 courses plus five approved advanced courses; exclusion lists and maximum12MA52/62units require manual review.",
+          "Document is 'B.Sc. (Hons) with Major in Mathematics, students admitted in AY2021/2022 or after' (updated 14 Oct 2025); applies to cohorts 2025 and 2026.",
+          "Excluded from both elective groups: MAx288/MAx289/MAx288x/MAx289x (UROPS/projects) and MA4288x; MA5232 and MA5266 also excluded from the five-course group.",
+          "Core (not electives): MA1100/MA1100T, MA2001, MA2002, MA2101/S, MA2104, MA2108/S, MA2116/MA2116T/MA2216/ST2131, MA4198 capstone.",
+          "Specialisations (Pure Maths; Operations Research & Data Analytics) add five more courses from List PM / List ORDA on top of the major (cannot double-count with the elective groups). List PM: MA4203, MA4207, MA4211, MA4221, MA4233, MA4235, MA4262, MA4263, MA4266, MA4271, MA4273, MA4276, MA4288P. List ORDA: DSA4212, MA4229, MA4230, MA4235, MA4251/ST4238, MA4254, MA4255, MA4260, MA4261, MA4264, MA4268, MA4270, MA4275, MA4288O, QF4103.",
+          "Planner prefix 'MA22' etc. cannot express the MAx288/MAx289 exclusion; apply it as an explicit exclusion."
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fos-common"],
+        "electives": [
+          {
+            "prefixes": ["MA22", "MA32", "MA42"],
+            "codes": [],
+            "rule": "Pass two additional MA22xx/MA32xx/MA42xx courses (8u), beyond the 2000-level core",
+            "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/06/MA_2122_15062026.pdf"
+          },
+          {
+            "prefixes": ["MA32", "MA42", "MA52", "MA62"],
+            "codes": ["ST3236", "ST4238"],
+            "rule": "Pass five courses (20-22u) coded MA32xx/MA42xx/MA52xx/MA62xx, or ST3236/ST4238; at most three (12u) may be MA52xx/MA62xx",
+            "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/06/MA_2122_15062026.pdf"
+          }
+        ]
       }
     ]
   },
@@ -2015,6 +3308,101 @@
         ],
         "coverage": "complete",
         "includes": ["chs-fos-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf"]],
+        "required": [
+          {
+            "id": "ma2001",
+            "name": "MA2001",
+            "codes": ["MA2001"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2002",
+            "name": "MA2002",
+            "codes": ["MA2002"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2104-or-ma2311",
+            "name": "MA2104/MA2311",
+            "codes": ["MA2104", "MA2311"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st2131-or-ma2116-or-ma2116t",
+            "name": "ST2131/MA2116/MA2116T",
+            "codes": ["ST2131", "MA2116", "MA2116T"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st2132",
+            "name": "ST2132",
+            "codes": ["ST2132"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st2137",
+            "name": "ST2137",
+            "codes": ["ST2137"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st3131",
+            "name": "ST3131",
+            "codes": ["ST3131"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st1131",
+            "name": "ST1131",
+            "codes": ["ST1131"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits; ST1131 is CHS DataLiteracy. Three approvedST32/42 electives; either four advancedST42courses or two+ST4288. Mandatory experientialchoice ST2288/R,ST3288/R,ST4288,UPIPorNOC. UROPS/UPIP countUE.",
+          "Document: 'B.Sc. (Hons) in Statistics, Requirements for Cohorts AY2021/22 and after' (updated July 2026); applies to 2025 and 2026.",
+          "ST4288 counts only via Option B; ST328x UROPS (ST3288 etc.) and ST2288 count as unrestricted electives, not major.",
+          "Core: ST1131, MA2001, MA2002, MA2104 or MA2311, ST2131/MA2116/MA2116T, ST2132, ST2137, ST3131.",
+          "Optional specialisations (Data Science; Finance and Business Statistics) need 20u from lists DS1/DS2 or FBS1/FBS2 that include non-ST courses (e.g. CS3243, CS3244, MA3270, DSA4213, MA4275, QF4103); these are specialisation, not major, requirements."
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fos-common"],
+        "electives": [
+          {
+            "prefixes": ["ST32", "ST42"],
+            "codes": [],
+            "rule": "Level 3000: three courses from ST32xx or ST42xx (12u), excluding ST328x UROPS and ST4288",
+            "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf"
+          },
+          {
+            "prefixes": ["ST42"],
+            "codes": ["ST4288"],
+            "rule": "Level 4000: Option A four ST42xx courses (16u), or Option B two ST42xx courses + ST4288 Honours Project",
+            "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf"
+          }
+        ]
       }
     ]
   },
@@ -2127,6 +3515,73 @@
         ],
         "coverage": "complete",
         "includes": ["chs-fos-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://www.dbs.nus.edu.sg/wp-content/uploads/sites/7/2024/07/lifesciencesAY2122.pdf"]],
+        "required": [
+          {
+            "id": "lsm1111",
+            "name": "LSM1111",
+            "codes": ["LSM1111"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "lsm2105",
+            "name": "LSM2105",
+            "codes": ["LSM2105"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "lsm2106",
+            "name": "LSM2106",
+            "codes": ["LSM2106"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "lsm2107",
+            "name": "LSM2107",
+            "codes": ["LSM2107"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "lsm2191-or-lsm2191a-or-lsm2191b",
+            "name": "LSM2191/LSM2191A/LSM2191B",
+            "codes": ["LSM2191", "LSM2191A", "LSM2191B"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits;20core+40electives;max12LSM22units;minimum12advancedLSM42/LSM4352/LSM4991units. Mandatory experiential pathway through approved LSM4288 variants, LSM2288/R,LSM3288/R,ZB3288/R or researchUPIP. Optional specialisation not included.",
+          "Document: 'Requirements for Primary Major ... (For Cohorts AY2021/22 onwards)', dated 08.07.2026; applies to cohorts 2025 and 2026. For 2026+ the dept page adds that up to 40% of the major may double-count with other requirements.",
+          "Excluded: LSM2289/R and LSM3289/R (UROPS II, count as UE only). LSM2288/R, LSM3288/R and LSM4288 variants (LSM4288M, LSM4288E; 8u) do count.",
+          "ZB2101, ZB3101, ZB2201 do not count as Life Sciences electives (dept note).",
+          "Optional specialisation (BMS or EEB): LSM4288 variant + three more LSM32xx/42xx electives from the specialisation list; major becomes 72u.",
+          "Core: LSM1111, LSM2105, LSM2106, LSM2107, LSM2191/A/B.",
+          "Official codes not found in NUSMods 2025-26 or 2026-27 module lists (kept as published): LSM3991, LSM4991"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fos-common"],
+        "electives": [
+          {
+            "prefixes": ["LSM22", "LSM32", "LSM42"],
+            "codes": ["LSM4352", "LSM3991", "LSM4991"],
+            "rule": "Pass 40u of LSM22xx/32xx/42xx/LSM4352/LSM3991/LSM4991; at most 12u LSM22xx; at least 12u LSM42xx/4352/4991 (one LSM4288 variant + one LSM42xx, or three LSM42xx); only 4u from LSM3991/LSM4991",
+            "source": "https://www.dbs.nus.edu.sg/wp-content/uploads/sites/7/2024/07/lifesciencesAY2122.pdf"
+          }
+        ]
       }
     ]
   },
@@ -2288,6 +3743,103 @@
         "includes": ["chs-fos-common"]
       },
       {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025],
+        "sources": [["Official NUS curriculum", "https://www.physics.nus.edu.sg/student/primary-major-in-physics/"]],
+        "required": [
+          {
+            "id": "pc1101",
+            "name": "PC1101",
+            "codes": ["PC1101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pc2031",
+            "name": "PC2031",
+            "codes": ["PC2031"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pc2032",
+            "name": "PC2032",
+            "codes": ["PC2032"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pc2130",
+            "name": "PC2130",
+            "codes": ["PC2130"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pc2135",
+            "name": "PC2135",
+            "codes": ["PC2135"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pc2174a",
+            "name": "PC2174A",
+            "codes": ["PC2174A"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pc2193",
+            "name": "PC2193",
+            "codes": ["PC2193"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pc3193",
+            "name": "PC3193",
+            "codes": ["PC3193"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pc3274a",
+            "name": "PC3274A",
+            "codes": ["PC3274A"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits,24approvedelectiveunits. Mandatory experientialapprovedUROPS,project,UPIPorNOC. MA2001+MA2002 may substitutePC2174A for eligiblemathsecondmajor/minor. Svariant pathway requires departmental review.",
+          "Page section 'Graduation Requirements (for cohorts AY2024/25 to AY2025/26)'.",
+          "Only one of PC3991/PC4991 counts. At most 4u of UROPS (PC3288 variants) can count toward the major.",
+          "PC4288 Honours Project variants (8u) do not count toward the 24u; PC3289 variants excluded.",
+          "Official codes not found in NUSMods 2025-26 or 2026-27 module lists (kept as published): PC3991, PC4991"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fos-common"],
+        "electives": [
+          {
+            "prefixes": ["PC32", "PC42"],
+            "codes": ["PC3130", "PC3991", "PC4991"],
+            "rule": "Any 24u from PC3130, PC32xx (excl. PC3289 variants and PC3274A), PC42xx (excl. PC4288 variants), PC3991 or PC4991",
+            "source": "https://www.physics.nus.edu.sg/student/primary-major-in-physics/"
+          }
+        ]
+      },
+      {
         "fromYear": 2026,
         "verifiedCohorts": [2026],
         "sources": [["Official NUS curriculum", "https://www.physics.nus.edu.sg/student/primary-major-in-physics/"]],
@@ -2375,10 +3927,24 @@
         ],
         "prerequisites": {},
         "notes": [
-          "2026addsPC3270;20electiveunits. Svariant options exist; officialpage appears to printPC2103S alongsidePC2130, so unresolved alternate code intentionally omitted. Experientialpathway required."
+          "2026addsPC3270;20electiveunits. Svariant options exist; officialpage appears to printPC2103S alongsidePC2130, so unresolved alternate code intentionally omitted. Experientialpathway required.",
+          "Page section 'Graduation Requirements (for cohorts AY2024/25 to AY2025/26)'.",
+          "Only one of PC3991/PC4991 counts. At most 4u of UROPS (PC3288 variants) can count toward the major.",
+          "PC4288 Honours Project variants (8u) do not count toward the 24u; PC3289 variants excluded.",
+          "Page section 'Graduation Requirements (for cohorts AY2026/27 onwards)': PC3270 Machine Learning for Physicists becomes core, so electives drop to 20u.",
+          "Only one of PC3991/PC4991 counts; max 4u UROPS (PC3288 variants).",
+          "Official codes not found in NUSMods 2025-26 or 2026-27 module lists (kept as published): PC3991, PC4991"
         ],
         "coverage": "complete",
-        "includes": ["chs-fos-common"]
+        "includes": ["chs-fos-common"],
+        "electives": [
+          {
+            "prefixes": ["PC32", "PC42"],
+            "codes": ["PC3130", "PC3991", "PC4991"],
+            "rule": "Any 20u from PC3130, PC32xx (excl. PC3289 variants, PC3270, PC3274A), PC42xx (excl. PC4288 variants), PC3991 or PC4991",
+            "source": "https://www.physics.nus.edu.sg/student/primary-major-in-physics/"
+          }
+        ]
       }
     ]
   },
@@ -2635,6 +4201,154 @@
         ],
         "coverage": "complete",
         "includes": ["chs-fos-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025],
+        "sources": [["Official NUS curriculum", "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/DSAHON-AY22-23-AY25-26_updated-July-2026.pdf"]],
+        "required": [
+          {
+            "id": "cs2040",
+            "name": "CS2040",
+            "codes": ["CS2040"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "dsa2101",
+            "name": "DSA2101",
+            "codes": ["DSA2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "dsa2102",
+            "name": "DSA2102",
+            "codes": ["DSA2102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2001",
+            "name": "MA2001",
+            "codes": ["MA2001"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2002",
+            "name": "MA2002",
+            "codes": ["MA2002"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2104-or-ma2311",
+            "name": "MA2104/MA2311",
+            "codes": ["MA2104", "MA2311"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st2131-or-ma2116-or-ma2116t",
+            "name": "ST2131/MA2116/MA2116T",
+            "codes": ["ST2131", "MA2116", "MA2116T"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st2132",
+            "name": "ST2132",
+            "codes": ["ST2132"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cs3244",
+            "name": "CS3244",
+            "codes": ["CS3244"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "dsa3101",
+            "name": "DSA3101",
+            "codes": ["DSA3101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "dsa3102",
+            "name": "DSA3102",
+            "codes": ["DSA3102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st3131",
+            "name": "ST3131",
+            "codes": ["ST3131"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "dsa1101",
+            "name": "DSA1101",
+            "codes": ["DSA1101"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "cs1010s",
+            "name": "CS1010S",
+            "codes": ["CS1010S"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits;8advancedunits from pairedDSA421/DSA426baskets or8unitDSA4288/M/S. Mandatory experientialDSA3288/R,DSA4288variants,UPIPorNOC. DSA1101/CS1010S fulfillCHSpillars.",
+          "Document: 'B.Sc. (Hons) in Data Science and Analytics, Requirements for Cohorts AY2022/23 to AY2025/2026'. DSA is closed to new cohorts from AY2026/27 (superseded by DSAAI, fos-dsaai).",
+          "Only 8u of major electives: Option A (two courses) or Option B (DSA4288 variant).",
+          "UROPS (DSA3288/R) counts as unrestricted electives, not major.",
+          "Optional specialisations (Operations Research; Statistical Methodology) need 20u from specified MA/ST lists, max 8u at level 3000; DSA4288M/S can double-count up to 8u."
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fos-common"],
+        "electives": [
+          {
+            "prefixes": ["DSA421"],
+            "codes": ["DSE4211", "QF4211", "DSE4212", "QF4212"],
+            "rule": "Option A, part 1: one course from DSA421x, or DSE4211/QF4211, or DSE4212/QF4212",
+            "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/DSAHON-AY22-23-AY25-26_updated-July-2026.pdf"
+          },
+          {
+            "prefixes": ["DSA426"],
+            "codes": [],
+            "rule": "Option A, part 2: one course from DSA426x",
+            "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/DSAHON-AY22-23-AY25-26_updated-July-2026.pdf"
+          },
+          {
+            "codes": ["DSA4288", "DSA4288M", "DSA4288S"],
+            "rule": "Option B (instead of Option A): one 8u Honours Project variant",
+            "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/DSAHON-AY22-23-AY25-26_updated-July-2026.pdf"
+          }
+        ]
       }
     ]
   },
@@ -2777,10 +4491,33 @@
         ],
         "prerequisites": {},
         "notes": [
-          "60majorunits;8advancedunits from oneDSA4211–4214 andoneDSA4261–4266, OR8unitDSA4288A/OR/SM. ExperientialDSA3288/R,project,UPIPorNOC required. UTC2851 is AcaciaUTCP pathway only."
+          "60majorunits;8advancedunits from oneDSA4211–4214 andoneDSA4261–4266, OR8unitDSA4288A/OR/SM. ExperientialDSA3288/R,project,UPIPorNOC required. UTC2851 is AcaciaUTCP pathway only.",
+          "Document: 'B.Sc. (Hons) in Data Science and Applied AI, Requirements for Cohorts AY2026/27 and after' (updated Oct 2026). No 2025 entry: programme starts with cohort 2026.",
+          "Only 8u of major electives.",
+          "Core includes CS3263 or CS3264 (a core either/or, not an elective).",
+          "DSAAI students may not take a second major/minor in Data Analytics, Statistics or Mathematics.",
+          "Optional specialisations (OR; Statistical Methodology) same course lists as DSA, with DSA4288OR/SM.",
+          "Official codes not found in NUSMods 2025-26 or 2026-27 module lists (kept as published): DSA4214, DSA4261, DSA4288A, DSA4288OR, DSA4288SM"
         ],
         "coverage": "complete",
-        "includes": ["chs-fos-common"]
+        "includes": ["chs-fos-common"],
+        "electives": [
+          {
+            "codes": ["DSA4211", "DSA4212", "DSA4213", "DSA4214"],
+            "rule": "Option A, List I: one course",
+            "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/10/DSAAI-AY26-27-after_updated-16-Oct-2026.pdf"
+          },
+          {
+            "codes": ["DSA4261", "DSA4262", "DSA4263", "DSA4264", "DSA4265", "DSA4266"],
+            "rule": "Option A, List II: one course",
+            "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/10/DSAAI-AY26-27-after_updated-16-Oct-2026.pdf"
+          },
+          {
+            "codes": ["DSA4288A", "DSA4288OR", "DSA4288SM"],
+            "rule": "Option B (instead of Option A): one 8u Honours Project variant",
+            "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/10/DSAAI-AY26-27-after_updated-16-Oct-2026.pdf"
+          }
+        ]
       }
     ]
   },
@@ -3021,6 +4758,140 @@
         ],
         "coverage": "complete",
         "includes": ["chs-fos-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/02/QF_2122_23022026.pdf"]],
+        "required": [
+          {
+            "id": "qf1100",
+            "name": "QF1100",
+            "codes": ["QF1100"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2001",
+            "name": "MA2001",
+            "codes": ["MA2001"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2002",
+            "name": "MA2002",
+            "codes": ["MA2002"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2104",
+            "name": "MA2104",
+            "codes": ["MA2104"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2213-approved-alternatives",
+            "name": "MA2213/DSA2102/CS2040/CS2040HS/CS2040C/CS2040S/CS2040DE",
+            "codes": ["MA2213", "DSA2102", "CS2040", "CS2040HS", "CS2040C", "CS2040S", "CS2040DE"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2116-or-ma2116t-or-st2131",
+            "name": "MA2116/MA2116T/ST2131",
+            "codes": ["MA2116", "MA2116T", "ST2131"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "qf2103",
+            "name": "QF2103",
+            "codes": ["QF2103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "qf2104",
+            "name": "QF2104",
+            "codes": ["QF2104"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "qf3101",
+            "name": "QF3101",
+            "codes": ["QF3101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "qf3103",
+            "name": "QF3103",
+            "codes": ["QF3103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st3131-or-ma3270-or-st3236-or-ma3238",
+            "name": "ST3131/MA3270/ST3236/MA3238",
+            "codes": ["ST3131", "MA3270", "ST3236", "MA3238"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "qf4102",
+            "name": "QF4102",
+            "codes": ["QF4102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "qf4103",
+            "name": "QF4103",
+            "codes": ["QF4103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits;8advancedunits from QF4104/QF4204,QF4205,QF4211/DSE4211,QF4212/DSE4212,QF4288. Mandatory experientialQF4104/QF4204/QF4288,UPIPorNOC. CS2040S/DE restricted to eligibleDDPs. Latest2026revision also applies earliercohorts; historicalcourseavailability differs.",
+          "Document: 'students admitted in AY2021/2022 or after' (updated 23 Feb 2026); applies to cohorts 2025 and 2026.",
+          "QF is mostly prescribed: only a 1-of-3 choice at level 3000 and 8u of level-4000 options.",
+          "Level-2000 core has a choice MA2213 or DSA2102 or CS2040 variants; that is a core alternative, not an elective.",
+          "Graduation also needs one of QF4104/QF4204/QF4288, any UPIP course, or any NOC internship course.",
+          "Official codes not found in NUSMods 2025-26 or 2026-27 module lists (kept as published): QF4104"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fos-common"],
+        "electives": [
+          {
+            "codes": ["ST3131", "MA3270", "ST3236", "MA3238"],
+            "rule": "Pass one of: ST3131, MA3270, ST3236/MA3238 (4u)",
+            "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/02/QF_2122_23022026.pdf"
+          },
+          {
+            "codes": ["QF4104", "QF4204", "QF4205", "QF4211", "DSE4211", "QF4212", "DSE4212", "QF4288"],
+            "rule": "Pass 8u from: QF4104/QF4204, QF4205, QF4211/DSE4211, QF4212/DSE4212, QF4288 (8u project over two semesters)",
+            "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/02/QF_2122_23022026.pdf"
+          }
+        ]
       }
     ]
   },
@@ -3447,6 +5318,196 @@
         "coverage": "partial"
       },
       {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025],
+        "sources": [
+          ["Official NUS curriculum", "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/DSE_2425_2526_06072026.pdf"],
+          ["Official cohort-specific sample plan", "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/Sample-study-plan072026-DSE-AY2425-AY2526.pdf"]
+        ],
+        "required": [
+          {
+            "id": "ec1101e",
+            "name": "EC1101E",
+            "codes": ["EC1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cs2040",
+            "name": "CS2040",
+            "codes": ["CS2040"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "dsa2101",
+            "name": "DSA2101",
+            "codes": ["DSA2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "dsa2102",
+            "name": "DSA2102",
+            "codes": ["DSA2102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec2101",
+            "name": "EC2101",
+            "codes": ["EC2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec2102",
+            "name": "EC2102",
+            "codes": ["EC2102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2001",
+            "name": "MA2001",
+            "codes": ["MA2001"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2002",
+            "name": "MA2002",
+            "codes": ["MA2002"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ma2311-or-ma2104",
+            "name": "MA2311/MA2104",
+            "codes": ["MA2311", "MA2104"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st2131-or-ma2116-or-ma2116t",
+            "name": "ST2131/MA2116/MA2116T",
+            "codes": ["ST2131", "MA2116", "MA2116T"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st2132",
+            "name": "ST2132",
+            "codes": ["ST2132"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "dsa3102",
+            "name": "DSA3102",
+            "codes": ["DSA3102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "dse3101",
+            "name": "DSE3101",
+            "codes": ["DSE3101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec3101",
+            "name": "EC3101",
+            "codes": ["EC3101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec3102",
+            "name": "EC3102",
+            "codes": ["EC3102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec3304",
+            "name": "EC3304",
+            "codes": ["EC3304"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "st3131",
+            "name": "ST3131",
+            "codes": ["ST3131"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec4305",
+            "name": "EC4305",
+            "codes": ["EC4305"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "dse1101",
+            "name": "DSE1101",
+            "codes": ["DSE1101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE",
+            "notes": "Included in major units; also fulfils CHS Data Literacy, without extra graduation units."
+          },
+          {
+            "id": "cs1010s",
+            "name": "CS1010S",
+            "codes": ["CS1010S"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "Major96units.20advancedunits from prescribedbasket; at leastoneDSE4288,DSE4211/QF4211,DSE4212/QF4212,DSE4231. MandatoryexperientialDSE4288,UPIPorNOC. DSE1101andCS1010S fulfillCHSpillars. XDPcommoncurriculumadjustments require manual review.",
+          "Assign DSE1101 to CORE for one-category accounting:40 other CHS units plus96 major and24UE units.",
+          "Document: 'students admitted in AY2024/2025 and AY2025/2026' (updated July 2026).",
+          "Pass EC4305 (core) plus 20u from the list; at least one of the 20u must be DSE4288, DSE4211/QF4211, DSE4212/QF4212 or DSE4231.",
+          "DSA4264 and DSA4265 are listed as alternatives ('DSA4264 ... or DSA4265'); likely only one of them counts.",
+          "DSE4288 is an 8u project taken within one semester. Graduation also needs DSE4288, any UPIP course or any NOC internship course.",
+          "FE5213 is a level-5000 course.",
+          "Official codes not found in NUSMods 2025-26 or 2026-27 module lists (kept as published): DSE4288"
+        ],
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["DSA4264", "DSA4265", "DSE4211", "QF4211", "DSE4212", "QF4212", "DSE4231", "DSE4288", "EC4308", "EC4325", "EC4501", "FE5213"],
+            "rule": "20u from the list at level 4000; at least one of DSE4288, DSE4211/QF4211, DSE4212/QF4212, DSE4231",
+            "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/DSE_2425_2526_06072026.pdf"
+          }
+        ]
+      },
+      {
         "fromYear": 2026,
         "verifiedCohorts": [2026],
         "sources": [
@@ -3611,9 +5672,23 @@
         "prerequisites": {},
         "notes": [
           "Major92units.20advancedunits from prescribedbasket; at leastoneDSE4288,DSE4211/QF4211,DSE4212/QF4212,DSE4231. MandatoryexperientialDSE4288,UPIPorNOC. DSE1101andCS1010S fulfillCHSpillars. XDPcommoncurriculumadjustments require manual review.",
-          "Assign DSE1101 to CORE for one-category accounting:40 other CHS units plus92 major and28UE units."
+          "Assign DSE1101 to CORE for one-category accounting:40 other CHS units plus92 major and28UE units.",
+          "Document: 'students admitted in AY2024/2025 and AY2025/2026' (updated July 2026).",
+          "Document: 'students admitted in AY2026/2027 and after'. Elective list unchanged from 2025; only the core changed (adds MA1531, DSA2112, DSA3111; drops DSA2102, DSA3102, MA2002, MA2311/MA2104).",
+          "Pass EC4305 (core) plus 20u from the list; at least one of the 20u must be DSE4288, DSE4211/QF4211, DSE4212/QF4212 or DSE4231.",
+          "DSA4264 and DSA4265 are listed as alternatives ('DSA4264 ... or DSA4265'); likely only one of them counts.",
+          "DSE4288 is an 8u project taken within one semester. Graduation also needs DSE4288, any UPIP course or any NOC internship course.",
+          "FE5213 is a level-5000 course.",
+          "Official codes not found in NUSMods 2025-26 or 2026-27 module lists (kept as published): DSE4288"
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["DSA4264", "DSA4265", "DSE4211", "QF4211", "DSE4212", "QF4212", "DSE4231", "DSE4288", "EC4308", "EC4325", "EC4501", "FE5213"],
+            "rule": "20u from the list at level 4000; at least one of DSE4288, DSE4211/QF4211, DSE4212/QF4212, DSE4231",
+            "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/DSE_2627_06072026.pdf"
+          }
+        ]
       }
     ]
   },
@@ -3678,6 +5753,84 @@
         "includes": ["chs-fass-common"]
       },
       {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/philo/overview/academic-requirements/"]],
+        "required": [
+          {
+            "id": "gex1015",
+            "name": "Life, the Universe, and Everything",
+            "codes": ["GEX1015"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "gex1014",
+            "name": "Logic",
+            "codes": ["GEX1014"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits;minimum36unitsL3000+,including20unitsL4000+;max8recognisedunits,max2graduatecourses.",
+          "Section 'Major with Honours, Cohort 2021 onwards'.",
+          "Core (excluded): GEX1015, GEX1014.",
+          "Level-4000 courses need department approval.",
+          "GEX1011/GEX1012/GEX1013/GEI1001/GESS1029 do NOT count toward the PH major.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): CH2252, CH3253, CH3254, CH3255, CH3261, CH3883, CH4251, CH4883, EL3203, EN2277, EN4242, PE4102P, PS2203"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["PH"],
+            "codes": [],
+            "rule": "PH courses to make up 60u: at least 36u at level 3000 or higher, including at least 20u at level 4000+; at most 2 PH courses at level 5000",
+            "source": "https://fass.nus.edu.sg/philo/overview/academic-requirements/"
+          },
+          {
+            "codes": [
+              "CH2252",
+              "CH3253",
+              "CH2161",
+              "CH3254",
+              "CH3255",
+              "CH3261",
+              "CH3883",
+              "CH4251",
+              "CH4261",
+              "CH4883",
+              "EL2101",
+              "EL3203",
+              "EL4203",
+              "EN2277",
+              "EN3241",
+              "EN3264",
+              "EN4242",
+              "LL4541V",
+              "PS2203",
+              "PS2204",
+              "PE2101P",
+              "PE3101P",
+              "PE4101P",
+              "PE4102P",
+              "PE4103P",
+              "PE4104P",
+              "HS2918",
+              "HS2921",
+              "HS2922",
+              "HS2927"
+            ],
+            "rule": "PH-recognised courses: at most 8u count (HS29xx courses count as level 2000)",
+            "source": "https://fass.nus.edu.sg/philo/recognised-courses/"
+          }
+        ]
+      },
+      {
         "fromYear": 2026,
         "verifiedCohorts": [2026],
         "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/philo/overview/academic-requirements/"]],
@@ -3700,9 +5853,61 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["60majorunits;minimum28unitsL3000+,including12unitsL4000+;max8recognisedunits,max2graduatecourses."],
+        "notes": [
+          "60majorunits;minimum28unitsL3000+,including12unitsL4000+;max8recognisedunits,max2graduatecourses.",
+          "Section 'Major with Honours, Cohort 2021 onwards'.",
+          "Level-4000 courses need department approval.",
+          "GEX1011/GEX1012/GEX1013/GEI1001/GESS1029 do NOT count toward the PH major.",
+          "Section 'Major with Honours, Cohort 2026 onwards'.",
+          "Core (excluded): GEX1015, GEX1014.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): CH2252, CH3253, CH3254, CH3255, CH3261, CH3883, CH4251, CH4883, EL3203, EN2277, EN4242, PE4102P, PS2203"
+        ],
         "coverage": "complete",
-        "includes": ["chs-fass-common"]
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["PH"],
+            "codes": [],
+            "rule": "PH courses to make up 60u: at least 28u at level 3000 or higher, including at least 12u at level 4000+; at most 2 PH courses at level 5000",
+            "source": "https://fass.nus.edu.sg/philo/overview/academic-requirements/"
+          },
+          {
+            "codes": [
+              "CH2252",
+              "CH3253",
+              "CH2161",
+              "CH3254",
+              "CH3255",
+              "CH3261",
+              "CH3883",
+              "CH4251",
+              "CH4261",
+              "CH4883",
+              "EL2101",
+              "EL3203",
+              "EL4203",
+              "EN2277",
+              "EN3241",
+              "EN3264",
+              "EN4242",
+              "LL4541V",
+              "PS2203",
+              "PS2204",
+              "PE2101P",
+              "PE3101P",
+              "PE4101P",
+              "PE4102P",
+              "PE4103P",
+              "PE4104P",
+              "HS2918",
+              "HS2921",
+              "HS2922",
+              "HS2927"
+            ],
+            "rule": "PH-recognised courses: at most 8u count",
+            "source": "https://fass.nus.edu.sg/philo/recognised-courses/"
+          }
+        ]
       }
     ]
   },
@@ -3767,6 +5972,97 @@
         "includes": ["chs-fass-common"]
       },
       {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/hist/history-requirements/"]],
+        "required": [
+          {
+            "id": "hy1101e",
+            "name": "HY1101E",
+            "codes": ["HY1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "hy2259",
+            "name": "HY2259",
+            "codes": ["HY2259"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits;minimum36L3000+including20L4000+;max8recognisedunits,max4graduateunits.",
+          "Section 'For 2021-2025 cohort'.",
+          "Core (excluded): HY1101E, HY2259.",
+          "The recognised-courses page groups CH4243, MS4201 and MS4202 as counting toward the major; the rest are listed as counting toward the 'major and minor'.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): AH2204, CH3882A, CH4243, GESS1008, GESS1010, MS4201, MS4202, MS4880B, PS3880C, SE2211, SE2222, SN2279, YHU2228, YHU2238, YHU2271, YHU2307, YHU2314, YHU3209, YHU3226, YHU3238, YHU3268, YHU3278, YHU3279, YHU3285, YHU3287, YHU3299, YHU3314, YHU3318, YHU3322, YHU4222, YHU4223, YHU4226"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["HY"],
+            "codes": [],
+            "rule": "HY courses to make up 60u: at least 36u at level 3000 or higher, including at least 20u at level 4000+ (more than 20u of level 4000 needs department approval); at most 4u at level 5000",
+            "source": "https://fass.nus.edu.sg/hist/history-requirements/"
+          },
+          {
+            "codes": [
+              "CH4243",
+              "MS4201",
+              "MS4202",
+              "AR2227",
+              "AR2228",
+              "AH2101",
+              "AH2203",
+              "AH2204",
+              "AH3201",
+              "AH3203",
+              "AH3204",
+              "AH3550",
+              "GESS1007",
+              "GESS1008",
+              "GESS1010",
+              "CH3882A",
+              "GL2101",
+              "MS4880B",
+              "PS3880C",
+              "PS4230",
+              "PS4883A",
+              "SN2279",
+              "SE2211",
+              "SE2222",
+              "YHU2228",
+              "YHU2238",
+              "YHU2271",
+              "YHU2307",
+              "YHU2314",
+              "YHU3209",
+              "YHU3226",
+              "YHU3238",
+              "YHU3268",
+              "YHU3278",
+              "YHU3279",
+              "YHU3285",
+              "YHU3287",
+              "YHU3299",
+              "YHU3314",
+              "YHU3318",
+              "YHU3322",
+              "YHU4222",
+              "YHU4223",
+              "YHU4226"
+            ],
+            "rule": "HY-recognised courses: at most 8u count",
+            "source": "https://fass.nus.edu.sg/hist/history-recognised-modules/"
+          }
+        ]
+      },
+      {
         "fromYear": 2026,
         "verifiedCohorts": [2026],
         "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/hist/history-requirements/"]],
@@ -3797,9 +6093,75 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["60majorunits;minimum36L3000+including12L4000+;max8recognisedunits,max4graduateunits."],
+        "notes": [
+          "60majorunits;minimum36L3000+including12L4000+;max8recognisedunits,max4graduateunits.",
+          "Section 'For 2021-2025 cohort'.",
+          "Core (excluded): HY1101E, HY2259.",
+          "The recognised-courses page groups CH4243, MS4201 and MS4202 as counting toward the major; the rest are listed as counting toward the 'major and minor'.",
+          "Section 'For 2026 cohort and after': HY3277 History + AI is added to the core and the level-4000 minimum falls to 12u.",
+          "Core (excluded): HY1101E, HY2259, HY3277.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): AH2204, CH3882A, CH4243, GESS1008, GESS1010, MS4201, MS4202, MS4880B, PS3880C, SE2211, SE2222, SN2279, YHU2228, YHU2238, YHU2271, YHU2307, YHU2314, YHU3209, YHU3226, YHU3238, YHU3268, YHU3278, YHU3279, YHU3285, YHU3287, YHU3299, YHU3314, YHU3318, YHU3322, YHU4222, YHU4223, YHU4226"
+        ],
         "coverage": "complete",
-        "includes": ["chs-fass-common"]
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["HY"],
+            "codes": [],
+            "rule": "HY courses to make up 60u: at least 36u at level 3000 or higher, including at least 12u at level 4000+; at most 4u at level 5000",
+            "source": "https://fass.nus.edu.sg/hist/history-requirements/"
+          },
+          {
+            "codes": [
+              "CH4243",
+              "MS4201",
+              "MS4202",
+              "AR2227",
+              "AR2228",
+              "AH2101",
+              "AH2203",
+              "AH2204",
+              "AH3201",
+              "AH3203",
+              "AH3204",
+              "AH3550",
+              "GESS1007",
+              "GESS1008",
+              "GESS1010",
+              "CH3882A",
+              "GL2101",
+              "MS4880B",
+              "PS3880C",
+              "PS4230",
+              "PS4883A",
+              "SN2279",
+              "SE2211",
+              "SE2222",
+              "YHU2228",
+              "YHU2238",
+              "YHU2271",
+              "YHU2307",
+              "YHU2314",
+              "YHU3209",
+              "YHU3226",
+              "YHU3238",
+              "YHU3268",
+              "YHU3278",
+              "YHU3279",
+              "YHU3285",
+              "YHU3287",
+              "YHU3299",
+              "YHU3314",
+              "YHU3318",
+              "YHU3322",
+              "YHU4222",
+              "YHU4223",
+              "YHU4226"
+            ],
+            "rule": "HY-recognised courses: at most 8u count",
+            "source": "https://fass.nus.edu.sg/hist/history-recognised-modules/"
+          }
+        ]
       }
     ]
   },
@@ -3958,6 +6320,101 @@
         "notes": ["60majorunits;36L3000+including20L4000+;max8recognisedunits. Languageplacementwaivers replaceLAJcourses withJScourses; LAJ4203/4205excluded."],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/jps/honours-programme/"]],
+        "required": [
+          {
+            "id": "js1101e",
+            "name": "JS1101E",
+            "codes": ["JS1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "js2101",
+            "name": "JS2101",
+            "codes": ["JS2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "js3101",
+            "name": "JS3101",
+            "codes": ["JS3101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "laj1201",
+            "name": "LAJ1201",
+            "codes": ["LAJ1201"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "laj2201",
+            "name": "LAJ2201",
+            "codes": ["LAJ2201"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "laj2202",
+            "name": "LAJ2202",
+            "codes": ["LAJ2202"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "laj2203",
+            "name": "LAJ2203",
+            "codes": ["LAJ2203"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "laj3201-or-laj3203-or-laj3202-or-laj3204-or-laj3205",
+            "name": "LAJ3201/LAJ3203/LAJ3202/LAJ3204/LAJ3205",
+            "codes": ["LAJ3201", "LAJ3203", "LAJ3202", "LAJ3204", "LAJ3205"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits;36L3000+including20L4000+;max8recognisedunits. Languageplacementwaivers replaceLAJcourses withJScourses; LAJ4203/4205excluded.",
+          "Section 'Cohort 2021 Onwards' (page last modified 2023; no cohort-2026 section).",
+          "Core (excluded): JS1101E, JS2101, JS3101, LAJ1201, LAJ2201, LAJ2202, LAJ2203, and one of LAJ3201/LAJ3202/LAJ3203/LAJ3204/LAJ3205.",
+          "Students waived from LAJ courses take JS courses to make up the units.",
+          "The planner must exclude LAJ4203 and LAJ4205 even though the LAJ prefix matches them.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): GE3219, HY3253, PS2238, TS2232"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["JS", "LAJ"],
+            "codes": [],
+            "rule": "JS or LAJ courses to make up 60u: at least 36u at level 3000 or higher (JS3101 and the LAJ3xxx course count), including at least 20u at level 4000+; at most 1 level-5000 JS course. LAJ4203 and LAJ4205 do NOT count",
+            "source": "https://fass.nus.edu.sg/jps/honours-programme/"
+          },
+          {
+            "codes": ["GESS1013", "EC3375", "GE3219", "HY2208", "HY2232", "HY3253", "PS2238", "TS2232"],
+            "rule": "JS-recognised courses (for the major): at most 8u count",
+            "source": "https://fass.nus.edu.sg/jps/recognised-modules/"
+          }
+        ]
       }
     ]
   },
@@ -4021,6 +6478,92 @@
         ],
         "coverage": "partial",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/sea/discoversea/"]],
+        "required": [
+          {
+            "id": "se1101e",
+            "name": "SE1101E",
+            "codes": ["SE1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "se4101",
+            "name": "SE4101",
+            "codes": ["SE4101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits;mandatory12unitsoneSEA language track (BahasaIndonesia/Malay/Thai/Vietnamese), exactcourses dependplacement. Currentpage28L3000+including12L4000+excludinglanguage. Historical2024/25levelminimum needsmanualverification.",
+          "Section 'Cohort 2023 onwards'.",
+          "Core (excluded): SE1101E, SE4101.",
+          "Language prefixes are my mapping to CLS subject codes (LAB Bahasa Indonesia, LAM Malay, LAT Thai, LAV Vietnamese); the page names the languages, not the codes.",
+          "Listed SFI codes: SFI2012 SFI2014 SFI2022 SFI2024 SFI2032 SFI2034 SFI2042 SFI2044 SFI2052 SFI2054 SFI2072 SFI2074 SFI2082 SFI2084.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): CH4235, EC3373, EC4373, EN3269, GE3251, GE4219, HY2233, HY3201, HY3202, HY3217, HY3225, HY3228, HY3237, HY3246, HY3247, HY3257, HY3262, PS4205, SN2277, TS3233"
+        ],
+        "coverage": "partial",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["LAB", "LAM", "LAT", "LAV"],
+            "codes": [],
+            "rule": "Southeast Asian language: at least 12u in ONE track (Bahasa Indonesia, Malay, Thai or Vietnamese, taught by CLS). With approval, at most one more level-3000/4000 language course",
+            "source": "https://fass.nus.edu.sg/sea/single-major/"
+          },
+          {
+            "prefixes": ["SE", "SFI"],
+            "codes": [],
+            "rule": "SE courses: at least 28u at level 3000 or higher (language courses do not count), including at least 12u at level 4000+ (SE4101 counts); at most 2 level-5000 SE courses. SFI courses count as SE-coded",
+            "source": "https://fass.nus.edu.sg/sea/single-major/"
+          },
+          {
+            "codes": [
+              "CH4235",
+              "EC3373",
+              "EC4373",
+              "EN3269",
+              "TS3233",
+              "GE3251",
+              "GE4219",
+              "HY2233",
+              "HY2250",
+              "HY3201",
+              "HY3202",
+              "HY3204",
+              "HY3217",
+              "HY3225",
+              "HY3228",
+              "HY3231",
+              "HY3237",
+              "HY3246",
+              "HY3247",
+              "HY3257",
+              "HY3262",
+              "HY4215",
+              "HY4216",
+              "HY4217",
+              "MS2211",
+              "MS3210",
+              "MS3211",
+              "MS3212",
+              "AN2203",
+              "SC3212",
+              "PS4205",
+              "SN2277"
+            ],
+            "rule": "SE-recognised courses: at most 8u (language excluded), at most 4u of it at level 4000",
+            "source": "https://fass.nus.edu.sg/sea/recognised-courses/"
+          }
+        ]
       }
     ]
   },
@@ -4069,6 +6612,72 @@
         ],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/sas/honours-programme/"]],
+        "required": [
+          {
+            "id": "sn1101e",
+            "name": "SN1101E",
+            "codes": ["SN1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits;minimum28SN-codedunits and36L3000+including12L4000+;max8Tamil/Hindiunits. Language not compulsory. Currentcohort2021+table does not requireSN4101; introductoryadmissionsprose mentions thesis/project but detailedtable controls.",
+          "Section 'Cohort 2021 onwards' (no separate cohort-2026 section).",
+          "Core (excluded): SN1101E only. Everything else is elective, so this major is almost all electives.",
+          "'GEN2000 Living Culture: Engaging Indian Communities in Singapore' is listed as recognised under the South Asian Studies Programme; the code is shown as on the page.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): EC3378, EN4266, GE4202, HY2258, HY4230, HY4239, JS4232, LAH3202, LAH4201, PS2247, PS4214, SE4212, SE4221, TS2232"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["SN"],
+            "codes": [],
+            "rule": "SN courses (at least 28u must be SN-coded): with recognised courses, at least 36u at level 3000 or higher, including at least 12u at level 4000+; at most 1 SN or SN-recognised course at level 5000",
+            "source": "https://fass.nus.edu.sg/sas/honours-programme/"
+          },
+          {
+            "codes": [
+              "EC3378",
+              "EN4266",
+              "TS2232",
+              "GE2101",
+              "GE4202",
+              "GE4213",
+              "AH2203",
+              "HY2258",
+              "HY4222",
+              "HY4230",
+              "HY4239",
+              "JS4232",
+              "MS4204",
+              "NM4213",
+              "PS2247",
+              "PS2249",
+              "PS3257",
+              "PS4214",
+              "SE4212",
+              "SE4218",
+              "SE4221",
+              "GEN2000"
+            ],
+            "rule": "SN-recognised courses",
+            "source": "https://fass.nus.edu.sg/sas/recognised-courses/"
+          },
+          {
+            "codes": ["LAH1201", "LAH2201", "LAH3201", "LAH3202", "LAH4201", "LAH4202", "LAL1201", "LAL2201"],
+            "rule": "Tamil or Hindi language courses (CLS): optional, at most 8u count",
+            "source": "https://fass.nus.edu.sg/sas/recognised-courses/"
+          }
+        ]
       }
     ]
   },
@@ -4285,6 +6894,265 @@
         "notes": ["60majorunits;12themeunits;16L3000units;20L4000+units;max16electiveunitsonediscipline. GL4101and4102sameacademic-year."],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/globalstudies/discoverglobalstudies/"]],
+        "required": [
+          {
+            "id": "gl1101e",
+            "name": "GL1101E",
+            "codes": ["GL1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "gl2101",
+            "name": "GL2101",
+            "codes": ["GL2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "gl2102",
+            "name": "GL2102",
+            "codes": ["GL2102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "gl2103",
+            "name": "GL2103",
+            "codes": ["GL2103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "gl2104-or-sc2101",
+            "name": "GL2104/SC2101",
+            "codes": ["GL2104", "SC2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "nm4102-approved-alternatives",
+            "name": "NM4102/GE3230A/GE3233/GE3240/GL3201/MS4101/PH3201/PS3257/SC3101/SC3209/SC3213/SC3221/SC3227/SN4101/SE4101/HY4230",
+            "codes": [
+              "NM4102",
+              "GE3230A",
+              "GE3233",
+              "GE3240",
+              "GL3201",
+              "MS4101",
+              "PH3201",
+              "PS3257",
+              "SC3101",
+              "SC3209",
+              "SC3213",
+              "SC3221",
+              "SC3227",
+              "SN4101",
+              "SE4101",
+              "HY4230"
+            ],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "gl4101",
+            "name": "GL4101",
+            "codes": ["GL4101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "gl4102",
+            "name": "GL4102",
+            "codes": ["GL4102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {
+          "GL4102": {
+            "t": "Task Force",
+            "u": 4,
+            "s": [],
+            "pre": [[["GL4101"]]],
+            "source": "https://fass.nus.edu.sg/globalstudies/discoverglobalstudies/",
+            "notes": "Honours promotion also requires120completedunits; this condition is manual."
+          }
+        },
+        "notes": [
+          "60majorunits;12themeunits;16L3000units;20L4000+units;max16electiveunitsonediscipline. GL4101and4102sameacademic-year.",
+          "The 'Graduation Requirements' page is empty. Requirements were read from the programme's 'Discover Global Studies' page (current CHS 'Single Major [B.A. (Hons)]', page updated 2026), which does not state a cohort.",
+          "Core (excluded): GL1101E, GL2101, GL2102, GL2103, GL2104 or SC2101, GL4101, GL4102.",
+          "The recognised list is the 'Cohort 2020 onwards' PDF, revised 7 Feb 2025. A further 'Updates' PDF (17 Mar 2025) exists, but its text could not be extracted.",
+          "GL level-4000 elective codes are listed on /globalstudies/course-list/ (e.g. GL4880A/B, GL4881A, GL4882A/B, GL4883A/B/C, GL4884A/B, GL4885A/B, GL4886A/B, GL4887A, GL4888A, GL4889A/B, GL4990, GL4991, GL3202-GL3204); the GL prefixes cover them.",
+          "Theme membership of each course is not recorded in this JSON.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): AN4209, CH3243, CH3245, CH3246, CH3247, CH3291, EC3361, EC3373, EL3252, EN3269, GE3219, GE3221, GE3231, GE3233, GE3237, GE3241, GE3246, GE4219, HY2237, HY3209, HY3217, HY3246, HY3247, HY3248, HY3253, HY3254, HY3258, HY4230, JS3226, JS4214, MS4880B, NM2222, NM2303, NM3210, NM3224, PH3201, PH3248, PS3262, PS3271, PS3274, PS3880E, SC3202, SC3208, SC4201, SE3226, SE3227, SE4217, SE4221, SN2277, SN3231, SN3232, SN3261, SN3279, SN3281, SN4101, TS3233, TS3234, TS3248"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "codes": [
+              "NM4102",
+              "GE3230A",
+              "GE3233",
+              "GE3240",
+              "GL3201",
+              "MS4101",
+              "PH3201",
+              "PS3257",
+              "SC3101",
+              "SC3209",
+              "SC3213",
+              "SC3221",
+              "SC3227",
+              "SN4101",
+              "SE4101",
+              "HY4230"
+            ],
+            "rule": "Advanced methodology requirement: exactly one of these is required (a constrained choice, not a free elective)",
+            "source": "https://fass.nus.edu.sg/globalstudies/discoverglobalstudies/"
+          },
+          {
+            "prefixes": ["GL2", "GL3", "GL4"],
+            "codes": [],
+            "rule": "GL electives: at least 12u from ONE chosen theme (Colonialism, Security & Global Order; Global Health, Environment & Technology; Global Political Economy; Peoples, Cultures & Globalisation); at least 16u at level 3000; at least 20u at level 4000+ (GL4101 and GL4102 count); at most 1 level-5000 course",
+            "source": "https://fass.nus.edu.sg/globalstudies/discoverglobalstudies/"
+          },
+          {
+            "codes": [
+              "NM2222",
+              "NM2303",
+              "NM3205",
+              "NM3210",
+              "NM3224",
+              "PH3213",
+              "PH3248",
+              "PH3201",
+              "EC2374",
+              "EC2383",
+              "EC3373",
+              "EC3361",
+              "EC3375",
+              "GE3204",
+              "GE3221",
+              "GE3246",
+              "GE3237",
+              "GE3241",
+              "GE3219",
+              "GE3231",
+              "GE3210",
+              "GE3226",
+              "GE3247",
+              "HY2237",
+              "HY3256",
+              "HY3260",
+              "HY3254",
+              "HY3209",
+              "HY3258",
+              "HY3206",
+              "HY3247",
+              "HY3246",
+              "HY3214",
+              "HY3242",
+              "HY3253",
+              "HY3248",
+              "HY3205",
+              "HY3217",
+              "PS3880E",
+              "PS3274",
+              "PS3273",
+              "PS3271",
+              "PS3263",
+              "PS3262",
+              "PS3252",
+              "PS3251",
+              "PS3240",
+              "PS3236",
+              "SC3101",
+              "SC3202",
+              "SC3209",
+              "SC3211",
+              "SC3212",
+              "SC3221",
+              "SC3227",
+              "SC3208",
+              "SC2211",
+              "SC4201",
+              "SE2217",
+              "SE3211",
+              "SE3214",
+              "SE3216",
+              "SE3219",
+              "SE3220",
+              "SE3226",
+              "SE3227",
+              "SE4217",
+              "SE4221",
+              "MS2210",
+              "MS3216",
+              "MS3217",
+              "MS4208",
+              "MS4880B",
+              "JS3213",
+              "JS3222",
+              "JS3223",
+              "JS3226",
+              "JS4214",
+              "JS4230",
+              "JS4233",
+              "EN3264",
+              "TS3242",
+              "EL3216",
+              "EL3252",
+              "EL3251",
+              "EL3254",
+              "TS3234",
+              "EN3269",
+              "TS3233",
+              "TS3248",
+              "SN3223",
+              "SN3231",
+              "SN3232",
+              "SN3261",
+              "SN3262",
+              "SN3279",
+              "SN3281",
+              "SN2277",
+              "CH3243",
+              "CH3298",
+              "CH3248",
+              "CH3291",
+              "CH3245",
+              "CH3247",
+              "CH3246",
+              "CH3295",
+              "GE3254",
+              "TR3202N",
+              "PS3216",
+              "AN4209",
+              "GE4219",
+              "GE4232",
+              "GE4204",
+              "NM4254"
+            ],
+            "rule": "GL-recognised non-language courses (each tagged with a theme in the list); no more than 16u of electives from a single discipline",
+            "source": "https://fass.nus.edu.sg/globalstudies/wp-content/uploads/sites/27/2025/03/GL-recognised-list-2020-onwards-revised-7-2-2025.pdf"
+          }
+        ]
       }
     ]
   },
@@ -4368,6 +7236,114 @@
         "notes": ["60majorunits;onecourseeachCP/IR/PT/GPP;16L3000units,20L4000+units;minimum52PS-codedunits.2026updates not independentlylocated;manualverificationrequired."],
         "coverage": "partial",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [
+          ["Official NUS curriculum", "https://fass.nus.edu.sg/pol/wp-content/uploads/sites/21/2023/10/Political-Science-Honours-Prospectus-AY23-24-as-of-07-Sept-2023.pdf"]
+        ],
+        "required": [
+          {
+            "id": "ps1101e",
+            "name": "PS1101E",
+            "codes": ["PS1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ps3257",
+            "name": "PS3257",
+            "codes": ["PS3257"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ps2249-or-ps2244-or-ps3249",
+            "name": "Singapore Politics option",
+            "codes": ["PS2249", "PS2244", "PS3249"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits;onecourseeachCP/IR/PT/GPP;16L3000units,20L4000+units;minimum52PS-codedunits.2026updates not independentlylocated;manualverificationrequired.",
+          "Section 'Single Major (Honours)' on 'Graduation Requirements (Cohort 2021 Onwards) - CHS' (page updated Jul 2026, no separate 2026 rules).",
+          "Core (excluded): PS1101E, PS3257.",
+          "The department publishes no explicit 'PS-recognised' list. The non-PS codes here are those that appear under the CP/IR/PT/GPP subfields on /pol/listing-by-subfields/ (medium confidence for this sub-list). It includes graduate codes NM5201R, SE5294R and PP5181.",
+          "Subfield membership of each PS course is on /pol/listing-by-subfields/ and is not recorded here.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): EU2203, EU3228, GE2222, GL4882C, GL4882D, GL4883A, GL4885A, GL4886A, GL4887A, GL4888A, GL4889A, GL4889B, HY4209, HY4225, JS2223, JS4224, NM5201R, PH2202, PH4205, PH4262, PP5181, SC4201, SC4217, SC4882A, SC4883, SE5294R"
+        ],
+        "coverage": "partial",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "codes": ["PS2249", "PS2244", "PS3249", "PS3273"],
+            "rule": "Singapore Politics: at least ONE of these (it may also meet a subfield requirement)",
+            "source": "https://fass.nus.edu.sg/pol/graduation-requirements-cohort-2021-onwards/"
+          },
+          {
+            "prefixes": ["PS"],
+            "codes": [],
+            "rule": "PS electives: at least one course from each subfield (Comparative Politics, International Relations, Political Theory, Governance & Public Policy); at least 16u at level 3000; at least 20u at level 4000+; at most 1 level-5000 PS course; at least 52u must be PS-coded (so at most 8u of PS-recognised courses)",
+            "source": "https://fass.nus.edu.sg/pol/graduation-requirements-cohort-2021-onwards/"
+          },
+          {
+            "codes": [
+              "EU2203",
+              "GE2222",
+              "GL4886A",
+              "GL4887A",
+              "GL4888A",
+              "JS2223",
+              "JS4227",
+              "SE4227",
+              "SC4201",
+              "SC4217",
+              "SC4218",
+              "SC4882A",
+              "SN2213",
+              "EU3228",
+              "HY4209",
+              "HY4225",
+              "JS4224",
+              "SC4882B",
+              "SC4883",
+              "SN3223",
+              "GL4882A",
+              "GL4882B",
+              "GL4882C",
+              "GL4882D",
+              "GL4883A",
+              "GL4883B",
+              "GL4883C",
+              "GL4884A",
+              "GL4884B",
+              "GL4885A",
+              "GL4889A",
+              "GL4889B",
+              "CDE2502",
+              "CDE3505",
+              "SC4203",
+              "GL4881A",
+              "PH2202",
+              "PH4202",
+              "PH4203",
+              "PH4205",
+              "PH4210",
+              "PH4262",
+              "NM5201R",
+              "SE5294R",
+              "PP5181"
+            ],
+            "rule": "Non-PS courses listed under the PS subfields on the course-listing page (treated as PS-recognised; at most 8u overall)",
+            "source": "https://fass.nus.edu.sg/pol/listing-by-subfields/"
+          }
+        ]
       }
     ]
   },
@@ -4510,6 +7486,93 @@
         "notes": ["60units;16L3000+and12L4000+;recognised/English-taughtcoursecaps;historicalcodes accepted as equivalent."],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/cs/honours-programme/"]],
+        "required": [
+          {
+            "id": "cl1101e",
+            "name": "CL1101E",
+            "codes": ["CL1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cl2101-or-cl2110",
+            "name": "CL2101/CL2110",
+            "codes": ["CL2101", "CL2110"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cl2102-or-cl2211",
+            "name": "CL2102/CL2211",
+            "codes": ["CL2102", "CL2211"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cl2103-or-cl2111",
+            "name": "CL2103/CL2111",
+            "codes": ["CL2103", "CL2111"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cl3104-or-cl3110",
+            "name": "CL3104/CL3110",
+            "codes": ["CL3104", "CL3110"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ch2121-or-cl2120",
+            "name": "CH2121/CL2120",
+            "codes": ["CH2121", "CL2120"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ch2141-or-cl2130",
+            "name": "CH2141/CL2130",
+            "codes": ["CH2141", "CL2130"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60units;16L3000+and12L4000+;recognised/English-taughtcoursecaps;historicalcodes accepted as equivalent.",
+          "Section 'Chinese Language (CL) Single Major (Cohort 2023 to 2025)'.",
+          "Core (excluded): CL1101E, CL2101/CL2110, CL2102/CL2211, CL2103/CL2111, CL3104/CL3110, CH2121/CL2120, CH2141/CL2130.",
+          "The level-4000 rule names 'CH and CL level-4000 courses', so CH level-4000 courses count; CH at other levels counts only via the recognised list (CH3221).",
+          "From cohort 2026 this programme is replaced by 'Chinese Languages and Cultures' (fass-chinese-languages-cultures).",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): CH3221, EL3208, EL3209, EL3211, EL3231"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["CL", "CH"],
+            "codes": [],
+            "rule": "CL electives to make up 60u: at least 16u at level 3000 or higher (CL3104/CL3110 counts); at least 12u of CH and CL courses at level 4000+; at most 2 CH level-5000 courses",
+            "source": "https://fass.nus.edu.sg/cs/honours-programme/"
+          },
+          {
+            "codes": ["CH3221", "EL3201", "EL3205", "EL3208", "EL3209", "EL3211", "EL3231", "EL3251"],
+            "rule": "CL-recognised courses: at most 8u in total, counted together with CL courses taught in English (3rd digit 9). CH2121/CH2141 are core and not under this cap",
+            "source": "https://fass.nus.edu.sg/cs/recognised-courses/"
+          }
+        ]
       }
     ]
   },
@@ -4652,6 +7715,98 @@
         "notes": ["60units;28L3000+including12L4000+;recognised/English-taughtcoursecaps;historicalcodes accepted as equivalent."],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025],
+        "sources": [["Official NUS curriculum", "https://fass.nus.edu.sg/cs/honours-programme/"]],
+        "required": [
+          {
+            "id": "ch1101e",
+            "name": "CH1101E",
+            "codes": ["CH1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ch2121-or-cl2120",
+            "name": "CH2121/CL2120",
+            "codes": ["CH2121", "CL2120"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ch2141-or-cl2130",
+            "name": "CH2141/CL2130",
+            "codes": ["CH2141", "CL2130"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ch2161-or-cl2235",
+            "name": "CH2161/CL2235",
+            "codes": ["CH2161", "CL2235"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cl2101-or-cl2110",
+            "name": "CL2101/CL2110",
+            "codes": ["CL2101", "CL2110"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cl3104-or-cl3110",
+            "name": "CL3104/CL3110",
+            "codes": ["CL3104", "CL3110"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ch2162-approved-alternatives",
+            "name": "CH2162/CL3220/CH2221/CL2221/CH2243/CL2231/CH2252/CL2240",
+            "codes": ["CH2162", "CL3220", "CH2221", "CL2221", "CH2243", "CL2231", "CH2252", "CL2240"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60units;28L3000+including12L4000+;recognised/English-taughtcoursecaps;historicalcodes accepted as equivalent.",
+          "Section 'Chinese Studies (CH) Single Major (Cohort 2023 to 2025)'. Linked from the Bulletin as fass.nus.edu.sg/chs/honours-programme/, which redirects to /cs/honours-programme/.",
+          "Core (excluded): CH1101E, CH2121/CL2120, CH2141/CL2130, CH2161/CL2235, CL2101/CL2110, CL3104/CL3110.",
+          "All CL courses are CH-recognised and are NOT under the 8u cap.",
+          "From cohort 2026 this programme is replaced by 'Chinese Studies (Bilingual)' (fass-chinese-studies-bilingual).",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): CH2162, CH2243, CH2252, CL2221, CL2240, CL3220, PH2302, PH3301, PH3302, PH4205, PH4311, PH4312"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "codes": ["CH2162", "CL3220", "CH2221", "CL2221", "CH2243", "CL2231", "CH2252", "CL2240"],
+            "rule": "Choose at least one of: CH2162/CL3220, CH2221/CL2221, CH2243/CL2231, CH2252/CL2240",
+            "source": "https://fass.nus.edu.sg/cs/honours-programme/"
+          },
+          {
+            "prefixes": ["CH", "CL"],
+            "codes": [],
+            "rule": "CH/CL electives to make up 60u: at least 28u at level 3000 or higher (CL3104/CL3110 counts), including at least 12u of CH or CL at level 4000+; at most 2 level-5000 courses (department approval)",
+            "source": "https://fass.nus.edu.sg/cs/honours-programme/"
+          },
+          {
+            "codes": ["PH2301", "PH2302", "PH3301", "PH3302", "PH4205", "PH4311", "PH4312"],
+            "rule": "CH-recognised (non-CL) courses: at most 8u in total, counted together with CH courses taught in English (codes whose 3rd digit is 9)",
+            "source": "https://fass.nus.edu.sg/cs/recognised-courses/"
+          }
+        ]
       }
     ]
   },
@@ -4721,9 +7876,33 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["60units;28L3000+including12L4000+;max8recognisedunits."],
+        "notes": [
+          "60units;28L3000+including12L4000+;max8recognisedunits.",
+          "Section 'Chinese Languages and Cultures (CL) Single Major (Cohort 2026 Onwards)'.",
+          "Core (excluded): CL1101E, CL2110, CL2111, CL2120, CL2130, CL3110.",
+          "The page's level-3000 line says '(including CL3110 and CL3312)', although CL3312 also appears only as one choice in the 'one of' list. This is ambiguous; check with the department.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): CL2221, CL2240, CL3312, EL3208, EL3209, EL3211, EL3231"
+        ],
         "coverage": "complete",
-        "includes": ["chs-fass-common"]
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "codes": ["CL2211", "CL2221", "CL2231", "CL2240", "CL3312"],
+            "rule": "Choose one of CL2211, CL2221, CL2231, CL2240, CL3312",
+            "source": "https://fass.nus.edu.sg/cs/honours-programme/"
+          },
+          {
+            "prefixes": ["CL"],
+            "codes": [],
+            "rule": "CL electives to make up 60u: at least 28u at level 3000 or higher, including at least 12u at level 4000+; at most 2 CH level-5000 courses (department approval)",
+            "source": "https://fass.nus.edu.sg/cs/honours-programme/"
+          },
+          {
+            "codes": ["EL3201", "EL3205", "EL3208", "EL3209", "EL3211", "EL3231", "EL3251"],
+            "rule": "CL-recognised courses: at most 8u count",
+            "source": "https://fass.nus.edu.sg/cs/recognised-courses/"
+          }
+        ]
       }
     ]
   },
@@ -4769,9 +7948,33 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["60units;28L3000+including12L4000+;recognisedcoursecaps excludingCL/INT/TRA."],
+        "notes": [
+          "60units;28L3000+including12L4000+;recognisedcoursecaps excludingCL/INT/TRA.",
+          "Section 'Chinese Studies (Bilingual) (CH) Single Major (Cohort 2026 Onwards)'.",
+          "Core (excluded): CH1101E, CH2110, CH2111 or CL3110, TRA2111.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): PH2302, PH3301, PH3302, PH4205, PH4311, PH4312"
+        ],
         "coverage": "complete",
-        "includes": ["chs-fass-common"]
+        "includes": ["chs-fass-common"],
+        "electives": [
+          {
+            "prefixes": ["CH"],
+            "codes": [],
+            "rule": "CH electives to make up 60u: at least 28u at level 3000 or higher (CL3110 counts), including at least 12u at level 4000+; at most 2 CH level-5000 courses",
+            "source": "https://fass.nus.edu.sg/cs/honours-programme/"
+          },
+          {
+            "prefixes": ["CL", "INT", "TRA"],
+            "codes": [],
+            "rule": "All CL, INT and TRA courses are CH-recognised and are NOT under the 8u cap",
+            "source": "https://fass.nus.edu.sg/cs/recognised-courses/"
+          },
+          {
+            "codes": ["PH2301", "PH2302", "PH3301", "PH3302", "PH4205", "PH4311", "PH4312"],
+            "rule": "Other CH-recognised courses: at most 8u count",
+            "source": "https://fass.nus.edu.sg/cs/recognised-courses/"
+          }
+        ]
       }
     ]
   },
@@ -5042,6 +8245,144 @@
         "notes": ["60majorunits;mandatoryexperientialFST2288/R,FST3288/R,FST3287,UPIP,NOC or specialisation-specificFST4288/FST4277. ConditionalCM1417/XandLSM1301bridging."],
         "coverage": "complete",
         "includes": ["chs-fos-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://www.fst.nus.edu.sg/education/undergraduate-programme/course-structure/primary-major-in-fst/"]],
+        "required": [
+          {
+            "id": "fst1101b",
+            "name": "FST1101B",
+            "codes": ["FST1101B"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst2102b",
+            "name": "FST2102B",
+            "codes": ["FST2102B"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst2106",
+            "name": "FST2106",
+            "codes": ["FST2106"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst2109",
+            "name": "FST2109",
+            "codes": ["FST2109"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst2110",
+            "name": "FST2110",
+            "codes": ["FST2110"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst2201",
+            "name": "FST2201",
+            "codes": ["FST2201"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst3103",
+            "name": "FST3103",
+            "codes": ["FST3103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst3107",
+            "name": "FST3107",
+            "codes": ["FST3107"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst3108",
+            "name": "FST3108",
+            "codes": ["FST3108"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst3109",
+            "name": "FST3109",
+            "codes": ["FST3109"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst3110",
+            "name": "FST3110",
+            "codes": ["FST3110"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst3111",
+            "name": "FST3111",
+            "codes": ["FST3111"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst3112",
+            "name": "FST3112",
+            "codes": ["FST3112"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst4103",
+            "name": "FST4103",
+            "codes": ["FST4103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "fst4104",
+            "name": "FST4104",
+            "codes": ["FST4104"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits;mandatoryexperientialFST2288/R,FST3288/R,FST3287,UPIP,NOC or specialisation-specificFST4288/FST4277. ConditionalCM1417/XandLSM1301bridging.",
+          "Fully prescribed for students matriculated from AY2025/26 onwards: 15 named courses (FST1101B; FST2102B, FST2106, FST2109, FST2110, FST2201; FST3103, FST3107, FST3109, FST3110, FST3111, FST3113, FST3114; FST4103, FST4104) = 60u.",
+          "FST3113 launches AY27/28 Sem 2 (replaces FST3108/FST3112); FST3114 launches AY26/27 Sem 2. Neither is in NUSMods 2025-26.",
+          "Cohorts AY2021/22-AY2024/25 instead choose two of FST3108/FST3112/FST3114.",
+          "Specialisations (Research & Innovation; Industrial Applications) have their own 20u lists, on top of the major."
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fos-common"],
+        "electives": []
       }
     ]
   },
@@ -5542,6 +8883,263 @@
         ],
         "coverage": "complete",
         "includes": ["chs-fos-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [
+          [
+            "Official NUS curriculum",
+            "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2021/10/BSc-Pharm-Science-Course-Table-for-Cohort-AY2021-22-onwards-updated-2-Oct-2021.pdf"
+          ],
+          ["Current programme page", "https://pharmacy.nus.edu.sg/study/undergraduate/bachelor-of-science-pharmaceutical-science/"],
+          [
+            "Pharmaceutical Science cohort2022+course descriptions,Dec2025",
+            "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          ]
+        ],
+        "required": [
+          {
+            "id": "phs1101",
+            "name": "PHS1101",
+            "codes": ["PHS1101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "phs2101",
+            "name": "PHS2101",
+            "codes": ["PHS2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "phs2102",
+            "name": "PHS2102",
+            "codes": ["PHS2102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "phs2103",
+            "name": "PHS2103",
+            "codes": ["PHS2103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "phs2104",
+            "name": "PHS2104",
+            "codes": ["PHS2104"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "phs2105",
+            "name": "PHS2105",
+            "codes": ["PHS2105"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "phs2191",
+            "name": "PHS2191",
+            "codes": ["PHS2191"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "phs3101",
+            "name": "PHS3101",
+            "codes": ["PHS3101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "phs3102",
+            "name": "PHS3102",
+            "codes": ["PHS3102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "phs3191",
+            "name": "PHS3191",
+            "codes": ["PHS3191"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "lsm3211",
+            "name": "LSM3211",
+            "codes": ["LSM3211"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "phs4101",
+            "name": "PHS4101",
+            "codes": ["PHS4101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "phs4121",
+            "name": "PHS4121",
+            "codes": ["PHS4121"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {
+          "PHS2101": {
+            "t": "PHS2101",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS1101"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PHS2102": {
+            "t": "PHS2102",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS1101"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PHS2103": {
+            "t": "PHS2103",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS1101"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PHS2104": {
+            "t": "PHS2104",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS1101"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PHS2105": {
+            "t": "PHS2105",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS1101"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PHS2191": {
+            "t": "PHS2191",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS2102"], ["PHS2103"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "LSM3211": {
+            "t": "LSM3211",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS2102"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PHS3101": {
+            "t": "PHS3101",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS2105"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PHS3102": {
+            "t": "PHS3102",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS2102"], ["PHS2103"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PHS3191": {
+            "t": "PHS3191",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS2191"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PHS4101": {
+            "t": "PHS4101",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS2101"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PHS4121": {
+            "t": "PHS4121",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS1101", "PR2156"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PHS4201": {
+            "t": "PHS4201",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS3101"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PR4204": {
+            "t": "PR4204",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS3101", "PR2154"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PR4205": {
+            "t": "PR4205",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS2103"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PR4207": {
+            "t": "PR4207",
+            "u": 4,
+            "s": [],
+            "pre": [[["PHS4101", "PR2155"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          },
+          "PHS4288": {
+            "t": "PHS4288",
+            "u": 8,
+            "s": [],
+            "pre": [[["PHS3191"]]],
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BSc-Pharm-Science-Course-Descriptions-for-Cohort-AY2022-23-and-onwards-updated-17-Dec-2025.pdf"
+          }
+        },
+        "notes": [
+          "60majorunits;8electiveunits fromPHS4201,PR4204,PR4205,PR4207,PHS4288(8units). MandatoryexperientialPHS3288,PHS4288orUPIP/FASSIP. Primarycourse-descriptionsupdatedDecember2025confirmcorelist;schoolqualificationPHS1101prerequisite manuallyreviewed.",
+          "Course table 'For Cohort AY2021/22 onwards' (updated 25 Nov 2025); applies to 2025 and 2026.",
+          "All other major courses are prescribed. PHS3288/PHS3289 UROPS and PHS UPIP codes count as unrestricted electives.",
+          "Official codes not found in NUSMods 2025-26 or 2026-27 module lists (kept as published): PHS4201, PHS4991"
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fos-common"],
+        "electives": [
+          {
+            "codes": ["PHS4201", "PR4204", "PR4205", "PR4207", "PHS4288", "PHS4991"],
+            "rule": "Pass any 8u from: PHS4201, PR4204, PR4205, PR4207, PHS4288 (8u), PHS4991",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/11/BSc-Pharm-Science-Course-Table-for-Cohort-AY2021-22-onwards-updated-25-Nov-2025.pdf"
+          }
+        ]
       }
     ]
   },
@@ -5797,6 +9395,228 @@
           "40CHS+72disciplinary+28interdisciplinary+20UE. SourcecurriculumcurrentNovember2024. RemainingcommonpillarsincludeData,Digital,SingaporeStudies,AI,C&E,ScientificInquiryII. Disciplinarylevel/subfieldbaskets and20PE4units requiremanualreview. EC2104conditionalmathsubstitutionpossible. Humanities/SocialSciencesreplacedbyPPEmajor;do not inheritordinaryCHS."
         ],
         "coverage": "partial"
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [["Official NUS curriculum", "https://chs.nus.edu.sg/programmes/ppe/"]],
+        "required": [
+          {
+            "id": "gex1015",
+            "name": "GEX1015",
+            "codes": ["GEX1015"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "gex1014",
+            "name": "GEX1014",
+            "codes": ["GEX1014"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ph3202-or-ph3203-or-ph3213-or-ph3230",
+            "name": "PH3202/PH3203/PH3213/PH3230",
+            "codes": ["PH3202", "PH3203", "PH3213", "PH3230"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ps1101e",
+            "name": "PS1101E",
+            "codes": ["PS1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ps3257",
+            "name": "PS3257",
+            "codes": ["PS3257"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec1101e",
+            "name": "EC1101E",
+            "codes": ["EC1101E"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec2101",
+            "name": "EC2101",
+            "codes": ["EC2101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ec2104",
+            "name": "EC2104",
+            "codes": ["EC2104"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pe2101p",
+            "name": "PE2101P",
+            "codes": ["PE2101P"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "pe3101p",
+            "name": "PE3101P",
+            "codes": ["PE3101P"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "dtk1234",
+            "name": "DTK1234",
+            "codes": ["DTK1234"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "fas1101",
+            "name": "FAS1101",
+            "codes": ["FAS1101"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "hsa1000",
+            "name": "HSA1000",
+            "codes": ["HSA1000"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "hsi1000",
+            "name": "HSI1000",
+            "codes": ["HSI1000"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "40CHS+72disciplinary+28interdisciplinary+20UE. SourcecurriculumcurrentNovember2024. RemainingcommonpillarsincludeData,Digital,SingaporeStudies,AI,C&E,ScientificInquiryII. Disciplinarylevel/subfieldbaskets and20PE4units requiremanualreview. EC2104conditionalmathsubstitutionpossible. Humanities/SocialSciencesreplacedbyPPEmajor;do not inheritordinaryCHS.",
+          "CHS PPE Cross-Disciplinary Programme for students matriculating 2021 onwards; curriculum 'current as of November 2024'. No separate cohort-2026 version was shown.",
+          "Core (excluded): GEX1015, GEX1014, PS1101E, PS3257, EC1101E, EC2101, EC2104, PE2101P, PE3101P.",
+          "At most 12u of PE/EC/PS/PH-recognised courses in total (at most 8u per discipline; must match the level and discipline of the course replaced). Recognised interdisciplinary courses in the PH/PS/EC/PE slot do not count against this limit.",
+          "PE4 codes on the page: PE4101P, PE4102P, PE4101E, PE4103S, PE4104P, PE4401P/S/E, PE4408P/S/E, PE4660P/S/E.",
+          "Major units: 72u disciplinary + 28u interdisciplinary (100u total), more than other FASS majors.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): LL4104V, PP5176, PP5198, PP5222, PP5512, PP5905, PS4308, PS4313, PS4882E, PS4882H"
+        ],
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["PH3202", "PH3203", "PH3213", "PH3230"],
+            "rule": "Choose one of PH3202, PH3203, PH3213, PH3230",
+            "source": "https://chs.nus.edu.sg/programmes/ppe/"
+          },
+          {
+            "prefixes": ["PH2"],
+            "codes": [],
+            "rule": "One PH level-2000 elective",
+            "source": "https://chs.nus.edu.sg/programmes/ppe/"
+          },
+          {
+            "prefixes": ["PH3", "PH4"],
+            "codes": [],
+            "rule": "One PH level-3000 or 4000 elective",
+            "source": "https://chs.nus.edu.sg/programmes/ppe/"
+          },
+          {
+            "prefixes": ["PS2"],
+            "codes": [],
+            "rule": "Two PS level-2000 electives (subfield 1 and subfield 2)",
+            "source": "https://chs.nus.edu.sg/programmes/ppe/"
+          },
+          {
+            "prefixes": ["PS3", "PS4"],
+            "codes": [],
+            "rule": "One PS level-3000/4000 elective (subfield 1)",
+            "source": "https://chs.nus.edu.sg/programmes/ppe/"
+          },
+          {
+            "codes": ["PS2249", "PS2244", "PS3249", "PS3273"],
+            "rule": "At least one of these must be among the PS electives",
+            "source": "https://chs.nus.edu.sg/programmes/ppe/"
+          },
+          {
+            "prefixes": ["EC3"],
+            "codes": [],
+            "rule": "One EC level-3000 elective",
+            "source": "https://chs.nus.edu.sg/programmes/ppe/"
+          },
+          {
+            "prefixes": ["EC3", "EC4"],
+            "codes": [],
+            "rule": "One EC level-3000 or 4000 elective",
+            "source": "https://chs.nus.edu.sg/programmes/ppe/"
+          },
+          {
+            "prefixes": ["PH2", "PH3", "PH4", "PS2", "PS3", "PS4", "EC2", "EC3", "EC4"],
+            "codes": [],
+            "rule": "One PH/PS/EC level-2000-4000 elective",
+            "source": "https://chs.nus.edu.sg/programmes/ppe/"
+          },
+          {
+            "prefixes": ["PH2", "PH3", "PH4", "PS2", "PS3", "PS4", "EC2", "EC3", "EC4", "PE2", "PE3", "PE4"],
+            "codes": ["HS2921", "HS2922", "HS2927", "NHS2051"],
+            "rule": "Two PH/PS/EC/PE level-2000-4000 electives, or recognised interdisciplinary courses",
+            "source": "https://chs.nus.edu.sg/programmes/ppe/"
+          },
+          {
+            "prefixes": ["PE4"],
+            "codes": [
+              "PP5203",
+              "PP5905",
+              "PP5512",
+              "PP5164",
+              "PP5193",
+              "PP5198",
+              "PP5909",
+              "PS4237",
+              "PS4219",
+              "PS4313",
+              "PS4881D",
+              "PS4229",
+              "PS4882H",
+              "PS4882E",
+              "PS4882D",
+              "PS4226",
+              "PS4308",
+              "LL4104V",
+              "LL4308V",
+              "EC4398"
+            ],
+            "rule": "20u of PE level-4000 courses (Honours Thesis PE4401P/S/E or Research Internship PE4408P/S/E included); the listed codes are recognised toward PE4xxx",
+            "source": "https://chs.nus.edu.sg/programmes/ppe/"
+          },
+          {
+            "codes": ["PP5222", "PP5174", "PP5176", "PP5291"],
+            "rule": "LKYSPP courses recognised toward PS subfield requirements",
+            "source": "https://chs.nus.edu.sg/programmes/ppe/"
+          }
+        ]
       }
     ]
   },
@@ -6003,9 +9823,48 @@
         ],
         "prerequisites": {},
         "notes": [
-          "32CHS+92major+36UE. MajoradditionaloneGE-L2000,onecomputingL2000,twocomputingL3000/4000,capstoneorindustrialattachment. C&EandScientificInquiryIIcommonbasketsmanual. ConditionalMA1301/Xbridging."
+          "32CHS+92major+36UE. MajoradditionaloneGE-L2000,onecomputingL2000,twocomputingL3000/4000,capstoneorindustrialattachment. C&EandScientificInquiryIIcommonbasketsmanual. ConditionalMA1301/Xbridging.",
+          "CHS Geospatial Intelligence XDP page; the page does not state a cohort (programme starts cohort 2026).",
+          "Core (excluded): GI1101, CS1010HS, BT1101HS, GE2215, GE2234, MA2002, CS2030HS, CS2040HS, CS2109HS, GE3238, GE3252, GE3217, GI3101, GI3102, GI4101, GI4102.",
+          "This is a B.Sc. XDP with 92u of major (Geography 36u, Computing 32+4u, Integrative 20u). It is not a 60u FASS major.",
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): GE3259, GE4240"
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "prefixes": ["GE2"],
+            "codes": [],
+            "rule": "One GE-coded level-2000 course",
+            "source": "https://chs.nus.edu.sg/programmes/gi/"
+          },
+          {
+            "prefixes": ["CS2", "BT2", "IS2", "IT2"],
+            "codes": [],
+            "rule": "One CS/BT/IS/IT-coded level-2000 course",
+            "source": "https://chs.nus.edu.sg/programmes/gi/"
+          },
+          {
+            "codes": ["GE3216", "GE3259"],
+            "rule": "One of GE3216 or GE3259",
+            "source": "https://chs.nus.edu.sg/programmes/gi/"
+          },
+          {
+            "codes": ["SPH3108", "GE4214", "GE4240", "GE4241"],
+            "rule": "One of SPH3108, GE4214, GE4240, GE4241 (level 3000/4000 geography slot)",
+            "source": "https://chs.nus.edu.sg/programmes/gi/"
+          },
+          {
+            "prefixes": ["CS3", "CS4", "BT3", "BT4", "IS3", "IS4", "IT3", "IT4"],
+            "codes": [],
+            "rule": "Two CS/BT/IS/IT-coded courses (in the level 3000-or-4000 row of the curriculum table)",
+            "source": "https://chs.nus.edu.sg/programmes/gi/"
+          },
+          {
+            "codes": [],
+            "rule": "One of: Capstone project or Industrial Attachment (level 4000, integrative); codes not given on the page",
+            "source": "https://chs.nus.edu.sg/programmes/gi/"
+          }
+        ]
       }
     ]
   },
@@ -6218,6 +10077,239 @@
         ],
         "coverage": "complete",
         "includes": ["chs-fos-common"]
+      },
+      {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025, 2026],
+        "sources": [
+          ["Official NUS curriculum", "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/Chemistry_CHS-new-structure_revised.pdf"],
+          ["Current Chemistry FAQs", "https://chemistry.nus.edu.sg/education/faqs/"]
+        ],
+        "required": [
+          {
+            "id": "cm1102",
+            "name": "CM1102",
+            "codes": ["CM1102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm2112",
+            "name": "CM2112",
+            "codes": ["CM2112"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm2122",
+            "name": "CM2122",
+            "codes": ["CM2122"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm2133",
+            "name": "CM2133",
+            "codes": ["CM2133"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm2143",
+            "name": "CM2143",
+            "codes": ["CM2143"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm3111",
+            "name": "CM3111",
+            "codes": ["CM3111"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm3121",
+            "name": "CM3121",
+            "codes": ["CM3121"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm3131",
+            "name": "CM3131",
+            "codes": ["CM3131"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm3141",
+            "name": "CM3141",
+            "codes": ["CM3141"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm3191",
+            "name": "CM3191",
+            "codes": ["CM3191"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm3192",
+            "name": "CM3192",
+            "codes": ["CM3192"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits;fourapprovedCM-L3000/4000electives;mandatoryexperientialUROPS,UPIP,FASSIP,NOC or specialisation-specificproject. PrimaryPDFindexedofficialsource datedSeptember2024;currentFAQconfirms11core+4electives.",
+          "Document section 'Cohorts AY2021/22 to AY2025/26' (dated 04 Dec 2026).",
+          "Core level-3000 courses (CM3111, CM3121, CM3131, CM3141, CM3191, CM3192) obviously cannot also count as electives.",
+          "Excluded: CM3288 and variants (UROPS), CM3289 and variants, CM4288, CM UPIP codes (e.g. CMx3xx UPIP codes).",
+          "Specialisations (Chemical Research; Sustainable Chemistry; Medicinal Chemistry) need 20u on top; Medicinal Chemistry list includes LSM3211 and PHS3102."
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fos-common"],
+        "electives": [
+          {
+            "prefixes": ["CM3", "CM4"],
+            "codes": [],
+            "rule": "Any four CM courses at level 3000 or 4000 (16u), excluding CM3288, CM3288x, CM3289, CM3289x, CM4288 and UPIP courses",
+            "source": "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf"
+          }
+        ]
+      },
+      {
+        "fromYear": 2026,
+        "verifiedCohorts": [2026],
+        "sources": [
+          ["Official NUS curriculum", "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/Chemistry_CHS-new-structure_revised.pdf"],
+          ["Current Chemistry FAQs", "https://chemistry.nus.edu.sg/education/faqs/"]
+        ],
+        "required": [
+          {
+            "id": "cm1102",
+            "name": "CM1102",
+            "codes": ["CM1102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm2112",
+            "name": "CM2112",
+            "codes": ["CM2112"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm2122",
+            "name": "CM2122",
+            "codes": ["CM2122"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm2133",
+            "name": "CM2133",
+            "codes": ["CM2133"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm2143",
+            "name": "CM2143",
+            "codes": ["CM2143"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm3111",
+            "name": "CM3111",
+            "codes": ["CM3111"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm3121",
+            "name": "CM3121",
+            "codes": ["CM3121"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm3131",
+            "name": "CM3131",
+            "codes": ["CM3131"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm3141",
+            "name": "CM3141",
+            "codes": ["CM3141"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm3191",
+            "name": "CM3191",
+            "codes": ["CM3191"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "cm3192",
+            "name": "CM3192",
+            "codes": ["CM3192"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "60majorunits;fourapprovedCM-L3000/4000electives;mandatoryexperientialUROPS,UPIP,FASSIP,NOC or specialisation-specificproject. PrimaryPDFindexedofficialsource datedSeptember2024;currentFAQconfirms11core+4electives.",
+          "Document section 'Cohorts AY2021/22 to AY2025/26' (dated 04 Dec 2026).",
+          "Core level-3000 courses (CM3111, CM3121, CM3131, CM3141, CM3191, CM3192) obviously cannot also count as electives.",
+          "Excluded: CM3288 and variants (UROPS), CM3289 and variants, CM4288, CM UPIP codes (e.g. CMx3xx UPIP codes).",
+          "Specialisations (Chemical Research; Sustainable Chemistry; Medicinal Chemistry) need 20u on top; Medicinal Chemistry list includes LSM3211 and PHS3102.",
+          "Document section 'Cohorts AY2026/27 onwards': CM3255 Smart Molecules with AI and Cheminformatics becomes core, so electives drop from four to three courses."
+        ],
+        "coverage": "complete",
+        "includes": ["chs-fos-common"],
+        "electives": [
+          {
+            "prefixes": ["CM3", "CM4"],
+            "codes": [],
+            "rule": "Any three CM courses at level 3000 or 4000 (12u), same exclusions",
+            "source": "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf"
+          }
+        ]
       }
     ]
   },
@@ -6535,6 +10627,296 @@
         "coverage": "partial"
       },
       {
+        "fromYear": 2025,
+        "verifiedCohorts": [2025],
+        "sources": [["Official NUS curriculum", "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY24-to-AY25-revised.pdf"]],
+        "required": [
+          {
+            "id": "env1101",
+            "name": "ENV1101",
+            "codes": ["ENV1101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "env2102",
+            "name": "ENV2102",
+            "codes": ["ENV2102"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "env2103",
+            "name": "ENV2103",
+            "codes": ["ENV2103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "env2301",
+            "name": "ENV2301",
+            "codes": ["ENV2301"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "env2302",
+            "name": "ENV2302",
+            "codes": ["ENV2302"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "env3102-or-gen2007-or-ge3230a-or-ge4221-or-ge4220",
+            "name": "ENV3102/GEN2007/GE3230A/GE4221/GE4220",
+            "codes": ["ENV3102", "GEN2007", "GE3230A", "GE4221", "GE4220"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "env4101",
+            "name": "ENV4101",
+            "codes": ["ENV4101"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "ge2103",
+            "name": "GE2103",
+            "codes": ["GE2103"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "lsm3257",
+            "name": "LSM3257",
+            "codes": ["LSM3257"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "hsa1000",
+            "name": "HSA1000",
+            "codes": ["HSA1000"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "hsh1000",
+            "name": "HSH1000",
+            "codes": ["HSH1000"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "hss1000",
+            "name": "HSS1000",
+            "codes": ["HSS1000"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "hsi1000",
+            "name": "HSI1000",
+            "codes": ["HSI1000"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          },
+          {
+            "id": "dtk1234",
+            "name": "DTK1234",
+            "codes": ["DTK1234"],
+            "units": 4,
+            "choose": 1,
+            "category": "COMMON"
+          }
+        ],
+        "prerequisites": {},
+        "notes": [
+          "40CHS+88major+32UE. Choose2ENV3101/3104/3202A/3206orapprovedresearch(max4researchunits). Choose4LSM+4GEwithspecifiedlevelspread,8advancedunitsresearchorelectives,andoneENV-recognisedcourse. GE3230A8unitsplits4field+4GE. CommonData/Digital/AI/C&E/InquiryIImanual;writingnotseparatepillar.",
+          "Document 'Graduation Requirements for BES XDP - Cohorts AY2024/2025 to AY2025/2026 (w.e.f. AY2026/2027 Semester 1)'.",
+          "List-based programme. Core: ENV1101, ENV2102, ENV2103, ENV2301, ENV2302, ENV3102 (field course; GEN2007, GE3230A, GE4221, GE4220 are default substitutes), ENV4101, GE2103, LSM3257.",
+          "Cross-listed pairs in the GE list (GE2205/GE3250, GE2208/GE3253, GE3207/GE4237, GE3212/GE4212, RE3705/RE2701) appear as alternatives in the 2025 document.",
+          "GE3240 is compulsory if taking GE4401. At most two exchange enrichment courses count toward the BES major (one for LSM/GE, one for ENV-Recognised).",
+          "BES has 32u unrestricted electives and 40u common curriculum (no Writing/Interdisciplinary listed).",
+          "Official codes not found in NUSMods 2025-26 or 2026-27 module lists (kept as published): GE3212, GE3231, GE3251, GE3259, GE4207, GE4219, GE4227, GE4234, GE4235, GE4239, GE4240, GE4212, ENV2991, ENV3991, ENV4991, GL3203, LAD3006, PH2226, PS3274, RE2701",
+          "In NUSMods 2026-27 but not 2025-26: LSM4254, LSM4256, GE2205, GE2208, GE3207, GE3226, GE4222, GE4241, EC2383, HY2235, PH2216"
+        ],
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["ENV3101", "ENV3104", "ENV3202A", "ENV3206", "GE3551", "GE3551R", "LSM3288", "LSM3288R", "ENV3288", "ENV3288R"],
+            "rule": "Integrated core: pass 2 of ENV3101, ENV3104, ENV3202A (8u internship), ENV3206, or one UROP/UROPS (GE3551/R, LSM3288/R, ENV3288/R; max 4u)",
+            "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY24-to-AY25-revised.pdf"
+          },
+          {
+            "codes": [
+              "LSM2251",
+              "LSM2252",
+              "LSM3252",
+              "LSM3254",
+              "LSM3255",
+              "LSM3256",
+              "LSM3258",
+              "LSM3259",
+              "LSM3265",
+              "LSM3266",
+              "LSM3267",
+              "LSM4201",
+              "LSM4251",
+              "LSM4254",
+              "LSM4255",
+              "LSM4256",
+              "LSM4257",
+              "LSM4258",
+              "LSM4261",
+              "LSM4262",
+              "LSM4263",
+              "LSM4264",
+              "LSM4266",
+              "LSM4267",
+              "LSM4268"
+            ],
+            "rule": "Common core: 4 LSM electives from this list - 1 LSM22xx, 2 LSM32xx, 1 LSM42xx",
+            "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY24-to-AY25-revised.pdf"
+          },
+          {
+            "codes": [
+              "GE2101",
+              "GE2102",
+              "GE2205",
+              "GE2208",
+              "GE2215",
+              "GE2231",
+              "GE3207",
+              "GE3212",
+              "GE3226",
+              "GE3231",
+              "GE3238",
+              "GE3240",
+              "GE3251",
+              "GE3254",
+              "GE3255",
+              "GE3256",
+              "GE3259",
+              "GE4207",
+              "GE4211",
+              "GE4214",
+              "GE4218",
+              "GE4219",
+              "GE4220",
+              "GE4221",
+              "GE4222",
+              "GE4224",
+              "GE4227",
+              "GE4232",
+              "GE4233",
+              "GE4234",
+              "GE4235",
+              "GE4239",
+              "GE4240",
+              "GE4241",
+              "GE3250",
+              "GE3253",
+              "GE4237",
+              "GE4212"
+            ],
+            "rule": "Common core: 4 GE electives from this list - 1 GE2xxx, 2 GE3xxx, 1 GE4xxx",
+            "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY24-to-AY25-revised.pdf"
+          },
+          {
+            "codes": ["ENV2991", "ENV3991", "ENV4991"],
+            "rule": "Up to one LSM or GE elective (any level) may be replaced by an ENV exchange enrichment course",
+            "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY24-to-AY25-revised.pdf"
+          },
+          {
+            "codes": [
+              "LSM4288E",
+              "GE4401",
+              "LSM4201",
+              "LSM4251",
+              "LSM4254",
+              "LSM4255",
+              "LSM4256",
+              "LSM4257",
+              "LSM4258",
+              "LSM4261",
+              "LSM4262",
+              "LSM4263",
+              "LSM4264",
+              "LSM4266",
+              "LSM4267",
+              "LSM4268",
+              "GE4207",
+              "GE4211",
+              "GE4214",
+              "GE4218",
+              "GE4219",
+              "GE4220",
+              "GE4221",
+              "GE4222",
+              "GE4224",
+              "GE4227",
+              "GE4232",
+              "GE4233",
+              "GE4234",
+              "GE4235",
+              "GE4239",
+              "GE4240",
+              "GE4241",
+              "GE4237",
+              "GE4212"
+            ],
+            "rule": "Compulsory level 4000 (8u): LSM4288E, or GE4401 Honours Thesis, or 8u of additional LSM42xx/GE4xxx from the lists",
+            "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY24-to-AY25-revised.pdf"
+          },
+          {
+            "codes": [
+              "AN2203",
+              "AN2206",
+              "EC2383",
+              "ESE2000",
+              "ESE3101",
+              "ESE3201",
+              "ESE3301",
+              "GEN2004",
+              "GL3203",
+              "HY2235",
+              "JS2234",
+              "LAD2004",
+              "LAD3006",
+              "PC3442",
+              "PH2216",
+              "PH2226",
+              "PF3504",
+              "PS3274",
+              "RE3705",
+              "RE3901",
+              "SC3212",
+              "ENV2991",
+              "ENV3991",
+              "ENV4991",
+              "RE2701"
+            ],
+            "rule": "Pass 1 ENV-Recognised Course (4u) from this list",
+            "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY24-to-AY25-revised.pdf"
+          }
+        ]
+      },
+      {
         "fromYear": 2026,
         "verifiedCohorts": [2026],
         "sources": [["Official NUS curriculum", "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY26-onwards.pdf"]],
@@ -6654,9 +11036,171 @@
         ],
         "prerequisites": {},
         "notes": [
-          "40CHS+88major+32UE. Choose2ENV3101/3104/3202A/3206orapprovedresearch(max4researchunits). Choose4LSM+4GEwithspecifiedlevelspread,8advancedunitsresearchorelectives,andoneENV-recognisedcourse. GE3230A8unitsplits4field+4GE. CommonData/Digital/AI/C&E/InquiryIImanual;writingnotseparatepillar."
+          "40CHS+88major+32UE. Choose2ENV3101/3104/3202A/3206orapprovedresearch(max4researchunits). Choose4LSM+4GEwithspecifiedlevelspread,8advancedunitsresearchorelectives,andoneENV-recognisedcourse. GE3230A8unitsplits4field+4GE. CommonData/Digital/AI/C&E/InquiryIImanual;writingnotseparatepillar.",
+          "Document 'Graduation Requirements for BES XDP - Cohorts AY2024/2025 to AY2025/2026 (w.e.f. AY2026/2027 Semester 1)'.",
+          "List-based programme. Core: ENV1101, ENV2102, ENV2103, ENV2301, ENV2302, ENV3102 (field course; GEN2007, GE3230A, GE4221, GE4220 are default substitutes), ENV4101, GE2103, LSM3257.",
+          "Cross-listed pairs in the GE list (GE2205/GE3250, GE2208/GE3253, GE3207/GE4237, GE3212/GE4212, RE3705/RE2701) appear as alternatives in the 2025 document.",
+          "GE3240 is compulsory if taking GE4401. At most two exchange enrichment courses count toward the BES major (one for LSM/GE, one for ENV-Recognised).",
+          "BES has 32u unrestricted electives and 40u common curriculum (no Writing/Interdisciplinary listed).",
+          "Official codes not found in NUSMods 2025-26 or 2026-27 module lists (kept as published): GE3212, GE3231, GE3251, GE3259, GE4207, GE4219, GE4227, GE4234, GE4235, GE4239, GE4240, GE4212, ENV2991, ENV3991, ENV4991, GL3203, LAD3006, PH2226, PS3274, RE2701",
+          "Document 'Graduation Requirements for BES XDP - Cohort AY2026/2027 onwards'.",
+          "Same structure as 2025; the alternative codes GE3250, GE3253, GE4237, GE4212 and RE2701 are dropped from the lists.",
+          "Official codes not found in NUSMods 2025-26 or 2026-27 module lists (kept as published): GE3212, GE3231, GE3251, GE3259, GE4207, GE4219, GE4227, GE4234, GE4235, GE4239, GE4240, ENV2991, ENV3991, ENV4991, GL3203, LAD3006, PH2226, PS3274",
+          "In NUSMods 2026-27 but not 2025-26: LSM4254, LSM4256, GE2205, GE2208, GE3207, GE3226, GE4222, GE4241, EC2383, HY2235, PH2216"
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": ["ENV3101", "ENV3104", "ENV3202A", "ENV3206", "GE3551", "GE3551R", "LSM3288", "LSM3288R", "ENV3288", "ENV3288R"],
+            "rule": "Integrated core: pass 2 of ENV3101, ENV3104, ENV3202A (8u internship), ENV3206, or one UROP/UROPS (GE3551/R, LSM3288/R, ENV3288/R; max 4u)",
+            "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY26-onwards.pdf"
+          },
+          {
+            "codes": [
+              "LSM2251",
+              "LSM2252",
+              "LSM3252",
+              "LSM3254",
+              "LSM3255",
+              "LSM3256",
+              "LSM3258",
+              "LSM3259",
+              "LSM3265",
+              "LSM3266",
+              "LSM3267",
+              "LSM4201",
+              "LSM4251",
+              "LSM4254",
+              "LSM4255",
+              "LSM4256",
+              "LSM4257",
+              "LSM4258",
+              "LSM4261",
+              "LSM4262",
+              "LSM4263",
+              "LSM4264",
+              "LSM4266",
+              "LSM4267",
+              "LSM4268"
+            ],
+            "rule": "Common core: 4 LSM electives from this list - 1 LSM22xx, 2 LSM32xx, 1 LSM42xx",
+            "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY26-onwards.pdf"
+          },
+          {
+            "codes": [
+              "GE2101",
+              "GE2102",
+              "GE2205",
+              "GE2208",
+              "GE2215",
+              "GE2231",
+              "GE3207",
+              "GE3212",
+              "GE3226",
+              "GE3231",
+              "GE3238",
+              "GE3240",
+              "GE3251",
+              "GE3254",
+              "GE3255",
+              "GE3256",
+              "GE3259",
+              "GE4207",
+              "GE4211",
+              "GE4214",
+              "GE4218",
+              "GE4219",
+              "GE4220",
+              "GE4221",
+              "GE4222",
+              "GE4224",
+              "GE4227",
+              "GE4232",
+              "GE4233",
+              "GE4234",
+              "GE4235",
+              "GE4239",
+              "GE4240",
+              "GE4241"
+            ],
+            "rule": "Common core: 4 GE electives from this list - 1 GE2xxx, 2 GE3xxx, 1 GE4xxx",
+            "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY26-onwards.pdf"
+          },
+          {
+            "codes": ["ENV2991", "ENV3991", "ENV4991"],
+            "rule": "Up to one LSM or GE elective (any level) may be replaced by an ENV exchange enrichment course",
+            "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY26-onwards.pdf"
+          },
+          {
+            "codes": [
+              "LSM4288E",
+              "GE4401",
+              "LSM4201",
+              "LSM4251",
+              "LSM4254",
+              "LSM4255",
+              "LSM4256",
+              "LSM4257",
+              "LSM4258",
+              "LSM4261",
+              "LSM4262",
+              "LSM4263",
+              "LSM4264",
+              "LSM4266",
+              "LSM4267",
+              "LSM4268",
+              "GE4207",
+              "GE4211",
+              "GE4214",
+              "GE4218",
+              "GE4219",
+              "GE4220",
+              "GE4221",
+              "GE4222",
+              "GE4224",
+              "GE4227",
+              "GE4232",
+              "GE4233",
+              "GE4234",
+              "GE4235",
+              "GE4239",
+              "GE4240",
+              "GE4241"
+            ],
+            "rule": "Compulsory level 4000 (8u): LSM4288E, or GE4401 Honours Thesis, or 8u of additional LSM42xx/GE4xxx from the lists",
+            "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY26-onwards.pdf"
+          },
+          {
+            "codes": [
+              "AN2203",
+              "AN2206",
+              "EC2383",
+              "ESE2000",
+              "ESE3101",
+              "ESE3201",
+              "ESE3301",
+              "GEN2004",
+              "GL3203",
+              "HY2235",
+              "JS2234",
+              "LAD2004",
+              "LAD3006",
+              "PC3442",
+              "PH2216",
+              "PH2226",
+              "PF3504",
+              "PS3274",
+              "RE3705",
+              "RE3901",
+              "SC3212",
+              "ENV2991",
+              "ENV3991",
+              "ENV4991"
+            ],
+            "rule": "Pass 1 ENV-Recognised Course (4u) from this list",
+            "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY26-onwards.pdf"
+          }
+        ]
       }
     ]
   },

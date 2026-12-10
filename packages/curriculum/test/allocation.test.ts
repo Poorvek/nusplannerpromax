@@ -20,7 +20,10 @@ describe('course allocation and shared fulfilment', () => {
     expect(of('chs-fass-economics', 'EC3371')).toBe('CORE');
     expect(of('chs-fass-psychology', 'PL3236')).toBe('CORE');
     expect(of('chs-fos-life-sciences', 'LSM3211')).toBe('CORE');
-    expect(of('cde-mechanical-engineering', 'ME4213')).toBe('CORE');
+    expect(of('cde-mechanical-engineering', 'ME4212')).toBe('CORE');
+    // Official lists win over the subject: ME4213 is not an ME technical elective, and Accountancy has no major electives.
+    expect(of('cde-mechanical-engineering', 'ME4213')).toBe('UE');
+    expect(of('biz-accountancy', 'ACC3712')).toBe('UE');
     expect(of('soc-cs', 'CS4231')).toBe('PE');
     // Outside the major it stays an unrestricted elective.
     expect(of('chs-fass-economics', 'PL3236')).toBe('UE');
