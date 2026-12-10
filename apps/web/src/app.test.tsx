@@ -35,13 +35,7 @@ describe('app', () => {
     expect((await screen.findByRole('checkbox', { name: 'Took IS1108' })).getAttribute('aria-checked')).toBe('false');
     fireEvent.click(screen.getByRole('button', { name: 'Took them all' }));
     expect(screen.getByRole('checkbox', { name: 'Took IS1108' }).getAttribute('aria-checked')).toBe('true');
-    next();
-
-    expect(await screen.findByRole('heading', { name: 'Your plan' })).toBeTruthy();
-    // Move a course in the preview: it is pinned as the student's own pick.
-    fireEvent.click(screen.getByRole('button', { name: /^Move IS2109/ }));
-    fireEvent.click(await screen.findByRole('radio', { name: 'Y4 S1' }));
-    expect(await screen.findByText('Your pick')).toBeTruthy();
+    // The last step creates the plan; picking electives waits for the board.
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 
     expect(await screen.findByRole('heading', { name: /short of your degree|of courses to pick|Every unit is planned/ }, { timeout: 10_000 })).toBeTruthy();

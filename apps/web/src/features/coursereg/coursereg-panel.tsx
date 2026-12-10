@@ -111,7 +111,9 @@ export function CourseRegPanel({ plan, semesters, facts }: { plan: Plan; semeste
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 [&::-webkit-details-marker]:hidden">
           <h2 id="coursereg-title" className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 text-[15px] font-semibold">
             CourseReg for {next.label}
-            <span className="text-[13px] font-normal text-muted">{modules.length} courses</span>
+            <span className="text-[13px] font-normal text-muted">
+              {modules.length} {modules.length === 1 ? 'course' : 'courses'}
+            </span>
           </h2>
           <span className="flex shrink-0 items-center gap-2">
             {result && notOffered + result.clashes.length > 0 && <Badge tone="bad">{notOffered + result.clashes.length} to fix</Badge>}

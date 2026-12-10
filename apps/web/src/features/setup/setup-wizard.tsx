@@ -1,7 +1,7 @@
 import { buildDraftPlan, draftToPlanContent, resolveDegree } from '@plannerpromax/curriculum';
 import { buildSemesters } from '@plannerpromax/domain';
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ThemeMenu } from '@/components/theme-menu';
 import { Card } from '@/components/ui/card';
@@ -12,7 +12,6 @@ import { plans } from '@/lib/plans';
 import { newId } from '@/lib/utils';
 import { startTourAfterSetup } from '@/features/tour/tour-store';
 import { fillAssumedHistory, initialAnswers, unreviewedSems, type Update, type WizardState } from './answers';
-import { StepPreview } from './preview';
 import { StepAway, StepDegree, StepHistory, StepNow, StepProgrammes } from './steps';
 
 const STEPS = [
@@ -21,10 +20,10 @@ const STEPS = [
   { title: 'Where you are now', lead: '' },
   { title: 'Exchange and internships', lead: '' },
   { title: 'What you have already taken', lead: '' },
-  { title: 'Your plan', lead: 'You can change anything later.' },
 ] as const;
+const LAST = STEPS.length - 1;
 
-/** First-run setup: six short steps that end in a generated plan the student can accept and edit. */
+/** First-run setup: five short steps that end in a generated plan the student can edit. */
 /** A second plan left as "My plan" becomes "My plan 2", so the plan switcher and Compare can tell them apart. */
 async function uniqueName(name: string): Promise<string> {
   const taken = new Set((await db.plans.toArray()).map((p) => p.name));
@@ -58,11 +57,11 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
     });
 
   const data = curriculum.status === 'ready' ? curriculum.data : null;
-  const draft = useMemo(() => (data && a.degreeId && step === STEPS.length - 1 ? buildDraftPlan(data, a) : null), [data, a, step]);
   const unchecked = data && step === 4 ? unreviewedSems(a, buildSemesters(a.matricYear, resolveDegree(data, a.degreeId, a.matricYear)?.durationYears ?? 4)) : [];
   const canNext = step === 0 ? Boolean(data && a.degreeId && resolveDegree(data, a.degreeId, a.matricYear)) : true;
 
   async function create() {
+    const draft = data && a.degreeId ? buildDraftPlan(data, a) : null;
     if (!data || !draft) return;
     setBusy(true);
     setError('');
@@ -173,7 +172,6 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
             {step === 2 && <StepNow data={data} a={a} set={set} />}
             {step === 3 && <StepAway data={data} a={a} set={set} />}
             {step === 4 && <StepHistory data={data} a={a} set={set} />}
-            {step === 5 && draft && <StepPreview draft={draft} a={a} set={set} />}
           </>
         )}
 
@@ -193,7 +191,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
                 onClick={() => {
                   setAskReview(false);
                   setReviewLater(true);
-                  setStep(5);
+                  void create();
                 }}
               >
                 Continue anyway
@@ -227,24 +225,31 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
               <ArrowLeft aria-hidden /> Back
             </Button>
           )}
-          {step < STEPS.length - 1 ? (
+          {step < LAST ? (
             <Button
               variant="primary"
               size="lg"
               disabled={!canNext}
               onClick={() => {
-                // Leaving the history step with semesters nobody checked: ask once whether to check them now.
-                if (step === 4 && unchecked.length > 0 && !reviewLater) return setAskReview(true);
                 setAskReview(false);
                 // Entering the history step: fill past semesters with the usual courses, once per set of answers.
                 if (step + 1 === 4 && data) set((d) => fillAssumedHistory(data, d));
                 setStep(step + 1);
               }}
             >
-              {step === 1 || step === 3 || step === 4 ? 'Next' : 'Continue'} <ArrowRight aria-hidden />
+              {step === 1 || step === 3 ? 'Next' : 'Continue'} <ArrowRight aria-hidden />
             </Button>
           ) : (
-            <Button variant="primary" size="lg" disabled={!draft || busy} onClick={() => void create()}>
+            <Button
+              variant="primary"
+              size="lg"
+              disabled={!data || busy}
+              onClick={() => {
+                // Semesters nobody checked: ask once whether to check them before the plan is made.
+                if (unchecked.length > 0 && !reviewLater) return setAskReview(true);
+                void create();
+              }}
+            >
               {busy ? 'Creating...' : 'Create my plan'}
             </Button>
           )}

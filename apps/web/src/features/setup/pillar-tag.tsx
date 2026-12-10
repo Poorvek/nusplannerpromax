@@ -1,32 +1,35 @@
 import { pillarFor, requiredCategory, type CurriculumData, type ResolvedDegree } from '@plannerpromax/curriculum';
 import { Badge } from '@/components/ui/badge';
 
-/** Says which General Education pillar a course clears, e.g. "Clears Digital Literacy". */
-export function PillarTag({ pillar }: { pillar: string | null }) {
-  if (!pillar) return null;
-  return <span className="ml-1.5 inline-flex whitespace-nowrap rounded-full bg-good-soft px-2 py-0.5 align-middle text-[11px] font-medium text-good">Clears {pillar}</span>;
-}
-
-/** Short names for the requirement a course counts towards. */
+/** Short names for broad requirements a course only counts towards. */
 const SHORT: Record<string, string> = {
-  CORE: 'Major',
+  CORE: 'Major core',
   PE: 'Major elective',
-  COMMON: 'Common curriculum',
-  UE: 'Unrestricted elective',
   ID: 'Interdisciplinary',
   CD: 'Cross-disciplinary',
-  ETH: 'Ethics',
+  UE: 'Unrestricted elective',
 };
 
-/** What a course counts for in this degree: the pillar it clears, or its requirement. Green once ticked. */
-export function RequirementTag({ data, degree, code, on }: { data: CurriculumData; degree: ResolvedDegree; code: string; on: boolean }) {
+/** What a course does for this degree: "Clears Computing Ethics", "Clears Writing", or the broad requirement it counts towards. */
+export function requirementLabel(data: CurriculumData, degree: ResolvedDegree, code: string): { text: string; clears: boolean } | null {
   const pillar = pillarFor(data, degree, code);
+  if (pillar) return { text: `Clears ${pillar}`, clears: true };
   const cat = requiredCategory(data, degree, code).category;
-  const label = pillar ? `Clears ${pillar}` : (SHORT[cat] ?? degree.categories[cat]?.replace(/^GE · /, ''));
+  if (cat === 'ETH') return { text: `Clears ${degree.categories.ETH ?? 'Ethics'}`, clears: true };
+  // A named common-curriculum course, such as Writing or Scientific Inquiry I.
+  const group = degree.requiredCourses.find((g) => g.codes.includes(code));
+  if (cat === 'COMMON' && group) return { text: `Clears ${group.name}`, clears: true };
+  const short = SHORT[cat] ?? degree.categories[cat];
+  return short ? { text: short, clears: false } : null;
+}
+
+/** What a course counts for in this degree. Green once ticked when it clears a named requirement. */
+export function RequirementTag({ data, degree, code, on }: { data: CurriculumData; degree: ResolvedDegree; code: string; on: boolean }) {
+  const label = requirementLabel(data, degree, code);
   if (!label) return null;
   return (
-    <Badge tone={on && pillar ? 'good' : 'neutral'} className="whitespace-nowrap">
-      {label}
+    <Badge tone={on && label.clears ? 'good' : 'neutral'} className="whitespace-nowrap">
+      {label.text}
     </Badge>
   );
 }

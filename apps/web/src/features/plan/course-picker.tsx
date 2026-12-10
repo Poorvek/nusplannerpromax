@@ -91,6 +91,26 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   const defaultCategory =
     chosenFilter?.category ?? (space && (space.programme === 'Primary degree' || space.kind === 'exchange' || space.category !== 'UE') ? space.category : null);
   const categoryFor = (code: string) => category || defaultCategory || suggestedCategory(data, plan, code);
+  // A course that doesn't count for this space: ask where it counts after it is chosen, with the best fit picked.
+  const [confirm, setConfirm] = useState<Candidate | null>(null);
+  const [semOpen, setSemOpen] = useState(false);
+  const fits = (x: Slot, code: string, natural: string) => x.codes.includes(code) || (x.codes.length === 0 && x.category === natural);
+  const placesFor = (code: string) => {
+    const natural = suggestedCategory(data, plan, code);
+    const match = others.filter((x) => fits(x, code, natural));
+    const ue = others.filter((x) => x.category === 'UE' && x.codes.length === 0 && !match.includes(x));
+    const rest = others.filter((x) => !match.includes(x) && !ue.includes(x));
+    return { best: [...match, ...ue][0], all: [...match, ...ue, ...rest] };
+  };
+  function pick(c: Candidate) {
+    if (!slot || !swappable || others.length === 0 || fits(slot, c.code, suggestedCategory(data, plan, c.code))) {
+      setSpaceFor('');
+      return void choose(c);
+    }
+    setSpaceFor(placesFor(c.code).best?.id ?? 'any');
+    setCategory('');
+    setConfirm(c);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -102,6 +122,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     setShowAll(false);
     setCategory('');
     setSpaceFor('');
+    setConfirm(null);
+    setSemOpen(false);
   }, [open, initialSem, slot, plan.currentSem]);
 
   useEffect(() => {
@@ -253,100 +275,146 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
           </div>
         ) : (
           <div className="mt-4 flex flex-col gap-3">
-            <details className="group rounded-[10px] border border-line">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-[13px] [&::-webkit-details-marker]:hidden">
+            <div className="rounded-[10px] border border-line">
+              <button
+                type="button"
+                aria-expanded={semOpen}
+                onClick={() => setSemOpen(!semOpen)}
+                className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-[13px]"
+              >
                 <span>
                   Adding to <b>{target.label}</b> <span className="text-muted">· {target.academicLabel}</span>
                 </span>
-                <span className="font-medium text-accent">Change</span>
-              </summary>
-              <div className="px-3 pb-3">
-                <SemesterPicker label="Semester to add to" semesters={semesters} value={sem} onChange={setSem} />
-              </div>
-            </details>
-            {others.length > 0 && slot && (
-              <ChoiceField label="Use this space for" hint={spaceNote(slot, other, spaceFor, semLabel)}>
-                <ChipGroup
-                  label="Use this space for"
-                  size="sm"
-                  options={[{ value: '', label: slot.label }, ...others.map((x) => ({ value: x.id, label: x.label })), { value: 'any', label: 'Any course' }]}
-                  value={spaceFor}
-                  onChange={(v) => {
-                    setSpaceFor(v);
-                    setCategory('');
-                  }}
-                />
-              </ChoiceField>
-            )}
-            {filters && filters.length > 1 && (
-              <ChipGroup
-                label="Counts towards"
-                size="sm"
-                options={filters.map((f, i) => ({ value: i, label: f.label }))}
-                value={filterIndex}
-                onChange={(i) => {
-                  setFilterIndex(i);
-                  setShowAll(false);
-                }}
-              />
-            )}
-            {chosenFilter && (chosenFilter.test || showAll) && (
-              <p className="m-0 flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
-                <span>{showAll ? 'Showing all courses.' : `Showing ${chosenFilter.hint}.`}</span>
-                <button type="button" onClick={() => setShowAll((v) => !v)} className="min-h-9 font-medium text-accent">
-                  {showAll ? `Only ${chosenFilter.label}` : 'Show all'}
-                </button>
-              </p>
-            )}
-            {/* A chosen requirement decides what the course counts towards; otherwise the student can say. */}
-            {!space && (
-              <ChoiceField label="Count towards" hint={'Minors and second majors also recognise matching courses.\nUnits count once in your degree total.'}>
-                <ChipGroup
-                  label="Count towards"
-                  size="sm"
-                  options={[{ value: '', label: 'Suggest for me' }, ...Object.entries(categories).map(([id, label]) => ({ value: id, label }))]}
-                  value={category}
-                  onChange={setCategory}
-                />
-              </ChoiceField>
-            )}
-            <Input
-              autoFocus
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={limited ? `Filter ${slot!.codes.length} courses` : list ? 'For example IS3150 or digital marketing' : 'Loading the NUSMods course list...'}
-              aria-label="Search courses"
-            />
-            <ul className="m-0 max-h-[50dvh] list-none overflow-y-auto p-0 sm:max-h-[45vh]" aria-label="Results">
-              {ranked.map(({ c, issues }) => {
-                const errors = issues.filter((i) => i.severity === 'error');
-                return (
-                  <li key={c.code}>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void choose(c)}
-                      className="flex min-h-11 w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-accent-soft disabled:opacity-60"
-                    >
-                      <span className="flex w-full items-center gap-2">
-                        <span className="min-w-0 flex-1">
-                          <b>{c.code}</b> <span className="text-muted">{c.title}</span>
-                        </span>
-                        {inPlan.has(c.code) && <Badge>In plan</Badge>}
-                        {c.code === space?.suggest?.code && <Badge tone="accent">Suggested</Badge>}
-                        <span className="text-xs text-muted">{categoryFor(c.code)}</span>
-                        {c.units != null && <span className="shrink-0 text-muted">{c.units}u</span>}
-                      </span>
-                      {issues.length > 0 && <span className={cn('text-xs', errors.length ? 'text-bad' : 'text-warn')}>{issues.map((i) => i.message).join(' ')}</span>}
-                    </button>
-                  </li>
-                );
-              })}
-              {!query && ranked.length === 0 && !limited && list && (
-                <li className="p-3 text-sm text-muted">{activeFilter?.hint ? `${activeFilter.hint}. ` : ''}Type a code or title.</li>
+                <span className="font-medium text-accent">{semOpen ? 'Done' : 'Change'}</span>
+              </button>
+              {semOpen && (
+                <div className="px-3 pb-3">
+                  <SemesterPicker label="Semester to add to" semesters={semesters} value={sem} onChange={setSem} />
+                </div>
               )}
-              {query && ranked.length === 0 && <li className="p-3 text-sm text-muted">Nothing matches “{query}”.</li>}
-            </ul>
+            </div>
+            {confirm && slot && (
+              <div className="flex flex-col gap-3 rounded-xl border border-line p-3 text-[13px]">
+                <p className="m-0">
+                  <b>{confirm.code}</b> <span className="text-muted">{confirm.title}</span>
+                </p>
+                <ChoiceField label="Count it for" hint={spaceNote(slot, other, spaceFor, semLabel)}>
+                  <ChipGroup
+                    label="Count it for"
+                    size="sm"
+                    options={[
+                      ...placesFor(confirm.code).all.map((x) => ({ value: x.id, label: x.label })),
+                      { value: '', label: slot.label },
+                      { value: 'any', label: 'Something else' },
+                    ]}
+                    value={spaceFor}
+                    onChange={(v) => {
+                      setSpaceFor(v);
+                      setCategory('');
+                    }}
+                  />
+                </ChoiceField>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Button
+                    onClick={() => {
+                      setConfirm(null);
+                      setSpaceFor('');
+                    }}
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    variant="primary"
+                    disabled={busy}
+                    onClick={() => {
+                      const c = confirm;
+                      setConfirm(null);
+                      void choose(c);
+                    }}
+                  >
+                    Add {confirm.code}
+                  </Button>
+                </div>
+              </div>
+            )}
+            {!confirm && (
+              <>
+                {filters && filters.length > 1 && (
+                  <ChipGroup
+                    label="Counts towards"
+                    size="sm"
+                    options={filters.map((f, i) => ({ value: i, label: f.label }))}
+                    value={filterIndex}
+                    onChange={(i) => {
+                      setFilterIndex(i);
+                      setShowAll(false);
+                    }}
+                  />
+                )}
+                {chosenFilter && (chosenFilter.test || showAll) && (
+                  <p className="m-0 flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
+                    <span>{showAll ? 'Showing all courses.' : `Showing ${chosenFilter.hint}.`}</span>
+                    <button type="button" onClick={() => setShowAll((v) => !v)} className="min-h-9 font-medium text-accent">
+                      {showAll ? `Only ${chosenFilter.label}` : 'Show all'}
+                    </button>
+                  </p>
+                )}
+                {/* A chosen requirement decides what the course counts towards; otherwise the student can say. */}
+                {!space && !slot && (
+                  <ChoiceField label="Count towards" hint={'Minors and second majors also recognise matching courses.\nUnits count once in your degree total.'}>
+                    <ChipGroup
+                      label="Count towards"
+                      size="sm"
+                      options={[{ value: '', label: 'Suggest for me' }, ...Object.entries(categories).map(([id, label]) => ({ value: id, label }))]}
+                      value={category}
+                      onChange={setCategory}
+                    />
+                  </ChoiceField>
+                )}
+                <Input
+                  autoFocus
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={limited ? `Filter ${slot!.codes.length} courses` : list ? 'For example IS3150 or digital marketing' : 'Loading the NUSMods course list...'}
+                  aria-label="Search courses"
+                />
+                {slot && swappable && others.length > 0 && (limited || spaceFor === 'any') && (
+                  <button type="button" onClick={() => setSpaceFor(spaceFor === 'any' ? '' : 'any')} className="min-h-9 self-start text-[13px] font-medium text-accent">
+                    {spaceFor === 'any' ? `Only ${slot.label} courses` : 'Search all courses'}
+                  </button>
+                )}
+                <ul className="m-0 max-h-[50dvh] list-none overflow-y-auto p-0 sm:max-h-[45vh]" aria-label="Results">
+                  {ranked.map(({ c, issues }) => {
+                    const errors = issues.filter((i) => i.severity === 'error');
+                    return (
+                      <li key={c.code}>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => pick(c)}
+                          className="flex min-h-11 w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-accent-soft disabled:opacity-60"
+                        >
+                          <span className="flex w-full items-center gap-2">
+                            <span className="min-w-0 flex-1">
+                              <b>{c.code}</b> <span className="text-muted">{c.title}</span>
+                            </span>
+                            {inPlan.has(c.code) && <Badge>In plan</Badge>}
+                            {c.code === space?.suggest?.code && <Badge tone="accent">Suggested</Badge>}
+                            <span className="text-xs text-muted">{categories[suggestedCategory(data, plan, c.code)] ?? suggestedCategory(data, plan, c.code)}</span>
+                            {c.units != null && <span className="shrink-0 text-muted">{c.units}u</span>}
+                          </span>
+                          {issues.length > 0 && <span className={cn('text-xs', errors.length ? 'text-bad' : 'text-warn')}>{issues.map((i) => i.message).join(' ')}</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                  {!query && ranked.length === 0 && !limited && list && (
+                    <li className="p-3 text-sm text-muted">{activeFilter?.hint ? `${activeFilter.hint}. ` : ''}Type a code or title.</li>
+                  )}
+                  {query && ranked.length === 0 && <li className="p-3 text-sm text-muted">Nothing matches “{query}”.</li>}
+                </ul>
+              </>
+            )}
             <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">
               {status}
             </p>
@@ -359,8 +427,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
 
 /** One line on where the displaced requirement goes. */
 function spaceNote(slot: Slot, other: Slot | null, spaceFor: string, semLabel: (id: string | null) => string): string {
-  if (spaceFor === 'any') return `${slot.label} waits in “No semester yet”.`;
+  if (spaceFor === 'any') return `${slot.label} moves to “Still to schedule”.`;
   if (other && other.sem === slot.sem) return `${slot.label} stays in ${semLabel(slot.sem)}.`;
-  if (other) return other.sem ? `${slot.label} moves to ${semLabel(other.sem)}.` : `${slot.label} waits in “No semester yet”.`;
+  if (other) return other.sem ? `${slot.label} moves to ${semLabel(other.sem)}.` : `${slot.label} moves to “Still to schedule”.`;
   return 'Requirements can be taken in any order.';
 }

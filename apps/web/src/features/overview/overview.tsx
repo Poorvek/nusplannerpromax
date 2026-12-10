@@ -29,6 +29,7 @@ import { cn, formatGpa } from '@/lib/utils';
 import { GpaChart } from './gpa-chart';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { SafetyCard } from '@/features/install/safety-card';
+import { FinishSetup } from './finish-setup';
 import { TimetableView } from '@/features/timetable/timetable-view';
 import { UpNext } from './up-next';
 import { breakdownHeadline, UnitBreakdownView } from './unit-breakdown';
@@ -113,6 +114,7 @@ export function Overview() {
         {req && <p className="m-0 mt-1 text-[13px] text-muted">{req.degree.programmeName}</p>}
       </header>
 
+      <FinishSetup plan={plan} semesters={semesters} checks={req?.degree.manualChecks ?? []} />
       <SafetyCard plan={plan} />
 
       {/* One place for what needs attention, with the plan health score beside it. */}

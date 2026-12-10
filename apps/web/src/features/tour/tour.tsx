@@ -10,6 +10,8 @@ interface TourStep {
   body: ReactNode;
   /** Where to point, first visible match wins: the sidebar on desktop, the tab bar or top bar on phones. */
   anchors: string[];
+  /** Skipped when nothing on screen matches, such as a card the student dismissed. */
+  optional?: boolean;
 }
 
 /** Anchors use existing roles, labels and links, so other screens need no tour hooks. */
@@ -21,7 +23,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: 'Plan',
-    body: 'Every semester side by side.\nDrag a course, or use its Move button.\nAnything without a semester waits in “No semester yet”.',
+    body: 'Every semester side by side.\nDrag a course, or use its Move button.\nRequirements with no room yet wait in “Still to schedule”.',
     anchors: ['a[href="/plan"]'],
   },
   {
@@ -43,6 +45,12 @@ export const TOUR_STEPS: TourStep[] = [
     title: 'Settings and data',
     body: 'Your plan is saved in this browser only.\nExport a backup here now and then.',
     anchors: ['a[href="/settings"]'],
+  },
+  {
+    title: 'Finish setting up',
+    body: 'Setup left a few things for later.\nPick electives here, now or nearer the time.\nDismiss the card when you’re done.',
+    anchors: ['[aria-label="Finish setting up"]'],
+    optional: true,
   },
 ];
 
@@ -116,8 +124,9 @@ function TourOverlay() {
   const [viewport, setViewport] = useState({ w: window.innerWidth, h: window.innerHeight });
   const cardRef = useRef<HTMLDivElement>(null);
   const primaryRef = useRef<HTMLButtonElement>(null);
-  const step = TOUR_STEPS[index]!;
-  const last = index === TOUR_STEPS.length - 1;
+  const steps = TOUR_STEPS.filter((s) => !s.optional || findAnchor(s.anchors));
+  const step = steps[Math.min(index, steps.length - 1)]!;
+  const last = index >= steps.length - 1;
 
   const close = useCallback(() => void finishTour(), []);
   const next = useCallback(() => (last ? close() : setIndex((i) => i + 1)), [last, close]);
@@ -211,14 +220,14 @@ function TourOverlay() {
             {step.title}
           </h2>
           <span className="shrink-0 text-xs text-muted">
-            {index + 1} of {TOUR_STEPS.length}
+            {index + 1} of {steps.length}
           </span>
         </div>
         <p id={bodyId} className="m-0 whitespace-pre-line text-[13px] text-muted">
           {step.body}
         </p>
         <div aria-hidden className="flex gap-1">
-          {TOUR_STEPS.map((s, i) => (
+          {steps.map((s, i) => (
             <span key={s.title} className={cn('h-1.5 rounded-full motion-safe:transition-all', i === index ? 'w-4 bg-accent' : 'w-1.5 bg-line-strong')} />
           ))}
         </div>

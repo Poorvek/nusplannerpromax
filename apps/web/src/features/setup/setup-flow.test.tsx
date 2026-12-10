@@ -46,8 +46,8 @@ describe('setup history step', () => {
     await waitFor(() => expect(within(section('Y1ST')!).getByText('IS1108')).toBeTruthy());
     expect(screen.getByRole('status').textContent).toMatch(/Moved IS1108 to Y1 Special term/);
 
-    // Other semesters have nothing ticked: Next asks first, and one tap ticks a whole semester.
-    next();
+    // Other semesters have nothing ticked: creating the plan asks first, and one tap ticks a whole semester.
+    fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
     expect(await screen.findByText(/^Nothing ticked in/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tick them now' }));
     expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Took all usual courses in/);
@@ -55,10 +55,8 @@ describe('setup history step', () => {
     fireEvent.click(document.activeElement as HTMLElement);
     expect(within(section(ticked)!).queryByRole('checkbox', { checked: false })).toBeNull();
 
-    next();
-    fireEvent.click(await screen.findByRole('button', { name: 'Continue anyway' }));
-    expect(await screen.findByRole('heading', { name: 'Your plan' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue anyway' }));
 
     // Only what the student ticked counts as taken; nothing is a guess.
     await waitFor(async () => expect(await db.plans.count()).toBe(1), { timeout: 10_000 });

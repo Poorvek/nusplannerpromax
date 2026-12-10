@@ -9,14 +9,25 @@ import { ModuleSheet } from './module-sheet';
 const data = loadConfig();
 vi.mock('@/lib/curriculum', () => ({ useCurriculum: () => ({ status: 'ready', data }) }));
 vi.mock('@/lib/nusmods', () => ({
-  getModuleList: async () => ({ value: [
-    { moduleCode: 'GEN2062X', title: 'Community Activities for Seniors', semesters: [1, 2] },
-    { moduleCode: 'MNO1706X', title: 'Organisational Behaviour', semesters: [1, 2] },
-  ] }),
-  getModule: async () => { throw new Error('offline test'); },
+  getModuleList: async () => ({
+    value: [
+      { moduleCode: 'GEN2062X', title: 'Community Activities for Seniors', semesters: [1, 2] },
+      { moduleCode: 'MNO1706X', title: 'Organisational Behaviour', semesters: [1, 2] },
+    ],
+  }),
+  getModule: async () => {
+    throw new Error('offline test');
+  },
 }));
 const saved = vi.hoisted(() => ({ plan: null as Plan | null }));
-vi.mock('@/lib/plans', () => ({ plans: { update: async (_id: string, _reason: string, edit: (draft: Plan) => void) => { await Promise.resolve(); edit(saved.plan!); } } }));
+vi.mock('@/lib/plans', () => ({
+  plans: {
+    update: async (_id: string, _reason: string, edit: (draft: Plan) => void) => {
+      await Promise.resolve();
+      edit(saved.plan!);
+    },
+  },
+}));
 afterEach(cleanup);
 const makePlan = () => emptyPlan({ id: 'p', name: 'P', matricYear: 2025, degreeId: 'soc-bais', currentSem: 'Y2S1' });
 
@@ -31,13 +42,15 @@ async function choose(code: string) {
 
 describe('course category controls', () => {
   it('saves GEN2062X in Y2S2 under Communities & Engagement', async () => {
-    const p = makePlan(); picker(p);
+    const p = makePlan();
+    picker(p);
     await choose('GEN2062X');
     await waitFor(() => expect(p.modules[0]).toMatchObject({ code: 'GEN2062X', sem: 'Y2S2', category: 'GE-CN' }));
   });
 
   it('respects an explicit category selection in setup callbacks', async () => {
-    const onAdd = vi.fn(); picker(makePlan(), onAdd);
+    const onAdd = vi.fn();
+    picker(makePlan(), onAdd);
     fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Count towards' })).getByRole('radio', { name: 'Unrestricted electives' }));
     await choose('GEN2062X');
     await waitFor(() => expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ category: 'UE' })));
@@ -51,7 +64,8 @@ describe('course category controls', () => {
   });
 
   it('saves manually added MNO1706X as CD', async () => {
-    const p = makePlan(); picker(p);
+    const p = makePlan();
+    picker(p);
     await choose('MNO1706X');
     await waitFor(() => expect(p.modules[0]?.category).toBe('CD'));
   });
@@ -60,7 +74,8 @@ describe('course category controls', () => {
     const p = makePlan();
     p.combination = { secondDegree: null, secondMajors: [], minors: ['minor-management'], totalUnits: null };
     const m = newModule({ id: 'm', code: 'MNO1706X', category: 'UE', sem: 'Y2S2' });
-    p.modules = [m]; saved.plan = p;
+    p.modules = [m];
+    saved.plan = p;
     render(<ModuleSheet plan={p} semesters={buildSemesters(2025, 4)} module={m} issues={[]} onClose={() => {}} onMessage={() => {}} />);
     expect(screen.getByText('Minor: Management')).toBeTruthy();
     expect(m.category).toBe('UE');
@@ -75,7 +90,6 @@ describe('course category controls', () => {
   });
 });
 
-
 describe('partial minor choices', () => {
   it('shows a recognised course without calling the whole choice group not in plan', () => {
     render(<GroupList groups={[{ id: 'g', name: 'Foundation basket', codes: ['MNO1706X', 'MKT1705X'], choose: 2, matched: ['MNO1706X'], status: 'missing' }]} onAdd={() => {}} />);
@@ -86,24 +100,57 @@ describe('partial minor choices', () => {
 });
 
 describe('using a space for another requirement', () => {
-  const minor: Slot = { id: 'minor', sem: 'Y2S2', units: 4, category: 'UE', programme: 'Minor: Entrepreneurship', label: 'Entrepreneurship: Advanced', detail: '', kind: 'basket', codes: ['GEN2062X'] };
-  const major: Slot = { id: 'major', sem: 'Y3S1', units: 4, category: 'MAJ', programme: 'Primary degree', label: 'Major / programme requirements', detail: '', kind: 'elective', codes: [] };
+  const minor: Slot = {
+    id: 'minor',
+    sem: 'Y2S2',
+    units: 4,
+    category: 'UE',
+    programme: 'Minor: Entrepreneurship',
+    label: 'Entrepreneurship: Advanced',
+    detail: '',
+    kind: 'basket',
+    codes: ['GEN2062X'],
+  };
+  const major: Slot = {
+    id: 'major',
+    sem: 'Y3S1',
+    units: 4,
+    category: 'MAJ',
+    programme: 'Primary degree',
+    label: 'Major / programme requirements',
+    detail: '',
+    kind: 'elective',
+    codes: [],
+  };
 
   it('fills the other requirement here and moves this one to its semester', async () => {
     const p = { ...makePlan(), slots: [minor, major].map((x) => ({ ...x })) };
     picker(p, undefined, minor);
+    fireEvent.click(screen.getByRole('button', { name: 'Search all courses' }));
+    await choose('MNO1706X');
+    // The course doesn't fit this space, so the picker asks where it counts.
     fireEvent.click(screen.getByRole('radio', { name: 'Major / programme requirements' }));
     expect(screen.getByText('Entrepreneurship: Advanced moves to Y3 Sem 1.')).toBeTruthy();
-    await choose('MNO1706X');
+    fireEvent.click(screen.getByRole('button', { name: 'Add MNO1706X' }));
     await waitFor(() => expect(p.modules[0]).toMatchObject({ code: 'MNO1706X', sem: 'Y2S2', category: 'MAJ' }));
     expect(p.slots).toEqual([expect.objectContaining({ id: 'minor', sem: 'Y3S1' })]);
+  });
+
+  it('after a course that does not fit, suggests the unrestricted elective space', async () => {
+    const ue: Slot = { id: 'ue', sem: 'Y3S2', units: 4, category: 'UE', programme: 'Primary degree', label: 'Unrestricted electives', detail: '', kind: 'elective', codes: [] };
+    const p = { ...makePlan(), slots: [major, ue].map((x) => ({ ...x })) };
+    picker(p, undefined, major);
+    await choose('GEN2062X');
+    expect(screen.getByRole('radio', { name: 'Unrestricted electives' }).getAttribute('aria-checked')).toBe('true');
   });
 
   it('takes any course and leaves this requirement with no semester', async () => {
     const p = { ...makePlan(), slots: [minor, major].map((x) => ({ ...x })) };
     picker(p, undefined, minor);
-    fireEvent.click(screen.getByRole('radio', { name: 'Any course' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Search all courses' }));
     await choose('MNO1706X');
+    fireEvent.click(screen.getByRole('radio', { name: 'Something else' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add MNO1706X' }));
     await waitFor(() => expect(p.modules[0]).toMatchObject({ code: 'MNO1706X', sem: 'Y2S2' }));
     expect(p.slots.find((x) => x.id === 'minor')?.sem).toBeNull();
     expect(p.slots.find((x) => x.id === 'major')?.sem).toBe('Y3S1');

@@ -42,13 +42,14 @@ export function UnplacedTray({
     <Card aria-labelledby="unplaced-title" className="flex flex-col gap-2 border-dashed p-3 sm:p-4">
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <CardTitle id="unplaced-title">No semester yet</CardTitle>
+          <CardTitle id="unplaced-title">Still to schedule</CardTitle>
           <span className="text-[13px] text-muted">{units}u</span>
         </div>
         <p className="m-0 whitespace-pre-line text-[13px] text-muted">
           {[
-            'These count toward your degree whenever you take them.',
-            draggable ? 'Drag one into a semester when you decide, or tap Place.' : 'Tap Place when you decide on a semester.',
+            'You still need these for your degree.',
+            'No semester has room for them yet.',
+            draggable ? 'Drag one into a semester, or tap Place.' : 'Tap Place to choose a semester.',
           ].join('\n')}
         </p>
       </div>

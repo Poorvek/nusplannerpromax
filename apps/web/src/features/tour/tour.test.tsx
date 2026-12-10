@@ -1,7 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { db } from '@/lib/db';
-import { Tour, TOUR_STEPS } from './tour';
+import { Tour, TOUR_STEPS as ALL_STEPS } from './tour';
+
+// The finish-setup step only shows beside its card, which these tests don't render.
+const TOUR_STEPS = ALL_STEPS.filter((s) => !s.optional);
 import { finishTour, openTour, startTourAfterSetup } from './tour-store';
 
 afterEach(async () => {

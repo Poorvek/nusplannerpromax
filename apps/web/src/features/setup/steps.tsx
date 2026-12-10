@@ -2,7 +2,7 @@ import { additionalOptions, buildDraftPlan, courseInfo, degreeOptions, resolveDe
 import { parseShareUrl } from '@plannerpromax/nusmods';
 import { buildSemesters, LETTER_GRADES, type ResultGrade, type Slot } from '@plannerpromax/domain';
 import { Check, ChevronDown, Link2, Plus, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker, SemesterPicker } from '@/components/ui/pickers';
@@ -101,6 +101,7 @@ export function StepDegree({ data, a, set }: StepProps) {
 export function StepProgrammes({ data, a, set }: StepProps) {
   const majors = additionalOptions(data, 'major', a.matricYear, a.degreeId);
   const minors = additionalOptions(data, 'minor', a.matricYear, a.degreeId);
+  const [doubleOpen, setDoubleOpen] = useState(Boolean(a.secondFacultyId));
   const secondDegrees = a.secondFacultyId ? degreeOptions(data, a.secondFacultyId, a.matricYear).filter((d) => d.id !== a.degreeId) : [];
   const toggle = (key: 'secondMajors' | 'minors') => (id: string) =>
     set((d) => {
@@ -113,54 +114,62 @@ export function StepProgrammes({ data, a, set }: StepProps) {
       <p className="m-0 text-muted">Optional.</p>
       <ProgrammeSearch label="Minors" options={minors} selected={a.combination.minors} onToggle={toggle('minors')} />
       <ProgrammeSearch label="Second majors" options={majors} selected={a.combination.secondMajors} onToggle={toggle('secondMajors')} max={2} />
-      <details className="group rounded-[10px] border border-line">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-[13px] font-medium [&::-webkit-details-marker]:hidden">
+      {/* A button, not <details>: Safari would not open the styled summary. */}
+      <div className="rounded-[10px] border border-line">
+        <button
+          type="button"
+          aria-expanded={doubleOpen}
+          onClick={() => setDoubleOpen(!doubleOpen)}
+          className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-[13px] font-medium"
+        >
           Double degree
-          <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" aria-hidden />
-        </summary>
-        <div className="grid gap-3 px-3 pb-3 sm:grid-cols-2">
-          <ChoiceField label="Second degree faculty">
-            <SearchPicker
-              label="Second degree faculty"
-              placeholder="Search faculties"
-              options={facultyOptions(data)}
-              value={a.secondFacultyId}
-              onChange={(id) =>
-                set((d) => {
-                  d.secondFacultyId = id;
-                  d.combination.secondDegree = null;
-                })
-              }
-            />
-          </ChoiceField>
-          {a.secondFacultyId && (
-            <ChoiceField label="Second degree">
+          <ChevronDown className={cn('size-4 text-muted transition-transform', doubleOpen && 'rotate-180')} aria-hidden />
+        </button>
+        {doubleOpen && (
+          <div className="grid gap-3 px-3 pb-3 sm:grid-cols-2">
+            <ChoiceField label="Second degree faculty">
               <SearchPicker
-                key={a.secondFacultyId}
-                label="Second degree"
-                placeholder="Search degrees"
-                options={secondDegrees.map((d) => ({ value: d.id, label: d.name }))}
-                value={a.combination.secondDegree ?? ''}
-                onChange={(id) => set((d) => void (d.combination.secondDegree = id))}
+                label="Second degree faculty"
+                placeholder="Search faculties"
+                options={facultyOptions(data)}
+                value={a.secondFacultyId}
+                onChange={(id) =>
+                  set((d) => {
+                    d.secondFacultyId = id;
+                    d.combination.secondDegree = null;
+                  })
+                }
               />
             </ChoiceField>
-          )}
-          {(a.secondFacultyId || a.combination.secondDegree) && (
-            <button
-              type="button"
-              className="self-start text-[13px] font-medium text-muted hover:text-ink sm:col-span-2"
-              onClick={() =>
-                set((d) => {
-                  d.secondFacultyId = '';
-                  d.combination.secondDegree = null;
-                })
-              }
-            >
-              Clear double degree
-            </button>
-          )}
-        </div>
-      </details>
+            {a.secondFacultyId && (
+              <ChoiceField label="Second degree">
+                <SearchPicker
+                  key={a.secondFacultyId}
+                  label="Second degree"
+                  placeholder="Search degrees"
+                  options={secondDegrees.map((d) => ({ value: d.id, label: d.name }))}
+                  value={a.combination.secondDegree ?? ''}
+                  onChange={(id) => set((d) => void (d.combination.secondDegree = id))}
+                />
+              </ChoiceField>
+            )}
+            {(a.secondFacultyId || a.combination.secondDegree) && (
+              <button
+                type="button"
+                className="self-start text-[13px] font-medium text-muted hover:text-ink sm:col-span-2"
+                onClick={() =>
+                  set((d) => {
+                    d.secondFacultyId = '';
+                    d.combination.secondDegree = null;
+                  })
+                }
+              >
+                Clear double degree
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -324,6 +333,41 @@ export function StepAway({ data, a, set }: StepProps) {
 
 const GRADES: ResultGrade[] = [...LETTER_GRADES, 'S', 'U', 'CS', 'CU'];
 
+/** How NUSMods grades a course: CS/CU only, or letters with S/U when allowed. */
+type Basis = { csu: boolean; su: boolean };
+
+/** Grade options for a course. Unknown courses (offline) get every grade. */
+function gradesFor(basis: Basis | undefined): ResultGrade[] {
+  if (!basis) return GRADES;
+  if (basis.csu) return ['CS', 'CU'];
+  return basis.su ? [...LETTER_GRADES, 'S', 'U'] : [...LETTER_GRADES];
+}
+
+/** Looks up each ticked course's grading basis on NUSMods. */
+function useGradingBasis(courses: { code: string; year: number }[]) {
+  const [basis, setBasis] = useState<Record<string, Basis>>({});
+  const key = courses.map((c) => `${c.code}@${c.year}`).join(',');
+  useEffect(() => {
+    let live = true;
+    for (const c of courses) {
+      if (basis[c.code]) continue;
+      void getModule(c.year, c.code)
+        .then((r) => {
+          const m = r.value;
+          if (!live || !m) return;
+          const csu = /satisfactory/i.test(m.gradingBasisDescription ?? '');
+          setBasis((b) => ({ ...b, [c.code]: { csu, su: Boolean(m.attributes?.su) } }));
+        })
+        .catch(() => {});
+    }
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return basis;
+}
+
 /** "Y1S2" to "Y1 S2", as on the preview's Move picker. */
 const semShortId = (id: string) => id.replace(/^Y(\d+)S(\d)$/, 'Y$1 S$2').replace(/^Y(\d+)ST$/, 'Y$1 ST');
 
@@ -367,6 +411,8 @@ export function StepHistory({ data, a, set }: StepProps) {
   const [openSpaces, setOpenSpaces] = useState<string[]>([]);
   const openSem = (id: string) => setOpenSems((o) => (o.includes(id) ? o : [...o, id]));
   const usual = new Map(assumed.map((h) => [h.code, h]));
+  const yearOf = (sem: string) => a.matricYear + Math.floor(semesters.findIndex((x) => x.id === sem) / 3);
+  const basis = useGradingBasis(a.history.map((h) => ({ code: h.code, year: yearOf(h.sem) })));
   const entered = (s: string) => a.history.some((h) => h.sem === s && !h.assumed);
   // A pasted link's semester: the oldest past semester of its kind with nothing entered yet.
   const parsed = parseShareUrl(link);
@@ -666,7 +712,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                                   <PopoverPicker
                                     label={`Grade for ${h.code}`}
                                     placeholder="Grade"
-                                    options={[{ value: '' as ResultGrade, label: 'None' }, ...GRADES.map((g) => ({ value: g, label: g }))]}
+                                    options={[{ value: '' as ResultGrade, label: 'None' }, ...gradesFor(basis[h.code]).map((g) => ({ value: g, label: g }))]}
                                     value={h.grade}
                                     onChange={(g) =>
                                       set((d) => {
