@@ -1,7 +1,7 @@
 import { additionalOptions, buildDraftPlan, courseInfo, degreeOptions, resolveDegree, type CurriculumData } from '@plannerpromax/curriculum';
 import { parseShareUrl } from '@plannerpromax/nusmods';
 import { buildSemesters, LETTER_GRADES, type ResultGrade, type Slot } from '@plannerpromax/domain';
-import { Check, ChevronDown, Link2, Plus, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, Link2, Plus, Trash2, Undo2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
@@ -561,7 +561,7 @@ export function StepHistory({ data, a, set }: StepProps) {
               if (!code) {
                 // None yet: the card goes away; the requirement is planned for later.
                 d.history = d.history.filter((x) => x.code !== c.code);
-                d.skippedChoices = [...new Set([...(d.skippedChoices ?? []), c.code])];
+                d.skipped = [...new Set([...(d.skipped ?? []), c.code])];
                 return;
               }
               const info = courseInfo(data, code, yearOf(c.sem));
@@ -742,11 +742,11 @@ export function StepHistory({ data, a, set }: StepProps) {
 
           {past.map((s) => {
             // A requirement with options gets its own card; the rest are a checklist.
-            const skipped = assumed.filter((h) => h.sem === s.id && isChoice(h) && a.skippedChoices?.includes(h.code));
+            const skipped = assumed.filter((h) => h.sem === s.id && a.skipped?.includes(h.code));
             const choices = assumed.filter((h) => h.sem === s.id && isChoice(h) && !skipped.includes(h));
             const choiceCodes = new Set([...choices, ...skipped].map((h) => h.code));
             const rows = a.history.filter((h) => h.sem === s.id && !choiceCodes.has(h.code));
-            const unticked = assumed.filter((h) => h.sem === s.id && !isChoice(h) && !a.history.some((x) => x.code === h.code));
+            const unticked = assumed.filter((h) => h.sem === s.id && !isChoice(h) && !skipped.includes(h) && !a.history.some((x) => x.code === h.code));
             const picked = choices.filter((h) => a.history.some((x) => x.code === h.code)).length;
             const done = rows.length + picked;
             const total = done + unticked.length + choices.length - picked;
@@ -859,37 +859,47 @@ export function StepHistory({ data, a, set }: StepProps) {
                                     className="shrink-0 whitespace-nowrap px-2"
                                   />
                                 )}
-                                {own && (
+                                {/* Suggestions are only suggestions: any course can be removed. A suggested one is left for later. */}
+                                {
                                   <button
                                     type="button"
                                     aria-label={`Remove ${h.code}`}
                                     onClick={() => {
                                       set((d) => {
                                         d.history = d.history.filter((x) => x.code !== h.code);
+                                        if (!own) d.skipped = [...new Set([...(d.skipped ?? []), h.code])];
                                         markReviewed(d, s.id);
                                       });
-                                      setMessage(`Removed ${h.code}.`);
+                                      setMessage(own ? `Removed ${h.code}.` : `${h.code} left for later.`);
                                     }}
                                     className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink"
                                   >
                                     <X className="size-4" aria-hidden />
                                   </button>
-                                )}
+                                }
                               </span>
                             </li>
                           );
                         })}
                       {choices.map((c) => choiceCard(c, s.id))}
                       {skipped.length > 0 && (
-                        <li className="flex flex-wrap items-center gap-x-2 px-1 text-[13px] text-muted">
-                          <span>Left for later: {skipped.map((c) => c.group ?? c.code).join(', ')}</span>
-                          <button
-                            type="button"
-                            onClick={() => set((d) => void (d.skippedChoices = (d.skippedChoices ?? []).filter((x) => !skipped.some((c) => c.code === x))))}
-                            className="min-h-9 font-medium text-accent"
-                          >
-                            Undo
-                          </button>
+                        <li className="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-1 text-[13px] text-muted">
+                          <span>Left for later:</span>
+                          {skipped.map((c) => {
+                            const name = isChoice(c) ? (c.group ?? c.code) : c.code;
+                            return (
+                              <button
+                                key={c.code}
+                                type="button"
+                                aria-label={`Bring back ${name}`}
+                                title="Bring it back"
+                                onClick={() => set((d) => void (d.skipped = (d.skipped ?? []).filter((x) => x !== c.code)))}
+                                className="inline-flex min-h-8 items-center gap-1 rounded-full border border-dashed border-line-strong px-2.5 font-medium text-ink hover:border-accent hover:text-accent"
+                              >
+                                <Undo2 className="size-3.5" aria-hidden /> {name}
+                              </button>
+                            );
+                          })}
                         </li>
                       )}
                       {spaces.length > 0 && (

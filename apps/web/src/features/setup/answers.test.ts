@@ -57,7 +57,7 @@ describe('fillAssumedHistory', () => {
     fillAssumedHistory(data, a);
     const choice = a.assumedPool.find((h) => (h.options?.length ?? 0) > 1)!;
     expect(choice.group).toBeTruthy();
-    a.skippedChoices = [choice.code];
+    a.skipped = [choice.code];
     tickAllUsual(a, [choice.sem]);
     expect(a.history.some((h) => h.code === choice.code)).toBe(false);
     expect(a.history.some((h) => h.sem === choice.sem)).toBe(true);
