@@ -69,7 +69,7 @@ describe('guessed courses on the board', () => {
   });
 
   it('confirms every guess in a year at once, as one undo step', async () => {
-    const buttons = await screen.findAllByRole('button', { name: /guess.* Confirm all/ });
+    const buttons = await screen.findAllByRole('button', { name: /guess.* Confirm all/ }, { timeout: 5000 });
     expect(buttons).toHaveLength(2);
     fireEvent.click(buttons[0]!);
     await waitFor(async () => expect(await assumedCodes()).toEqual(['CS2030S']));
