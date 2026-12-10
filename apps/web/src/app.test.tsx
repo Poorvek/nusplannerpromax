@@ -33,8 +33,13 @@ describe('app', () => {
 
     // Past semesters are suggested, not confirmed; one tap confirms them all.
     expect((await screen.findAllByRole('button', { name: /^Took all usual courses in/ })).length).toBeGreaterThan(0);
+    // Elective spaces read the same before and after confirming.
+    const electives = () => screen.queryAllByRole('button', { name: /^Any electives here\?/ }).map((b) => b.textContent);
+    const before = electives();
+    expect(before.length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Took them all' }));
     expect(screen.queryAllByRole('button', { name: /^Took all usual courses in/ })).toHaveLength(0);
+    expect(electives()).toEqual(before);
     // The last step creates the plan; picking electives waits for the board.
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 

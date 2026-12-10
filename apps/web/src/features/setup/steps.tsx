@@ -430,7 +430,16 @@ export function StepHistory({ data, a, set }: StepProps) {
   // Elective spaces in past semesters, so courses already taken can fill them. Picking is optional.
   const draft = useMemo(() => buildDraftPlan(data, a), [data, a]);
   const [picking, setPicking] = useState<{ sem: string; slot: Slot | null } | null>(null);
-  const pastSpaces = (sem: string) => (draft?.slots ?? []).filter((x) => x.sem === sem && (x.kind === 'elective' || x.kind === 'basket'));
+  // Unconfirmed suggestions would otherwise count as empty room, so electives come from the plan as it would be after "Yes".
+  const confirmed = useMemo(() => {
+    const d = structuredClone(a);
+    tickAllUsual(
+      d,
+      d.assumedPool.map((p) => p.sem).filter((x) => !a.reviewedSems.includes(x) && !a.history.some((h) => h.sem === x)),
+    );
+    return buildDraftPlan(data, d);
+  }, [data, a]);
+  const pastSpaces = (sem: string) => (confirmed?.slots ?? []).filter((x) => x.sem === sem && (x.kind === 'elective' || x.kind === 'basket'));
   const [link, setLink] = useState('');
   const [message, setMessage] = useState('');
   const [exemptCode, setExemptCode] = useState('');
@@ -439,7 +448,7 @@ export function StepHistory({ data, a, set }: StepProps) {
   const assumed = a.assumedPool;
   const degree = resolveDegree(data, a.degreeId, a.matricYear);
   // Each past semester folds to one line; the first starts open.
-  // Each past semester is confirmed in one tap; only "Not quite" opens the editable list.
+  // Each past semester is confirmed in one tap; only "Some are different" opens the editable list.
   const [editing, setEditing] = useState<string[]>([]);
   const edit = (id: string, on = true) => setEditing((o) => (on ? (o.includes(id) ? o : [...o, id]) : o.filter((x) => x !== id)));
   const [openSpaces, setOpenSpaces] = useState<string[]>([]);
@@ -671,7 +680,8 @@ export function StepHistory({ data, a, set }: StepProps) {
               <span className="flex flex-col">
                 <b>These are the usual courses for your degree.</b>
                 <span className="text-muted">Confirm each semester you’ve done.</span>
-                <span className="text-muted">Took something different? Tap “Not quite”.</span>
+                <span className="text-muted">Took something different? Tap “Some are different”.</span>
+                <span className="text-muted">Add electives under each semester.</span>
                 <span className="text-muted">Grades come later, on your plan.</span>
               </span>
               {unanswered.length > 0 && (
@@ -701,6 +711,41 @@ export function StepHistory({ data, a, set }: StepProps) {
             const answered = a.reviewedSems.includes(s.id) || taken.length > 0;
             const mode = editing.includes(s.id) ? 'edit' : suggested.length === 0 ? (taken.length ? 'done' : 'empty') : answered ? 'done' : 'ask';
             const pasting = pasteSem === s.id;
+            // Elective spaces are offered the same way whether the semester is confirmed, unanswered or being edited.
+            const electives = spaces.length > 0 && (
+              <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                {spaces.length > 0 && (
+                  <li>
+                    <button
+                      type="button"
+                      aria-expanded={spacesOpen}
+                      onClick={() => setOpenSpaces((o) => (spacesOpen ? o.filter((x) => x !== s.id) : [...o, s.id]))}
+                      className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="font-medium text-ink">Any electives here?</span> {spaces.length} space{spaces.length === 1 ? '' : 's'} to fill
+                      </span>
+                      <ChevronDown className={cn('size-4 shrink-0 transition-transform', spacesOpen && 'rotate-180')} aria-hidden />
+                    </button>
+                  </li>
+                )}
+                {(spacesOpen ? spaces : []).map((x, i) => (
+                  <li key={`${x.label}-${i}`}>
+                    <button
+                      type="button"
+                      onClick={() => setPicking({ sem: s.id, slot: slotFromDraft(x, `${s.id}-${i}`) })}
+                      className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
+                    >
+                      <Plus className="size-4 shrink-0" aria-hidden />
+                      <span className="min-w-0 flex-1">
+                        <span className="font-medium">Pick:</span> {x.label}
+                      </span>
+                      <span>{x.units}u</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            );
             const pasteForm = pasting && (
               <form
                 className="flex gap-2"
@@ -750,7 +795,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                   {mode === 'done' && <p className="m-0 text-muted">{taken.length ? taken.map((h) => h.code).join(', ') : 'Its usual courses are planned for later.'}</p>}
                   {mode === 'ask' && (
                     <>
-                      <p className="m-0 text-muted">Is this what you took?</p>
+                      <p className="m-0 text-muted">Did you take these?</p>
                       <ul className="m-0 flex list-none flex-col gap-1 p-0">
                         {suggested
                           .filter((h) => !a.skipped?.includes(h.code))
@@ -763,7 +808,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                       </ul>
                       <div className="flex flex-wrap gap-2">
                         <Button size="sm" variant="soft" data-looks-right aria-label={`Took all usual courses in ${s.label}`} onClick={() => set((d) => tickAllUsual(d, [s.id]))}>
-                          <Check aria-hidden /> Yes, took these
+                          <Check aria-hidden /> Yes, all of these
                         </Button>
                         <Button
                           size="sm"
@@ -773,7 +818,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                             edit(s.id);
                           }}
                         >
-                          Not quite
+                          Some are different
                         </Button>
                         <Button size="sm" variant="ghost" aria-expanded={pasting} onClick={() => setPasteSem(pasting ? '' : s.id)}>
                           <Link2 aria-hidden /> Paste NUSMods link
@@ -782,6 +827,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                     </>
                   )}
                   {pasteForm}
+                  {electives}
                 </section>
               );
 
@@ -914,37 +960,8 @@ export function StepHistory({ data, a, set }: StepProps) {
                           })}
                         </li>
                       )}
-                      {spaces.length > 0 && (
-                        <li>
-                          <button
-                            type="button"
-                            aria-expanded={spacesOpen}
-                            onClick={() => setOpenSpaces((o) => (spacesOpen ? o.filter((x) => x !== s.id) : [...o, s.id]))}
-                            className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
-                          >
-                            <span className="min-w-0 flex-1">
-                              <span className="font-medium text-ink">Electives taken here?</span> {spaces.length} space{spaces.length === 1 ? '' : 's'} to fill
-                            </span>
-                            <ChevronDown className={cn('size-4 shrink-0 transition-transform', spacesOpen && 'rotate-180')} aria-hidden />
-                          </button>
-                        </li>
-                      )}
-                      {(spacesOpen ? spaces : []).map((x, i) => (
-                        <li key={`${x.label}-${i}`}>
-                          <button
-                            type="button"
-                            onClick={() => setPicking({ sem: s.id, slot: slotFromDraft(x, `${s.id}-${i}`) })}
-                            className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
-                          >
-                            <Plus className="size-4 shrink-0" aria-hidden />
-                            <span className="min-w-0 flex-1">
-                              <span className="font-medium">Pick:</span> {x.label}
-                            </span>
-                            <span>{x.units}u</span>
-                          </button>
-                        </li>
-                      ))}
                     </ul>
+                    {electives}
                     <button
                       type="button"
                       onClick={() => setPicking({ sem: s.id, slot: null })}
