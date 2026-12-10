@@ -125,12 +125,12 @@ describe('using a space for another requirement', () => {
   };
 
   it('fills the other requirement here and moves this one to its semester', async () => {
-    const p = { ...makePlan(), slots: [minor, major].map((x) => ({ ...x })) };
+    const p = { ...makePlan(), slots: [minor, { ...major, codes: ['MNO1706X'] }].map((x) => ({ ...x })) };
     picker(p, undefined, minor);
     fireEvent.click(screen.getByRole('button', { name: 'Search all courses' }));
     await choose('MNO1706X');
-    // The course doesn't fit this space, so the picker asks where it counts.
-    fireEvent.click(screen.getByRole('radio', { name: 'Major / programme requirements' }));
+    // The course doesn't fit this space, so the picker asks where it counts, with the space it fits picked.
+    expect(screen.getByRole('radio', { name: 'Major / programme requirements' }).getAttribute('aria-checked')).toBe('true');
     expect(screen.getByText('Entrepreneurship: Advanced moves to Y3 Sem 1.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Add MNO1706X' }));
     await waitFor(() => expect(p.modules[0]).toMatchObject({ code: 'MNO1706X', sem: 'Y2S2', category: 'MAJ' }));
@@ -145,12 +145,34 @@ describe('using a space for another requirement', () => {
     expect(screen.getByRole('radio', { name: 'Unrestricted electives' }).getAttribute('aria-checked')).toBe('true');
   });
 
+  it('in a past semester, offers past spaces too', async () => {
+    const p = {
+      ...makePlan(),
+      slots: [
+        { ...minor, sem: 'Y1S2' },
+        { ...major, sem: 'Y1S1', codes: ['MNO1706X'] },
+      ].map((x) => ({ ...x })),
+    };
+    picker(p, undefined, p.slots[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Search all courses' }));
+    await choose('MNO1706X');
+    expect(screen.getByRole('radio', { name: 'Major / programme requirements' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('with no space that fits, says where this requirement goes', async () => {
+    const p = { ...makePlan(), slots: [minor, major].map((x) => ({ ...x })) };
+    picker(p, undefined, minor);
+    fireEvent.click(screen.getByRole('button', { name: 'Search all courses' }));
+    await choose('MNO1706X');
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.getByText('Entrepreneurship: Advanced moves to “Still to schedule”.')).toBeTruthy();
+  });
+
   it('takes any course and leaves this requirement with no semester', async () => {
     const p = { ...makePlan(), slots: [minor, major].map((x) => ({ ...x })) };
     picker(p, undefined, minor);
     fireEvent.click(screen.getByRole('button', { name: 'Search all courses' }));
     await choose('MNO1706X');
-    fireEvent.click(screen.getByRole('radio', { name: 'Something else' }));
     fireEvent.click(screen.getByRole('button', { name: 'Add MNO1706X' }));
     await waitFor(() => expect(p.modules[0]).toMatchObject({ code: 'MNO1706X', sem: 'Y2S2' }));
     expect(p.slots.find((x) => x.id === 'minor')?.sem).toBeNull();

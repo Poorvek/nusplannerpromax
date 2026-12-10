@@ -75,7 +75,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     const gap = (x: Slot) => (x.sem === null ? Infinity : Math.abs(at(x) - here) + (at(x) < here ? 0.5 : 0));
     for (const x of [...plan.slots].sort((a, b) => gap(a) - gap(b))) {
       const key = `${x.programme}|${x.label}`;
-      if (x.id === slot.id || x.kind === 'internship' || x.kind === 'exchange' || at(x) < now || seen.has(key)) continue;
+      // Past spaces count when filling a past semester (setup, or fixing your record).
+      if (x.id === slot.id || x.kind === 'internship' || x.kind === 'exchange' || (at(x) < now && here >= now) || seen.has(key)) continue;
       seen.add(key);
       out.push(x);
     }
@@ -100,8 +101,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     const natural = suggestedCategory(data, plan, code);
     const match = others.filter((x) => fits(x, code, natural));
     const ue = others.filter((x) => x.category === 'UE' && x.codes.length === 0 && !match.includes(x));
-    const rest = others.filter((x) => !match.includes(x) && !ue.includes(x));
-    return { best: [...match, ...ue][0], all: [...match, ...ue, ...rest] };
+    // Only spaces the course can count for: the closest match first, then unrestricted electives.
+    return { best: [...match, ...ue][0], all: [...match, ...ue] };
   };
   function pick(c: Candidate) {
     if (!slot || !swappable || others.length === 0 || fits(slot, c.code, suggestedCategory(data, plan, c.code))) {
@@ -300,22 +301,22 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                   <b>{confirm.code}</b> <span className="text-muted">{confirm.title}</span>
                 </p>
                 <p className="m-0 text-muted">Counts as {categories[categoryFor(confirm.code)] ?? categoryFor(confirm.code)}.</p>
-                <ChoiceField label="Use which space" hint={spaceNote(slot, other, spaceFor, semLabel)}>
-                  <ChipGroup
-                    label="Use which space"
-                    size="sm"
-                    options={[
-                      ...placesFor(confirm.code).all.map((x) => ({ value: x.id, label: x.label })),
-                      { value: '', label: slot.label },
-                      { value: 'any', label: 'Something else' },
-                    ]}
-                    value={spaceFor}
-                    onChange={(v) => {
-                      setSpaceFor(v);
-                      setCategory('');
-                    }}
-                  />
-                </ChoiceField>
+                {placesFor(confirm.code).all.length === 0 ? (
+                  <p className="m-0 text-muted">{spaceNote(slot, other, spaceFor, semLabel)}</p>
+                ) : (
+                  <ChoiceField label="Use which space" hint={spaceNote(slot, other, spaceFor, semLabel)}>
+                    <ChipGroup
+                      label="Use which space"
+                      size="sm"
+                      options={[...placesFor(confirm.code).all.map((x) => ({ value: x.id, label: x.label })), { value: 'any', label: 'Something else' }]}
+                      value={spaceFor}
+                      onChange={(v) => {
+                        setSpaceFor(v);
+                        setCategory('');
+                      }}
+                    />
+                  </ChoiceField>
+                )}
                 <div className="flex flex-wrap justify-end gap-2">
                   <Button
                     onClick={() => {
