@@ -795,7 +795,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                             <li
                               key={h.code}
                               className={cn(
-                                'flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-1.5 text-[13px]',
+                                'relative flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface py-1.5 pl-2.5 pr-11 text-[13px]',
                                 off && 'border-dashed bg-transparent',
                               )}
                             >
@@ -872,7 +872,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                                       });
                                       setMessage(own ? `Removed ${h.code}.` : `${h.code} left for later.`);
                                     }}
-                                    className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink"
+                                    className="absolute right-1 top-1 grid size-9 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink"
                                   >
                                     <X className="size-4" aria-hidden />
                                   </button>
