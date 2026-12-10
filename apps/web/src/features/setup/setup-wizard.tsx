@@ -156,7 +156,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
           <p className="m-0 text-xs font-semibold uppercase tracking-wider text-muted">
             Step {step + 1} of {STEPS.length}
           </p>
-          <h1 className="m-0 mt-1 text-2xl font-semibold tracking-tight">{step === 0 ? 'Plan your whole degree in one place' : current.title}</h1>
+          <h1 className="m-0 mt-1 text-[26px] font-semibold leading-tight tracking-tight">{step === 0 ? 'Plan your whole degree in one place' : current.title}</h1>
           {(step === 0 || current.lead || lead) && <p className="mb-0 mt-1.5 text-muted">{step === 0 ? 'A few questions, then your full plan.' : lead || current.lead}</p>}
         </div>
 

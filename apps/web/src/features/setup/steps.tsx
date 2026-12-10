@@ -361,6 +361,9 @@ export function StepHistory({ data, a, set }: StepProps) {
   const [exemptMsg, setExemptMsg] = useState('');
 
   const assumed = a.assumedPool;
+  // Each past semester folds to one line; the first starts open.
+  const [openSems, setOpenSems] = useState<string[]>(() => past.slice(0, 1).map((x) => x.id));
+  const openSem = (id: string) => setOpenSems((o) => (o.includes(id) ? o : [...o, id]));
   const usual = new Map(assumed.map((h) => [h.code, h]));
   const entered = (s: string) => a.history.some((h) => h.sem === s && !h.assumed);
   // A pasted link's semester: the oldest past semester of its kind with nothing entered yet.
@@ -389,6 +392,7 @@ export function StepHistory({ data, a, set }: StepProps) {
     const fresh = codes.filter((c) => !a.history.some((h) => h.code === c && !h.assumed));
     if (fresh.length === 0) return setMessage(codes.length === 1 ? `${codes[0]} is already listed.` : 'All of these are already listed.');
     setMessage(`Adding ${fresh.join(', ')}...`);
+    openSem(s);
     const found = await Promise.all(fresh.map((c) => lookup(c, s)));
     set((d) => {
       d.history = d.history.filter((h) => !fresh.includes(h.code));
@@ -564,15 +568,26 @@ export function StepHistory({ data, a, set }: StepProps) {
             // Spaces for electives taken here show once the semester has something ticked; before that they are just noise.
             const spaces = rows.length > 0 || a.reviewedSems.includes(s.id) ? pastSpaces(s.id) : [];
             const units = rows.reduce((n, r) => n + r.units, 0);
+            const open = openSems.includes(s.id);
 
             return (
               <section key={s.id} id={`history-${s.id}`} aria-label={s.label} className="flex scroll-mt-4 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px]">
-                  <h3 className="m-0 text-[13px]">
-                    <b>{s.label}</b>{' '}
-                    <span className="font-normal text-muted">
-                      · {rows.length} course{rows.length === 1 ? '' : 's'} · {units}u
-                    </span>
+                  <h3 className="m-0 min-w-0 flex-1 text-[13px]">
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      onClick={() => setOpenSems((o) => (open ? o.filter((x) => x !== s.id) : [...o, s.id]))}
+                      className="flex min-h-10 w-full items-center gap-1.5 text-left"
+                    >
+                      <ChevronDown className={cn('size-4 shrink-0 text-muted transition-transform', !open && '-rotate-90')} aria-hidden />
+                      <span>
+                        <b>{s.label}</b>{' '}
+                        <span className="font-normal text-muted">
+                          · {unticked.length > 0 ? `${rows.length} of ${rows.length + unticked.length} ticked` : `${rows.length} course${rows.length === 1 ? '' : 's'}`} · {units}u
+                        </span>
+                      </span>
+                    </button>
                   </h3>
                   {unticked.length > 0 && (
                     <Button size="sm" variant="soft" data-looks-right aria-label={`Took all usual courses in ${s.label}`} onClick={() => set((d) => tickAllUsual(d, [s.id]))}>
@@ -580,124 +595,129 @@ export function StepHistory({ data, a, set }: StepProps) {
                     </Button>
                   )}
                 </div>
-                <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-                  {[...rows, ...unticked.map((h) => ({ ...h, grade: '' as ResultGrade, assumed: true, off: true }))]
-                    .sort((x, y) => x.code.localeCompare(y.code))
-                    .map((h) => {
-                      const off = 'off' in h;
-                      return (
-                        <li
-                          key={h.code}
-                          className={cn(
-                            'flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-1.5 text-[13px]',
-                            off && 'border-dashed bg-transparent',
-                          )}
-                        >
-                          {
-                            <button
-                              type="button"
-                              role="checkbox"
-                              aria-checked={!off}
-                              aria-label={`Took ${h.code}`}
-                              onClick={() => {
-                                if (h.assumed) return toggleAssumed(h, !off);
-                                // A course you added has nothing to fall back to, so unticking removes it.
-                                set((d) => {
-                                  d.history = d.history.filter((x) => x.code !== h.code);
-                                  markReviewed(d, s.id);
-                                });
-                                setMessage(`Removed ${h.code}.`);
-                              }}
+                {open && (
+                  <>
+                    <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                      {[...rows, ...unticked.map((h) => ({ ...h, grade: '' as ResultGrade, assumed: true, off: true }))]
+                        .sort((x, y) => x.code.localeCompare(y.code))
+                        .map((h) => {
+                          const off = 'off' in h;
+                          return (
+                            <li
+                              key={h.code}
                               className={cn(
-                                'flex size-6 shrink-0 items-center justify-center rounded-md border',
-                                off ? 'border-line-strong bg-surface' : 'border-accent bg-accent text-inverse',
+                                'flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-1.5 text-[13px]',
+                                off && 'border-dashed bg-transparent',
                               )}
                             >
-                              {!off && <Check className="size-4" aria-hidden />}
-                            </button>
-                          }
-                          <span className={cn('min-w-0 flex-1', off && 'text-muted')}>
-                            <b>{h.code}</b> <span className="text-muted">{h.title}</span>
-                          </span>
-                          {/* On phones the controls get a line of their own, lined up under the name. */}
-                          <span className="flex items-center gap-2 max-sm:w-full max-sm:pl-8">
-                            {/* Kept, unseen, on courses you entered so every row's columns line up. */}
-                            <Badge tone="neutral" className={cn(!usual.has(h.code) && 'invisible')} aria-hidden={!usual.has(h.code) || undefined}>
-                              Usual
-                            </Badge>
-                            {(usual.get(h.code)?.options?.length ?? 0) > 1 && (
-                              <PopoverPicker
-                                label={`Other options for ${h.code}`}
-                                placeholder="Other options"
-                                columns={2}
-                                options={usual.get(h.code)!.options!.map((c) => ({ value: c, label: c }))}
-                                value=""
-                                onChange={(code) => {
-                                  const year = a.matricYear + Math.floor(semesters.findIndex((x) => x.id === h.sem) / 3);
-                                  const info = courseInfo(data, code, year);
-                                  set((d) => swapUsual(d, h.code, { code, title: info?.t ?? '', units: info?.u ?? h.units }));
-                                  setMessage(`Swapped ${h.code} for ${code}.`);
-                                }}
-                                className="shrink-0 whitespace-nowrap px-2"
-                              />
-                            )}
-                            <span className="text-muted">{h.units}u</span>
-                            {!off && (
-                              <PopoverPicker
-                                label={`Grade for ${h.code}`}
-                                placeholder="Grade"
-                                options={[{ value: '' as ResultGrade, label: 'None' }, ...GRADES.map((g) => ({ value: g, label: g }))]}
-                                value={h.grade}
-                                onChange={(g) =>
-                                  set((d) => {
-                                    d.history.find((x) => x.code === h.code)!.grade = g;
-                                    markReviewed(d, s.id);
-                                  })
-                                }
-                              />
-                            )}
-                            {!off && past.length > 1 && (
-                              <PopoverPicker
-                                label={`Move ${h.code}`}
-                                placeholder="Move"
-                                columns={3}
-                                options={past.map((x) => ({ value: x.id, label: semShortId(x.id) }))}
-                                value={h.sem}
-                                onChange={(id) => {
-                                  if (id === h.sem) return;
-                                  set((d) => moveHistory(d, h.code, id));
-                                  setMessage(`Moved ${h.code} to ${semesters.find((x) => x.id === id)?.label}.`);
-                                }}
-                                className="shrink-0 whitespace-nowrap px-2"
-                              />
-                            )}
-                          </span>
+                              {
+                                <button
+                                  type="button"
+                                  role="checkbox"
+                                  aria-checked={!off}
+                                  aria-label={`Took ${h.code}`}
+                                  onClick={() => {
+                                    if (h.assumed) return toggleAssumed(h, !off);
+                                    // A course you added has nothing to fall back to, so unticking removes it.
+                                    set((d) => {
+                                      d.history = d.history.filter((x) => x.code !== h.code);
+                                      markReviewed(d, s.id);
+                                    });
+                                    setMessage(`Removed ${h.code}.`);
+                                  }}
+                                  className={cn(
+                                    'flex size-6 shrink-0 items-center justify-center rounded-md border',
+                                    off ? 'border-line-strong bg-surface' : 'border-accent bg-accent text-inverse',
+                                  )}
+                                >
+                                  {!off && <Check className="size-4" aria-hidden />}
+                                </button>
+                              }
+                              <span className={cn('min-w-0 flex-1', off && 'text-muted')}>
+                                <b>{h.code}</b> <span className="text-muted">{h.title}</span>
+                              </span>
+                              {/* On phones the controls get a line of their own, lined up under the name. */}
+                              <span className="flex items-center gap-2 max-sm:w-full max-sm:pl-8">
+                                {/* Kept, unseen, on courses you entered so every row's columns line up. */}
+                                <Badge tone="neutral" className={cn(!usual.has(h.code) && 'invisible')} aria-hidden={!usual.has(h.code) || undefined}>
+                                  Usual
+                                </Badge>
+                                {(usual.get(h.code)?.options?.length ?? 0) > 1 && (
+                                  <PopoverPicker
+                                    label={`Other options for ${h.code}`}
+                                    placeholder="Other options"
+                                    columns={2}
+                                    options={usual.get(h.code)!.options!.map((c) => ({ value: c, label: c }))}
+                                    value=""
+                                    onChange={(code) => {
+                                      const year = a.matricYear + Math.floor(semesters.findIndex((x) => x.id === h.sem) / 3);
+                                      const info = courseInfo(data, code, year);
+                                      set((d) => swapUsual(d, h.code, { code, title: info?.t ?? '', units: info?.u ?? h.units }));
+                                      setMessage(`Swapped ${h.code} for ${code}.`);
+                                    }}
+                                    className="shrink-0 whitespace-nowrap px-2"
+                                  />
+                                )}
+                                <span className="text-muted">{h.units}u</span>
+                                {!off && (
+                                  <PopoverPicker
+                                    label={`Grade for ${h.code}`}
+                                    placeholder="Grade"
+                                    options={[{ value: '' as ResultGrade, label: 'None' }, ...GRADES.map((g) => ({ value: g, label: g }))]}
+                                    value={h.grade}
+                                    onChange={(g) =>
+                                      set((d) => {
+                                        d.history.find((x) => x.code === h.code)!.grade = g;
+                                        markReviewed(d, s.id);
+                                      })
+                                    }
+                                  />
+                                )}
+                                {!off && past.length > 1 && (
+                                  <PopoverPicker
+                                    label={`Move ${h.code}`}
+                                    placeholder="Move"
+                                    columns={3}
+                                    options={past.map((x) => ({ value: x.id, label: semShortId(x.id) }))}
+                                    value={h.sem}
+                                    onChange={(id) => {
+                                      if (id === h.sem) return;
+                                      set((d) => moveHistory(d, h.code, id));
+                                      openSem(id);
+                                      setMessage(`Moved ${h.code} to ${semesters.find((x) => x.id === id)?.label}.`);
+                                    }}
+                                    className="shrink-0 whitespace-nowrap px-2"
+                                  />
+                                )}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      {spaces.map((x, i) => (
+                        <li key={`${x.label}-${i}`}>
+                          <button
+                            type="button"
+                            onClick={() => setPicking({ sem: s.id, slot: slotFromDraft(x, `${s.id}-${i}`) })}
+                            className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
+                          >
+                            <Plus className="size-4 shrink-0" aria-hidden />
+                            <span className="min-w-0 flex-1">
+                              <span className="font-medium">Pick:</span> {x.label}
+                            </span>
+                            <span>{x.units}u</span>
+                          </button>
                         </li>
-                      );
-                    })}
-                  {spaces.map((x, i) => (
-                    <li key={`${x.label}-${i}`}>
-                      <button
-                        type="button"
-                        onClick={() => setPicking({ sem: s.id, slot: slotFromDraft(x, `${s.id}-${i}`) })}
-                        className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
-                      >
-                        <Plus className="size-4 shrink-0" aria-hidden />
-                        <span className="min-w-0 flex-1">
-                          <span className="font-medium">Pick:</span> {x.label}
-                        </span>
-                        <span>{x.units}u</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => setPicking({ sem: s.id, slot: null })}
-                  className="flex min-h-9 items-center gap-1 self-start text-[13px] font-medium text-accent hover:underline"
-                >
-                  <Plus className="size-4" aria-hidden /> Add a course to {s.label}
-                </button>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() => setPicking({ sem: s.id, slot: null })}
+                      className="flex min-h-9 items-center gap-1 self-start text-[13px] font-medium text-accent hover:underline"
+                    >
+                      <Plus className="size-4" aria-hidden /> Add a course to {s.label}
+                    </button>
+                  </>
+                )}
               </section>
             );
           })}

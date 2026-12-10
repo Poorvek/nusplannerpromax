@@ -1,5 +1,5 @@
 import { gradePoint, newModule, RESULT_GRADES, type Internship, type Issue, type PlanModule, type ResultGrade, type Slot } from '@plannerpromax/domain';
-import { AlertCircle, AlertTriangle, Plus } from 'lucide-react';
+import { AlertCircle, AlertTriangle, ChevronDown, Plus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -270,6 +270,28 @@ export function ModuleRow({ m, units, issues, onOpen, needsGrade }: { m: PlanMod
       </button>
       {needsGrade && !m.final && <GradeButton m={m} />}
     </div>
+  );
+}
+
+/** An empty elective or basket space with no suggested course. Several in a semester fold into one line. */
+export const plainSpace = (x: Slot) => (x.kind === 'elective' || x.kind === 'basket') && !x.suggest;
+
+/** Folded elective spaces of one semester. Tapping shows them one by one. */
+export function SpaceGroup({ spaces, open, onToggle }: { spaces: readonly Slot[]; open: boolean; onToggle: () => void }) {
+  const units = spaces.reduce((n, x) => n + x.units, 0);
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={onToggle}
+      className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="font-medium text-ink">{spaces.length} elective spaces</span> · {open ? 'Hide' : 'Pick'}
+      </span>
+      <span className="shrink-0">{units}u</span>
+      <ChevronDown className={cn('size-4 shrink-0 transition-transform', open && 'rotate-180')} aria-hidden />
+    </button>
   );
 }
 

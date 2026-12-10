@@ -241,7 +241,7 @@ export function SearchPicker<T extends string>({
 
   if (chosen && !editing) {
     return (
-      <div className="flex min-h-11 items-center justify-between gap-3 rounded-[10px] border border-accent bg-accent-soft/60 px-3 py-2">
+      <div className="flex min-h-11 items-center justify-between gap-3 rounded-[10px] border border-accent bg-accent-soft/60 px-3 py-2 dark:border-ink/70 dark:bg-line/60">
         <span className="min-w-0">
           <span className="block text-sm font-medium">{chosen.label}</span>
           {chosen.hint && <span className="block whitespace-pre-line text-xs text-muted">{chosen.hint}</span>}
@@ -289,7 +289,7 @@ export function SearchPicker<T extends string>({
                 }}
                 className={cn(
                   'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-canvas',
-                  o.value === value && 'bg-accent-soft',
+                  o.value === value && 'bg-accent-soft dark:bg-line',
                 )}
               >
                 <span className="min-w-0">

@@ -77,7 +77,7 @@ export function SharedPlanView() {
       )}
 
       <header>
-        <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">{plan.name}</h1>
+        <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">{plan.name}</h1>
         <p className="m-0 mt-1 text-[13px] text-muted">
           Started AY{plan.matricYear}/{String((plan.matricYear + 1) % 100).padStart(2, '0')}
           {minors.length > 0 && ` · Minor: ${minors.join(', ')}`}

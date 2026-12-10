@@ -67,7 +67,7 @@ export function ProgrammeSearch({
           className={cn(
             'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-canvas disabled:opacity-50',
             nested && 'pl-6',
-            on && 'bg-accent-soft',
+            on && 'bg-accent-soft dark:bg-line',
           )}
         >
           <span className="min-w-0">
@@ -77,7 +77,7 @@ export function ProgrammeSearch({
               {o.minimumUnits ? ` · ${o.minimumUnits} units` : ''}
             </span>
           </span>
-          {on && <Check className="size-4 shrink-0 text-accent" aria-hidden />}
+          {on && <Check className="size-4 shrink-0 text-accent dark:text-ink" aria-hidden />}
         </button>
       </li>
     );

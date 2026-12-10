@@ -6,5 +6,5 @@ export function Card({ className, ...props }: ComponentProps<'section'>) {
 }
 
 export function CardTitle({ className, ...props }: ComponentProps<'h2'>) {
-  return <h2 className={cn('m-0 text-base font-semibold', className)} {...props} />;
+  return <h2 className={cn('m-0 text-lg font-semibold tracking-tight', className)} {...props} />;
 }

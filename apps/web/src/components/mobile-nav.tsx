@@ -3,7 +3,6 @@ import { Search, Settings } from 'lucide-react';
 import type { Plan } from '@plannerpromax/domain';
 import { PlanSwitcher } from './app-sidebar';
 import { destinations } from './navigation';
-import { ThemeMenu } from './theme-menu';
 
 /** Phone header: brand, plan switcher, search and settings. Hidden from md up. */
 export function MobileTopBar({ plan, onSearch }: { plan: Plan; onSearch: () => void }) {
@@ -17,7 +16,6 @@ export function MobileTopBar({ plan, onSearch }: { plan: Plan; onSearch: () => v
         <button type="button" onClick={onSearch} aria-label="Search courses" className="flex size-11 items-center justify-center rounded-[9px] text-ink hover:bg-line/60">
           <Search className="size-5" aria-hidden />
         </button>
-        <ThemeMenu />
         <Link to="/settings" aria-label="Settings and data" className="flex size-11 items-center justify-center rounded-[9px] text-ink hover:bg-line/60 [&.active]:text-accent">
           <Settings className="size-5" aria-hidden />
         </Link>

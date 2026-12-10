@@ -85,7 +85,7 @@ export function CompareView() {
   const header = (
     <header>
       <p className="m-0 mb-1 hidden text-xs font-semibold uppercase tracking-wider text-muted md:block">Plans</p>
-      <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">Compare plans</h1>
+      <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Compare plans</h1>
     </header>
   );
 

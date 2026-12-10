@@ -82,7 +82,7 @@ export function RequirementsView() {
   const header = (
     <header>
       <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Degree requirements</p>
-      <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">{progress ? progress.degree.programmeName : 'Degree requirements'}</h1>
+      <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">{progress ? progress.degree.programmeName : 'Degree requirements'}</h1>
       {progress && (
         <p className="m-0 mt-1 text-[13px] text-muted">
           {progress.degree.facultyName} · AY{plan.matricYear}/{String(plan.matricYear + 1).slice(2)} intake

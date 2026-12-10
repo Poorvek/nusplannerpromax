@@ -14,7 +14,9 @@ import { cn } from '@/lib/utils';
 import { BoardDnd, Draggable, DropSemester, justDragged } from './board-dnd';
 import { CoursePicker } from './course-picker';
 import { ModuleSheet } from './module-sheet';
-import { checksText, FixList, type FixItem, IssueMark, issueCounts, ModuleRow, problemsText, SlotRow } from './plan-items';
+import { checksText, FixList, type FixItem, IssueMark, issueCounts, ModuleRow, plainSpace, problemsText, SlotRow, SpaceGroup } from './plan-items';
+
+const folds = (slots: readonly Slot[]) => slots.filter(plainSpace).length >= 2;
 import { PlanList } from './plan-list';
 import { UnplacedTray } from './unplaced-tray';
 
@@ -30,6 +32,8 @@ export function PlanBoard() {
   const stored = useMeta('planView');
   const view: PlanView = stored === 'list' ? 'list' : 'blocks';
   const [picker, setPicker] = useState<{ sem?: string; slot?: Slot } | null>(null);
+  /** Semesters whose folded elective spaces are shown one by one. */
+  const [openSpaces, setOpenSpaces] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
@@ -111,7 +115,7 @@ export function PlanBoard() {
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div>
           <p className="m-0 mb-1 hidden text-xs font-semibold uppercase tracking-wider text-muted md:block">Plan</p>
-          <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">Semester board</h1>
+          <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Semester board</h1>
         </div>
         <div className="flex w-full items-center gap-2 md:w-auto">
           <div role="group" aria-label="Show courses as" className="flex rounded-[9px] border border-line-strong bg-surface p-0.5">
@@ -289,13 +293,30 @@ export function PlanBoard() {
                                 </Draggable>
                               </li>
                             ))}
-                            {slots.map((x) => (
-                              <li key={x.id}>
-                                <Draggable id={`slot:${x.id}`}>
-                                  <SlotRow slot={x} onPick={() => !justDragged() && setPicker({ slot: x })} internship={x.kind === 'internship' ? plan.internships.find((i) => i.sem === x.sem) : undefined} gradeDue={gradeDue} />
-                                </Draggable>
+                            {/* Plain elective spaces fold into one line, so a new plan doesn't look like a wall of blanks. */}
+                            {folds(slots) && (
+                              <li>
+                                <SpaceGroup
+                                  spaces={slots.filter(plainSpace)}
+                                  open={openSpaces.includes(s.id)}
+                                  onToggle={() => setOpenSpaces((o) => (o.includes(s.id) ? o.filter((x) => x !== s.id) : [...o, s.id]))}
+                                />
                               </li>
-                            ))}
+                            )}
+                            {slots
+                              .filter((x) => !folds(slots) || !plainSpace(x) || openSpaces.includes(s.id))
+                              .map((x) => (
+                                <li key={x.id}>
+                                  <Draggable id={`slot:${x.id}`}>
+                                    <SlotRow
+                                      slot={x}
+                                      onPick={() => !justDragged() && setPicker({ slot: x })}
+                                      internship={x.kind === 'internship' ? plan.internships.find((i) => i.sem === x.sem) : undefined}
+                                      gradeDue={gradeDue}
+                                    />
+                                  </Draggable>
+                                </li>
+                              ))}
                           </ul>
                           {
                             <button
@@ -326,7 +347,15 @@ export function PlanBoard() {
         initialSem={picker?.sem}
         slot={picker?.slot ?? null}
       />
-      <ModuleSheet key={open?.id} plan={plan} semesters={semesters} module={open} issues={open ? (issues.get(open.id) ?? []) : []} onClose={() => setOpenId(null)} onMessage={setMessage} />
+      <ModuleSheet
+        key={open?.id}
+        plan={plan}
+        semesters={semesters}
+        module={open}
+        issues={open ? (issues.get(open.id) ?? []) : []}
+        onClose={() => setOpenId(null)}
+        onMessage={setMessage}
+      />
     </div>
   );
 }

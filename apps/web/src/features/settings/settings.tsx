@@ -59,7 +59,7 @@ export function SettingsPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">Settings and data</h1>
+      <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Settings and data</h1>
       <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">
         {message}
       </p>

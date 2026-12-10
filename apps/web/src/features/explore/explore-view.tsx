@@ -24,7 +24,7 @@ export function ExploreView() {
       <header className="flex flex-col gap-3">
         <div>
           <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Explore</p>
-          <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">Dates and what ifs</h1>
+          <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Dates and what ifs</h1>
         </div>
         <div role="tablist" aria-label="Explore" className="flex w-full rounded-[9px] border border-line-strong bg-surface p-0.5 sm:w-fit">
           {TABS.map(({ id, label, Icon }) => (

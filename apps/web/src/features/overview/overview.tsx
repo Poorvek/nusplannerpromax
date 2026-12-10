@@ -109,7 +109,7 @@ export function Overview() {
         <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
           {plan.name} · Now: {current?.label} ({current?.academicLabel})
         </p>
-        <h1 className="m-0 text-2xl font-semibold tracking-tight md:text-[28px]">{breakdownHeadline(units)}</h1>
+        <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">{breakdownHeadline(units)}</h1>
         {req && <p className="m-0 mt-1 text-[13px] text-muted">{req.degree.programmeName}</p>}
       </header>
 
