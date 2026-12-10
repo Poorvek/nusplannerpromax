@@ -31,10 +31,10 @@ describe('app', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Y3 Sem 2' }));
     next();
 
-    // Past courses are suggested, not ticked; one tap ticks them all.
-    expect((await screen.findByRole('checkbox', { name: 'Took IS1108' })).getAttribute('aria-checked')).toBe('false');
+    // Past semesters are suggested, not confirmed; one tap confirms them all.
+    expect((await screen.findAllByRole('button', { name: /^Took all usual courses in/ })).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Took them all' }));
-    expect(screen.getByRole('checkbox', { name: 'Took IS1108' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryAllByRole('button', { name: /^Took all usual courses in/ })).toHaveLength(0);
     // The last step creates the plan; picking electives waits for the board.
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 

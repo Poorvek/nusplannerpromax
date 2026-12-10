@@ -36,9 +36,11 @@ describe('setup history step', () => {
     await screen.findByRole('heading', { name: 'Exchange and internships' });
     next();
 
-    // IS1108 is suggested in its usual semester, not ticked. Tick it, then move it to the special term.
-    expect((await screen.findByRole('checkbox', { name: 'Took IS1108' })).getAttribute('aria-checked')).toBe('false');
-    const from = screen.getByRole('checkbox', { name: 'Took IS1108' }).closest('section')!.id.replace('history-', '');
+    // Each past semester asks once. "Not quite" opens its list: tick IS1108, then move it to the special term.
+    const from = (await screen.findByText('IS1108')).closest('section')!.id.replace('history-', '');
+    expect(screen.queryByRole('checkbox', { name: 'Took IS1108' })).toBeNull();
+    fireEvent.click(within(section(from)!).getByRole('button', { name: 'Not quite' }));
+    expect(screen.getByRole('checkbox', { name: 'Took IS1108' }).getAttribute('aria-checked')).toBe('false');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Took IS1108' }));
     expect(screen.getByRole('checkbox', { name: 'Took IS1108' }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: /^Move IS1108/ }));

@@ -1,14 +1,14 @@
 import { additionalOptions, buildDraftPlan, courseInfo, degreeOptions, resolveDegree, type CurriculumData } from '@plannerpromax/curriculum';
 import { parseShareUrl } from '@plannerpromax/nusmods';
-import { buildSemesters, LETTER_GRADES, type ResultGrade, type Slot } from '@plannerpromax/domain';
+import { buildSemesters, type ResultGrade, type Slot } from '@plannerpromax/domain';
 import { Check, ChevronDown, Link2, Plus, Trash2, Undo2, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker } from '@/components/ui/pickers';
 import { UniversityInput } from '@/components/university-input';
 import { guessSepFaculty } from '@/features/exchange/sep';
-import { getModule, gradingBasis } from '@/lib/nusmods';
+import { getModule } from '@/lib/nusmods';
 import { cn } from '@/lib/utils';
 import { followDate, markReviewed, moveCurrentSem, moveHistory, swapUsual, tickAllUsual, type Update, type WizardState } from './answers';
 import { ProgrammeSearch } from './option-search';
@@ -402,38 +402,6 @@ export function StepAway({ data, a, set }: StepProps) {
   );
 }
 
-const GRADES: ResultGrade[] = [...LETTER_GRADES, 'S', 'U', 'CS', 'CU'];
-
-/** How NUSMods grades a course: CS/CU only, or letters with S/U when allowed. */
-type Basis = { csu: boolean; su: boolean };
-
-/** Grade options for a course. Unknown courses (offline) get every grade. */
-function gradesFor(basis: Basis | undefined): ResultGrade[] {
-  if (!basis) return GRADES;
-  if (basis.csu) return ['CS', 'CU'];
-  return basis.su ? [...LETTER_GRADES, 'S', 'U'] : [...LETTER_GRADES];
-}
-
-/** Looks up each ticked course's grading basis on NUSMods. */
-function useGradingBasis(courses: { code: string; year: number }[]) {
-  const [basis, setBasis] = useState<Record<string, Basis>>({});
-  const key = courses.map((c) => `${c.code}@${c.year}`).join(',');
-  useEffect(() => {
-    let live = true;
-    for (const c of courses) {
-      if (basis[c.code]) continue;
-      void gradingBasis(c.year, c.code).then((found) => {
-        if (live && found) setBasis((b) => ({ ...b, [c.code]: found }));
-      });
-    }
-    return () => {
-      live = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return basis;
-}
-
 /** "Y1S2" to "Y1 S2", as on the preview's Move picker. */
 const semShortId = (id: string) => id.replace(/^Y(\d+)S(\d)$/, 'Y$1 S$2').replace(/^Y(\d+)ST$/, 'Y$1 ST');
 
@@ -459,13 +427,11 @@ export function StepHistory({ data, a, set }: StepProps) {
   const semesters = studySemesters(data, a);
   const now = semesters.findIndex((s) => s.id === a.currentSem);
   const past = semesters.filter((s) => s.index < now);
-  const regular = past.filter((s) => s.type !== 3);
   // Elective spaces in past semesters, so courses already taken can fill them. Picking is optional.
   const draft = useMemo(() => buildDraftPlan(data, a), [data, a]);
   const [picking, setPicking] = useState<{ sem: string; slot: Slot | null } | null>(null);
   const pastSpaces = (sem: string) => (draft?.slots ?? []).filter((x) => x.sem === sem && (x.kind === 'elective' || x.kind === 'basket'));
   const [link, setLink] = useState('');
-  const [linkSem, setLinkSem] = useState('');
   const [message, setMessage] = useState('');
   const [exemptCode, setExemptCode] = useState('');
   const [exemptMsg, setExemptMsg] = useState('');
@@ -473,22 +439,13 @@ export function StepHistory({ data, a, set }: StepProps) {
   const assumed = a.assumedPool;
   const degree = resolveDegree(data, a.degreeId, a.matricYear);
   // Each past semester folds to one line; the first starts open.
-  const [openSems, setOpenSems] = useState<string[]>(() => past.slice(0, 1).map((x) => x.id));
+  // Each past semester is confirmed in one tap; only "Not quite" opens the editable list.
+  const [editing, setEditing] = useState<string[]>([]);
+  const edit = (id: string, on = true) => setEditing((o) => (on ? (o.includes(id) ? o : [...o, id]) : o.filter((x) => x !== id)));
   const [openSpaces, setOpenSpaces] = useState<string[]>([]);
-  const openSem = (id: string) => setOpenSems((o) => (o.includes(id) ? o : [...o, id]));
+  const [pasteSem, setPasteSem] = useState('');
   const usual = new Map(assumed.map((h) => [h.code, h]));
   const yearOf = (sem: string) => a.matricYear + Math.floor(semesters.findIndex((x) => x.id === sem) / 3);
-  const basis = useGradingBasis(a.history.map((h) => ({ code: h.code, year: yearOf(h.sem) })));
-  const entered = (s: string) => a.history.some((h) => h.sem === s && !h.assumed);
-  // A pasted link's semester: the oldest past semester of its kind with nothing entered yet.
-  const parsed = parseShareUrl(link);
-  const suggestedLinkSem =
-    (parsed && past.find((s) => (parsed.semester >= 3 ? s.type === 3 : s.type === parsed.semester) && !entered(s.id))?.id) ??
-    regular.find((s) => !entered(s.id))?.id ??
-    regular.at(-1)?.id ??
-    '';
-  const chosenLinkSem = linkSem || suggestedLinkSem;
-
   const lookup = async (upper: string, s: string) => {
     const year = a.matricYear + Math.floor(semesters.findIndex((x) => x.id === s) / 3);
     const info = courseInfo(data, upper, year);
@@ -506,7 +463,6 @@ export function StepHistory({ data, a, set }: StepProps) {
     const fresh = codes.filter((c) => !a.history.some((h) => h.code === c && !h.assumed));
     if (fresh.length === 0) return setMessage(codes.length === 1 ? `${codes[0]} is already listed.` : 'All of these are already listed.');
     setMessage(`Adding ${fresh.join(', ')}...`);
-    openSem(s);
     const found = await Promise.all(fresh.map((c) => lookup(c, s)));
     set((d) => {
       d.history = d.history.filter((h) => !fresh.includes(h.code));
@@ -517,16 +473,25 @@ export function StepHistory({ data, a, set }: StepProps) {
     setMessage(`Added ${fresh.length} course${fresh.length > 1 ? 's' : ''}.${missing.length ? ` ${missing.join(', ')} not found, so added as 4 units.` : ''}`);
   };
 
-  const addLink = () => {
+  /** A NUSMods link is what you actually took that semester: its courses are added and the other suggestions are left for later. */
+  const addLink = (sem: string) => {
+    const parsed = parseShareUrl(link);
     if (!parsed) return setMessage('Not a NUSMods share link.');
     const codes = Object.keys(parsed.modules);
     if (codes.length === 0) return setMessage('No courses in that link.');
     setLink('');
-    setLinkSem('');
-    void addCourses(codes, chosenLinkSem);
+    setPasteSem('');
+    set((d) => {
+      const other = d.assumedPool.filter((p) => p.sem === sem && !codes.includes(p.code)).map((p) => p.code);
+      d.skipped = [...new Set([...(d.skipped ?? []), ...other])];
+      d.history = d.history.filter((h) => !other.includes(h.code));
+    });
+    void addCourses(codes, sem);
   };
 
   const isChoice = (h: { options?: string[] }) => (h.options?.length ?? 0) > 1;
+  /** Past semesters with suggestions the student hasn't confirmed or changed yet. */
+  const unanswered = past.filter((x) => !a.reviewedSems.includes(x.id) && assumed.some((h) => h.sem === x.id) && !a.history.some((h) => h.sem === x.id)).map((x) => x.id);
   const toggleAssumed = (h: { code: string; title: string; units: number; sem: string }, on: boolean) =>
     set((d) => {
       markReviewed(d, h.sem);
@@ -577,18 +542,6 @@ export function StepHistory({ data, a, set }: StepProps) {
               {taken.sem !== sem && <span className="text-muted"> · in {semesters.find((x) => x.id === taken.sem)?.label}</span>}
             </span>
             <span className="text-muted">{taken.units}u</span>
-            <PopoverPicker
-              label={`Grade for ${taken.code}`}
-              placeholder="Grade"
-              options={[{ value: '' as ResultGrade, label: 'None' }, ...gradesFor(basis[taken.code]).map((g) => ({ value: g, label: g }))]}
-              value={taken.grade}
-              onChange={(g) =>
-                set((d) => {
-                  d.history.find((x) => x.code === taken.code)!.grade = g;
-                  markReviewed(d, c.sem);
-                })
-              }
-            />
           </div>
         )}
       </li>
@@ -717,23 +670,12 @@ export function StepHistory({ data, a, set }: StepProps) {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-canvas px-4 py-3 text-[13px]">
               <span className="flex flex-col">
                 <b>These are the usual courses for your degree.</b>
-                <span className="text-muted">Tick the ones you took. Grades are optional.</span>
-                {assumed.some(isChoice) && <span className="text-muted">Where there’s a choice, tap the one you took.</span>}
-                <span className="text-muted">Took something else? Add it under its semester.</span>
+                <span className="text-muted">Confirm each semester you’ve done.</span>
+                <span className="text-muted">Took something different? Tap “Not quite”.</span>
+                <span className="text-muted">Grades come later, on your plan.</span>
               </span>
-              {assumed.some((h) => !a.history.some((x) => x.code === h.code)) && (
-                <Button
-                  size="sm"
-                  variant="soft"
-                  onClick={() =>
-                    set((d) =>
-                      tickAllUsual(
-                        d,
-                        past.map((x) => x.id),
-                      ),
-                    )
-                  }
-                >
+              {unanswered.length > 0 && (
+                <Button size="sm" variant="soft" onClick={() => set((d) => tickAllUsual(d, unanswered))}>
                   <Check aria-hidden /> Took them all
                 </Button>
               )}
@@ -754,35 +696,119 @@ export function StepHistory({ data, a, set }: StepProps) {
             const spaces = pastSpaces(s.id);
             const spacesOpen = openSpaces.includes(s.id);
             const units = a.history.filter((h) => h.sem === s.id).reduce((n, r) => n + r.units, 0);
-            const open = openSems.includes(s.id);
+            const taken = a.history.filter((h) => h.sem === s.id);
+            const suggested = assumed.filter((h) => h.sem === s.id);
+            const answered = a.reviewedSems.includes(s.id) || taken.length > 0;
+            const mode = editing.includes(s.id) ? 'edit' : suggested.length === 0 ? (taken.length ? 'done' : 'empty') : answered ? 'done' : 'ask';
+            const pasting = pasteSem === s.id;
+            const pasteForm = pasting && (
+              <form
+                className="flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  addLink(s.id);
+                }}
+              >
+                <Input
+                  autoFocus
+                  aria-label={`NUSMods share link for ${s.label}`}
+                  value={link}
+                  onChange={(e) => setLink(e.target.value)}
+                  placeholder="https://nusmods.com/timetable/sem-1/share?..."
+                  inputMode="url"
+                  autoComplete="off"
+                />
+                <Button type="submit" disabled={!link.trim()}>
+                  <Link2 aria-hidden /> Add
+                </Button>
+              </form>
+            );
+
+            if (mode !== 'edit')
+              return (
+                <section key={s.id} id={`history-${s.id}`} aria-label={s.label} className="flex scroll-mt-4 flex-col gap-2 rounded-xl border border-line p-3 text-[13px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="m-0 flex items-center gap-1.5 text-[13px]">
+                      {mode === 'done' && taken.length > 0 && <Check className="size-4 text-good" aria-hidden />}
+                      <b>{s.label}</b>
+                      <span className="font-normal text-muted">
+                        {mode === 'done'
+                          ? taken.length
+                            ? `· ${taken.length} course${taken.length === 1 ? '' : 's'}${units ? ` · ${units}u` : ''}`
+                            : '· none taken'
+                          : mode === 'empty'
+                            ? '· nothing yet'
+                            : ''}
+                      </span>
+                    </h3>
+                    {mode !== 'ask' && (
+                      <Button size="sm" variant="ghost" onClick={() => edit(s.id)}>
+                        {mode === 'done' ? 'Edit' : 'Add courses'}
+                      </Button>
+                    )}
+                  </div>
+                  {mode === 'done' && <p className="m-0 text-muted">{taken.length ? taken.map((h) => h.code).join(', ') : 'Its usual courses are planned for later.'}</p>}
+                  {mode === 'ask' && (
+                    <>
+                      <p className="m-0 text-muted">Is this what you took?</p>
+                      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                        {suggested
+                          .filter((h) => !a.skipped?.includes(h.code))
+                          .map((h) => (
+                            <li key={h.code}>
+                              <b>{h.code}</b> <span className="text-muted">{h.title}</span>
+                              {isChoice(h) && <span className="text-muted"> · or another {h.group ?? 'option'} course</span>}
+                            </li>
+                          ))}
+                      </ul>
+                      <div className="flex flex-wrap gap-2">
+                        <Button size="sm" variant="soft" data-looks-right aria-label={`Took all usual courses in ${s.label}`} onClick={() => set((d) => tickAllUsual(d, [s.id]))}>
+                          <Check aria-hidden /> Yes, took these
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            set((d) => markReviewed(d, s.id));
+                            edit(s.id);
+                          }}
+                        >
+                          Not quite
+                        </Button>
+                        <Button size="sm" variant="ghost" aria-expanded={pasting} onClick={() => setPasteSem(pasting ? '' : s.id)}>
+                          <Link2 aria-hidden /> Paste NUSMods link
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                  {pasteForm}
+                </section>
+              );
 
             return (
               <section key={s.id} id={`history-${s.id}`} aria-label={s.label} className="flex scroll-mt-4 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px]">
-                  <h3 className="m-0 min-w-0 flex-1 text-[13px]">
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() => setOpenSems((o) => (open ? o.filter((x) => x !== s.id) : [...o, s.id]))}
-                      className="flex min-h-10 w-full items-center gap-1.5 text-left"
-                    >
-                      <ChevronDown className={cn('size-4 shrink-0 text-muted transition-transform', !open && '-rotate-90')} aria-hidden />
-                      <span>
-                        <b>{s.label}</b>{' '}
-                        <span className="font-normal text-muted">
-                          · {total > done ? `${done} of ${total} ticked` : `${done} course${done === 1 ? '' : 's'}`}
-                          {units > 0 && ` · ${units}u`}
-                        </span>
+                  <h3 className="m-0 flex min-h-10 min-w-0 flex-1 items-center text-[13px]">
+                    <span>
+                      <b>{s.label}</b>{' '}
+                      <span className="font-normal text-muted">
+                        · {total > done ? `${done} of ${total} ticked` : `${done} course${done === 1 ? '' : 's'}`}
+                        {units > 0 && ` · ${units}u`}
                       </span>
-                    </button>
+                    </span>
                   </h3>
-                  {total > done && (
-                    <Button size="sm" variant="soft" data-looks-right aria-label={`Took all usual courses in ${s.label}`} onClick={() => set((d) => tickAllUsual(d, [s.id]))}>
-                      <Check aria-hidden /> Took all
-                    </Button>
-                  )}
+                  <Button
+                    size="sm"
+                    variant="soft"
+                    onClick={() => {
+                      set((d) => markReviewed(d, s.id));
+                      edit(s.id, false);
+                    }}
+                  >
+                    <Check aria-hidden /> Done
+                  </Button>
                 </div>
-                {open && (
+                {
                   <>
                     <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                       {[...rows, ...unticked.map((h) => ({ ...h, grade: '' as ResultGrade, assumed: true, off: true }))]
@@ -795,7 +821,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                             <li
                               key={h.code}
                               className={cn(
-                                'relative flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface py-1.5 pl-2.5 pr-11 text-[13px]',
+                                'relative flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface py-1.5 pl-2.5 pr-2.5 text-[13px] sm:pr-11',
                                 off && 'border-dashed bg-transparent',
                               )}
                             >
@@ -822,27 +848,14 @@ export function StepHistory({ data, a, set }: StepProps) {
                                   {!off && <Check className="size-4" aria-hidden />}
                                 </button>
                               )}
-                              <span className={cn('min-w-0 flex-1', off && 'text-muted')}>
+                              <span className={cn('min-w-0 flex-1 max-sm:pr-8', off && 'text-muted')}>
                                 <b>{h.code}</b> <span className="text-muted">{h.title}</span>
                               </span>
                               {/* On phones the controls get a line of their own, lined up under the name. */}
                               <span className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:pl-8">
                                 {degree && <RequirementTag data={data} degree={degree} code={h.code} on={!off} />}
                                 <span className="text-muted">{h.units}u</span>
-                                {!off && (
-                                  <PopoverPicker
-                                    label={`Grade for ${h.code}`}
-                                    placeholder="Grade"
-                                    options={[{ value: '' as ResultGrade, label: 'None' }, ...gradesFor(basis[h.code]).map((g) => ({ value: g, label: g }))]}
-                                    value={h.grade}
-                                    onChange={(g) =>
-                                      set((d) => {
-                                        d.history.find((x) => x.code === h.code)!.grade = g;
-                                        markReviewed(d, s.id);
-                                      })
-                                    }
-                                  />
-                                )}
+
                                 {!off && past.length > 1 && (
                                   <PopoverPicker
                                     label={`Move ${h.code}`}
@@ -853,7 +866,6 @@ export function StepHistory({ data, a, set }: StepProps) {
                                     onChange={(id) => {
                                       if (id === h.sem) return;
                                       set((d) => moveHistory(d, h.code, id));
-                                      openSem(id);
                                       setMessage(`Moved ${h.code} to ${semesters.find((x) => x.id === id)?.label}.`);
                                     }}
                                     className="shrink-0 whitespace-nowrap px-2"
@@ -940,8 +952,17 @@ export function StepHistory({ data, a, set }: StepProps) {
                     >
                       <Plus className="size-4" aria-hidden /> Add a course to {s.label}
                     </button>
+                    <button
+                      type="button"
+                      aria-expanded={pasting}
+                      onClick={() => setPasteSem(pasting ? '' : s.id)}
+                      className="flex min-h-9 items-center gap-1 self-start text-[13px] font-medium text-accent hover:underline"
+                    >
+                      <Link2 className="size-4" aria-hidden /> Paste a NUSMods link for {s.label}
+                    </button>
+                    {pasteForm}
                   </>
-                )}
+                }
               </section>
             );
           })}
@@ -967,37 +988,6 @@ export function StepHistory({ data, a, set }: StepProps) {
               }}
             />
           )}
-
-          <form
-            className="flex flex-col gap-3 rounded-xl border border-line p-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              addLink();
-            }}
-          >
-            <Field label="Paste NUSMods share links" hint="One link per semester. Find it under Share/Sync on your NUSMods timetable.">
-              <div className="flex gap-2">
-                <Input
-                  value={link}
-                  onChange={(e) => {
-                    setLink(e.target.value);
-                    setLinkSem('');
-                  }}
-                  placeholder="https://nusmods.com/timetable/sem-1/share?..."
-                  inputMode="url"
-                  autoComplete="off"
-                />
-                <Button type="submit" disabled={!link.trim()}>
-                  <Link2 aria-hidden /> Add
-                </Button>
-              </div>
-            </Field>
-            {parsed && (
-              <ChoiceField label={`${Object.keys(parsed.modules).length} courses. Which semester was this?`}>
-                <ChipGroup label="Semester for this link" size="sm" options={past.map((s) => ({ value: s.id, label: s.label }))} value={chosenLinkSem} onChange={setLinkSem} />
-              </ChoiceField>
-            )}
-          </form>
 
           <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">
             {message}
