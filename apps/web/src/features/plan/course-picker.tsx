@@ -1,5 +1,5 @@
 import { allocationCategories, categoryInElectiveSpace, suggestedCategory, courseInfo } from '@plannerpromax/curriculum';
-import { checkCourse, newModule, semesterIndex, type CourseFacts, type Issue, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
+import { checkCourse, newModule, placeCourse, semesterIndex, type CourseFacts, type Issue, type Plan, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
 import { searchModules, type ModuleSummary } from '@plannerpromax/nusmods';
 import { AlertCircle, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -186,7 +186,48 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [candidates, target.id, plan, facts, limited, offered]);
 
+  // Mapping on exchange: a course already planned for a later semester, core ones included, moves here instead.
+  const movable = (code: string) =>
+    slot?.kind === 'exchange' && !onAdd
+      ? plan.modules.find((m) => m.code === code && !m.final && !m.exchange && semesterIndex(semesters, m.sem) >= semesterIndex(semesters, plan.currentSem))
+      : undefined;
+
+  async function moveToExchange(m: PlanModule) {
+    if (!slot) return;
+    setBusy(true);
+    try {
+      await plans.update(plan.id, `Mapped ${m.code} on exchange in ${target.label}`, (d) => {
+        const x = d.modules.find((y) => y.id === m.id);
+        if (!x) return;
+        const from = x.sem;
+        placeCourse(x, target.id, d.exchangeSems);
+        // The exchange space trades places with it, so neither semester loses units.
+        const own = d.slots.find((y) => y.id === slot.id);
+        if (own) Object.assign(own, { sem: from, kind: 'elective', detail: '' });
+        else
+          d.slots.push({
+            id: newId(),
+            sem: from,
+            units: x.units,
+            category: slot.category,
+            label: categories[slot.category] ?? slot.category,
+            detail: '',
+            programme: 'Primary degree',
+            codes: [],
+            kind: 'elective',
+          });
+      });
+      onOpenChange(false);
+    } catch (e) {
+      setStatus((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function choose(candidate: Candidate) {
+    const planned = movable(candidate.code);
+    if (planned) return moveToExchange(planned);
     if (inPlan.has(candidate.code)) return setStatus(`${candidate.code} is already in your plan.`);
     setBusy(true);
     setStatus(`Checking ${candidate.code}...`);
@@ -411,7 +452,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                             <span className="min-w-0 flex-1">
                               <b>{c.code}</b> <span className="text-muted">{c.title}</span>
                             </span>
-                            {inPlan.has(c.code) && <Badge>In plan</Badge>}
+                            {movable(c.code) ? <Badge tone="accent">Moves here</Badge> : inPlan.has(c.code) && <Badge>In plan</Badge>}
                             {c.code === space?.suggest?.code && <Badge tone="accent">Suggested</Badge>}
                             {retired(c.code) && <Badge>Not offered</Badge>}
                             <span className="text-xs text-muted">{categories[suggestedCategory(data, plan, c.code)] ?? suggestedCategory(data, plan, c.code)}</span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertCredits, semesterExchangeSummary } from '../src';
+import { convertCredits, newModule, placeCourse, semesterExchangeSummary } from '../src';
 import { mod, plan } from './fixtures';
 
 const ects = { hostCredits: 30, nusUnits: 20 };
@@ -53,5 +53,16 @@ describe('semesterExchangeSummary', () => {
     const t = semesterExchangeSummary(purdue, 'Y3S1', { hostCredits: 15, nusUnits: 20 });
     expect(t.converted?.rounded).toBe(20);
     expect(t.mismatch).toBe(false);
+  });
+});
+
+describe('placing a course in or out of an exchange semester', () => {
+  it('maps a core course on exchange, and makes it an NUS course again when moved back', () => {
+    const m = newModule({ id: 'm', code: 'CS2103T', sem: 'Y3S2', category: 'CORE', predicted: 'A' });
+    placeCourse(m, 'Y3S1', ['Y3S1']);
+    expect(m).toMatchObject({ sem: 'Y3S1', exchange: true, grading: 'EXCH', category: 'CORE', predicted: '', mappingStatus: 'draft', placement: 'manual' });
+    m.hostCourse = 'COMP2100';
+    placeCourse(m, 'Y3S2', ['Y3S1']);
+    expect(m).toMatchObject({ sem: 'Y3S2', exchange: false, grading: 'G', hostCourse: '', mappingStatus: '' });
   });
 });

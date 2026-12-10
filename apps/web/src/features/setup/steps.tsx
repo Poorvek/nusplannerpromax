@@ -290,7 +290,11 @@ export function StepAway({ data, a, set }: StepProps) {
         <h3 id="exchange-title" className="m-0 text-sm font-semibold">
           Exchange
         </h3>
-        <p className="m-0 text-[13px] text-muted">Electives go here; compulsory courses stay out.</p>
+        <p className="m-0 text-[13px] text-muted">
+          We start you with electives here.
+          <br />
+          Core courses can be mapped too, from the Exchange page.
+        </p>
         <div className="flex flex-wrap gap-2">
           {ahead.map((s) => {
             const on = a.exchangeSems.includes(s.id);

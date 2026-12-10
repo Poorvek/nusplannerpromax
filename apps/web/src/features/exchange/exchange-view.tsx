@@ -66,7 +66,8 @@ export function ExchangeView() {
   const categories = ['UE', ...[...new Set([...plan.modules, ...plan.slots].map((x) => x.category))].filter((c) => c !== 'UE').sort()];
 
   function changeCourse(m: PlanModule) {
-    setSwap({ fromId: m.id, before: new Set(plan.modules.map((x) => x.id)) });
+    // Exchange rows already in this semester: a course moved in from later in the plan is new here too.
+    setSwap({ fromId: m.id, before: new Set(plan.modules.filter((x) => x.exchange && x.sem === m.sem).map((x) => x.id)) });
     setPick({
       id: `swap-${m.id}`,
       sem: m.sem,
@@ -92,8 +93,8 @@ export function ExchangeView() {
         const old = d.modules.find((x) => x.id === swap.fromId);
         const added = old && d.modules.find((x) => x.exchange && x.sem === old.sem && !swap.before.has(x.id));
         if (!old || !added) throw NO_SWAP;
+        // The new course keeps its own category: a core course mapped here still counts as core.
         Object.assign(added, {
-          category: old.category,
           hostCourse: old.hostCourse,
           hostCredits: old.hostCredits,
           hostCreditSystem: old.hostCreditSystem,

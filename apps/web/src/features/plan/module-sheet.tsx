@@ -1,5 +1,16 @@
 import { allocationCategories, suggestedCategory, requirementProgress } from '@plannerpromax/curriculum';
-import { LETTER_GRADES, RESULT_GRADES, semesterIndex, studyYear, type Issue, type Plan, type PlanModule, type ResultGrade, type Semester } from '@plannerpromax/domain';
+import {
+  LETTER_GRADES,
+  placeCourse,
+  RESULT_GRADES,
+  semesterIndex,
+  studyYear,
+  type Issue,
+  type Plan,
+  type PlanModule,
+  type ResultGrade,
+  type Semester,
+} from '@plannerpromax/domain';
 import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -224,14 +235,7 @@ export function ModuleSheet({
                 semesters={semesters}
                 value={m.split ? null : m.sem}
                 fromYear={Math.min(studyYear(plan.currentSem), studyYear(m.sem))}
-                onChange={(id) =>
-                  void change(`Moved ${m.code}`, (x) => {
-                    x.sem = id;
-                    x.placement = 'manual';
-                    x.placementNote = '';
-                    x.split = null;
-                  })
-                }
+                onChange={(id) => void change(`Moved ${m.code}`, (x) => placeCourse(x, id, plan.exchangeSems))}
               />
             </ChoiceField>
 

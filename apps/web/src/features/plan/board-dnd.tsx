@@ -1,5 +1,5 @@
 import { DndContext, DragOverlay, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
-import type { Plan } from '@plannerpromax/domain';
+import { placeCourse, type Plan } from '@plannerpromax/domain';
 import { GripVertical } from 'lucide-react';
 import { useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { plans } from '@/lib/plans';
@@ -53,10 +53,7 @@ export function BoardDnd({ plan, semLabel, onMessage, children }: { plan: Plan; 
       await plans.update(plan.id, `Moved ${m.code}`, (d) => {
         const x = d.modules.find((y) => y.id === key);
         if (!x) return;
-        x.sem = target;
-        x.placement = 'manual';
-        x.placementNote = '';
-        x.split = null;
+        placeCourse(x, target, d.exchangeSems);
         delete x.assumed;
       });
       onMessage(`Moved ${m.code} to ${semLabel(target)}.`);

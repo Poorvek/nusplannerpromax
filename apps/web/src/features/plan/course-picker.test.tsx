@@ -108,6 +108,33 @@ describe('removing a space', () => {
   });
 });
 
+describe('mapping on exchange', () => {
+  it('moves a core course planned later into the exchange semester, and the space takes its place', async () => {
+    const p = makePlan();
+    p.currentSem = 'Y2S2';
+    p.exchangeSems = ['Y3S1'];
+    p.modules = [newModule({ id: 'core', code: 'MNO1706X', sem: 'Y3S2', category: 'CORE', title: 'Organisational Behaviour' })];
+    const space: Slot = {
+      id: 'ex',
+      sem: 'Y3S1',
+      units: 4,
+      category: 'UE',
+      programme: 'Primary degree',
+      label: 'Unrestricted electives',
+      detail: 'Exchange, mapped to Unrestricted electives.',
+      kind: 'exchange',
+      codes: [],
+    };
+    p.slots = [space];
+    saved.plan = p;
+    render(<CoursePicker plan={p} semesters={buildSemesters(2025, 4)} facts={() => undefined} open onOpenChange={() => {}} initialSem="Y3S1" slot={space} />);
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Search courses' }), { target: { value: 'MNO1706X' } });
+    fireEvent.click(await screen.findByText('Moves here'));
+    await waitFor(() => expect(p.modules[0]).toMatchObject({ sem: 'Y3S1', exchange: true, grading: 'EXCH', category: 'CORE' }));
+    expect(p.slots[0]).toMatchObject({ sem: 'Y3S2', kind: 'elective' });
+  });
+});
+
 describe('grade field in the course sheet', () => {
   const sheet = (m: ReturnType<typeof newModule>, extra: { csu?: boolean } = {}) => {
     const p = makePlan();

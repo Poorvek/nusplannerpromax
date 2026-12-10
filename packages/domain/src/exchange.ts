@@ -1,4 +1,4 @@
-import type { ExchangeCredit, Plan } from './schema';
+import type { ExchangeCredit, Plan, PlanModule } from './schema';
 
 /** A conversion rate: `hostCredits` host credits = `nusUnits` NUS units. */
 export type CreditRate = Pick<ExchangeCredit, 'hostCredits' | 'nusUnits'>;
@@ -60,4 +60,40 @@ export function semesterExchangeSummary(plan: Plan, sem: string, rate?: CreditRa
     approvedUnits: rows.filter((m) => m.mappingStatus === 'approved').reduce((n, m) => n + m.units, 0),
     totalUnits: plannedUnits + spaces,
   };
+}
+
+/**
+ * Put a course in a semester by hand. Any course can be mapped on exchange, core ones included: going into an
+ * exchange semester makes it an exchange mapping, and leaving one makes it an NUS course again.
+ */
+export function placeCourse(m: PlanModule, sem: string, exchangeSems: readonly string[]): void {
+  m.sem = sem;
+  m.split = null;
+  m.placement = 'manual';
+  m.placementNote = '';
+  const away = exchangeSems.includes(sem);
+  if (away && !m.exchange) {
+    m.exchange = true;
+    m.grading = 'EXCH';
+    m.su = false;
+    m.predicted = '';
+    if (m.grade !== 'CS' && m.grade !== 'CU') {
+      m.grade = '';
+      m.final = false;
+    }
+    if (!m.mappingStatus) m.mappingStatus = 'draft';
+  } else if (!away && m.exchange) {
+    m.exchange = false;
+    m.grading = 'G';
+    if (m.grade === 'CS' || m.grade === 'CU') {
+      m.grade = '';
+      m.final = false;
+    }
+    m.hostCourse = '';
+    m.hostCredits = null;
+    m.hostCreditSystem = '';
+    m.hostFallback = '';
+    m.mappingStatus = '';
+    delete m.mappedAs;
+  }
 }
