@@ -5,7 +5,7 @@ import { Check, ChevronDown, Link2, Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
-import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker, SemesterPicker } from '@/components/ui/pickers';
+import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker } from '@/components/ui/pickers';
 import { UniversityInput } from '@/components/university-input';
 import { guessSepFaculty } from '@/features/exchange/sep';
 import { getModule, gradingBasis } from '@/lib/nusmods';
@@ -181,21 +181,92 @@ function studySemesters(data: CurriculumData, a: WizardState) {
 
 export function StepNow({ data, a, set }: StepProps) {
   const semesters = studySemesters(data, a);
+  const now = semesters.findIndex((s) => s.id === a.currentSem);
+  const current = semesters[now];
+  const years = [...new Set(semesters.map((s) => s.year))];
+  const pick = (id: string) =>
+    set((d) => {
+      d.currentSemManual = true;
+      moveCurrentSem(d, semesters, id);
+    });
+  const done = semesters.filter((s) => s.index < now && s.type !== 3).length;
+
   return (
-    <div className="flex flex-col gap-4">
-      <ChoiceField label="Which semester are you in now?" hint="Guessed from today’s date. We’ll fill in earlier semesters for you to check.">
-        <SemesterPicker
-          label="Current semester"
-          semesters={semesters}
-          value={a.currentSem}
-          onChange={(id) =>
-            set((d) => {
-              d.currentSemManual = true;
-              moveCurrentSem(d, semesters, id);
-            })
-          }
-        />
-      </ChoiceField>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <span className="text-[13px] font-medium">Which semester are you in now?</span>
+        {/* A timeline: done semesters behind, the current one marked, the rest ahead. */}
+        <div role="radiogroup" aria-label="Current semester" className="flex flex-col gap-2">
+          {years.map((y) => {
+            const row = semesters.filter((s) => s.year === y);
+            return (
+              <div key={y} className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[6.5rem_minmax(0,1fr)]">
+                <span className="flex flex-col leading-tight">
+                  <b className="text-[13px]">Year {y}</b>
+                  <span className="text-xs text-muted">{row[0]?.academicLabel.split(' ')[0]}</span>
+                </span>
+                <div className="grid grid-cols-[1fr_1fr_auto] gap-1.5">
+                  {row.map((s) => {
+                    const on = s.id === a.currentSem;
+                    const past = s.index < now;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        aria-label={`${s.label} (${s.academicLabel})`}
+                        onClick={() => pick(s.id)}
+                        className={cn(
+                          'flex min-h-12 flex-col items-center justify-center rounded-[10px] border px-2 text-[13px] font-medium leading-tight transition-colors',
+                          on
+                            ? 'border-accent bg-accent text-inverse dark:border-ink dark:bg-ink dark:text-canvas'
+                            : past
+                              ? 'border-transparent bg-canvas text-muted hover:border-line-strong'
+                              : 'border-line-strong bg-surface hover:border-accent',
+                        )}
+                      >
+                        <span>
+                          {s.type === 3 ? (
+                            <>
+                              <span className="sm:hidden">ST</span>
+                              <span className="max-sm:hidden">Special term</span>
+                            </>
+                          ) : (
+                            `Sem ${s.type}`
+                          )}
+                        </span>
+                        {(on || past) && (
+                          <span className={cn('flex items-center gap-0.5 text-[11px] font-normal', on ? 'opacity-90' : '')}>
+                            {on ? (
+                              'Now'
+                            ) : s.type === 3 ? (
+                              ''
+                            ) : (
+                              <>
+                                <Check className="size-3" aria-hidden /> Done
+                              </>
+                            )}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {current && (
+          <p className="m-0 flex flex-col text-[13px] text-muted">
+            <span>
+              You’re in <b className="text-ink">{current.label}</b> ({current.academicLabel}).
+            </span>
+            <span>{done > 0 ? `Next, tick what you took in the ${done} semester${done === 1 ? '' : 's'} before.` : 'Nothing to fill in from before.'}</span>
+            <span>Guessed from today’s date.</span>
+          </p>
+        )}
+      </div>
       <Field label="Name this plan">
         <Input value={a.name} maxLength={120} onChange={(e) => set((d) => void (d.name = e.target.value))} />
       </Field>
