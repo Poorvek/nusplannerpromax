@@ -712,9 +712,10 @@ export function StepHistory({ data, a, set }: StepProps) {
             const mode = editing.includes(s.id) ? 'edit' : suggested.length === 0 ? (taken.length ? 'done' : 'empty') : answered ? 'done' : 'ask';
             const pasting = pasteSem === s.id;
             // Elective spaces are offered the same way whether the semester is confirmed, unanswered or being edited.
-            const electives = spaces.length > 0 && (
-              <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-                {spaces.length > 0 && (
+            // No count: students may take more electives than the usual load. Spaces are suggestions, plus any course.
+            const electives = (addAny: boolean) =>
+              (spaces.length > 0 || (addAny && mode === 'done')) && (
+                <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                   <li>
                     <button
                       type="button"
@@ -723,29 +724,40 @@ export function StepHistory({ data, a, set }: StepProps) {
                       className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="font-medium text-ink">Any electives here?</span> {spaces.length} space{spaces.length === 1 ? '' : 's'} to fill
+                        <span className="font-medium text-ink">Any electives here?</span>
                       </span>
                       <ChevronDown className={cn('size-4 shrink-0 transition-transform', spacesOpen && 'rotate-180')} aria-hidden />
                     </button>
                   </li>
-                )}
-                {(spacesOpen ? spaces : []).map((x, i) => (
-                  <li key={`${x.label}-${i}`}>
-                    <button
-                      type="button"
-                      onClick={() => setPicking({ sem: s.id, slot: slotFromDraft(x, `${s.id}-${i}`) })}
-                      className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
-                    >
-                      <Plus className="size-4 shrink-0" aria-hidden />
-                      <span className="min-w-0 flex-1">
-                        <span className="font-medium">Pick:</span> {x.label}
-                      </span>
-                      <span>{x.units}u</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            );
+                  {(spacesOpen ? spaces : []).map((x, i) => (
+                    <li key={`${x.label}-${i}`}>
+                      <button
+                        type="button"
+                        onClick={() => setPicking({ sem: s.id, slot: slotFromDraft(x, `${s.id}-${i}`) })}
+                        className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
+                      >
+                        <Plus className="size-4 shrink-0" aria-hidden />
+                        <span className="min-w-0 flex-1">
+                          <span className="font-medium">Pick:</span> {x.label}
+                        </span>
+                        <span>{x.units}u</span>
+                      </button>
+                    </li>
+                  ))}
+                  {spacesOpen && addAny && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setPicking({ sem: s.id, slot: null })}
+                        className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
+                      >
+                        <Plus className="size-4 shrink-0" aria-hidden />
+                        <span className="min-w-0 flex-1 font-medium">Add any course</span>
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              );
             const pasteForm = pasting && (
               <form
                 className="flex gap-2"
@@ -827,7 +839,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                     </>
                   )}
                   {pasteForm}
-                  {electives}
+                  {electives(true)}
                 </section>
               );
 
@@ -961,7 +973,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                         </li>
                       )}
                     </ul>
-                    {electives}
+                    {electives(false)}
                     <button
                       type="button"
                       onClick={() => setPicking({ sem: s.id, slot: null })}
