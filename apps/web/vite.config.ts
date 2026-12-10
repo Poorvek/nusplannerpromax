@@ -5,8 +5,19 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// Each build gets an id. The app compares it with /version.json to spot an old copy a browser keeps serving.
+const BUILD_ID = process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now());
+process.env.VITE_BUILD_ID = BUILD_ID;
+
 export default defineConfig({
   plugins: [
+    {
+      name: 'build-id',
+      apply: 'build',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ id: BUILD_ID }) });
+      },
+    },
     // must run before the React plugin so generated routes are compiled
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),

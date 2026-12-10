@@ -190,7 +190,7 @@ export function RequirementsView() {
           </div>
           <div className="mb-1 flex h-1.5 overflow-hidden rounded-full bg-canvas" aria-hidden>
             <div className="bg-good" style={{ width: `${(pillars.filter((u) => pillarState(u) === 'done').length / pillars.length) * 100}%` }} />
-            <div className="bg-accent/60" style={{ width: `${(pillars.filter((u) => pillarState(u) === 'planned').length / pillars.length) * 100}%` }} />
+            <div className="bg-ink/45" style={{ width: `${(pillars.filter((u) => pillarState(u) === 'planned').length / pillars.length) * 100}%` }} />
           </div>
           <p className="m-0 mb-1 flex flex-col text-[13px] text-muted">
             <span>Every student clears one course in each.</span>

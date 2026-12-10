@@ -305,6 +305,22 @@ export function officialTiming(data: CurriculumData, degreeId: string, year: num
 }
 
 /** The category a compulsory course counts towards in the primary degree, including approved GE overlaps. */
+/** GE course code prefixes and the pillar each clears. */
+const GE_PILLAR_PREFIX: readonly [string, string][] = [
+  ['GEA', 'Data Literacy'],
+  ['GEI', 'Digital Literacy'],
+  ['GEX', 'Critique & Expression'],
+  ['GEC', 'Cultures & Connections'],
+  ['GES', 'Singapore Studies'],
+  ['GEN', 'Communities & Engagement'],
+];
+
+/** The General Education pillar a course clears for this degree, if any: a GE course, or a recognised substitute such as CS1010A. */
+export function pillarFor(data: CurriculumData, degree: ResolvedDegree, code: string): string | null {
+  const overlap = data.guidance.overlaps?.find((x) => x.families.includes(degree.family) && x.codes.includes(code));
+  return overlap?.pillar ?? GE_PILLAR_PREFIX.find(([p]) => code.startsWith(p))?.[1] ?? null;
+}
+
 export function requiredCategory(data: CurriculumData, degree: ResolvedDegree, code: string, group?: RequiredGroup): { category: string; pillar: string | null } {
   const r = degree.requiredCourses.find((x) => x.codes.includes(code)) ?? group;
   const overlap = r ? data.guidance.overlaps?.find((x) => x.families.includes(degree.family) && x.codes.includes(code)) : undefined;

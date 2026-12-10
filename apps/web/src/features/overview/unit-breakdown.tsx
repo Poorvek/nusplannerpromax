@@ -5,11 +5,11 @@ type BucketKey = (typeof UNIT_BUCKETS)[number]['key'];
 
 /** One colour per bucket, used by every progress bar and legend. */
 const BUCKET_DOT: Record<BucketKey, string> = {
-  // Green is finished, blue is in progress or lined up, amber needs action.
+  // Green is finished, orange is this semester, grey is lined up (darker) or still to pick (lighter), yellow needs action.
   done: 'bg-good',
   thisSem: 'bg-accent',
-  planned: 'bg-accent/45',
-  toPick: 'bg-accent/15 dark:bg-accent/30',
+  planned: 'bg-ink/45',
+  toPick: 'bg-ink/20',
   notPlaced: 'bg-amber',
 };
 

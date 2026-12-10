@@ -3,7 +3,6 @@ import { parseShareUrl } from '@plannerpromax/nusmods';
 import { buildSemesters, LETTER_GRADES, type ResultGrade, type Slot } from '@plannerpromax/domain';
 import { Check, ChevronDown, Link2, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker, SemesterPicker } from '@/components/ui/pickers';
@@ -13,6 +12,7 @@ import { getModule } from '@/lib/nusmods';
 import { cn } from '@/lib/utils';
 import { followDate, markReviewed, moveCurrentSem, moveHistory, swapUsual, tickAllUsual, type Update, type WizardState } from './answers';
 import { ProgrammeSearch } from './option-search';
+import { RequirementTag } from './pillar-tag';
 import { SetupPicker, slotFromDraft } from './setup-picker';
 
 interface StepProps {
@@ -361,8 +361,10 @@ export function StepHistory({ data, a, set }: StepProps) {
   const [exemptMsg, setExemptMsg] = useState('');
 
   const assumed = a.assumedPool;
+  const degree = resolveDegree(data, a.degreeId, a.matricYear);
   // Each past semester folds to one line; the first starts open.
   const [openSems, setOpenSems] = useState<string[]>(() => past.slice(0, 1).map((x) => x.id));
+  const [openSpaces, setOpenSpaces] = useState<string[]>([]);
   const openSem = (id: string) => setOpenSems((o) => (o.includes(id) ? o : [...o, id]));
   const usual = new Map(assumed.map((h) => [h.code, h]));
   const entered = (s: string) => a.history.some((h) => h.sem === s && !h.assumed);
@@ -541,7 +543,10 @@ export function StepHistory({ data, a, set }: StepProps) {
               <span className="flex flex-col">
                 <b>These are the usual courses for your degree.</b>
                 <span className="text-muted">Tick the ones you took. Grades are optional.</span>
-                <span className="text-muted">Took another option? Tap “Other options”.</span>
+                {/* Only courses chosen from a list have other options; anything else is added under its semester. */}
+                <span className="text-muted">
+                  {assumed.some((h) => (h.options?.length ?? 0) > 1) ? 'Took another option? Tap “Other options” next to it.' : 'Took something else? Add it under its semester.'}
+                </span>
               </span>
               {assumed.some((h) => !a.history.some((x) => x.code === h.code)) && (
                 <Button
@@ -565,8 +570,9 @@ export function StepHistory({ data, a, set }: StepProps) {
           {past.map((s) => {
             const rows = a.history.filter((h) => h.sem === s.id);
             const unticked = assumed.filter((h) => h.sem === s.id && !a.history.some((x) => x.code === h.code));
-            // Spaces for electives taken here show once the semester has something ticked; before that they are just noise.
-            const spaces = rows.length > 0 || a.reviewedSems.includes(s.id) ? pastSpaces(s.id) : [];
+            // Elective spaces sit behind one line, so ticking a course doesn't suddenly add a list.
+            const spaces = pastSpaces(s.id);
+            const spacesOpen = openSpaces.includes(s.id);
             const units = rows.reduce((n, r) => n + r.units, 0);
             const open = openSems.includes(s.id);
 
@@ -638,10 +644,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                               </span>
                               {/* On phones the controls get a line of their own, lined up under the name. */}
                               <span className="flex items-center gap-2 max-sm:w-full max-sm:pl-8">
-                                {/* Kept, unseen, on courses you entered so every row's columns line up. */}
-                                <Badge tone="neutral" className={cn(!usual.has(h.code) && 'invisible')} aria-hidden={!usual.has(h.code) || undefined}>
-                                  Usual
-                                </Badge>
+                                {degree && <RequirementTag data={data} degree={degree} code={h.code} on={!off} />}
                                 {(usual.get(h.code)?.options?.length ?? 0) > 1 && (
                                   <PopoverPicker
                                     label={`Other options for ${h.code}`}
@@ -693,7 +696,22 @@ export function StepHistory({ data, a, set }: StepProps) {
                             </li>
                           );
                         })}
-                      {spaces.map((x, i) => (
+                      {spaces.length > 0 && (
+                        <li>
+                          <button
+                            type="button"
+                            aria-expanded={spacesOpen}
+                            onClick={() => setOpenSpaces((o) => (spacesOpen ? o.filter((x) => x !== s.id) : [...o, s.id]))}
+                            className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
+                          >
+                            <span className="min-w-0 flex-1">
+                              <span className="font-medium text-ink">Electives taken here?</span> {spaces.length} space{spaces.length === 1 ? '' : 's'} to fill
+                            </span>
+                            <ChevronDown className={cn('size-4 shrink-0 transition-transform', spacesOpen && 'rotate-180')} aria-hidden />
+                          </button>
+                        </li>
+                      )}
+                      {(spacesOpen ? spaces : []).map((x, i) => (
                         <li key={`${x.label}-${i}`}>
                           <button
                             type="button"

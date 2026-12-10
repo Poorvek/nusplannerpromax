@@ -149,3 +149,13 @@ describe('courses with options', () => {
     expect(picked.modules.some((m) => m.code === other)).toBe(true);
   });
 });
+
+describe('pillarFor', () => {
+  it('names the pillar a GE course or a recognised substitute clears', async () => {
+    const { pillarFor, resolveDegree } = await import('../src');
+    const cs = resolveDegree(data, 'soc-cs', 2025)!;
+    expect(pillarFor(data, cs, 'CS1010A')).toBe('Digital Literacy');
+    expect(pillarFor(data, cs, 'GEC1015')).toBe('Cultures & Connections');
+    expect(pillarFor(data, cs, 'CS2030S')).toBeNull();
+  });
+});

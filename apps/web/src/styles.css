@@ -28,7 +28,7 @@
   --color-bad: #b42318;
   --color-bad-soft: #fdecea;
   /* Units that fit no semester yet. Fill only, never text. */
-  --color-amber: #e9a23b;
+  --color-amber: #e3c13b;
   --radius-card: 14px;
 }
 
@@ -55,7 +55,7 @@
   --color-warn-soft: #2e2412;
   --color-bad: #ff8a80;
   --color-bad-soft: #351816;
-  --color-amber: #d9963a;
+  --color-amber: #d6b43a;
 }
 
 @layer base {

@@ -1,4 +1,4 @@
-import type { DraftPlan } from '@plannerpromax/curriculum';
+import { pillarFor, type DraftPlan } from '@plannerpromax/curriculum';
 import type { Slot } from '@plannerpromax/domain';
 import { AlertTriangle, Plus, X } from 'lucide-react';
 import { useState } from 'react';
@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { useCurriculum } from '@/lib/curriculum';
 import { cn } from '@/lib/utils';
 import type { Update, WizardState } from './answers';
+import { PillarTag } from './pillar-tag';
 import { SetupPicker, slotFromDraft } from './setup-picker';
 
 const placementTone = { official: 'good', suggested: 'accent', manual: 'neutral', unplaced: 'warn' } as const;
@@ -97,6 +98,7 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
                 <li key={m.code} className="flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-2 text-[13px]">
                   <span className="min-w-0 flex-1 max-sm:basis-full">
                     <b>{m.code}</b> <span className="text-muted">{m.title}</span>
+                    {data && <PillarTag pillar={pillarFor(data, degree, m.code)} />}
                   </span>
                   {/* On phones the controls get a line of their own instead of squeezing the name. */}
                   <span className="flex items-center gap-2 max-sm:w-full">
