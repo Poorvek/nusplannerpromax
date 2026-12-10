@@ -77,7 +77,54 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "AN1101E",
+              "codes": ["AN1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "AN2101",
+              "codes": ["AN2101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "AN3101",
+              "codes": ["AN3101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "AN electives",
+              "detail": "28 more units of AN courses or AN-recognised courses (at most 8 units AN-recognised)",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of AN or AN-recognised courses.",
+            "At least 16 units must be at level 3000 or higher, including AN3101.",
+            "At most 8 units may be AN-recognised courses.",
+            "Level 4000 courses need department approval."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/socanth/second-major-anthropology/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-anthropology"]
     },
@@ -88,7 +135,90 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "CL1101E",
+              "codes": ["CL1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "CL2101 / CL2110",
+              "codes": ["CL2101", "CL2110"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "CL2102 / CL2211",
+              "codes": ["CL2102", "CL2211"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "CL2103 / CL2111",
+              "codes": ["CL2103", "CL2111"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "CL3104 / CL3110",
+              "codes": ["CL3104", "CL3110"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "CH2121 / CL2120",
+              "codes": ["CH2121", "CL2120"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-7",
+              "name": "CH2141 / CL2130",
+              "codes": ["CH2141", "CL2130"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "CL electives",
+              "detail": "12 more units of CL or CL-recognised courses",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of CL or CL-recognised courses.",
+            "At least 16 units must be at level 3000 or higher, including CL3104 or CL3110.",
+            "At most 8 units in total from CL-recognised courses and English-taught CL courses.",
+            "CH2121/CL2120 and CH2141/CL2130 do not count toward that 8-unit cap.",
+            "CL courses with 9 as the third digit are taught in English.",
+            "Up to 16 units may be double counted; at least 24 units must be distinct.",
+            "From cohort 2026 this becomes Chinese Languages and Cultures with different rules.",
+            "Level 4000 CH courses need department approval."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/cs/second-major/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-chinese-language"]
     },
@@ -99,7 +229,89 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "CH1101E",
+              "codes": ["CH1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "CH2121 / CL2120",
+              "codes": ["CH2121", "CL2120"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "CH2141 / CL2130",
+              "codes": ["CH2141", "CL2130"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "CH2161 / CL2235",
+              "codes": ["CH2161", "CL2235"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "CL2101 / CL2110",
+              "codes": ["CL2101", "CL2110"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "CL3104 / CL3110",
+              "codes": ["CL3104", "CL3110"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-7",
+              "name": "CH2162 / CL3220 / CH2221 / CL2221 / CH2243 / CL2231 / CH2252 / CL2240",
+              "codes": ["CH2162", "CL3220", "CH2221", "CL2221", "CH2243", "CL2231", "CH2252", "CL2240"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "CH electives",
+              "detail": "12 more units of CH or CH-recognised courses",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of CH or CH-recognised courses.",
+            "At least 16 units must be at level 3000 or higher, including CL3104 or CL3110.",
+            "At most 8 units in total from CH-recognised courses (other than CL ones) and English-taught CH courses.",
+            "CH courses with 9 as the third digit are taught in English.",
+            "Up to 16 units may be double counted; at least 24 units must be distinct.",
+            "From cohort 2026 this becomes Chinese Studies (Bilingual) with different rules.",
+            "Level 4000 courses need department approval."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/cs/second-major/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-chinese-studies"]
     },
@@ -126,7 +338,57 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "NM1101E",
+              "codes": ["NM1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "NM2101",
+              "codes": ["NM2101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "NM2103",
+              "codes": ["NM2103"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "NM2104",
+              "codes": ["NM2104"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "NM electives",
+              "detail": "24 more units of NM or NM-recognised courses",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": ["Pass at least 40 units of NM or NM-recognised courses.", "At least 16 units must be at level 3000.", "Level 5000 NM courses do not count."],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/cnm/undergraduate-major/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-communications-new-media"]
     },
@@ -217,7 +479,61 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "EL1101E",
+              "codes": ["EL1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "EL electives",
+              "detail": "36 more units of EL or EL-recognised courses",
+              "codes": []
+            },
+            {
+              "name": "EL-recognised courses",
+              "detail": "At most 8 units from this list",
+              "codes": [
+                "CL2280",
+                "TRA2101",
+                "CL2281",
+                "INT2101",
+                "CL2291",
+                "CH3210",
+                "CL3201",
+                "CL3207",
+                "CL3317",
+                "CL3213",
+                "CL3214",
+                "CL3217",
+                "EN3245",
+                "PH2242",
+                "PH3245",
+                "PH4242",
+                "PS4220",
+                "TRA2111"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of EL or EL-recognised courses.",
+            "At least 12 units must be at level 3000 or higher.",
+            "At most 8 units may be EL-recognised courses."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/elts/second-major-in-english-language-and-linguistics/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-english-language-linguistics"]
     },
@@ -228,7 +544,72 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "EN1101E",
+              "codes": ["EN1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "EN level 2000",
+              "detail": "At least 4 units of EN level 2000 courses",
+              "codes": []
+            },
+            {
+              "name": "Literature before 1800",
+              "detail": "At least 8 units from this list",
+              "codes": [
+                "EN2201",
+                "EN2205",
+                "EN2209",
+                "EN2214",
+                "EN2216",
+                "EN3218",
+                "EN3220",
+                "EN3221",
+                "EN3222",
+                "EN3226",
+                "EN3227",
+                "EN3228",
+                "EN3229",
+                "EN4221",
+                "EN4222",
+                "EN4227",
+                "EN4251",
+                "EN4269",
+                "EN4880A"
+              ]
+            },
+            {
+              "name": "EN electives",
+              "detail": "Remaining units from EN or EN-recognised courses",
+              "codes": []
+            },
+            {
+              "name": "EN-recognised courses",
+              "detail": "At most 8 units from this list",
+              "codes": ["EL3222", "EL3258", "EL4221", "EL4253", "PH2209", "PH2219", "PH2224", "PH3214", "PS4220", "TS2239", "TS2241", "TS2880C", "TS3246", "TS4212", "TS4220"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of EN or EN-recognised courses.",
+            "At least 12 units must be at level 3000 or higher.",
+            "At most 8 units may be EN-recognised courses."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/elts/second-major-in-english-literature/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-english-literature"]
     },
@@ -239,7 +620,77 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "GE1101E",
+              "codes": ["GE1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "GE2101",
+              "codes": ["GE2101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "GE2102",
+              "codes": ["GE2102"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "GE2103",
+              "codes": ["GE2103"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "GE2215",
+              "codes": ["GE2215"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "GE2231",
+              "codes": ["GE2231"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "GE electives",
+              "detail": "16 more units of GE or GE-recognised courses",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of GE or GE-recognised courses.",
+            "At least 16 units must be at level 3000 or higher.",
+            "These are the cohort 2021-2025 rules; cohort 2026 onwards has no fixed level 2000 list."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/geog/second-major/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-geography"]
     },
@@ -250,7 +701,99 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "GL1101E",
+              "codes": ["GL1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "GL2101",
+              "codes": ["GL2101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "GL2102",
+              "codes": ["GL2102"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "GL2103",
+              "codes": ["GL2103"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "GL2104 / SC2101",
+              "codes": ["GL2104", "SC2101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Advanced methodology",
+              "detail": "One course from this list",
+              "codes": [
+                "NM4102",
+                "GE3230A",
+                "GE3233",
+                "GE3240",
+                "GL3201",
+                "MS4101",
+                "PH3201",
+                "PS3257",
+                "SC3101",
+                "SC3209",
+                "SC3213",
+                "SC3221",
+                "SC3227",
+                "SN4101",
+                "SE4101",
+                "HY4230"
+              ]
+            },
+            {
+              "name": "Theme",
+              "detail": "At least 12 units from one theme: Colonialism, Security and Global Order; Global Health, Environment and Technology; Global Political Economy; or Peoples, Cultures and Globalisation",
+              "codes": []
+            },
+            {
+              "name": "GL electives",
+              "detail": "Remaining units from GL or GL-recognised non-language courses",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of GL or GL-recognised non-language courses.",
+            "At least 16 units must be GL or GL-recognised courses at level 3000 or higher.",
+            "At most 12 units of electives may come from one discipline.",
+            "Declare the theme on EduRec.",
+            "The source page is undated; it is the programme's current graduation requirements page.",
+            "GE3233 is on the official list but not found on NUSMods."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/globalstudies/graduation-requirements/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-global-studies"]
     },
@@ -261,7 +804,38 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "HY1101E",
+              "codes": ["HY1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "HY electives",
+              "detail": "36 more units of HY or HY-recognised courses (at most 8 units HY-recognised)",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of HY or HY-recognised courses.",
+            "At least 16 units must be at level 3000 or higher.",
+            "At most 8 units may be HY-recognised courses.",
+            "Level 4000 courses need department approval."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/hist/history-requirements/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-history"]
     },
@@ -272,7 +846,67 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "JS1101E",
+              "codes": ["JS1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "JS2101",
+              "codes": ["JS2101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "LAJ1201",
+              "codes": ["LAJ1201"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "LAJ2201",
+              "codes": ["LAJ2201"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "JS electives",
+              "detail": "24 more units of JS, JS-recognised or LAJ courses",
+              "codes": []
+            },
+            {
+              "name": "JS level 3000+",
+              "detail": "At least 12 units of JS courses at level 3000 or higher",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of JS, JS-recognised or LAJ courses.",
+            "At most 16 units of LAJ level 1000-3000 courses, including LAJ1201 and LAJ2201.",
+            "At most 8 units may be JS-recognised courses.",
+            "JLPT N3 or above may waive LAJ1201/LAJ2201; replace waived units with JS, JS-recognised or LAJ courses."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/jps/second-major/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-japanese-studies"]
     },
@@ -283,7 +917,41 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "MS1102E",
+              "codes": ["MS1102E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "MS4101",
+              "codes": ["MS4101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "MS electives",
+              "detail": "32 more units of MS courses",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": ["Pass at least 40 units of MS courses.", "At least 16 units must be at level 3000 or higher."],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/mls/second-major/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-malay-studies"]
     },
@@ -294,7 +962,47 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "GEX1015",
+              "codes": ["GEX1015"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "GEX1014",
+              "codes": ["GEX1014"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "PH electives",
+              "detail": "32 more units of PH or PH-recognised courses (at most 8 units PH-recognised)",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of PH or PH-recognised courses.",
+            "At least 16 units must be at level 3000 or higher.",
+            "At most 8 units may be PH-recognised courses.",
+            "GEX1015 and GEX1014 count here or toward General Education, not both.",
+            "Level 4000 courses need department approval."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/philo/overview/academic-requirements/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-philosophy"]
     },
@@ -305,7 +1013,60 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "PS1101E",
+              "codes": ["PS1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "PS3257",
+              "codes": ["PS3257"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "PS2249 / PS2244 / PS3249 / PS3273",
+              "codes": ["PS2249", "PS2244", "PS3249", "PS3273"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Subfields",
+              "detail": "At least one course from each subfield: Comparative Politics, International Relations, Political Theory, Governance and Public Policy",
+              "codes": []
+            },
+            {
+              "name": "PS electives",
+              "detail": "Remaining units from PS or PS-recognised courses",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of PS or PS-recognised courses.",
+            "The Singapore politics course can also count toward its subfield.",
+            "At least 16 units must be at level 3000 or higher.",
+            "At least 20 units must be PS-coded, including PS3257.",
+            "Level 4000 courses need department approval."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/pol/graduation-requirements-cohort-2021-onwards/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-political-science"]
     },
@@ -316,7 +1077,113 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "PL1101E",
+              "codes": ["PL1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "PL2131",
+              "codes": ["PL2131"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "PL2132",
+              "codes": ["PL2132"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "PL3102",
+              "codes": ["PL3102"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "PL3103",
+              "codes": ["PL3103"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "PL3104",
+              "codes": ["PL3104"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-7",
+              "name": "PL3105",
+              "codes": ["PL3105"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-8",
+              "name": "PL3106",
+              "codes": ["PL3106"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "PL electives",
+              "detail": "At least 8 units of other level 2000-3000 PL courses, at most one PL-recognised; PL3231 and PL328x labs do not count",
+              "codes": []
+            },
+            {
+              "name": "PL-recognised courses",
+              "detail": "At most one course from this list",
+              "codes": [
+                "EC3305",
+                "EC3394",
+                "EL3206",
+                "ID3127",
+                "LSM3215",
+                "LSM3216",
+                "MNO1706",
+                "MUA3230",
+                "NM3234",
+                "NM3239",
+                "NM3242",
+                "PH2201",
+                "PH2241",
+                "PH3201",
+                "PH3241",
+                "PH3242",
+                "SW3208",
+                "SW3209"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": ["Pass at least 40 units of PL or PL-recognised courses.", "Level 4000 PL courses are not allowed.", "At most 2 of PL3231 and PL328x lab courses may be taken."],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/psy/second-major/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-psychology"]
     },
@@ -327,7 +1194,97 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "SW1101E",
+              "codes": ["SW1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "SW2101",
+              "codes": ["SW2101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "SW2104",
+              "codes": ["SW2104"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "SW2105",
+              "codes": ["SW2105"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "SW2106",
+              "codes": ["SW2106"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "SW3101 / PL2131 / SC2101",
+              "codes": ["SW3101", "PL2131", "SC2101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-7",
+              "name": "SW3103C",
+              "codes": ["SW3103C"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-8",
+              "name": "SW3104B",
+              "codes": ["SW3104B"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-9",
+              "name": "SW3105",
+              "codes": ["SW3105"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "SW electives",
+              "detail": "4 more units of SW or SW-recognised courses",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": ["Pass at least 40 units of SW or SW-recognised courses.", "At least 16 units must be at level 3000 or higher, including the listed courses."],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/swk/entry-graduation-requirement-undergraduate/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-social-work"]
     },
@@ -338,7 +1295,54 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "SC1101E",
+              "codes": ["SC1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "SC2101",
+              "codes": ["SC2101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "SC3101",
+              "codes": ["SC3101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "SC electives",
+              "detail": "28 more units of SC courses; SC-recognised courses do not count",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of SC courses.",
+            "SC-recognised courses do not count for the second major.",
+            "At least 16 units of SC courses must be at level 3000 or higher, including SC3101.",
+            "Level 4000 courses need department approval."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/socanth/second-major-sociology/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-sociology"]
     },
@@ -349,7 +1353,43 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "SN1101E",
+              "codes": ["SN1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "SN courses",
+              "detail": "At least 24 units of SN courses",
+              "codes": []
+            },
+            {
+              "name": "SN electives",
+              "detail": "Remaining units from SN or SN-recognised courses, including Tamil or Hindi language courses",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of SN or SN-recognised courses.",
+            "At least 16 units must be at level 3000 or higher.",
+            "At most 8 units of Tamil or Hindi language courses from CLS.",
+            "Language study is optional."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/sas/second-major/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-south-asian-studies"]
     },
@@ -360,7 +1400,44 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "SE1101E",
+              "codes": ["SE1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "SEA language",
+              "detail": "At least 12 units of one Southeast Asian language track (Bahasa Indonesia, Malay, Thai or Vietnamese) from CLS",
+              "codes": []
+            },
+            {
+              "name": "SE electives",
+              "detail": "Remaining units from SE or SE-recognised courses",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of SE and SE-recognised courses.",
+            "At least 16 units must be at level 3000 or higher, excluding language courses.",
+            "At most 8 units may be SE-recognised courses, excluding language courses.",
+            "Language courses should normally be in one language track.",
+            "Level 4000 courses need department approval."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/sea/second-major/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-southeast-asian-studies"]
     },
@@ -371,7 +1448,141 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "TS1101E",
+              "codes": ["TS1101E"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "TS3103",
+              "codes": ["TS3103"],
+              "choose": 1,
+              "units": 8,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Framing Histories",
+              "detail": "At least 4 units from this strand",
+              "codes": [
+                "TS2221",
+                "TS2231",
+                "TS2232",
+                "TS2233",
+                "TS2239",
+                "TS2243",
+                "TS2880A",
+                "TS2880C",
+                "TS3231",
+                "TS3238",
+                "TS3239",
+                "TS3241",
+                "TS3244",
+                "TS3248",
+                "TS4880C",
+                "NHT2209"
+              ]
+            },
+            {
+              "name": "Cultures in Practice",
+              "detail": "At least 4 units from this strand",
+              "codes": [
+                "TS2234",
+                "TS2235",
+                "TS2236",
+                "TS2238",
+                "TS2241",
+                "TS2242",
+                "TS3232",
+                "TS3233",
+                "TS3234",
+                "TS3235",
+                "TS3236",
+                "TS3237",
+                "TS3242",
+                "TS3246",
+                "TS4214",
+                "TS4216",
+                "TS4217",
+                "TS4219",
+                "GESS1021"
+              ]
+            },
+            {
+              "name": "Researching Performance",
+              "detail": "At least 4 units from this strand (TS3103 counts)",
+              "codes": [
+                "TS2217",
+                "TS2237",
+                "TS2240",
+                "TS2244",
+                "TS2880B",
+                "TS3103",
+                "TS3222",
+                "TS3240",
+                "TS3243",
+                "TS3245",
+                "TS3247",
+                "TS3880A",
+                "TS4212",
+                "TS4213",
+                "TS4218",
+                "TS4220",
+                "TS4221",
+                "TS4222",
+                "TS4880B",
+                "EL4222",
+                "CFA1112",
+                "CFA2112",
+                "CFA3160",
+                "NHT2212"
+              ]
+            },
+            {
+              "name": "TS-recognised courses",
+              "detail": "At most 8 units from this list",
+              "codes": [
+                "EL4222",
+                "EN2203",
+                "EN2206",
+                "EN3220",
+                "EN3226",
+                "EN3242",
+                "EN3248",
+                "EN4242",
+                "EN4244",
+                "EN4271",
+                "GESS1021",
+                "CFA1112",
+                "CFA2112",
+                "CFA3160",
+                "NHT2209",
+                "NHT2212",
+                "SE2224"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Pass at least 40 units of TS or TS-recognised courses.",
+            "At least 12 units must be at level 3000 or higher, including TS3103.",
+            "At most 8 units may be TS-recognised courses.",
+            "TS2231, TS2238, TS2880B, TS3880A, TS4213 and TS4880B are on the official strand lists but not found on NUSMods."
+          ],
+          "sources": [["Official programme requirements", "https://fass.nus.edu.sg/elts/second-major-in-theatre-studies/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fass-theatre-performance-studies"]
     },
@@ -382,7 +1593,102 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "CM1102",
+              "codes": ["CM1102"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "CM2112",
+              "codes": ["CM2112"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "CM2122",
+              "codes": ["CM2122"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "CM2133",
+              "codes": ["CM2133"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "CM2143",
+              "codes": ["CM2143"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "CM3111",
+              "codes": ["CM3111"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-7",
+              "name": "CM3121",
+              "codes": ["CM3121"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-8",
+              "name": "CM3131",
+              "codes": ["CM3131"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-9",
+              "name": "CM3141",
+              "codes": ["CM3141"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-10",
+              "name": "CM3191 / CM3192",
+              "codes": ["CM3191", "CM3192"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [],
+          "coverage": "partial",
+          "notes": ["All 40 units are fixed courses.", "The department sheet is for cohort 2021/22 onwards and is dated January 2021."],
+          "sources": [
+            ["Official programme requirements", "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2021/02/2nd-major_CHS-For-cohort-2021_22-onwards.pdf"],
+            ["Official programme requirements", "https://www.science.nus.edu.sg/undergraduates/academic-programmes/second-majors-and-minors/"]
+          ]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fos-chemistry"]
     },
@@ -393,7 +1699,114 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Restricted",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "CS1010S / CS1010 / CS1010A / CS1010E / CS1010J / CS1010X / UTC2851",
+              "codes": ["CS1010S", "CS1010", "CS1010A", "CS1010E", "CS1010J", "CS1010X", "UTC2851"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "CS1231 / CS1231S / MA1100 / MA1100T",
+              "codes": ["CS1231", "CS1231S", "MA1100", "MA1100T"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "CS2030HS",
+              "codes": ["CS2030HS"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "CS2040HS",
+              "codes": ["CS2040HS"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "CS2100HS",
+              "codes": ["CS2100HS"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "CS2109HS / IT1244 / PC2451 / PC3221",
+              "codes": ["CS2109HS", "IT1244", "PC2451", "PC3221"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Science computing electives",
+              "detail": "Four courses (16 units), at least 12 units at level 3000 or above",
+              "codes": [
+                "CM3255",
+                "CM3267",
+                "CM3296",
+                "CM4273",
+                "CM5231",
+                "CM5235",
+                "DSA4212",
+                "DSA4213",
+                "LSM2234",
+                "LSM3257",
+                "LSM4241",
+                "LSM4255",
+                "MA3270",
+                "MA4270",
+                "MA4275",
+                "PC3236",
+                "PC3270",
+                "PC3421",
+                "PC4236",
+                "QF2103",
+                "QF4211",
+                "DSE4211",
+                "QF4212",
+                "DSE4212",
+                "ST2137",
+                "ST3247",
+                "ST4231",
+                "ZB2101",
+                "ZB2201",
+                "ZB3101",
+                "CS2109HS",
+                "PC2451",
+                "PC3221"
+              ]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Restricted: only for students admitted from AY2024/25 with a Faculty of Science primary major; apply via EduRec.",
+            "Needs at least B+ in CS1010S (or equivalent), UTC2851 or CS2040/CS2040HS to apply.",
+            "Other variants of CS2030, CS2040, CS2100 or CS2109S can replace the HS versions.",
+            "CS2109HS, PC2451 or PC3221 count as electives only if not used as core.",
+            "At most 8 units at level 5000 or above.",
+            "Not open to students taking a Computer Science second major or minor."
+          ],
+          "sources": [["Official programme requirements", "https://www.science.nus.edu.sg/undergraduates/special-programmes/second-major-and-minor-in-computing/"]]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": []
     },
@@ -404,7 +1817,99 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "DSA1101",
+              "codes": ["DSA1101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "CS2040 / CS2040C / CS2040S / CS2040DE",
+              "codes": ["CS2040", "CS2040C", "CS2040S", "CS2040DE"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "ST2131 / MA2116 / MA2116T",
+              "codes": ["ST2131", "MA2116", "MA2116T"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "ST2132",
+              "codes": ["ST2132"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "DSA2101 / DSA2102",
+              "codes": ["DSA2101", "DSA2102"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "MA1312 / MA1505 / MA1521 / MA2002",
+              "codes": ["MA1312", "MA1505", "MA1521", "MA2002"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-7",
+              "name": "MA1508E / MA1522 / MA2001 / MA1513",
+              "codes": ["MA1508E", "MA1522", "MA2001", "MA1513"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-8",
+              "name": "DBA3701 / DSA3102 / MA3236 / MA3252",
+              "codes": ["DBA3701", "DSA3102", "MA3236", "MA3252"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Level 3000-4000 electives",
+              "detail": "Two courses (three if MA1513 was used for linear algebra)",
+              "codes": ["CS3244", "CS3264", "DSA4211", "DSA4212", "ST3131"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Calculus can also be met by MA1511 plus MA1512 (2 units each).",
+            "MA1513 is 2 units; students using it take three level 3000-4000 electives instead of two.",
+            "MA1505, MA1508E, MA1511, MA1512 and MA1513 are for engineering students only.",
+            "CS3244 and CS3264 count as one choice.",
+            "Not offered with a Business Analytics, Data Science and Analytics, Data Science and Applied AI or Data Science and Economics primary major, or a Data Analytics minor.",
+            "Total is 40-42 units."
+          ],
+          "sources": [
+            ["Official programme requirements", "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/12/DA2MJ-AY21-22-after_updated-16-Oct-2026.pdf"],
+            ["Official programme requirements", "https://www.science.nus.edu.sg/undergraduates/academic-programmes/second-majors-and-minors/"]
+          ]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": []
     },
@@ -415,7 +1920,108 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Restricted",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "FST1101B",
+              "codes": ["FST1101B"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "FST2102B",
+              "codes": ["FST2102B"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "FST2106",
+              "codes": ["FST2106"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "FST2110",
+              "codes": ["FST2110"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "FST2201",
+              "codes": ["FST2201"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "FST3107",
+              "codes": ["FST3107"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-7",
+              "name": "FST3109",
+              "codes": ["FST3109"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-8",
+              "name": "FST3111",
+              "codes": ["FST3111"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-9",
+              "name": "FST3113",
+              "codes": ["FST3113"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-10",
+              "name": "FST3114",
+              "codes": ["FST3114"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [],
+          "coverage": "partial",
+          "notes": [
+            "Restricted second major.",
+            "All 40 units are fixed courses for students admitted from AY2025/26.",
+            "FST3113 launches in AY2027/28 Semester 2 and replaces FST3108 and FST3112.",
+            "FST3114 launches in AY2026/27 Semester 2.",
+            "FST1101B needs two H2 passes in Chemistry, Biology, Physics, Computing or Mathematics, or the bridging courses."
+          ],
+          "sources": [
+            ["Official programme requirements", "https://www.fst.nus.edu.sg/education/undergraduate-programme/course-structure/second-major-in-fst/"],
+            ["Official programme requirements", "https://www.science.nus.edu.sg/undergraduates/academic-programmes/second-majors-and-minors/"]
+          ]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": []
     },
@@ -426,7 +2032,70 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "LSM1111",
+              "codes": ["LSM1111"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "LSM2105",
+              "codes": ["LSM2105"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "LSM2106",
+              "codes": ["LSM2106"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "LSM2107",
+              "codes": ["LSM2107"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "LSM21xx/22xx",
+              "detail": "4 units of LSM21xx/22xx courses",
+              "codes": []
+            },
+            {
+              "name": "LSM32xx/42xx",
+              "detail": "16 units of LSM32xx/42xx/4352/3991/4991 courses",
+              "codes": []
+            },
+            {
+              "name": "Any LSM elective",
+              "detail": "4 units of LSM22xx/32xx/42xx/4352 courses",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": ["LSM2288/R, LSM2289/R, LSM3289/R and LSM4288 variants do not count.", "Only 4 units may come from LSM3991 or LSM4991.", "Open to all NUS undergraduates."],
+          "sources": [
+            ["Official programme requirements", "https://www.dbs.nus.edu.sg/wp-content/uploads/sites/7/2024/07/lifesciencesAY2122.pdf"],
+            ["Official programme requirements", "https://www.dbs.nus.edu.sg/lifesciences/"]
+          ]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fos-life-sciences"]
     },
@@ -482,7 +2151,7 @@
           ],
           "notes": [
             "Complete 8 units of eligible MA15 xx/MA20 xx/MA22 xx (exclude specified UROPS codes). Complete MA2104/MA2311 or eligible MA22 xx, plus the required three-course advanced MA32 xx/MA42 xx/approved cross-department basket.",
-            "Published programme range is 40\u201344 units; exact course credits, excluded research courses and minimum total require checking. The departmental page precludes primary Mathematics, DSA, DSAAI and a Mathematics minor.",
+            "Published programme range is 40–44 units; exact course credits, excluded research courses and minimum total require checking. The departmental page precludes primary Mathematics, DSA, DSAAI and a Mathematics minor.",
             "Only permitted common-course overlap applies; extra MA courses at the same/higher level are needed if the overlap ceiling is exceeded."
           ],
           "sources": [["Official programme requirements", "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/MA2_2122_14102025.pdf"]],
@@ -501,7 +2170,87 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Restricted",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "FST1101B",
+              "codes": ["FST1101B"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "FST2201",
+              "codes": ["FST2201"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "LSM2106",
+              "codes": ["LSM2106"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "FST2102B",
+              "codes": ["FST2102B"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "FST3202",
+              "codes": ["FST3202"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "LSM3210 / LSM3210A / LSM3210B",
+              "codes": ["LSM3210", "LSM3210A", "LSM3210B"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Group 1",
+              "detail": "At least 2 of the 4 elective courses from this group",
+              "codes": ["FST3201A", "FST3203", "FST3204", "FST3205", "FST4201", "FST4202"]
+            },
+            {
+              "name": "Group 2",
+              "detail": "Up to 2 of the 4 elective courses from this group",
+              "codes": ["LSM2212", "LSM2231", "LSM3212", "LSM3214", "LSM3235", "LSM4216", "LSM4220", "PHS2101"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Restricted second major.",
+            "Choose 4 electives, at least 2 from Group 1.",
+            "Students in the Nutrition minor cannot take this second major.",
+            "FST primary majors may double count FST1101B, FST2102B and FST2201 (and FST4202 with the research specialisation).",
+            "LSM2231 is defunct from AY2022/23."
+          ],
+          "sources": [
+            ["Official programme requirements", "https://www.fst.nus.edu.sg/education/undergraduate-programme/course-structure/second-major-in-nutrition/"],
+            ["Official programme requirements", "https://www.science.nus.edu.sg/undergraduates/academic-programmes/second-majors-and-minors/"]
+          ]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": []
     },
@@ -512,7 +2261,85 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Restricted",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "PHS1101",
+              "codes": ["PHS1101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "PHS2101",
+              "codes": ["PHS2101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "PHS2102",
+              "codes": ["PHS2102"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "PHS2103",
+              "codes": ["PHS2103"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "PHS2104",
+              "codes": ["PHS2104"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "PHS2105",
+              "codes": ["PHS2105"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Level 3000",
+              "detail": "Two courses from this list",
+              "codes": ["PHS3101", "PHS3102", "LSM3211"]
+            },
+            {
+              "name": "Level 4000",
+              "detail": "Two courses from this list",
+              "codes": ["PHS4101", "PHS4121", "PHS4201", "PR4204", "PR4207", "PHS4991"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Restricted second major; apply via EduRec by the end of the second semester.",
+            "Needs a very good pass in PHS1101 and a very good GPA.",
+            "Not open to Pharmacy, Pharmaceutical Science primary majors or Pharmaceutical Science minors."
+          ],
+          "sources": [
+            ["Official programme requirements", "https://pharmacy.nus.edu.sg/study/undergraduate/second-major-in-pharmaceutical-science/"],
+            ["Official programme requirements", "https://www.science.nus.edu.sg/undergraduates/academic-programmes/second-majors-and-minors/"]
+          ]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fos-pharmaceutical-science"]
     },
@@ -523,7 +2350,63 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "PC1101",
+              "codes": ["PC1101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "PC2174A",
+              "codes": ["PC2174A"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "PC2193",
+              "codes": ["PC2193"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Core physics",
+              "detail": "Two courses from this list",
+              "codes": ["PC2031", "PC2032", "PC2130", "PC2135"]
+            },
+            {
+              "name": "Physics electives",
+              "detail": "Five PC21xx/PC31xx/PC32xx/PC3991/PC42xx/PC4991 courses, at least 12 units at level 3000+, excluding PC3289, PC4288 and variants",
+              "codes": []
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Not offered with a Physics primary major or Physics minor.",
+            "At most 4 units of UROPS and only one of PC3991 or PC4991 may count.",
+            "CDE primary majors may count ESP1111 for PC1101, PC2020 for PC2031 and PC2130B for PC2130.",
+            "Some MA calculus combinations can be double counted for PC2174A.",
+            "The page has no cohort label; it shows the current requirements."
+          ],
+          "sources": [
+            ["Official programme requirements", "https://www.physics.nus.edu.sg/student/second-major-in-physics/"],
+            ["Official programme requirements", "https://www.science.nus.edu.sg/undergraduates/academic-programmes/second-majors-and-minors/"]
+          ]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fos-physics"]
     },
@@ -534,7 +2417,87 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "QF1100",
+              "codes": ["QF1100"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "MA2104 / MA2311 / ME3291",
+              "codes": ["MA2104", "MA2311", "ME3291"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "MA2116 / MA2116T / ST2131 / EC2303 / ST2334",
+              "codes": ["MA2116", "MA2116T", "ST2131", "EC2303", "ST2334"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "QF2103",
+              "codes": ["QF2103"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "QF2104",
+              "codes": ["QF2104"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "QF3101",
+              "codes": ["QF3101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Level 2000 maths",
+              "detail": "8 units of MA15xx/MA20xx/MA2101/MA2101S/MA2108/MA2108S/MA2213/DSA2102 courses",
+              "codes": ["MA2101", "MA2101S", "MA2108", "MA2108S", "MA2213", "DSA2102"]
+            },
+            {
+              "name": "QF electives",
+              "detail": "Two courses from this list",
+              "codes": ["QF3103", "QF4102", "QF4103", "ST3131", "EC3303", "FIN3702", "FIN3702A", "FIN3702B", "FIN3702C", "FIN3702D", "FIN3716"]
+            }
+          ],
+          "coverage": "partial",
+          "notes": [
+            "Not offered with a Quantitative Finance primary major or minor.",
+            "Declare via EduRec before the start of the fifth semester.",
+            "MA2301 is no longer offered from AY2025/26.",
+            "Total is 40-42 units."
+          ],
+          "sources": [
+            ["Official programme requirements", "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2025/10/QF2_2324_14102025.pdf"],
+            ["Official programme requirements", "https://www.math.nus.edu.sg/ug/majmin/secmajors/qf2/"],
+            ["Official programme requirements", "https://www.science.nus.edu.sg/undergraduates/academic-programmes/second-majors-and-minors/"]
+          ]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["fos-quantitative-finance"]
     },
@@ -598,7 +2561,7 @@
             }
           ],
           "notes": [
-            "Published total ranges 40\u201342 units depending on course credits; Engineering-only alternatives and extra credit apply.",
+            "Published total ranges 40–42 units depending on course credits; Engineering-only alternatives and extra credit apply.",
             "Calculus: MA1312/MA1505/MA1521/MA2002, or both MA1511 AND MA1512. Complete ST2137 or an eligible ST32 xx/ST42 xx alternative; then the specified advanced elective basket.",
             "Advanced courses exclude UROPS and ST4288 under the detailed table. The extra-course footnote and overall minimum require manual confirmation. Cannot combine with Minor in Statistics."
           ],
@@ -666,7 +2629,161 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Open",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "SPH2001",
+              "codes": ["SPH2001"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "SPH2002",
+              "codes": ["SPH2002"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "SPH2003",
+              "codes": ["SPH2003"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "SPH2004",
+              "codes": ["SPH2004"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "SPH2005",
+              "codes": ["SPH2005"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "SPH3001",
+              "codes": ["SPH3001"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "SPH electives",
+              "detail": "Electives offered by SPH; at least 8 of the 16 elective units must be SPH-coded courses.",
+              "codes": [
+                "GEC1015",
+                "SPH1901",
+                "SPH1901C",
+                "SPH2202",
+                "SPH2203",
+                "SPH2301",
+                "SPH2401",
+                "SPH2402",
+                "SPH2801",
+                "SPH3101",
+                "SPH3106",
+                "SPH3107",
+                "SPH3108",
+                "SPH3202",
+                "SPH3203",
+                "SPH3204",
+                "SPH3401",
+                "SPH3402",
+                "SPH3403",
+                "SPH3404",
+                "SPH3501",
+                "SPH3801"
+              ]
+            },
+            {
+              "name": "SPH Level-5000 electives",
+              "detail": "Up to 4 units; must first complete SPH2001-SPH2005.",
+              "codes": ["SPH5003", "SPH5007", "SPH5401", "SPH5402", "SPH5403", "SPH5406"]
+            },
+            {
+              "name": "Recognised electives from other faculties",
+              "detail": "Count toward the 16 elective units; restricted to students in the host programme unless offered as UEs.",
+              "codes": [
+                "GE3249",
+                "HS2919",
+                "NM4258",
+                "NM4258HM",
+                "PH2221",
+                "PL3242",
+                "SC2208",
+                "SC2211",
+                "SW2104",
+                "SW4228",
+                "SW4228HM",
+                "ENV2103",
+                "FST3202",
+                "LSM3225",
+                "LSM4217",
+                "CDE2501",
+                "CDE2502",
+                "CDE2506"
+              ]
+            },
+            {
+              "name": "Quantitative/qualitative methods courses",
+              "detail": "Up to 4 units of these may count toward the electives.",
+              "codes": [
+                "EC2303",
+                "GE2101",
+                "NM2103",
+                "NM2104",
+                "PL2131",
+                "PL2132",
+                "PS3257",
+                "PS4314",
+                "SC2101",
+                "SW3101",
+                "BN2102",
+                "IE5205",
+                "PF3105",
+                "DAO2702",
+                "RE2801",
+                "ST1131",
+                "ST2132",
+                "ST2334"
+              ]
+            }
+          ],
+          "coverage": "full",
+          "notes": [
+            "Requirements for students admitted from AY2024/25 onwards: 24 units core + 16 units electives.",
+            "Electives: at least 12 units at Level 3000 or above; at least 8 units SPH-coded; at most 4 units Level 5000; at most 4 units of recognised methods courses.",
+            "Open second major (declare via APAD).",
+            "Up to 16 units may double count; at least 12 units at Level 3000; at least 60% read at NUS."
+          ],
+          "sources": [
+            ["Official programme requirements", "https://sph.nus.edu.sg/education/second-major-in-public-health/curriculum/"],
+            ["Curriculum PDF (AY2024/25 onwards)", "https://sph.nus.edu.sg/wp-content/uploads/2025/01/4.-Curriculum_Second-Major-in-Public-Health-for-AY2024_2025-onwards.pdf"],
+            [
+              "Registrar: Double Major Programmes (list of second majors on offer)",
+              "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes"
+            ]
+          ]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": []
     },
@@ -677,7 +2794,94 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Restricted",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2026,
+          "verifiedCohorts": [2026],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "CS1231 or MA1100",
+              "codes": ["CS1231", "MA1100"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "CS2040 or equivalent",
+              "codes": ["CS2040", "CS2040C", "CS2040S"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "CS2109S",
+              "codes": ["CS2109S"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "CS3263",
+              "codes": ["CS3263"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "CS3264",
+              "codes": ["CS3264"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "CS3268",
+              "codes": ["CS3268"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-7",
+              "name": "CS4243 or CS4248",
+              "codes": ["CS4243", "CS4248", "EE4212"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "AI technical electives",
+              "detail": "Complete 12 units (3 courses); the one of CS4243/CS4248 not used in the core may count here.",
+              "codes": ["CS4220", "CS4225", "CS4240", "CS4244", "CS4246", "CS4261", "CS4262", "CS4277", "CS4278", "CS4347", "CS4354", "CS4243", "CS4248"]
+            }
+          ],
+          "coverage": "full",
+          "notes": [
+            "NOT OPEN to the AY2025/26 intake: offered with effect from AY2026/27 (registrar list); the SoC page says existing students from Cohort 2026 onwards may apply.",
+            "The SoC page lists the AI core as 20 units; read here as CS2109S, CS3263, CS3264, CS3268 plus one of CS4243/CS4248 (page wording is ambiguous).",
+            "Students precluded from CS2109S may replace it with a technical elective, and may take (CS3243 or CS4263) and CS3244 in place of CS3263/CS3264. EE4212 may replace CS4243.",
+            "Restricted: direct admission needs H2 Mathematics/Further Mathematics; existing students need B+ in CS1010 and CS2040 (or equivalents).",
+            "Not open to any SoC degree (incl. joint degrees) or to students in similar programmes, e.g. B.Eng (Computer Engineering), B.Eng (Robotics & Machine Intelligence), B.Sc (Business Analytics), B.Sc (Geospatial Intelligence), Minor in AI, Minor in BAIS.",
+            "Up to 16 units double count with the major; at least 80% of units at Level 1000-4000; at least 60% SoC coursework."
+          ],
+          "sources": [
+            ["Official programme requirements", "https://www.comp.nus.edu.sg/programmes/ug/major/ai-secmajor/"],
+            [
+              "Registrar: Double Major Programmes (list of second majors on offer)",
+              "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes"
+            ]
+          ]
+        }
+      ],
       "notes": [
         "Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty.",
         "Offered with effect from AY2026/27; this is an academic-year availability date, not a verified admission-cohort restriction."
@@ -692,7 +2896,96 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Restricted",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "CS1010S or approved equivalent",
+              "codes": ["CS1010S", "CS1101S", "CS1010", "CS1010A", "CS1010E", "CS1010X", "CS1010J"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "BT1101",
+              "codes": ["BT1101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "BT2101",
+              "codes": ["BT2101"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "BT2102",
+              "codes": ["BT2102"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "BT3103",
+              "codes": ["BT3103"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "CS2030",
+              "codes": ["CS2030"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-7",
+              "name": "ST2334 (or ST2131/ST2132)",
+              "codes": ["ST2334", "ST2131", "ST2132"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Business Analytics electives",
+              "detail": "Complete 12 units (3 courses) from this list.",
+              "codes": ["BT3017", "BT3102", "BT3104", "BT4014", "BT4211", "BT4212", "BT4221", "BT4222", "BT4240", "IS4241"]
+            }
+          ],
+          "coverage": "full",
+          "notes": [
+            "Cohort 2022 onwards structure: 28 units core + 12 units electives = 40.",
+            "Restricted: apply to SoC by the 4th semester (EduRec application window), not via APAD.",
+            "Only for non-SoC students. Not available to B.Comp (AI, BAIS, CS, InfoSec, IS), B.Sc (Business Analytics, Data Science and Analytics, Data Science and Applied AI, Geospatial Intelligence); also precluded if pursuing a similar SoC minor/second major. BBA students specialising/declared in (Applied) Business Analytics are also excluded.",
+            "Continuation: at least B+ in both CS1010S (or equivalent) and BT1101 (or equivalent); otherwise may downgrade to the Minor in Business Analytics.",
+            "CS1010S substitutes need approval; students waived from CS1010x must take another 4-unit BA elective.",
+            "EC2303 takers cannot use ST2131/ST2132 to replace ST2334; Economics students precluded from ST2334 take an extra BA elective instead.",
+            "Up to 16 units may double count; no triple counting; at least 12 units at Level 3000; at least 80% of units at Level 1000-4000; at least 60% must be SoC coursework (Cohort 2021+).",
+            "BT3104 and IS4241 do not appear in the NUSMods AY2025/26 list (may not be offered that year)."
+          ],
+          "sources": [
+            ["Official programme requirements", "https://www.comp.nus.edu.sg/programmes/ug/major/ba-secmajor/"],
+            [
+              "Registrar: Double Major Programmes (list of second majors on offer)",
+              "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes"
+            ]
+          ]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["soc-bza"]
     },
@@ -776,7 +3069,7 @@
           "notes": [
             "Complete 12 units of approved CS focus-area electives at level 3000 or above; NOC TR internship credits and CSxxxxDE courses are excluded.",
             "The EE2028 plus EE2026 alternative to CS2100 is a two-course route and must be checked manually. Approved programming exemptions require extra elective credit; do not count an exemption as a completed course.",
-            "At least 60% of coursework must come from SoC, at least 80% at levels 1000\u20134000. B+ requirements for admission/continuation and declaration deadlines apply."
+            "At least 60% of coursework must come from SoC, at least 80% at levels 1000–4000. B+ requirements for admission/continuation and declaration deadlines apply."
           ],
           "sources": [["Official programme requirements", "https://www.comp.nus.edu.sg/programmes/ug/major/cs-secmajor/"]],
           "coverage": "partial"
@@ -821,7 +3114,113 @@
       "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
       "type": "Restricted",
       "minimumUnits": 40,
-      "versions": [],
+      "versions": [
+        {
+          "fromYear": 2025,
+          "verifiedCohorts": [2025],
+          "units": 40,
+          "required": [
+            {
+              "id": "course-1",
+              "name": "CS1010 or equivalent",
+              "codes": ["CS1010", "CS1010S", "CS1010E", "CS1010A", "CS1010X", "CS1010J", "CS1101S"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-2",
+              "name": "CS2040/C",
+              "codes": ["CS2040", "CS2040C", "CS2040S"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-3",
+              "name": "CS2100 (or EE2024 / EE2028+EE2026)",
+              "codes": ["CS2100", "EE2024", "EE2028"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-4",
+              "name": "CS2105 (or EE3204/EE4204)",
+              "codes": ["CS2105", "EE3204", "EE4204"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-5",
+              "name": "CS2106 (or CG2271)",
+              "codes": ["CS2106", "CG2271"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-6",
+              "name": "CS2107",
+              "codes": ["CS2107"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            },
+            {
+              "id": "course-7",
+              "name": "CS3235",
+              "codes": ["CS3235"],
+              "choose": 1,
+              "units": 4,
+              "category": "UE"
+            }
+          ],
+          "baskets": [
+            {
+              "name": "Information Security electives",
+              "detail": "Complete 12 units from this list, at least 8 units at Level 3000 or above (IFS4205 is 8 units).",
+              "codes": [
+                "CS1231S",
+                "CS1231",
+                "MA1100",
+                "CS3236",
+                "CS4105",
+                "CS4211",
+                "CS4236",
+                "MA4261",
+                "CS4238",
+                "CS4257",
+                "CS4276",
+                "IS1108",
+                "IS4231",
+                "IS4234",
+                "IS4302",
+                "IFS4101",
+                "IFS4102",
+                "IFS4205"
+              ]
+            }
+          ],
+          "coverage": "full",
+          "notes": [
+            "Cohort 2021 onwards structure: Computing Foundations 20 + InfoSec Foundations 8 + electives 12 = 40.",
+            "Restricted: apply to SoC by the 4th semester; existing students need B+ or above in CS2040/C and CS2107 (also a continuation requirement).",
+            "Not available to B.Comp (AI, BAIS, CS, InfoSec, IS), B.Eng (Computer Engineering), B.Sc (Business Analytics, Geospatial Intelligence), or anyone pursuing a similar SoC minor/second major.",
+            "Students waived from CS1010 must take another 4-unit security elective. MA1100/CS1231 can replace CS1231S; MA4261 can replace CS4236.",
+            "IFS4205 is discontinued from AY2027/28.",
+            "At least 80% of units at Level 1000-4000; at least 60% from SoC coursework; no triple counting."
+          ],
+          "sources": [
+            ["Official programme requirements", "https://www.comp.nus.edu.sg/programmes/ug/major/isc/"],
+            [
+              "Registrar: Double Major Programmes (list of second majors on offer)",
+              "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes"
+            ]
+          ]
+        }
+      ],
       "notes": ["Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty."],
       "primaryProgrammeIds": ["soc-infosec"]
     },
@@ -1389,7 +3788,7 @@
             },
             {
               "id": "group-4",
-              "name": "Elective basket \u2014 choose 4 units",
+              "name": "Elective basket — choose 4 units",
               "codes": ["AR1329", "AR2225", "AR2228", "AR3223", "CDE2501", "CDE2502", "CDE2503", "CDE3504", "CDE3505"],
               "choose": 1,
               "units": 4,
@@ -1556,7 +3955,7 @@
             },
             {
               "id": "group-2",
-              "name": "Computing core basket \u2014 choose 8 units",
+              "name": "Computing core basket — choose 8 units",
               "codes": ["CS2030DE", "CS2040DE", "CS2100DE", "CS2103DE"],
               "choose": 2,
               "units": 8,
@@ -1749,7 +4148,7 @@
             }
           ],
           "notes": [
-            "Choose ONE track, with all remaining units from it; at least two electives must be Level 3000\u20135000. Course recodes MLE3202\u2192MLE4239 (AY26/27 S1), MLE3102\u2192MLE4224 (AY25/26 S2). MSE majors excluded.",
+            "Choose ONE track, with all remaining units from it; at least two electives must be Level 3000–5000. Course recodes MLE3202→MLE4239 (AY26/27 S1), MLE3102→MLE4224 (AY25/26 S2). MSE majors excluded.",
             "Current official curriculum reviewed 9 December 2026. Where the page does not identify an admission cohort, this is reference coverage; confirm the rules for your cohort. Future cohorts are not automatically verified."
           ],
           "baskets": [
@@ -1855,7 +4254,7 @@
           "required": [
             {
               "id": "group-1",
-              "name": "Infrastructure and finance basket \u2014 choose five distinct courses",
+              "name": "Infrastructure and finance basket — choose five distinct courses",
               "codes": ["PF1101A", "IPM3103", "PF3305", "PF4309", "RE2705", "FIN2704", "FIN2704X", "RE3701", "RE4803", "CE3121", "CE4221"],
               "choose": 5,
               "units": 20,
@@ -1984,7 +4383,7 @@
             },
             {
               "id": "electives",
-              "name": "Preparatory electives \u2014 choose 8 units",
+              "name": "Preparatory electives — choose 8 units",
               "codes": ["CDE1301B", "CDE1301C", "CDE1301F", "CDE1302", "CDE2300", "CDE2301", "CDE2310", "CDE2311", "CDE2312", "CDE3310", "ID1121", "UTC2734", "CDE2605R"],
               "choose": 2,
               "units": 8,
@@ -2017,7 +4416,7 @@
             },
             {
               "id": "electives",
-              "name": "Preparatory electives \u2014 choose 8 units",
+              "name": "Preparatory electives — choose 8 units",
               "codes": [
                 "CDE1301B",
                 "CDE1301C",
@@ -2077,7 +4476,7 @@
             },
             {
               "id": "group-2",
-              "name": "Elective basket \u2014 choose 8 units",
+              "name": "Elective basket — choose 8 units",
               "codes": ["LAD2003", "LAD2005", "LAD2010", "LAD4006"],
               "choose": 2,
               "units": 8,
@@ -2111,7 +4510,7 @@
           "required": [
             {
               "id": "group-1",
-              "name": "Set 1 \u2014 two distinct subjects",
+              "name": "Set 1 — two distinct subjects",
               "codes": ["MKT1705", "MKT1705X", "BSP1702", "BSP1702X", "DAO2703"],
               "choose": 2,
               "units": 8,
@@ -2120,7 +4519,7 @@
             },
             {
               "id": "group-2",
-              "name": "Set 2 \u2014 three courses",
+              "name": "Set 2 — three courses",
               "codes": ["IE3105", "IE3250", "IE4242", "PF3208", "MT5007", "MT5023G", "EE3031"],
               "choose": 3,
               "units": 12,
@@ -2149,7 +4548,7 @@
           "required": [
             {
               "id": "group-1",
-              "name": "Set 1 \u2014 two distinct subjects",
+              "name": "Set 1 — two distinct subjects",
               "codes": ["MKT1705", "MKT1705X", "BSP1702", "BSP1702X", "DAO2703"],
               "choose": 2,
               "units": 8,
@@ -2158,7 +4557,7 @@
             },
             {
               "id": "group-2",
-              "name": "Set 2 \u2014 three courses",
+              "name": "Set 2 — three courses",
               "codes": ["IE3105", "IE3250", "IE4242", "PF3208"],
               "choose": 3,
               "units": 12,
@@ -2827,7 +5226,7 @@
       ],
       "notes": [
         "Catalogue listing verified in December 2026. Check admission cohort, eligibility, declared programme and detailed curriculum with the host faculty.",
-        "Registrar also lists the NUS College\u2013FASS China Studies route; its partner-university substitution treatment requires separate confirmation."
+        "Registrar also lists the NUS College–FASS China Studies route; its partner-university substitution treatment requires separate confirmation."
       ],
       "primaryProgrammeIds": [],
       "curriculumEndYear": 2025
@@ -3061,7 +5460,7 @@
             }
           ],
           "notes": [
-            "Original Chinese Studies minor for cohort 2021\u20132025. Cohort 2026 has a separately named Bilingual minor.",
+            "Original Chinese Studies minor for cohort 2021–2025. Cohort 2026 has a separately named Bilingual minor.",
             "Research checked 9 December2026. Future cohorts must confirm current host requirements; this source-backed list does not certify eligibility or current course offerings."
           ],
           "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cs/minor/"]],
@@ -5588,7 +7987,7 @@
             },
             {
               "id": "core-basket",
-              "name": "Psychology core basket \u2014 choose 4",
+              "name": "Psychology core basket — choose 4",
               "codes": ["PL2131", "PL3102", "PL3103", "PL3104", "PL3105", "PL3106"],
               "choose": 4,
               "units": 16,
@@ -6361,7 +8760,7 @@
           ],
           "baskets": [
             {
-              "name": "Gateway \u2014 select route by primary major",
+              "name": "Gateway — select route by primary major",
               "detail": "Physics primary majors: LSM1111 or LSM1301. Others: PC1101 or PC1421. Take one applicable gateway.",
               "codes": ["LSM1111", "LSM1301", "PC1101", "PC1421"],
               "source": "https://www.physics.nus.edu.sg/student/minor-in-biophysics/"
@@ -6537,7 +8936,7 @@
             },
             {
               "id": "group-2",
-              "name": "Computing foundation \u2014 two distinct subject groups",
+              "name": "Computing foundation — two distinct subject groups",
               "codes": ["CS1231", "CS1231S", "MA1100", "MA1100T", "CS2030HS", "CS2040HS", "CS2100HS", "CS2109HS", "IT1244", "PC2451", "PC3221"],
               "choose": 2,
               "units": 8,
@@ -6921,7 +9320,7 @@
             }
           ],
           "notes": [
-            "Total can be 20\u201323 units depending on chosen course credit values.",
+            "Total can be 20–23 units depending on chosen course credit values.",
             "Official current curriculum researched 9 December 2026. Where the source does not specify a cohort, treat as current reference and confirm your cohort; future years are not automatically verified."
           ],
           "sources": [["Official minor curriculum", "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/MAmin_2122_14102025.pdf"]],
@@ -7331,7 +9730,7 @@
             }
           ],
           "notes": [
-            "Restricted application by end of fourth semester. PHS1101 is an admission gateway; programme normally requires 4\u20135 semesters. Pharmacy and Pharmaceutical Science major/second major students excluded.",
+            "Restricted application by end of fourth semester. PHS1101 is an admission gateway; programme normally requires 4–5 semesters. Pharmacy and Pharmaceutical Science major/second major students excluded.",
             "Official current curriculum researched 9 December 2026. Where the source does not specify a cohort, treat as current reference and confirm your cohort; future years are not automatically verified."
           ],
           "sources": [["Official minor curriculum", "https://pharmacy.nus.edu.sg/study/undergraduate/minor-in-pharmaceutical-science/"]],
@@ -7442,7 +9841,7 @@
             }
           ],
           "notes": [
-            "Only cohorts 2021\u20132024 may read this minor; Physics primary majors excluded.",
+            "Only cohorts 2021–2024 may read this minor; Physics primary majors excluded.",
             "Official current curriculum researched 9 December 2026. Where the source does not specify a cohort, treat as current reference and confirm your cohort; future years are not automatically verified."
           ],
           "sources": [["Official minor curriculum", "https://www.physics.nus.edu.sg/student/physics-in-technology-minor/"]],
@@ -7661,7 +10060,7 @@
           "required": [
             {
               "id": "foundation",
-              "name": "Foundation basket \u2014 choose 2 distinct subjects",
+              "name": "Foundation basket — choose 2 distinct subjects",
               "codes": ["MNO1706X", "PL3239", "ACC1701X", "ACC1701XA", "ACC1701XB", "EC2204", "MKT1705X", "BSP1702X", "BSP1703", "BSP1703X", "EC1101E", "DAO1704X"],
               "choose": 2,
               "units": 8,
@@ -7670,7 +10069,7 @@
             },
             {
               "id": "level2000",
-              "name": "Level-2000 basket \u2014 choose 2",
+              "name": "Level-2000 basket — choose 2",
               "codes": ["ACC2706", "ACC2707", "ACC2709", "DAO2702X", "FIN2704X", "MNO2705", "DAO2703", "RE2702", "RE2705"],
               "choose": 2,
               "units": 8,
@@ -7679,7 +10078,7 @@
             },
             {
               "id": "level3000",
-              "name": "Level-3000 basket \u2014 choose 1",
+              "name": "Level-3000 basket — choose 1",
               "codes": [
                 "ACC3702",
                 "ACC3703",
@@ -7794,7 +10193,7 @@
           "baskets": [
             {
               "name": "Real Estate electives",
-              "detail": "Choose three distinct subjects from Level1000\u20133000 list. Maximum12 units Level1000 INCLUDING compulsory courses. Slash variants are alternatives for same subject.",
+              "detail": "Choose three distinct subjects from Level1000–3000 list. Maximum12 units Level1000 INCLUDING compulsory courses. Slash variants are alternatives for same subject.",
               "codes": [
                 "BSP1702",
                 "BSP1702X",
@@ -8123,7 +10522,7 @@
           "baskets": [
             {
               "source": "https://www.comp.nus.edu.sg/programmes/ug/minorc/minor-in-ai/",
-              "name": "AI elective pathway \u2014 Set A or Set B",
+              "name": "AI elective pathway — Set A or Set B",
               "detail": "Set A: two courses from the published elective list. Set B: one foundations option (CS3263, CS3264/IT3011, or paired ST3248 AND ST4248) plus one approved Level-4000 option (CS4243/4244/4246/4248). Pair ST3248+ST4248 increases total to 24 units. Confirm CS2109S-preclusion route with SoC.",
               "units": 8,
               "codes": ["CS3263", "CS3264", "IT3011", "ST3248", "ST4248", "CS3268", "CS4243", "EE4212", "CS4244", "CS4246", "CS4248", "CS4262"]
@@ -8172,7 +10571,7 @@
           "baskets": [
             {
               "source": "https://www.comp.nus.edu.sg/programmes/ug/minorc/minor-in-ai/",
-              "name": "AI elective pathway \u2014 Set A or Set B",
+              "name": "AI elective pathway — Set A or Set B",
               "detail": "Choose two elective subjects from the published list. CS3264/IT3011 or paired ST3248 AND ST4248 are one subject option, not separate electives. Pair gives 24 total units. EE4212 may replace CS4243. Special CS2109S-preclusion route requires both machine-learning and AI knowledge plus 4 elective units; see source.",
               "units": 8,
               "codes": ["CS3263", "CS3264", "IT3011", "ST3248", "ST4248", "CS3268", "CS4243", "EE4212", "CS4244", "CS4246", "CS4248", "CS4262"]
@@ -8374,7 +10773,7 @@
             },
             {
               "id": "group-3",
-              "name": "Machine-learning core alternatives \u2014 faculty conditions apply",
+              "name": "Machine-learning core alternatives — faculty conditions apply",
               "codes": ["EE4802", "IE4213", "CG3201", "CS3244", "IT3011"],
               "choose": 1,
               "units": 4,
@@ -8512,14 +10911,14 @@
             }
           ],
           "notes": [
-            "Applicable to admission cohorts 2021\u20132024. Complete 8 units of approved IS electives; discontinued ethics/programming variants may require approved alternatives. Programming waivers require additional elective credit. SoC/similar-programme preclusions apply."
+            "Applicable to admission cohorts 2021–2024. Complete 8 units of approved IS electives; discontinued ethics/programming variants may require approved alternatives. Programming waivers require additional elective credit. SoC/similar-programme preclusions apply."
           ],
           "sources": [["Official programme requirements", "https://www.comp.nus.edu.sg/programmes/ug/minorc/is-minor/"]],
           "coverage": "partial",
           "baskets": [
             {
               "name": "Information Systems electives",
-              "detail": "Cohort 2021\u20132024: choose two / 8 units. CS1010J is discontinued from AY2025; apply approved programming substitution.",
+              "detail": "Cohort 2021–2024: choose two / 8 units. CS1010J is discontinued from AY2025; apply approved programming substitution.",
               "codes": ["IS2102", "IS2103", "IS2108", "IS3103", "IS3106", "IS3108", "IS3150", "IS3240", "IS3251", "IS4241", "IS4234", "IS4243", "IS4261"],
               "source": "https://www.comp.nus.edu.sg/programmes/ug/minorc/is-minor/"
             }
@@ -8837,7 +11236,7 @@
   "suggestedRoutes": {
     "minor-statistics": [
       {
-        "name": "Calculus \u2014 suggested route",
+        "name": "Calculus — suggested route",
         "codes": ["MA1312", "MA1505", "MA1521", "MA2002"],
         "choose": 1,
         "units": 4,
@@ -8845,7 +11244,7 @@
         "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STMIN-AY21-22-after_updated-July-2026.pdf"
       },
       {
-        "name": "Advanced Statistics \u2014 suggested route",
+        "name": "Advanced Statistics — suggested route",
         "codes": ["ST3131"],
         "choose": 1,
         "units": 4,
