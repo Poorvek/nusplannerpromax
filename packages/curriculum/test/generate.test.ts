@@ -1,6 +1,6 @@
 import { buildSemesters, type PrereqTree } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
-import { additionalParts, courseInfo, emptyCombination, generatePlan, HARD_CAP, resolveDegree, type DraftModule } from '../src';
+import { additionalParts, courseInfo, emptyCombination, generatePlan, HARD_CAP, loadBand, resolveDegree, type DraftModule } from '../src';
 import { loadConfig } from './load';
 
 const data = loadConfig();
@@ -90,5 +90,13 @@ describe('generatePlan', () => {
         }
       }
     }
+  });
+});
+
+describe('semester load per degree', () => {
+  it('full-time degrees keep the usual band; part-time ones scale down', () => {
+    expect(loadBand({ totalUnits: 160, durationYears: 4 })).toEqual({ soft: 16, target: 20, hard: 23 });
+    expect(loadBand({ totalUnits: 120, durationYears: 5 })).toEqual({ soft: 10, target: 12, hard: 16 });
+    expect(loadBand({ totalUnits: null, durationYears: 5 }).target).toBe(20);
   });
 });

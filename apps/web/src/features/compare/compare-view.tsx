@@ -11,7 +11,6 @@ import { useAllPlans } from '@/lib/hooks';
 import { setNewPlanOpen } from '@/lib/new-plan';
 import { cn, formatGpa } from '@/lib/utils';
 
-const FALLBACK_TARGET_UNITS = 160;
 const PLACEHOLDER = emptyPlan({ id: 'none', name: '', matricYear: 2025 });
 
 interface Metrics {
@@ -33,7 +32,7 @@ function useMetrics(plan: Plan | undefined): Metrics | null {
   if (!plan) return null;
 
   const req = curriculum.status === 'ready' ? requirementProgress(curriculum.data, plan) : null;
-  const target = req?.total.target ?? plan.combination?.totalUnits ?? FALLBACK_TARGET_UNITS;
+  const target = req?.total.target ?? plan.combination?.totalUnits ?? null;
   const b = unitBreakdown(plan, semesters, target, new Set(req?.unneeded));
   const used = new Set<string>();
   for (const m of plan.modules) {
@@ -51,7 +50,7 @@ function useMetrics(plan: Plan | undefined): Metrics | null {
   ];
   return {
     graduation: last ? last.label : 'No courses yet',
-    inPlan: `${b.done + b.thisSem + b.planned + b.toPick} of ${target}u`,
+    inPlan: target ? `${b.done + b.thisSem + b.planned + b.toPick} of ${target}u` : `${b.done + b.thisSem + b.planned + b.toPick}u`,
     notPlaced: b.notPlaced,
     // Same projection as Home: results so far, then target grades to graduation.
     gpa: plan.hideGpa ? '' : formatGpa(gpaTrend(plan, semesters).at(-1)?.cumulative ?? cumulativeGpa(plan, semesters, 'current').gpa),

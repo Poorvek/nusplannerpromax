@@ -6,7 +6,7 @@ import { Card, CardTitle } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { newId } from '@/lib/utils';
-import { COURSE_CODE, INTERNSHIPS, internshipKind, periodFor, periodMode, periodOptions, syncInternshipSlots } from './internships';
+import { COURSE_CODE, INTERNSHIPS, internshipKind, internshipPresets, type InternshipPreset, periodFor, periodMode, periodOptions, syncInternshipSlots } from './internships';
 
 type Update = (reason: string, fn: (d: Plan) => void) => void;
 
@@ -18,6 +18,7 @@ export function InternshipsCard({ plan, semesters, update: save }: { plan: Plan;
       syncInternshipSlots(d);
     });
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
+  const presets = internshipPresets(plan.degreeId);
   const free = (s: Semester) => s.index >= currentIndex && s.type !== 3 && !plan.exchangeSems.includes(s.id);
   const edit = (id: string, fn: (i: Internship) => void) =>
     update('Edited internship', (d) => {
@@ -25,7 +26,7 @@ export function InternshipsCard({ plan, semesters, update: save }: { plan: Plan;
       if (i) fn(i);
     });
 
-  function add(p: (typeof INTERNSHIPS)[number]) {
+  function add(p: InternshipPreset) {
     // Default to the next free semester: an internship rarely starts in the semester you are in.
     const open = semesters.filter(free);
     const sem =
@@ -48,6 +49,7 @@ export function InternshipsCard({ plan, semesters, update: save }: { plan: Plan;
             // Past and exchange semesters are hidden, but the one already chosen stays so old data still shows.
             semesters={semesters.filter((s) => free(s) || s.id === i.sem)}
             allSemesters={semesters}
+            presets={presets}
             edit={(fn) => edit(i.id, fn)}
             remove={() => update('Removed internship', (d) => void (d.internships = d.internships.filter((x) => x.id !== i.id)))}
           />
@@ -55,7 +57,7 @@ export function InternshipsCard({ plan, semesters, update: save }: { plan: Plan;
       </ul>
       <div role="group" aria-label="Add an internship" className="grid grid-cols-4 items-center gap-1.5 sm:flex sm:flex-wrap">
         <span className="col-span-4 text-[13px] text-muted sm:col-span-1">Add:</span>
-        {INTERNSHIPS.map((p) => (
+        {presets.map((p) => (
           <Button key={p.label} variant="ghost" title={p.hint} className="max-sm:px-1" disabled={!semesters.some(free)} onClick={() => add(p)}>
             <Plus aria-hidden /> {p.label}
           </Button>
@@ -69,9 +71,11 @@ function InternshipRow({
   item: i,
   semesters,
   allSemesters,
+  presets,
   edit,
   remove,
 }: {
+  presets: InternshipPreset[];
   item: Internship;
   semesters: Semester[];
   allSemesters: readonly Semester[];
@@ -79,6 +83,7 @@ function InternshipRow({
   remove: () => void;
 }) {
   const kind = internshipKind(i.name);
+  const example = presets.find((p) => p.code)?.code ?? 'FAS2551';
   const preset = INTERNSHIPS.find((p) => p.label === kind)!;
   const sem = allSemesters.find((s) => s.id === i.sem);
   const mode = sem ? periodMode(sem, i.period) : null;
@@ -110,7 +115,7 @@ function InternshipRow({
 
   function commitCode(raw: string) {
     const v = raw.trim().toUpperCase();
-    if (v && !COURSE_CODE.test(v)) return setCodeError('Use a course code like CP3880.');
+    if (v && !COURSE_CODE.test(v)) return setCodeError(`Use a course code like ${example}.`);
     setCodeError('');
     if (v !== i.code) edit((x) => void (x.code = v));
     if (v) setEditingCode(false);
@@ -123,7 +128,7 @@ function InternshipRow({
           <ChipGroup
             label={`Type of internship ${i.name || ''}`.trim()}
             size="sm"
-            options={INTERNSHIPS.map((p) => ({ value: p.label, label: p.label, hint: p.hint }))}
+            options={(presets.some((p) => p.label === kind) ? presets : [preset, ...presets]).map((p) => ({ value: p.label, label: p.label, hint: p.hint }))}
             value={kind}
             onChange={pickKind}
           />
@@ -162,7 +167,7 @@ function InternshipRow({
           </div>
         ) : (
           <Field label="Course code" hint={codeError || (kind === 'Other' ? 'Optional' : undefined)} className="w-40">
-            <Input defaultValue={i.code} maxLength={12} placeholder="e.g. CP3880" aria-invalid={!!codeError} onBlur={(e) => commitCode(e.target.value)} />
+            <Input defaultValue={i.code} maxLength={12} placeholder={`e.g. ${example}`} aria-invalid={!!codeError} onBlur={(e) => commitCode(e.target.value)} />
           </Field>
         )}
       </div>

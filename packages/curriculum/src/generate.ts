@@ -53,6 +53,17 @@ export const SOFT_CAP = 16;
 /** Upper end of the usual load band. */
 export const HARD_CAP = 23;
 
+/**
+ * The semester load band for a degree: compulsory courses up to `soft`, all courses up to `target`, never past `hard`.
+ * Full-time degrees use 16 / 20 / 23. Part-time ones (SCALE, Nursing Practice) scale to their units per semester.
+ */
+export function loadBand(degree: { totalUnits: number | null; durationYears?: number } | null): { soft: number; target: number; hard: number } {
+  const per = degree?.totalUnits ? degree.totalUnits / ((degree.durationYears ?? 4) * 2) : 20;
+  if (per >= 18) return { soft: SOFT_CAP, target: 20, hard: HARD_CAP };
+  const target = Math.ceil(per / 2) * 2;
+  return { soft: Math.round(target * 0.8), target, hard: target + 4 };
+}
+
 /** Earliest study year by course level (the first digit of the number), e.g. a 3000-level course from Year 2. */
 function earliestYear(code: string): number {
   const level = Number(/\d/.exec(code)?.[0] ?? '1');
@@ -120,6 +131,7 @@ function mentionsKnown(tree: PrereqTree, inDraft: Set<string>, existing: Set<str
 export function generatePlan(input: GenerateInput): DraftModule[] {
   const { data, degree, parts, matricYear, semesters, currentSem, blockedSems } = input;
   const existing = new Set(input.existingCodes);
+  const band = loadBand(degree);
   const current = semesters.find((s) => s.id === currentSem);
   if (!current) throw new Error(`Unknown current semester ${currentSem}`);
 
@@ -201,7 +213,7 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
     const after = Math.max(-1, ...prereqs.map((c) => placedAt.get(c) ?? -1));
     const t = timing.get(d.code)!;
     const official = t.sem && t.kind !== 'none' ? open.find((s) => s.id === t.sem) : undefined;
-    if (official && official.index > after && (load.get(official.id) ?? 0) + d.units <= HARD_CAP) {
+    if (official && official.index > after && (load.get(official.id) ?? 0) + d.units <= band.hard) {
       place(d, official, 'official', t.label, t.source);
       continue;
     }
@@ -210,7 +222,7 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
       s.year >= Math.min(earliestYear(d.code), semesters.at(-1)!.year) &&
       (offered.length === 0 || offered.includes(s.type)) &&
       (load.get(s.id) ?? 0) + d.units <= cap;
-    const sem = open.find((s) => fits(s, SOFT_CAP)) ?? open.find((s) => fits(s, HARD_CAP));
+    const sem = open.find((s) => fits(s, band.soft)) ?? open.find((s) => fits(s, band.hard));
     if (!sem) {
       d.reason = open.length === 0 ? 'No free semester left.' : 'No semester fits. Place it yourself.';
       continue;

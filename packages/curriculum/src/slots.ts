@@ -1,5 +1,5 @@
 import type { Semester } from '@plannerpromax/domain';
-import { HARD_CAP, type DraftModule } from './generate';
+import { loadBand, type DraftModule } from './generate';
 import { industryCategory, type ProgrammePart, type ResolvedDegree } from './resolve';
 
 /**
@@ -61,6 +61,7 @@ const level = (code: string) => Number(/\d/.exec(code)?.[0] ?? '1');
 export function generateSlots(input: SlotInput): DraftSlot[] {
   const { degree, parts, semesters, currentSem, exchangeSems, internships, taken } = input;
   const current = semesters.find((s) => s.id === currentSem)!;
+  const band = loadBand(degree);
   const electiveCategory = degree.categories.UE ? 'UE' : (degree.requirements.at(-1)?.categories[0] ?? 'UE');
   const slots: DraftSlot[] = [];
   const unitsIn = (cats: readonly string[]) =>
@@ -131,7 +132,7 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
   for (const s of pool()) {
     const fit = (cap: number) =>
       [...past].filter((o) => (load.get(o.id) ?? 0) + s.units <= cap).sort((x, y) => (load.get(x.id) ?? 0) - (load.get(y.id) ?? 0) || x.index - y.index)[0];
-    const sem = fit(TARGET_LOAD) ?? fit(HARD_CAP);
+    const sem = fit(band.target) ?? fit(band.hard);
     if (!sem) break;
     s.sem = sem.id;
     load.set(sem.id, (load.get(sem.id) ?? 0) + s.units);
@@ -140,7 +141,7 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
     // Unrestricted electives transfer most easily, then programme electives; GE pillars last.
     const order = (s: DraftSlot) => (s.category === electiveCategory ? 0 : s.category.startsWith('GE') ? 2 : 1);
     for (const s of pool().sort((a, b) => order(a) - order(b))) {
-      if ((load.get(sem.id) ?? 0) + s.units > EXCHANGE_UNITS) break;
+      if ((load.get(sem.id) ?? 0) + s.units > Math.min(EXCHANGE_UNITS, band.target)) break;
       s.sem = sem.id;
       s.kind = 'exchange';
       s.detail = `Exchange, mapped to ${s.label}.`;
@@ -158,7 +159,7 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
     const candidates = open.filter((o) => o.year >= Math.min(earliest(s), semesters.at(-1)!.year));
     const fit = (cap: number) =>
       [...candidates].filter((o) => (load.get(o.id) ?? 0) + s.units <= cap).sort((a, b) => (load.get(a.id) ?? 0) - (load.get(b.id) ?? 0) || a.index - b.index)[0];
-    const sem = fit(TARGET_LOAD) ?? fit(HARD_CAP);
+    const sem = fit(band.target) ?? fit(band.hard);
     // Left unplaced on purpose: the student decides between a special term, an overload or dropping something.
     if (!sem) continue;
     s.sem = sem.id;

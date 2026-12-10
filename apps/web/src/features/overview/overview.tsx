@@ -1,4 +1,4 @@
-import { requirementProgress } from '@plannerpromax/curriculum';
+import { loadBand, requirementProgress } from '@plannerpromax/curriculum';
 import {
   checkPlan,
   cumulativeGpa,
@@ -35,7 +35,6 @@ import { UpNext } from './up-next';
 import { breakdownHeadline, UnitBreakdownView } from './unit-breakdown';
 
 /** Used only when the plan has no degree set. */
-const FALLBACK_TARGET_UNITS = 160;
 const LOAD_MIN = 18;
 
 /** The lowest letter grade whose grade point reaches `value`. */
@@ -49,11 +48,13 @@ export function Overview() {
   const curriculum = useCurriculum();
   const facts = useCourseFacts(plan, semesters);
   const req = useMemo(() => (curriculum.status === 'ready' ? requirementProgress(curriculum.data, plan) : null), [curriculum, plan]);
-  const target = req?.total.target ?? plan.combination?.totalUnits ?? FALLBACK_TARGET_UNITS;
+  // Medicine and Dentistry publish no unit total: measure against the plan itself.
+  const known = req?.total.target ?? plan.combination?.totalUnits ?? null;
   const current = semesters.find((s) => s.id === plan.currentSem);
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   const skip = useMemo(() => new Set(req?.unneeded), [req]);
-  const units = unitBreakdown(plan, semesters, target, skip);
+  const units = unitBreakdown(plan, semesters, known, skip);
+  const target = known ?? units.done + units.thisSem + units.planned + units.toPick;
   const gpaNow = cumulativeGpa(plan, semesters, 'current');
   const su = suUsage(plan, semesters);
   // NUSMods says which courses allow S/U; without it, NUS's default rule by level applies.
@@ -88,7 +89,12 @@ export function Overview() {
     // A heavy semester is the student's call, so only light ones go on the to-do list; the board notes heavy ones.
     return u > 0 && u < LOAD_MIN;
   });
-  const health = planHealth(plan, semesters, [...issues.values()].flat(), { missingCore, target, skipSlots: skip });
+  const health = planHealth(plan, semesters, [...issues.values()].flat(), {
+    missingCore,
+    target: known,
+    skipSlots: skip,
+    minLoad: req && loadBand(req.degree).target < 20 ? 0 : undefined,
+  });
   const courseTodo: FixItem[] = [...issues.entries()]
     .flatMap(([id, list]) => list.map((issue, n) => ({ id, issue, n })))
     .sort((a, b) => Number(b.issue.severity === 'error') - Number(a.issue.severity === 'error'))
@@ -152,7 +158,7 @@ export function Overview() {
       <Card aria-labelledby="progress-title" className="flex flex-col gap-3.5">
         <div className="flex flex-wrap justify-between gap-2">
           <CardTitle id="progress-title">Degree progress</CardTitle>
-          <span className="text-muted">{target}u total</span>
+          <span className="text-muted">{known ? `${known}u total` : 'No fixed unit total'}</span>
         </div>
         <UnitBreakdownView b={units} />
       </Card>
@@ -207,73 +213,75 @@ export function Overview() {
           </Card>
         )}
 
-        <Card aria-labelledby="su-title">
-          <CardTitle id="su-title" className="mb-3">
-            S/U allowance
-          </CardTitle>
-          <div className="flex items-baseline gap-1.5">
-            <b className="text-[34px]">{su.available}</b>
-            <span className="text-muted">units left</span>
-          </div>
-          <p className="mb-0 mt-3 text-[13px] text-muted">
-            {su.used} used · {su.planned} planned
-            {su.inWindow ? ` · ${su.expiringLeft} expire after Year ${su.windowYears}` : ''}
-          </p>
-          {su.overdrawn && (
-            <p role="alert" className="mb-0 mt-2 text-[13px] font-semibold text-bad">
-              Over your allowance. See <Link to="/settings">Settings</Link>.
-            </p>
-          )}
-          {!plan.hideGpa && su.projectedExpiring + su.projectedFlexible > 0 && (
-            <div className="mt-4 flex flex-col gap-2 rounded-xl bg-canvas p-3">
-              <p className="m-0 text-[13px] font-medium">Best use of what's left</p>
-              {suBest.picks.length === 0 ? (
-                <>
-                  <p className="m-0 text-[13px] text-muted">
-                    {suBest.targeted === 0
-                      ? 'No graded course this academic year has a grade or target yet.'
-                      : suBest.eligible === 0
-                        ? 'None of your courses with target grades allow S/U.'
-                        : 'Your grades and targets are at or above your GPA, so S/U won’t help.'}
-                  </p>
-                  <p className="m-0 text-xs text-muted">Courses from earlier academic years can no longer be S/U'd.</p>
-                </>
-              ) : (
-                <>
-                  <ul className="m-0 flex list-none flex-col gap-1 p-0">
-                    {suBest.picks.map((m) => (
-                      <li key={m.id} className="flex items-center justify-between gap-2 text-[13px]">
-                        <span className="font-medium">{m.code}</span>
-                        <span className="text-muted">
-                          {m.final ? `Got ${m.grade}` : `Target ${m.predicted}`} · {m.units}u
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="m-0 text-[13px]">
-                    Projected GPA {formatGpa(suBest.before)} → <b className="text-accent">{formatGpa(suBest.after)}</b>
-                  </p>
-                  {suGuessed && <p className="m-0 text-xs text-muted">Check on NUSMods that each course allows S/U.</p>}
-                  <Button
-                    size="sm"
-                    className="self-start"
-                    onClick={() =>
-                      void plans.update(plan.id, 'S/U for the best projected GPA', (d) => {
-                        for (const m of d.modules)
-                          if (suBest.picks.some((p) => p.id === m.id)) {
-                            m.su = true;
-                            m.suEligible = true;
-                          }
-                      })
-                    }
-                  >
-                    S/U these
-                  </Button>
-                </>
-              )}
+        {plan.suTotal > 0 && (
+          <Card aria-labelledby="su-title">
+            <CardTitle id="su-title" className="mb-3">
+              S/U allowance
+            </CardTitle>
+            <div className="flex items-baseline gap-1.5">
+              <b className="text-[34px]">{su.available}</b>
+              <span className="text-muted">units left</span>
             </div>
-          )}
-        </Card>
+            <p className="mb-0 mt-3 text-[13px] text-muted">
+              {su.used} used · {su.planned} planned
+              {su.inWindow ? ` · ${su.expiringLeft} expire after Year ${su.windowYears}` : ''}
+            </p>
+            {su.overdrawn && (
+              <p role="alert" className="mb-0 mt-2 text-[13px] font-semibold text-bad">
+                Over your allowance. See <Link to="/settings">Settings</Link>.
+              </p>
+            )}
+            {!plan.hideGpa && su.projectedExpiring + su.projectedFlexible > 0 && (
+              <div className="mt-4 flex flex-col gap-2 rounded-xl bg-canvas p-3">
+                <p className="m-0 text-[13px] font-medium">Best use of what's left</p>
+                {suBest.picks.length === 0 ? (
+                  <>
+                    <p className="m-0 text-[13px] text-muted">
+                      {suBest.targeted === 0
+                        ? 'No graded course this academic year has a grade or target yet.'
+                        : suBest.eligible === 0
+                          ? 'None of your courses with target grades allow S/U.'
+                          : 'Your grades and targets are at or above your GPA, so S/U won’t help.'}
+                    </p>
+                    <p className="m-0 text-xs text-muted">Courses from earlier academic years can no longer be S/U'd.</p>
+                  </>
+                ) : (
+                  <>
+                    <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                      {suBest.picks.map((m) => (
+                        <li key={m.id} className="flex items-center justify-between gap-2 text-[13px]">
+                          <span className="font-medium">{m.code}</span>
+                          <span className="text-muted">
+                            {m.final ? `Got ${m.grade}` : `Target ${m.predicted}`} · {m.units}u
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="m-0 text-[13px]">
+                      Projected GPA {formatGpa(suBest.before)} → <b className="text-accent">{formatGpa(suBest.after)}</b>
+                    </p>
+                    {suGuessed && <p className="m-0 text-xs text-muted">Check on NUSMods that each course allows S/U.</p>}
+                    <Button
+                      size="sm"
+                      className="self-start"
+                      onClick={() =>
+                        void plans.update(plan.id, 'S/U for the best projected GPA', (d) => {
+                          for (const m of d.modules)
+                            if (suBest.picks.some((p) => p.id === m.id)) {
+                              m.su = true;
+                              m.suEligible = true;
+                            }
+                        })
+                      }
+                    >
+                      S/U these
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+          </Card>
+        )}
       </div>
     </div>
   );

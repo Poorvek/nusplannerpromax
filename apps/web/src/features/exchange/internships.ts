@@ -1,17 +1,55 @@
 import type { Plan, Semester } from '@plannerpromax/domain';
 import { newId } from '@/lib/utils';
 
+export interface InternshipPreset {
+  label: string;
+  name: string;
+  code: string;
+  units: number;
+  hint: string;
+}
+
 /**
- * Common internships. Same entries as INTERNSHIPS in setup/steps.tsx (not exported there, so copied).
- * Codes and units are filled in only where config/course-catalogue.json confirms them: ATAP is CP3880, 12 units.
- * SIP and NOC have no verified code or units in the repo, so only the name is filled.
+ * Credit-bearing internships by faculty. Codes and units checked against NUSMods AY2025/26.
+ * Science UPIP codes differ by department (CM3312, LSM3312 …), so only the units are filled.
  */
-export const INTERNSHIPS = [
-  { label: 'ATAP', name: 'ATAP', code: 'CP3880', units: 12, hint: 'Advanced Technology Attachment Programme, CP3880, 12 units' },
-  { label: 'SIP', name: 'SIP', code: '', units: 0, hint: 'Student Internship Programme\nUnits vary by faculty' },
-  { label: 'NOC', name: 'NOC', code: '', units: 0, hint: 'NUS Overseas Colleges\nUnits vary by programme' },
-  { label: 'Other', name: '', code: '', units: 0, hint: 'Any other internship' },
-] as const;
+const BY_FACULTY: Record<string, InternshipPreset[]> = {
+  soc: [
+    { label: 'ATAP', name: 'ATAP', code: 'CP3880', units: 12, hint: 'Advanced Technology Attachment Programme, CP3880, 12 units' },
+    { label: 'Internship', name: 'Internship', code: 'CP3200', units: 6, hint: 'Computing internship, CP3200, 6 units' },
+  ],
+  cde: [
+    { label: 'Industrial attachment', name: 'Industrial attachment', code: 'EG3611A', units: 10, hint: 'Industrial Attachment, EG3611A, 10 units' },
+    { label: 'Vacation attachment', name: 'Vacation attachment', code: 'EG3612', units: 6, hint: 'Vacation Industrial Attachment, EG3612, 6 units' },
+  ],
+  biz: [{ label: 'Business internship', name: 'Business internship', code: 'BI3002', units: 8, hint: 'Business Internship II, BI3002, 8 units' }],
+  fass: [
+    { label: 'FASS internship', name: 'FASS internship', code: 'FAS2551', units: 4, hint: 'FASS Internship, FAS2551, 4 units' },
+    { label: 'Extended internship', name: 'FASS extended internship', code: 'FAS2552', units: 8, hint: 'FASS Extended Internship, FAS2552, 8 units' },
+  ],
+  fos: [{ label: 'UPIP', name: 'UPIP', code: '', units: 12, hint: 'Undergraduate Professional Internship Programme\nCode depends on your department' }],
+  music: [{ label: 'Arts internship', name: 'Arts internship', code: 'MUA3260', units: 4, hint: 'Internship in Arts-Related Pathways, MUA3260, 4 units' }],
+};
+const NOC: InternshipPreset = { label: 'NOC', name: 'NOC', code: '', units: 0, hint: 'NUS Overseas Colleges\nUnits vary by programme' };
+const OTHER: InternshipPreset = { label: 'Other', name: '', code: '', units: 0, hint: 'Any other internship' };
+
+/** Which faculty's internships apply, from the degree id. Professional degrees with set clinical years get none. */
+function facultyOf(degreeId: string | null | undefined): string | null {
+  const id = degreeId ?? '';
+  if (/^(chs-)?fass-/.test(id)) return 'fass';
+  if (/^(chs-)?fos-/.test(id)) return 'fos';
+  return /^(soc|cde|biz|music|law|medicine|dentistry|nursing|scale)-/.exec(id)?.[1] ?? null;
+}
+
+/** The internships to offer this student: their faculty's own, then NOC and Other. */
+export function internshipPresets(degreeId: string | null | undefined): InternshipPreset[] {
+  const faculty = facultyOf(degreeId);
+  if (faculty === 'medicine' || faculty === 'dentistry' || faculty === 'law') return [OTHER];
+  return [...(faculty ? (BY_FACULTY[faculty] ?? []) : []), NOC, OTHER];
+}
+
+/** Every preset, for naming an internship saved under any degree. */
+export const INTERNSHIPS: InternshipPreset[] = [...Object.values(BY_FACULTY).flat(), NOC, OTHER];
 
 /** Which preset an internship name belongs to; anything else is "Other". */
 export const internshipKind = (name: string) => INTERNSHIPS.find((p) => p.name && p.name === name)?.label ?? 'Other';
@@ -60,7 +98,17 @@ export function syncInternshipSlots(d: Plan): void {
     if (units <= 0) continue;
     let slot = d.slots.find((x) => x.kind === 'internship' && x.sem === i.sem && !keep.has(x.id));
     if (!slot) {
-      slot = { id: newId(), sem: i.sem, units, category: 'UE', label: i.name || 'Internship', detail: 'Internship credit.', programme: 'Primary degree', codes: [], kind: 'internship' };
+      slot = {
+        id: newId(),
+        sem: i.sem,
+        units,
+        category: 'UE',
+        label: i.name || 'Internship',
+        detail: 'Internship credit.',
+        programme: 'Primary degree',
+        codes: [],
+        kind: 'internship',
+      };
       d.slots.push(slot);
     }
     slot.units = units;

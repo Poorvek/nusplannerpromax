@@ -9,6 +9,7 @@ import { ChipGroup, ChoiceField, SearchPicker } from '@/components/ui/pickers';
 import { catalogueFacts, useCurriculum } from '@/lib/curriculum';
 import { db } from '@/lib/db';
 import { cn, newId } from '@/lib/utils';
+import { INTERNSHIPS, internshipPresets } from '@/features/exchange/internships';
 
 export type ChangeKind = WhatIfChange['kind'];
 
@@ -50,15 +51,7 @@ export function programmeChoices(data: CurriculumData, plan: Plan, kind: 'minor'
   return additionalOptions(data, kind, plan.matricYear, plan.degreeId).filter((p) => !have.includes(p.id));
 }
 
-/** Common internships, as in setup. Units only where the course catalogue confirms them. */
-export const INTERNSHIPS = [
-  { key: 'ATAP', name: 'ATAP', code: 'CP3880', units: 12 },
-  { key: 'SIP', name: 'SIP', code: '', units: 0 },
-  { key: 'NOC', name: 'NOC', code: '', units: 0 },
-  { key: 'Other', name: 'Internship', code: '', units: 0 },
-] as const;
-
-export const UNIT_CHOICES = [0, 4, 6, 8, 12, 20] as const;
+export const UNIT_CHOICES = [0, 4, 6, 8, 10, 12, 20] as const;
 
 export interface Row {
   label: string;
@@ -93,11 +86,12 @@ export function scenarioName(planName: string, label: string, taken: readonly st
 interface Picks {
   id: string;
   sem: string;
-  internship: (typeof INTERNSHIPS)[number]['key'];
+  /** The internship preset's label; empty until the student picks one (their faculty's first preset is shown). */
+  internship: string;
   units: number;
 }
 
-const NO_PICKS: Picks = { id: '', sem: '', internship: 'ATAP', units: 12 };
+const NO_PICKS: Picks = { id: '', sem: '', internship: '', units: 0 };
 
 /** The change the student has finished picking, or null while something is still missing. */
 function changeFrom(kind: ChangeKind | null, p: Picks): WhatIfChange | null {
@@ -111,8 +105,8 @@ function changeFrom(kind: ChangeKind | null, p: Picks): WhatIfChange | null {
     case 'dropExchange':
       return p.sem ? { kind, sem: p.sem } : null;
     case 'addInternship': {
-      const preset = INTERNSHIPS.find((i) => i.key === p.internship)!;
-      return p.sem ? { kind, sem: p.sem, name: preset.name, units: p.units, ...(preset.code ? { code: preset.code } : {}) } : null;
+      const preset = INTERNSHIPS.find((i) => i.label === p.internship) ?? INTERNSHIPS.at(-1)!;
+      return p.sem ? { kind, sem: p.sem, name: preset.name || 'Internship', units: p.units, ...(preset.code ? { code: preset.code } : {}) } : null;
     }
     case 'finishEarly':
       return { kind };
@@ -127,7 +121,10 @@ export function WhatIf({ plan }: { plan: Plan }) {
   const data = curriculum.status === 'ready' ? curriculum.data : null;
   const semesters = useMemo(() => buildSemesters(plan.matricYear, plan.durationYears), [plan.matricYear, plan.durationYears]);
   const [kind, setKind] = useState<ChangeKind | null>(null);
-  const [picks, setPicks] = useState<Picks>(NO_PICKS);
+  const [chosen, setPicks] = useState<Picks>(NO_PICKS);
+  // Internships offered are the student's own faculty's; the first one is picked until they choose.
+  const presets = internshipPresets(plan.degreeId);
+  const picks = kind === 'addInternship' && !chosen.internship ? { ...chosen, internship: presets[0]!.label, units: presets[0]!.units } : chosen;
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -136,7 +133,8 @@ export function WhatIf({ plan }: { plan: Plan }) {
   const result = useMemo(() => (data && change ? whatIf(data, plan, change, { facts: (code) => catalogueFacts(data, code), newId }) : null), [data, plan, JSON.stringify(change)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (next: Partial<Picks>) => {
-    setPicks((p) => ({ ...p, ...next }));
+    // Keep the shown default internship once the student changes anything else.
+    setPicks((p) => ({ ...(kind === 'addInternship' && !p.internship ? { ...p, internship: presets[0]!.label, units: presets[0]!.units } : p), ...next }));
     setSaved(null);
     setError('');
   };
@@ -227,9 +225,9 @@ export function WhatIf({ plan }: { plan: Plan }) {
           <ChipGroup
             label="Internship"
             size="sm"
-            options={INTERNSHIPS.map((i) => ({ value: i.key, label: i.units ? `${i.key} ${i.units}u` : i.key }))}
+            options={presets.map((i) => ({ value: i.label, label: i.units ? `${i.label} ${i.units}u` : i.label }))}
             value={picks.internship}
-            onChange={(key) => pick({ internship: key, units: INTERNSHIPS.find((i) => i.key === key)!.units })}
+            onChange={(key) => pick({ internship: key, units: presets.find((i) => i.label === key)!.units })}
           />
         </ChoiceField>
       )}
@@ -251,7 +249,7 @@ export function WhatIf({ plan }: { plan: Plan }) {
       )}
 
       {kind === 'addInternship' && (
-        <ChoiceField label="Units it counts for" hint={picks.internship === 'ATAP' ? undefined : 'Units vary: check with your faculty.'}>
+        <ChoiceField label="Units it counts for" hint={presets.find((i) => i.label === picks.internship)?.units ? undefined : 'Units vary: check with your faculty.'}>
           <ChipGroup
             label="Internship units"
             size="sm"

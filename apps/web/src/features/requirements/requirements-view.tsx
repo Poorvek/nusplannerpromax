@@ -118,7 +118,7 @@ export function RequirementsView() {
     );
 
   const { total } = progress;
-  const target = total.target ?? plan.combination?.totalUnits ?? 160;
+  const target = total.target ?? plan.combination?.totalUnits ?? null;
   const breakdown = unitBreakdown(plan, semesters, target, new Set(progress.unneeded));
   const missing = progress.compulsory.filter((g) => g.status === 'missing').length;
   const findFor = (u: UnitLine) => {
@@ -175,7 +175,7 @@ export function RequirementsView() {
       <Card aria-labelledby="total-title" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <CardTitle id="total-title">Total units</CardTitle>
-          <span className="text-[13px] text-muted">{target}u total</span>
+          <span className="text-[13px] text-muted">{target ? `${target}u total` : 'No fixed unit total'}</span>
         </div>
         <UnitBreakdownView b={breakdown} />
       </Card>

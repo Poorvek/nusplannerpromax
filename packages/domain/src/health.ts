@@ -55,7 +55,7 @@ export function planHealth(
   plan: Plan,
   semesters: readonly Semester[],
   issues: readonly Issue[] = [],
-  opts: { missingCore?: number; target?: number | null; skipSlots?: ReadonlySet<string> } = {},
+  opts: { missingCore?: number; target?: number | null; skipSlots?: ReadonlySet<string>; minLoad?: number } = {},
 ): PlanHealth {
   const parts: (HealthFix & { penalty: number })[] = [];
   const add = (penalty: number, fix: HealthFix) => penalty > 0 && parts.push({ penalty, ...fix });
@@ -77,6 +77,8 @@ export function planHealth(
     href: firstWarning ? issueHref(plan, firstWarning) : '/plan',
   });
 
+  // Part-time degrees plan lighter semesters; they pass 0 to skip the load check.
+  const minLoad = opts.minLoad ?? HEALTH_LOAD_MIN;
   const target = opts.target === undefined ? (plan.combination?.totalUnits ?? null) : opts.target;
   const { notPlaced } = unitBreakdown(plan, semesters, target, opts.skipSlots);
   // Only units the plan doesn't cover at all count; when a requirement is taken is up to the student.
@@ -88,11 +90,11 @@ export function planHealth(
     if (s.index <= current || s.type === 3 || underloadAllowed(plan, semesters, s.id)) return false;
     const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
     // Taking more than the usual load is allowed, so only light semesters cost points.
-    return u > 0 && u < HEALTH_LOAD_MIN;
+    return u > 0 && u < minLoad;
   });
   add(Math.min(16, off.length * 4), {
     label: `Balance ${off.map((s) => s.label).join(', ')}`,
-    why: `Aim for at least ${HEALTH_LOAD_MIN} units a semester.`,
+    why: `Aim for at least ${minLoad} units a semester.`,
     href: off[0] ? `/plan?sem=${off[0].id}` : '/plan',
   });
 

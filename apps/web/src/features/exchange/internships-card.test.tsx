@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { InternshipsCard } from './internships-card';
-import { periodFor, periodMode, periodOptions } from './internships';
+import { internshipPresets, periodFor, periodMode, periodOptions } from './internships';
 
 const sem = (year: number, type: 1 | 2 | 3, index: number): Semester => {
   const t = type === 3 ? 'ST' : `S${type}`;
@@ -11,8 +11,8 @@ const sem = (year: number, type: 1 | 2 | 3, index: number): Semester => {
 };
 const semesters = [sem(1, 1, 0), sem(1, 2, 1), sem(1, 3, 2), sem(2, 1, 3), sem(2, 2, 4), sem(2, 3, 5)];
 
-function Harness({ exchange = [] as string[] }) {
-  const [plan, setPlan] = useState({ currentSem: 'Y1S2', exchangeSems: exchange, internships: [], slots: [] } as unknown as Plan);
+function Harness({ exchange = [] as string[], degreeId = 'soc-bais' }) {
+  const [plan, setPlan] = useState({ degreeId, currentSem: 'Y1S2', exchangeSems: exchange, internships: [], slots: [] } as unknown as Plan);
   const update = (_: string, fn: (d: Plan) => void) =>
     setPlan((p) => {
       const d = structuredClone(p);
@@ -68,5 +68,14 @@ describe('period', () => {
     expect(periodMode(semesters[0]!, 'May to Dec')).toBe('extended');
     expect(periodMode(semesters[0]!, 'May to Dec ')).toBe('extended');
     expect(periodMode(semesters[0]!, 'whenever')).toBeNull();
+  });
+
+  it('offers each faculty its own internships', () => {
+    render(<Harness degreeId="cde-mechanical-engineering" />);
+    expect(screen.queryByRole('button', { name: /ATAP/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Industrial attachment/ }));
+    expect(stored()).toMatchObject({ code: 'EG3611A', credit: '10 units' });
+    expect(internshipPresets('chs-fass-economics')[0]!.code).toBe('FAS2551');
+    expect(internshipPresets('medicine-mbbs').map((p) => p.label)).toEqual(['Other']);
   });
 });

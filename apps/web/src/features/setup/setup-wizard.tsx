@@ -92,6 +92,8 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
         })),
         suTotal: draft.degree.suDefaults?.total ?? 32,
         suCarryCap: draft.degree.suDefaults?.carryCap ?? 12,
+        // Medicine and Dentistry are graded without a GPA; students can still turn it on in Settings.
+        hideGpa: (draft.degree.gradingSystem ?? 'nus-gpa') !== 'nus-gpa',
         setupComplete: true,
         ...content,
       });

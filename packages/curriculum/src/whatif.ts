@@ -13,10 +13,10 @@ import {
   type Slot,
 } from '@plannerpromax/domain';
 import { draftToPlanContent, type DraftPlan, type SetupAnswers } from './draft';
-import { generatePlan, HARD_CAP } from './generate';
+import { generatePlan, loadBand } from './generate';
 import { additionalParts, emptyCombination, requiredCategory, resolveDegree } from './resolve';
 import { requirementProgress } from './requirements';
-import { generateSlots, TARGET_LOAD } from './slots';
+import { generateSlots } from './slots';
 import type { CurriculumData } from './types';
 
 /**
@@ -270,7 +270,14 @@ function blocker(data: CurriculumData, plan: Plan, change: WhatIfChange, semeste
  * (same requirement, programme and size) if that semester is still open; place the rest in the lightest
  * free semester, as the generator would. Exchange and internship spaces stay where the generator put them.
  */
-function keepSlotPlaces(plan: Plan, next: Plan, generated: readonly Slot[], semesters: readonly Semester[], closed: ReadonlySet<string>): Slot[] {
+function keepSlotPlaces(
+  plan: Plan,
+  next: Plan,
+  generated: readonly Slot[],
+  semesters: readonly Semester[],
+  closed: ReadonlySet<string>,
+  band: { target: number; hard: number },
+): Slot[] {
   const now = semesterIndex(semesters, plan.currentSem);
   const away = new Set([...next.exchangeSems, ...next.internships.map((i) => i.sem)]);
   const key = (s: Slot) => `${s.category}|${s.programme}|${s.label}|${s.units}`;
@@ -296,7 +303,7 @@ function keepSlotPlaces(plan: Plan, next: Plan, generated: readonly Slot[], seme
     const earliest = Math.min(level <= 2 ? 1 : level === 3 ? 2 : 3, semesters.at(-1)!.year);
     const open = semesters.filter((s) => s.index >= now && s.type !== 3 && !closed.has(s.id) && !away.has(s.id) && s.year >= earliest);
     const fit = (cap: number) => open.filter((s) => load.get(s.id)! + g.units <= cap).sort((x, y) => load.get(x.id)! - load.get(y.id)! || x.index - y.index)[0];
-    const sem = fit(TARGET_LOAD) ?? fit(HARD_CAP);
+    const sem = fit(band.target) ?? fit(band.hard);
     out.push({ ...g, sem: sem?.id ?? null });
     if (sem) load.set(sem.id, load.get(sem.id)! + g.units);
   }
@@ -433,7 +440,7 @@ export function whatIf(
     modules,
     slots: [],
   };
-  next.slots = keepSlotPlaces(plan, next, content.slots, semesters, closed);
+  next.slots = keepSlotPlaces(plan, next, content.slots, semesters, closed, loadBand(draft!.degree));
   const after = whatIfSide(data, next, facts);
   const beforeCodes = new Set(plan.modules.map((m) => m.code));
   const afterCodes = new Map(next.modules.map((m) => [m.code, m]));

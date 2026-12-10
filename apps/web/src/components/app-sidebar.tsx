@@ -173,15 +173,15 @@ export function AppSidebar({ plan, onSearch, collapsed, onToggle }: { plan: Plan
 }
 
 /** Used only when the plan has no degree set. Same fallback as Home. */
-const FALLBACK_TARGET_UNITS = 160;
 
 /** Quiet summary under the nav: current semester, degree progress and the next key date. */
 function ThisSemester() {
   const { plan, semesters } = usePlan();
   const curriculum = useCurriculum();
   const req = useMemo(() => (curriculum.status === 'ready' ? requirementProgress(curriculum.data, plan) : null), [curriculum, plan]);
-  const target = req?.total.target ?? plan.combination?.totalUnits ?? FALLBACK_TARGET_UNITS;
-  const units = useMemo(() => unitBreakdown(plan, semesters, target, new Set(req?.unneeded)), [plan, semesters, target, req]);
+  const known = req?.total.target ?? plan.combination?.totalUnits ?? null;
+  const units = useMemo(() => unitBreakdown(plan, semesters, known, new Set(req?.unneeded)), [plan, semesters, known, req]);
+  const target = known ?? units.done + units.thisSem + units.planned + units.toPick;
   const current = semesters.find((s) => s.id === plan.currentSem);
   const key = useMemo(() => nextKeyDate(plan, semesters, new Date()), [plan, semesters]);
   return (
@@ -197,9 +197,7 @@ function ThisSemester() {
       )}
       <Link to="/requirements" className="group flex flex-col gap-1.5">
         <BreakdownBar target={target} values={units} />
-        <span className="text-muted group-hover:text-ink">
-          {units.done} of {target}u done
-        </span>
+        <span className="text-muted group-hover:text-ink">{known ? `${units.done} of ${known}u done` : `${units.done}u done`}</span>
       </Link>
       {key && (
         <Link to="/explore" className="flex items-start gap-2 text-muted hover:text-ink">

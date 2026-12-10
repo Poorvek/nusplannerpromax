@@ -9,6 +9,7 @@ import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker } from '@/component
 import { UniversityInput } from '@/components/university-input';
 import { guessSepFaculty } from '@/features/exchange/sep';
 import { getModule } from '@/lib/nusmods';
+import { internshipPresets } from '@/features/exchange/internships';
 import { cn } from '@/lib/utils';
 import { followDate, markReviewed, moveCurrentSem, moveHistory, swapUsual, tickAllUsual, type Update, type WizardState } from './answers';
 import { ProgrammeSearch } from './option-search';
@@ -274,14 +275,6 @@ export function StepNow({ data, a, set }: StepProps) {
   );
 }
 
-/** Common internships. Units are filled in only where the course catalogue confirms them. */
-const INTERNSHIPS = [
-  { label: 'ATAP', name: 'ATAP', code: 'CP3880', units: 12, hint: 'Advanced Technology Attachment Programme, CP3880, 12 units' },
-  { label: 'SIP', name: 'SIP', code: '', units: 0, hint: 'Student Internship Programme\nUnits vary by faculty' },
-  { label: 'NOC', name: 'NOC', code: '', units: 0, hint: 'NUS Overseas Colleges\nUnits vary by programme' },
-  { label: 'Other', name: '', code: '', units: 0, hint: 'Any other internship' },
-];
-
 export function StepAway({ data, a, set }: StepProps) {
   const semesters = studySemesters(data, a);
   const now = semesters.findIndex((s) => s.id === a.currentSem);
@@ -353,7 +346,7 @@ export function StepAway({ data, a, set }: StepProps) {
         ))}
         <div role="group" aria-label="Add an internship" className="flex flex-wrap items-center gap-2">
           <span className="text-[13px] text-muted">Add:</span>
-          {INTERNSHIPS.map((p) => (
+          {internshipPresets(a.degreeId).map((p) => (
             <button
               key={p.label}
               type="button"
@@ -581,13 +574,14 @@ export function StepHistory({ data, a, set }: StepProps) {
     setExemptCode('');
     const info = await lookup(upper, semesters[0]?.id ?? '');
     set((d) => {
-      d.apc = { ue: d.apc?.ue ?? true, courses: [...(d.apc?.courses ?? []), { code: upper, title: info.title, units: info.units }] };
+      d.apc = { ue: d.apc?.ue ?? ueRoom >= 20, courses: [...(d.apc?.courses ?? []), { code: upper, title: info.title, units: info.units }] };
       // An exempted course is not also taken in a semester.
       d.history = d.history.filter((h) => h.code !== upper);
     });
     setExemptMsg(info.found ? `Added ${upper}.` : `${upper} not found, so added as 4 units.`);
   };
 
+  const ueRoom = (resolveDegree(data, a.degreeId, a.matricYear)?.requirements ?? []).filter((r) => r.categories.includes('UE')).reduce((n, r) => n + (r.units ?? 0), 0);
   return (
     <div className="flex flex-col gap-5">
       <ChoiceField label="How did you get into NUS?">
@@ -599,7 +593,8 @@ export function StepHistory({ data, a, set }: StepProps) {
           onChange={(v) =>
             set((d) => {
               d.entryPath = v;
-              if (v === 'poly') d.apc ??= { ue: true, courses: [] };
+              // The 20-unit block only fits degrees with at least 20 units of unrestricted electives.
+              if (v === 'poly') d.apc ??= { ue: ueRoom >= 20, courses: [] };
               else delete d.apc;
             })
           }

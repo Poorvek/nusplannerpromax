@@ -1,3 +1,4 @@
+import { resolveDegree } from '@plannerpromax/curriculum';
 import { buildSemesters } from '@plannerpromax/domain';
 import { useNavigate } from '@tanstack/react-router';
 import { Compass, Download, Upload } from 'lucide-react';
@@ -8,6 +9,7 @@ import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { openTour } from '@/features/tour/tour-store';
 import { exportPlanFile, readJsonFile } from '@/lib/backup';
+import { useCurriculum } from '@/lib/curriculum';
 import { useMeta } from '@/lib/hooks';
 import { requestPersistentStorage, type PersistenceState } from '@/lib/persistence';
 import { usePlan } from '@/lib/plan-context';
@@ -23,6 +25,11 @@ const persistenceText: Record<PersistenceState, string> = {
 
 export function SettingsPage() {
   const { plan, semesters } = usePlan();
+  const curriculum = useCurriculum();
+  // S/U entitlements differ: Law, Medicine and part-time degrees have none.
+  const suDefaults = curriculum.status === 'ready' && plan.degreeId ? resolveDegree(curriculum.data, plan.degreeId, plan.matricYear)?.suDefaults : undefined;
+  const suTotal = suDefaults?.total ?? 32;
+  const suFlex = suDefaults?.carryCap ?? 12;
   const navigate = useNavigate();
   const lastExport = useMeta('lastExportAt');
   const [persistence, setPersistence] = useState<PersistenceState | null>(null);
@@ -115,10 +122,17 @@ export function SettingsPage() {
               onChange={(v) => void save(v === 'hide' ? 'Hid GPA' : 'Showed GPA', (d) => void (d.hideGpa = v === 'hide'))}
             />
           </ChoiceField>
-          <Field label="Total S/U units" hint="Normally 32, including the 12 flexible units. Check your own entitlement.">
+          <Field
+            label="Total S/U units"
+            hint={
+              suTotal
+                ? `Your degree's default is ${suTotal}, including ${suFlex} flexible units. Check your own entitlement.`
+                : 'Your degree has no S/U by default. Check your own entitlement.'
+            }
+          >
             <Input type="number" min={0} max={200} defaultValue={plan.suTotal} onBlur={(e) => void save('Changed S/U total', (d) => void (d.suTotal = Number(e.target.value)))} />
           </Field>
-          <Field label="Flexible S/U units" hint="Usable in any year. Normally 12.">
+          <Field label="Flexible S/U units" hint={`Usable in any year. Your degree's default is ${suFlex}.`}>
             <Input
               type="number"
               min={0}
