@@ -7,7 +7,7 @@ export type ThemeChoice = 'light' | 'dark' | 'system';
  * Keep the key and the colours below in step with that script.
  */
 export const THEME_KEY = 'plannerpromax:theme';
-const THEME_COLOR = { light: '#fbfbf9', dark: '#151517' };
+const THEME_COLOR = { light: '#fbfbf9', dark: '#1a1a1b' };
 
 const listeners = new Set<() => void>();
 const darkQuery = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null);

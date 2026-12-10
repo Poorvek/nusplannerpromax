@@ -8,6 +8,6 @@
     var r = document.documentElement;
     if (d) r.classList.add('dark');
     r.style.colorScheme = d ? 'dark' : 'light';
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', d ? '#151517' : '#fbfbf9');
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', d ? '#1a1a1b' : '#fbfbf9');
   } catch (e) {}
 })();

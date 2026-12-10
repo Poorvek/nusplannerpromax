@@ -32,7 +32,10 @@ const chip = (on: boolean, size: 'sm' | 'md') =>
   cn(
     'inline-flex items-center justify-center gap-1 rounded-full border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
     size === 'sm' ? 'min-h-9 px-3 text-[13px] md:min-h-8' : 'min-h-10 px-3.5 text-sm',
-    on ? 'border-accent bg-accent text-inverse' : 'border-line-strong bg-surface text-ink hover:border-accent hover:text-accent',
+    // In dark mode a chosen chip is white, like a lit switch; orange stays for main actions.
+    on
+      ? 'border-accent bg-accent text-inverse dark:border-ink dark:bg-ink dark:text-canvas'
+      : 'border-line-strong bg-surface text-ink hover:border-accent hover:text-accent dark:border-transparent dark:bg-line',
   );
 
 /** Single choice shown as chips. Best for up to about a dozen short options. */
@@ -186,7 +189,10 @@ export function PopoverPicker<T extends string>({
                   onChange(o.value);
                   setOpen(false);
                 }}
-                className={cn('min-h-10 rounded-lg px-2 text-sm font-medium sm:min-h-9', o.value === value ? 'bg-accent text-inverse' : 'hover:bg-canvas')}
+                className={cn(
+                  'min-h-10 rounded-lg px-2 text-sm font-medium sm:min-h-9',
+                  o.value === value ? 'bg-accent text-inverse dark:bg-ink dark:text-canvas' : 'hover:bg-canvas',
+                )}
               >
                 {o.label}
               </button>

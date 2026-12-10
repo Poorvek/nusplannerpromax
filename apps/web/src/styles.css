@@ -32,22 +32,25 @@
   --radius-card: 14px;
 }
 
-/* Dark palette. Text tokens pass WCAG AA on canvas, surface and their soft backgrounds. */
+/*
+ * Dark palette: neutral graphite, with NUS orange for main actions and the current page.
+ * Text tokens pass WCAG AA on canvas, surface and their soft backgrounds.
+ */
 .dark {
-  --color-canvas: #111113;
-  --color-surface: #1a1a1d;
-  --color-surface-alt: #161619;
-  --color-sidebar: #151517;
-  --color-line: #2c2c31;
-  --color-line-strong: #3d3d44;
-  --color-line-dashed: #55555e;
-  --color-ink: #ececef;
-  --color-inverse: #111113;
-  --color-muted: #a1a1aa;
-  --color-accent: #8fa3ff;
-  --color-accent-soft: #232a4a;
-  --color-good: #5cc98a;
-  --color-good-soft: #15291e;
+  --color-canvas: #1e1e1f;
+  --color-surface: #2b2b2d;
+  --color-surface-alt: #252527;
+  --color-sidebar: #1a1a1b;
+  --color-line: #38383b;
+  --color-line-strong: #4a4a4e;
+  --color-line-dashed: #626267;
+  --color-ink: #f5f5f5;
+  --color-inverse: #1a1000;
+  --color-muted: #a8a8ab;
+  --color-accent: #ef7c00;
+  --color-accent-soft: #3d2a14;
+  --color-good: #7ad08f;
+  --color-good-soft: #1f3324;
   --color-warn: #f0b45a;
   --color-warn-soft: #2e2412;
   --color-bad: #ff8a80;
