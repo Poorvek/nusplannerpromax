@@ -1,4 +1,4 @@
-import { newModule, suAllowed } from '@plannerpromax/domain';
+import { needsCsuGrading, newModule, suAllowed, toCsuGrading } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
 import { factsFromDetail } from '@/lib/course-facts';
 import { resultOptions } from './plan-items';
@@ -25,5 +25,17 @@ describe('grade choices', () => {
     expect(suAllowed('IS2108', { su: true, prereqTree: 'CS2030' })).toBe(true);
     expect(resultOptions(course({ code: 'IS2108' }), false, false)).not.toContain('S');
     expect(resultOptions(course({ code: 'IS2108' }), false, false)).toContain('A');
+  });
+
+  it('repair a CS/CU course saved as letter-graded', () => {
+    const m = course({ predicted: 'A', grade: 'B+', final: true });
+    expect(needsCsuGrading(m, true)).toBe(true);
+    expect(needsCsuGrading(m, undefined)).toBe(false);
+    expect(needsCsuGrading(course({ exchange: true, grading: 'EXCH' }), true)).toBe(false);
+    toCsuGrading(m);
+    expect(m).toMatchObject({ grading: 'CSU', grade: 'CS', predicted: '', su: false });
+    const failed = course({ grade: 'F', final: true });
+    toCsuGrading(failed);
+    expect(failed.grade).toBe('CU');
   });
 });

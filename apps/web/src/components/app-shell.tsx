@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { internshipSlotsMissing, syncInternshipSlots } from '@/features/exchange/internships';
 import { GlobalPicker } from '@/features/plan/global-picker';
+import { GradingSync } from './grading-sync';
 import { SetupReminder } from '@/features/setup/setup-reminder';
 import { SetupWizard } from '@/features/setup/setup-wizard';
 import { Tour } from '@/features/tour/tour';
@@ -25,9 +26,9 @@ export function AppShell() {
   const toggleSidebar = () => void db.meta.put({ key: 'sidebarCollapsed', value: collapsed ? '0' : '1' });
 
   // One-off repair: internships added on the Exchange page used to get no credit space, so their units never counted.
-  const active = state.status === "ready" ? state.plan : null;
+  const active = state.status === 'ready' ? state.plan : null;
   useEffect(() => {
-    if (active && internshipSlotsMissing(active)) void plans.update(active.id, "Added internship credit", syncInternshipSlots);
+    if (active && internshipSlotsMissing(active)) void plans.update(active.id, 'Added internship credit', syncInternshipSlots);
   }, [active]);
 
   // Ctrl/Cmd+K opens course search from anywhere; Ctrl/Cmd+B collapses the desktop sidebar
@@ -55,6 +56,7 @@ export function AppShell() {
 
   return (
     <PlanContext.Provider value={{ plan, semesters }}>
+      <GradingSync plan={plan} semesters={semesters} />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:p-2">
         Skip to content
       </a>

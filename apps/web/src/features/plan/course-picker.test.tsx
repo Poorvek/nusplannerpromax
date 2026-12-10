@@ -91,6 +91,51 @@ describe('course category controls', () => {
   });
 });
 
+describe('removing a space', () => {
+  it('lets the student remove a space they don’t need', async () => {
+    const p = makePlan();
+    const space: Slot = { id: 'sp', sem: 'Y2S2', units: 4, category: 'CORE', programme: 'Specialisation: X', label: 'X course', detail: '', kind: 'basket', codes: ['IS3150'] };
+    p.slots = [space];
+    saved.plan = p;
+    render(<CoursePicker plan={p} semesters={buildSemesters(2025, 4)} facts={() => undefined} open onOpenChange={() => {}} initialSem="Y2S2" slot={space} />);
+    fireEvent.click(screen.getByRole('button', { name: /Remove this space/ }));
+    await waitFor(() => expect(p.slots).toEqual([]));
+  });
+
+  it('is not offered while setting up', () => {
+    picker(makePlan(), () => {}, { id: 's', sem: 'Y2S2', units: 4, category: 'UE', programme: 'Primary degree', label: 'Pick', detail: '', kind: 'elective', codes: [] });
+    expect(screen.queryByRole('button', { name: /Remove this space/ })).toBeNull();
+  });
+});
+
+describe('grade field in the course sheet', () => {
+  const sheet = (m: ReturnType<typeof newModule>, extra: { csu?: boolean } = {}) => {
+    const p = makePlan();
+    p.currentSem = 'Y2S2';
+    p.modules = [m];
+    saved.plan = p;
+    render(<ModuleSheet plan={p} semesters={buildSemesters(2025, 4)} module={m} issues={[]} onClose={() => {}} onMessage={() => {}} {...extra} />);
+  };
+
+  it('offers only CS/CU, and no target, for a CS/CU course', () => {
+    sheet(newModule({ id: 'g', code: 'GESS1025', sem: 'Y2S1' }), { csu: true });
+    const result = within(screen.getByRole('radiogroup', { name: /Final result/ }));
+    expect(result.getByRole('radio', { name: 'CS' })).toBeTruthy();
+    expect(result.queryByRole('radio', { name: 'A' })).toBeNull();
+    expect(screen.queryByText(/target/i)).toBeNull();
+  });
+
+  it('takes a result for a past semester and a target for a future one', () => {
+    sheet(newModule({ id: 'p', code: 'BT2102', sem: 'Y2S1' }));
+    expect(screen.getByText('Result')).toBeTruthy();
+    expect(screen.queryByText(/Set a target/)).toBeNull();
+    cleanup();
+    sheet(newModule({ id: 'f', code: 'IS3221', sem: 'Y3S1' }));
+    expect(screen.getByText('Target grade')).toBeTruthy();
+    expect(screen.queryByText(/Results out/)).toBeNull();
+  });
+});
+
 describe('partial minor choices', () => {
   it('shows a recognised course without calling the whole choice group not in plan', () => {
     render(<GroupList groups={[{ id: 'g', name: 'Foundation basket', codes: ['MNO1706X', 'MKT1705X'], choose: 2, matched: ['MNO1706X'], status: 'missing' }]} onAdd={() => {}} />);

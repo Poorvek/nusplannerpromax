@@ -1,7 +1,7 @@
 import { allocationCategories, categoryInElectiveSpace, suggestedCategory, courseInfo } from '@plannerpromax/curriculum';
 import { checkCourse, newModule, semesterIndex, type CourseFacts, type Issue, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
 import { searchModules, type ModuleSummary } from '@plannerpromax/nusmods';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -432,6 +432,25 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
             <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">
               {status}
             </p>
+            {/* Any saved space can go: the student may not need it, or plans to cover it some other way. Undo brings it back. */}
+            {slot && !onAdd && slot.kind !== 'internship' && (
+              <div className="flex justify-start border-t border-line pt-4">
+                <Button
+                  variant="danger"
+                  disabled={busy}
+                  onClick={() =>
+                    void plans
+                      .update(plan.id, `Removed a space for ${slot.label}`, (d) => {
+                        d.slots = d.slots.filter((x) => x.id !== slot.id);
+                      })
+                      .then(() => onOpenChange(false))
+                      .catch((e: Error) => setStatus(e.message))
+                  }
+                >
+                  <Trash2 aria-hidden /> Remove this space
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </DialogContent>

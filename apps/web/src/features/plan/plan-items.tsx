@@ -14,7 +14,8 @@ export function resultLabel(m: PlanModule, hideGrades = false): string | null {
   if (m.final && m.su && m.grade !== 'S' && m.grade !== 'U') return (gradePoint(m.grade) ?? 0) >= 1 ? 'S' : 'U';
   if (m.final) return hideGrades && !['S', 'U', 'CS', 'CU'].includes(m.grade) ? 'Done' : m.grade || 'Done';
   if (m.su) return 'S/U';
-  if (m.predicted && !hideGrades) return `${m.predicted} target`;
+  // CS/CU courses carry no GPA, so a target means nothing there.
+  if (m.predicted && !hideGrades && m.grading === 'G') return `${m.predicted} target`;
   return null;
 }
 

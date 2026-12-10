@@ -53,9 +53,13 @@ export function ModuleSheet({
   // Grade: a target until results are due, then the final result. Choices fit how the course is graded.
   const semAt = semesterIndex(semesters, m.sem);
   const nowAt = semesterIndex(semesters, plan.currentSem);
-  const resultsDue = m.final || semAt < nowAt || (semAt === nowAt && plan.gradesOut);
-  const showFinal = plan.hideGpa || (gradeMode ?? (resultsDue ? 'final' : 'target')) === 'final';
   const credited = m.exchange || m.grading === 'CSU' || csu === true;
+  // Past semesters take a result; future ones a target. Only the current semester can switch, as its results come out.
+  const thisSem = semAt === nowAt;
+  const resultsDue = m.final || semAt < nowAt || (thisSem && plan.gradesOut);
+  // CS/CU courses have no GPA, so no target: only a result once it can be out.
+  const showFinal = credited || plan.hideGpa || resultsDue || (thisSem && gradeMode === 'final');
+  const canSwitch = thisSem && !m.final && !credited && !plan.hideGpa && !plan.gradesOut;
   const fitted: ResultGrade[] = credited ? ['', 'CS', 'CU'] : ['', ...LETTER_GRADES];
   const current = m.final ? m.grade : '';
   const expanded = allGrades || !fitted.includes(current);
@@ -155,8 +159,10 @@ export function ModuleSheet({
           )}
 
           <div className="flex flex-col gap-4">
-            {showFinal ? (
-              <ChoiceField label="Final result">
+            {credited && semAt > nowAt && !m.final ? (
+              <p className="m-0 text-[13px] text-muted">Graded CS/CU, so it doesn’t affect your GPA.</p>
+            ) : showFinal ? (
+              <ChoiceField label="Result">
                 <ChipGroup
                   label={`Final result for ${m.code}`}
                   size="sm"
@@ -189,9 +195,9 @@ export function ModuleSheet({
                   </label>
                 )}
                 {letterFinal && m.su && !suOk && <span className="text-xs text-warn">NUSMods doesn’t allow S/U for {m.code}.</span>}
-                {!plan.hideGpa && !m.final && (
+                {canSwitch && (
                   <button type="button" className="self-start text-[13px] text-accent" onClick={() => setGradeMode('target')}>
-                    Set a target instead
+                    Not out yet? Set a target
                   </button>
                 )}
               </ChoiceField>
@@ -204,9 +210,11 @@ export function ModuleSheet({
                   value={m.predicted}
                   onChange={(g) => void change(`Set target for ${m.code}`, (x) => void (x.predicted = g))}
                 />
-                <button type="button" className="self-start text-[13px] text-accent" onClick={() => setGradeMode('final')}>
-                  Results out? Record the final result
-                </button>
+                {canSwitch && (
+                  <button type="button" className="self-start text-[13px] text-accent" onClick={() => setGradeMode('final')}>
+                    Results out? Record the result
+                  </button>
+                )}
               </ChoiceField>
             )}
 

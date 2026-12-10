@@ -33,3 +33,20 @@ export const suResult = (grade: string): 'S' | 'U' => {
   const gp = gradePoint(grade);
   return gp !== undefined && gp >= 1 ? 'S' : 'U';
 };
+
+/**
+ * Courses saved as letter-graded that NUSMods grades CS/CU only. Courses are often added before NUSMods answers,
+ * so this repairs them once it does.
+ */
+export function needsCsuGrading(m: { grading: string; exchange?: boolean }, csu: boolean | undefined): boolean {
+  return csu === true && m.grading === 'G' && !m.exchange;
+}
+
+/** Make a course CS/CU-graded: no target or S/U, and a letter result becomes CS (D or better) or CU. */
+export function toCsuGrading(m: { grading: string; grade: string; predicted: string; su: boolean }): void {
+  m.grading = 'CSU';
+  m.predicted = '';
+  m.su = false;
+  if (m.grade === 'S' || m.grade === 'U') m.grade = m.grade === 'S' ? 'CS' : 'CU';
+  else if (isLetterGrade(m.grade)) m.grade = GRADE_POINTS[m.grade] >= 1 ? 'CS' : 'CU';
+}
