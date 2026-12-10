@@ -8,7 +8,7 @@ import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker, SemesterPicker } from '@/components/ui/pickers';
 import { UniversityInput } from '@/components/university-input';
 import { guessSepFaculty } from '@/features/exchange/sep';
-import { getModule } from '@/lib/nusmods';
+import { getModule, gradingBasis } from '@/lib/nusmods';
 import { cn } from '@/lib/utils';
 import { followDate, markReviewed, moveCurrentSem, moveHistory, swapUsual, tickAllUsual, type Update, type WizardState } from './answers';
 import { ProgrammeSearch } from './option-search';
@@ -351,14 +351,9 @@ function useGradingBasis(courses: { code: string; year: number }[]) {
     let live = true;
     for (const c of courses) {
       if (basis[c.code]) continue;
-      void getModule(c.year, c.code)
-        .then((r) => {
-          const m = r.value;
-          if (!live || !m) return;
-          const csu = /satisfactory/i.test(m.gradingBasisDescription ?? '');
-          setBasis((b) => ({ ...b, [c.code]: { csu, su: Boolean(m.attributes?.su) } }));
-        })
-        .catch(() => {});
+      void gradingBasis(c.year, c.code).then((found) => {
+        if (live && found) setBasis((b) => ({ ...b, [c.code]: found }));
+      });
     }
     return () => {
       live = false;

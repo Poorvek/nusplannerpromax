@@ -45,4 +45,15 @@ export function getModule(startYear: number, code: string) {
   return withYearFallback(startYear, (ay) => cached(`module:${ay}:${code}`, DETAIL_TTL, () => nusmods.module(ay, code)));
 }
 
+/** How NUSMods grades a course: CS/CU only, or letters with S/U when allowed. Null when offline or unknown. */
+export async function gradingBasis(startYear: number, code: string): Promise<{ csu: boolean; su: boolean } | null> {
+  try {
+    const m = (await getModule(startYear, code)).value;
+    if (!m) return null;
+    return { csu: /satisfactory/i.test(m.gradingBasisDescription ?? ''), su: Boolean(m.attributes?.su) };
+  } catch {
+    return null;
+  }
+}
+
 export type { ModuleDetail, ModuleSummary };

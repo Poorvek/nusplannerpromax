@@ -1,4 +1,4 @@
-import { allocationCategories, suggestedCategory, courseInfo } from '@plannerpromax/curriculum';
+import { allocationCategories, categoryInElectiveSpace, suggestedCategory, courseInfo } from '@plannerpromax/curriculum';
 import { checkCourse, newModule, semesterIndex, type CourseFacts, type Issue, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
 import { searchModules, type ModuleSummary } from '@plannerpromax/nusmods';
 import { AlertCircle } from 'lucide-react';
@@ -90,7 +90,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   // A primary-degree slot keeps its allocation; minor slots can share a listed primary requirement.
   const defaultCategory =
     chosenFilter?.category ?? (space && (space.programme === 'Primary degree' || space.kind === 'exchange' || space.category !== 'UE') ? space.category : null);
-  const categoryFor = (code: string) => category || defaultCategory || suggestedCategory(data, plan, code);
+  // An unrestricted elective space takes any course, but a GE course there still clears its pillar.
+  const categoryFor = (code: string) => category || (defaultCategory === 'UE' ? categoryInElectiveSpace(data, plan, code) : defaultCategory) || suggestedCategory(data, plan, code);
   // A course that doesn't count for this space: ask where it counts after it is chosen, with the best fit picked.
   const [confirm, setConfirm] = useState<Candidate | null>(null);
   const [semOpen, setSemOpen] = useState(false);
@@ -298,9 +299,10 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                 <p className="m-0">
                   <b>{confirm.code}</b> <span className="text-muted">{confirm.title}</span>
                 </p>
-                <ChoiceField label="Count it for" hint={spaceNote(slot, other, spaceFor, semLabel)}>
+                <p className="m-0 text-muted">Counts as {categories[categoryFor(confirm.code)] ?? categoryFor(confirm.code)}.</p>
+                <ChoiceField label="Use which space" hint={spaceNote(slot, other, spaceFor, semLabel)}>
                   <ChipGroup
-                    label="Count it for"
+                    label="Use which space"
                     size="sm"
                     options={[
                       ...placesFor(confirm.code).all.map((x) => ({ value: x.id, label: x.label })),

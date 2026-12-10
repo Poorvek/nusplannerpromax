@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { readJsonFile } from '@/lib/backup';
 import { useCurriculum } from '@/lib/curriculum';
 import { db } from '@/lib/db';
+import { gradingBasis } from '@/lib/nusmods';
 import { plans } from '@/lib/plans';
 import { newId } from '@/lib/utils';
 import { startTourAfterSetup } from '@/features/tour/tour-store';
@@ -66,7 +67,10 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
     setBusy(true);
     setError('');
     try {
-      const content = draftToPlanContent(data, a, draft, newId);
+      // NUSMods says which past courses are CS/CU only and which allow S/U; offline, grades decide.
+      const yearOf = (sem: string) => a.matricYear + Math.floor(draft.semesters.findIndex((s) => s.id === sem) / 3);
+      const history = await Promise.all(a.history.map(async (h) => ({ ...h, ...(await gradingBasis(yearOf(h.sem), h.code)) })));
+      const content = draftToPlanContent(data, { ...a, history }, draft, newId);
       await plans.create({
         name: await uniqueName(a.name.trim() || 'My plan'),
         matricYear: a.matricYear,

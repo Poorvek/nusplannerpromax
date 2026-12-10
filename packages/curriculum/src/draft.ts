@@ -13,7 +13,8 @@ export interface SetupAnswers {
   exchangeSems: string[];
   internships: { sem: string; name: string; units: number; code?: string }[];
   /** Courses already taken, with their results. `assumed` marks ones filled in from the usual schedule, not entered by the student. `category` is the elective space it filled, if picked for one. */
-  history: { code: string; title: string; units: number; sem: string; grade: ResultGrade; assumed?: boolean; category?: string }[];
+  /** csu and su come from NUSMods: a CS/CU-only course, and whether a graded course allows S/U. */
+  history: { code: string; title: string; units: number; sem: string; grade: ResultGrade; assumed?: boolean; category?: string; csu?: boolean; su?: boolean }[];
   /** Preferred options in choice groups. */
   prefer: string[];
   /** Semesters the student picked for courses in the preview. */
@@ -160,8 +161,8 @@ export function draftToPlanContent(data: CurriculumData, a: SetupAnswers, draft:
       grade: h.grade,
       final: h.grade !== '',
       su: h.grade === 'S' || h.grade === 'U',
-      suEligible: h.grade === 'S' || h.grade === 'U',
-      grading: h.grade === 'CS' || h.grade === 'CU' ? 'CSU' : 'G',
+      suEligible: h.grade === 'S' || h.grade === 'U' || (!h.csu && h.su === true),
+      grading: h.grade === 'CS' || h.grade === 'CU' || (h.csu && h.grade === '') ? 'CSU' : 'G',
       ...(h.assumed && !a.reviewedSems?.includes(h.sem) ? { assumed: true } : {}),
     }),
   );

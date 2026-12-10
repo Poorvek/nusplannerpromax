@@ -1,6 +1,6 @@
 import { emptyPlan, newModule } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
-import { allocationCategories, requirementProgress, suggestedCategory } from '../src';
+import { allocationCategories, categoryInElectiveSpace, requirementProgress, suggestedCategory } from '../src';
 import { loadConfig } from './load';
 
 const data = loadConfig();
@@ -13,6 +13,14 @@ describe('course allocation and shared fulfilment', () => {
     expect(suggestedCategory(data, plan(), 'CS1010A')).toBe('GE-DL');
     expect(suggestedCategory(data, plan(), 'ZZ9999')).toBe('UE');
     expect(suggestedCategory(null, plan(), 'GEN2062X')).toBe('UE');
+  });
+
+  it('a GE course in an elective space clears its pillar until the pillar is full', () => {
+    expect(categoryInElectiveSpace(data, plan(), 'GEX1012')).toBe('GE-CE');
+    const p = plan();
+    p.modules = [newModule({ id: 'a', code: 'GEX1015', sem: 'Y1S1', category: 'GE-CE' })];
+    expect(categoryInElectiveSpace(data, p, 'GEX1012')).toBe('UE');
+    expect(categoryInElectiveSpace(data, plan(), 'ZZ9999')).toBe('UE');
   });
 
   it('uses the selected cohort and degree, preserving saved custom categories', () => {

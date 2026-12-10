@@ -61,6 +61,20 @@ describe('elective spaces in past semesters', () => {
 });
 
 describe('draftToPlanContent', () => {
+  it('keeps the NUSMods grading basis of past courses', () => {
+    const a: SetupAnswers = {
+      ...senior,
+      history: [
+        { code: 'CP2106', title: 'Orbital', units: 4, sem: 'Y1S1', grade: '', csu: true },
+        { code: 'GEX1012', title: 'Effective Reasoning', units: 4, sem: 'Y1S1', grade: 'A', csu: false, su: true },
+      ],
+    };
+    let n = 0;
+    const { modules } = draftToPlanContent(data, a, buildDraftPlan(data, a)!, () => `m${n++}`);
+    expect(modules.find((m) => m.code === 'CP2106')).toMatchObject({ grading: 'CSU' });
+    expect(modules.find((m) => m.code === 'GEX1012')).toMatchObject({ grading: 'G', suEligible: true });
+  });
+
   it('marks assumed courses in unchecked semesters, and only those, as guesses', () => {
     const assumed = assumedHistory(data, senior).map((h) => ({ ...h, grade: '' as const, assumed: true }));
     const a: SetupAnswers = { ...senior, history: [...senior.history, ...assumed], reviewedSems: ['Y1S1'] };

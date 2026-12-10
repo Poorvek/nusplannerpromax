@@ -56,11 +56,12 @@ describe('course category controls', () => {
     await waitFor(() => expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ category: 'UE' })));
   });
 
+  // A course in an unrestricted elective space still counts as what it is (here Cross-disciplinary) while that requirement needs units.
   it.each(['Primary degree', 'Minor: Management'])('handles the allocation for a %s slot', async (programme) => {
     const onAdd = vi.fn();
     picker(makePlan(), onAdd, { id: 's', sem: 'Y2S2', units: 4, category: 'UE', programme, label: 'Pick', detail: '', kind: 'elective', codes: [] });
     await choose('MNO1706X');
-    await waitFor(() => expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ category: programme === 'Primary degree' ? 'UE' : 'CD' })));
+    await waitFor(() => expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ category: 'CD' })));
   });
 
   it('saves manually added MNO1706X as CD', async () => {
