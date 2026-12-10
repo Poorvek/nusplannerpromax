@@ -1,7 +1,7 @@
 import { additionalOptions, buildDraftPlan, courseInfo, degreeOptions, resolveDegree, type CurriculumData } from '@plannerpromax/curriculum';
 import { parseShareUrl } from '@plannerpromax/nusmods';
 import { buildSemesters, LETTER_GRADES, type ResultGrade, type Slot } from '@plannerpromax/domain';
-import { Check, ChevronDown, Link2, Plus, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Link2, Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
@@ -12,7 +12,7 @@ import { getModule, gradingBasis } from '@/lib/nusmods';
 import { cn } from '@/lib/utils';
 import { followDate, markReviewed, moveCurrentSem, moveHistory, swapUsual, tickAllUsual, type Update, type WizardState } from './answers';
 import { ProgrammeSearch } from './option-search';
-import { RequirementTag } from './pillar-tag';
+import { requirementLabel, RequirementTag } from './pillar-tag';
 import { SetupPicker, slotFromDraft } from './setup-picker';
 
 interface StepProps {
@@ -455,11 +455,74 @@ export function StepHistory({ data, a, set }: StepProps) {
     void addCourses(codes, chosenLinkSem);
   };
 
+  const isChoice = (h: { options?: string[] }) => (h.options?.length ?? 0) > 1;
   const toggleAssumed = (h: { code: string; title: string; units: number; sem: string }, on: boolean) =>
     set((d) => {
       markReviewed(d, h.sem);
       d.history = on ? d.history.filter((x) => x.code !== h.code) : [...d.history, { code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '' }];
     });
+
+  // One card per requirement with options: the student taps the course they took, or None yet.
+  const [allOptions, setAllOptions] = useState<string[]>([]);
+  const choiceCard = (c: WizardState['assumedPool'][number], sem: string) => {
+    const options = c.options ?? [];
+    const taken = a.history.find((x) => x.code === c.code);
+    const SHOWN = 6;
+    const expanded = allOptions.includes(c.group ?? c.code);
+    // Keep the list's own order so chips don't jump; only a suggestion past the first few moves to the front.
+    const ordered = expanded || (options.indexOf(c.code) >= 0 && options.indexOf(c.code) < SHOWN) ? options : [c.code, ...options.filter((o) => o !== c.code)];
+    const shown = expanded ? ordered : ordered.slice(0, SHOWN);
+    const name = c.group ?? (degree && requirementLabel(data, degree, c.code)?.text) ?? 'Choose one';
+    return (
+      <li key={`choice-${c.group ?? c.code}`} className="flex flex-col gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-3 py-2.5 text-[13px]">
+        <p className="m-0">
+          <b>{name}</b> <span className="text-muted">· tap the one you took</span>
+        </p>
+        <ChipGroup
+          label={`${name}: course taken`}
+          size="sm"
+          options={[...shown.map((o) => ({ value: o, label: o })), { value: '', label: 'None yet' }]}
+          value={taken ? c.code : null}
+          more={!expanded && ordered.length > SHOWN ? { label: `+${ordered.length - SHOWN} more`, onClick: () => setAllOptions((x) => [...x, c.group ?? c.code]) } : undefined}
+          onChange={(code) =>
+            set((d) => {
+              markReviewed(d, c.sem);
+              if (!code) {
+                // None yet: the card goes away; the requirement is planned for later.
+                d.history = d.history.filter((x) => x.code !== c.code);
+                d.skippedChoices = [...new Set([...(d.skippedChoices ?? []), c.code])];
+                return;
+              }
+              const info = courseInfo(data, code, yearOf(c.sem));
+              swapUsual(d, c.code, { code, title: info?.t ?? code, units: info?.u ?? c.units });
+              if (!d.history.some((x) => x.code === code)) d.history.push({ code, title: info?.t ?? code, units: info?.u ?? c.units, sem: c.sem, grade: '' });
+            })
+          }
+        />
+        {taken && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="min-w-0 flex-1">
+              <b>{taken.code}</b> <span className="text-muted">{taken.title}</span>
+              {taken.sem !== sem && <span className="text-muted"> · in {semesters.find((x) => x.id === taken.sem)?.label}</span>}
+            </span>
+            <span className="text-muted">{taken.units}u</span>
+            <PopoverPicker
+              label={`Grade for ${taken.code}`}
+              placeholder="Grade"
+              options={[{ value: '' as ResultGrade, label: 'None' }, ...gradesFor(basis[taken.code]).map((g) => ({ value: g, label: g }))]}
+              value={taken.grade}
+              onChange={(g) =>
+                set((d) => {
+                  d.history.find((x) => x.code === taken.code)!.grade = g;
+                  markReviewed(d, c.sem);
+                })
+              }
+            />
+          </div>
+        )}
+      </li>
+    );
+  };
 
   const addExemption = async () => {
     const upper = exemptCode.trim().toUpperCase();
@@ -584,10 +647,8 @@ export function StepHistory({ data, a, set }: StepProps) {
               <span className="flex flex-col">
                 <b>These are the usual courses for your degree.</b>
                 <span className="text-muted">Tick the ones you took. Grades are optional.</span>
-                {/* Only courses chosen from a list have other options; anything else is added under its semester. */}
-                <span className="text-muted">
-                  {assumed.some((h) => (h.options?.length ?? 0) > 1) ? 'Took another option? Tap “Other options” next to it.' : 'Took something else? Add it under its semester.'}
-                </span>
+                {assumed.some(isChoice) && <span className="text-muted">Where there’s a choice, tap the one you took.</span>}
+                <span className="text-muted">Took something else? Add it under its semester.</span>
               </span>
               {assumed.some((h) => !a.history.some((x) => x.code === h.code)) && (
                 <Button
@@ -609,12 +670,19 @@ export function StepHistory({ data, a, set }: StepProps) {
           )}
 
           {past.map((s) => {
-            const rows = a.history.filter((h) => h.sem === s.id);
-            const unticked = assumed.filter((h) => h.sem === s.id && !a.history.some((x) => x.code === h.code));
+            // A requirement with options gets its own card; the rest are a checklist.
+            const skipped = assumed.filter((h) => h.sem === s.id && isChoice(h) && a.skippedChoices?.includes(h.code));
+            const choices = assumed.filter((h) => h.sem === s.id && isChoice(h) && !skipped.includes(h));
+            const choiceCodes = new Set([...choices, ...skipped].map((h) => h.code));
+            const rows = a.history.filter((h) => h.sem === s.id && !choiceCodes.has(h.code));
+            const unticked = assumed.filter((h) => h.sem === s.id && !isChoice(h) && !a.history.some((x) => x.code === h.code));
+            const picked = choices.filter((h) => a.history.some((x) => x.code === h.code)).length;
+            const done = rows.length + picked;
+            const total = done + unticked.length + choices.length - picked;
             // Elective spaces sit behind one line, so ticking a course doesn't suddenly add a list.
             const spaces = pastSpaces(s.id);
             const spacesOpen = openSpaces.includes(s.id);
-            const units = rows.reduce((n, r) => n + r.units, 0);
+            const units = a.history.filter((h) => h.sem === s.id).reduce((n, r) => n + r.units, 0);
             const open = openSems.includes(s.id);
 
             return (
@@ -631,12 +699,13 @@ export function StepHistory({ data, a, set }: StepProps) {
                       <span>
                         <b>{s.label}</b>{' '}
                         <span className="font-normal text-muted">
-                          · {unticked.length > 0 ? `${rows.length} of ${rows.length + unticked.length} ticked` : `${rows.length} course${rows.length === 1 ? '' : 's'}`} · {units}u
+                          · {total > done ? `${done} of ${total} ticked` : `${done} course${done === 1 ? '' : 's'}`}
+                          {units > 0 && ` · ${units}u`}
                         </span>
                       </span>
                     </button>
                   </h3>
-                  {unticked.length > 0 && (
+                  {total > done && (
                     <Button size="sm" variant="soft" data-looks-right aria-label={`Took all usual courses in ${s.label}`} onClick={() => set((d) => tickAllUsual(d, [s.id]))}>
                       <Check aria-hidden /> Took all
                     </Button>
@@ -649,6 +718,8 @@ export function StepHistory({ data, a, set }: StepProps) {
                         .sort((x, y) => x.code.localeCompare(y.code))
                         .map((h) => {
                           const off = 'off' in h;
+                          // Your own additions have nothing to fall back to, so they get a remove button instead of a tick.
+                          const own = !usual.has(h.code);
                           return (
                             <li
                               key={h.code}
@@ -657,7 +728,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                                 off && 'border-dashed bg-transparent',
                               )}
                             >
-                              {
+                              {!own && (
                                 <button
                                   type="button"
                                   role="checkbox"
@@ -679,29 +750,13 @@ export function StepHistory({ data, a, set }: StepProps) {
                                 >
                                   {!off && <Check className="size-4" aria-hidden />}
                                 </button>
-                              }
+                              )}
                               <span className={cn('min-w-0 flex-1', off && 'text-muted')}>
                                 <b>{h.code}</b> <span className="text-muted">{h.title}</span>
                               </span>
                               {/* On phones the controls get a line of their own, lined up under the name. */}
-                              <span className="flex items-center gap-2 max-sm:w-full max-sm:pl-8">
+                              <span className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:pl-8">
                                 {degree && <RequirementTag data={data} degree={degree} code={h.code} on={!off} />}
-                                {(usual.get(h.code)?.options?.length ?? 0) > 1 && (
-                                  <PopoverPicker
-                                    label={`Other options for ${h.code}`}
-                                    placeholder="Other options"
-                                    columns={2}
-                                    options={usual.get(h.code)!.options!.map((c) => ({ value: c, label: c }))}
-                                    value=""
-                                    onChange={(code) => {
-                                      const year = a.matricYear + Math.floor(semesters.findIndex((x) => x.id === h.sem) / 3);
-                                      const info = courseInfo(data, code, year);
-                                      set((d) => swapUsual(d, h.code, { code, title: info?.t ?? '', units: info?.u ?? h.units }));
-                                      setMessage(`Swapped ${h.code} for ${code}.`);
-                                    }}
-                                    className="shrink-0 whitespace-nowrap px-2"
-                                  />
-                                )}
                                 <span className="text-muted">{h.units}u</span>
                                 {!off && (
                                   <PopoverPicker
@@ -722,8 +777,8 @@ export function StepHistory({ data, a, set }: StepProps) {
                                     label={`Move ${h.code}`}
                                     placeholder="Move"
                                     columns={3}
-                                    options={past.map((x) => ({ value: x.id, label: semShortId(x.id) }))}
-                                    value={h.sem}
+                                    options={past.filter((x) => x.id !== h.sem).map((x) => ({ value: x.id, label: semShortId(x.id) }))}
+                                    value=""
                                     onChange={(id) => {
                                       if (id === h.sem) return;
                                       set((d) => moveHistory(d, h.code, id));
@@ -733,10 +788,39 @@ export function StepHistory({ data, a, set }: StepProps) {
                                     className="shrink-0 whitespace-nowrap px-2"
                                   />
                                 )}
+                                {own && (
+                                  <button
+                                    type="button"
+                                    aria-label={`Remove ${h.code}`}
+                                    onClick={() => {
+                                      set((d) => {
+                                        d.history = d.history.filter((x) => x.code !== h.code);
+                                        markReviewed(d, s.id);
+                                      });
+                                      setMessage(`Removed ${h.code}.`);
+                                    }}
+                                    className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink"
+                                  >
+                                    <X className="size-4" aria-hidden />
+                                  </button>
+                                )}
                               </span>
                             </li>
                           );
                         })}
+                      {choices.map((c) => choiceCard(c, s.id))}
+                      {skipped.length > 0 && (
+                        <li className="flex flex-wrap items-center gap-x-2 px-1 text-[13px] text-muted">
+                          <span>Left for later: {skipped.map((c) => c.group ?? c.code).join(', ')}</span>
+                          <button
+                            type="button"
+                            onClick={() => set((d) => void (d.skippedChoices = (d.skippedChoices ?? []).filter((x) => !skipped.some((c) => c.code === x))))}
+                            className="min-h-9 font-medium text-accent"
+                          >
+                            Undo
+                          </button>
+                        </li>
+                      )}
                       {spaces.length > 0 && (
                         <li>
                           <button

@@ -52,6 +52,17 @@ describe('fillAssumedHistory', () => {
     expect(a.history.map((h) => h.code)).toEqual(['CS1101S']);
   });
 
+  it('leaves a requirement marked None yet out of Took all', () => {
+    const a = senior();
+    fillAssumedHistory(data, a);
+    const choice = a.assumedPool.find((h) => (h.options?.length ?? 0) > 1)!;
+    expect(choice.group).toBeTruthy();
+    a.skippedChoices = [choice.code];
+    tickAllUsual(a, [choice.sem]);
+    expect(a.history.some((h) => h.code === choice.code)).toBe(false);
+    expect(a.history.some((h) => h.sem === choice.sem)).toBe(true);
+  });
+
   it('ticks a semester at once, and swaps a usual course for another option', () => {
     const a = senior();
     fillAssumedHistory(data, a);

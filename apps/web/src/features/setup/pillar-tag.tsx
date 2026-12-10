@@ -28,7 +28,7 @@ export function RequirementTag({ data, degree, code, on }: { data: CurriculumDat
   const label = requirementLabel(data, degree, code);
   if (!label) return null;
   return (
-    <Badge tone={on && label.clears ? 'good' : 'neutral'} className="whitespace-nowrap">
+    <Badge tone={on && label.clears ? 'good' : 'neutral'} className="max-w-full sm:whitespace-nowrap">
       {label.text}
     </Badge>
   );

@@ -10,7 +10,7 @@ import { useCurriculum } from '@/lib/curriculum';
 import { db } from '@/lib/db';
 import { gradingBasis } from '@/lib/nusmods';
 import { plans } from '@/lib/plans';
-import { newId } from '@/lib/utils';
+import { cn, newId } from '@/lib/utils';
 import { startTourAfterSetup } from '@/features/tour/tour-store';
 import { fillAssumedHistory, initialAnswers, unreviewedSems, type Update, type WizardState } from './answers';
 import { StepAway, StepDegree, StepHistory, StepNow, StepProgrammes } from './steps';
@@ -123,10 +123,12 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
   }
 
   const current = STEPS[step]!;
+  // The courses-taken step has long rows; it gets more room on wide screens.
+  const wide = step === LAST;
   const lead = step === 4 && a.assumedPool.length > 0 ? 'Tick what you took.' : '';
   return (
     <main className="flex min-h-dvh flex-col items-center gap-6 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-5 sm:pt-10">
-      <div className="flex w-full max-w-2xl items-center justify-between gap-3">
+      <div className={cn('flex w-full max-w-2xl items-center justify-between gap-3', wide && 'lg:max-w-4xl')}>
         <div className="flex items-center gap-2.5">
           <div aria-hidden className="flex size-7 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-inverse">
             P
@@ -143,7 +145,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
         </div>
       </div>
 
-      <Card className="flex w-full max-w-2xl flex-col gap-5 p-4 sm:p-7">
+      <Card className={cn('flex w-full max-w-2xl flex-col gap-5 p-4 sm:p-7', wide && 'lg:max-w-4xl')}>
         <div>
           <ol aria-label="Setup steps" className="m-0 mb-4 flex list-none gap-1.5 p-0">
             {STEPS.map((s, i) => (

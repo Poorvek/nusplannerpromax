@@ -18,7 +18,9 @@ export interface WizardState extends SetupAnswers {
   /** What the assumed history was derived from, so it is filled in once and redone only when that changes. */
   assumedFrom: string;
   /** Every course that was assumed, ticked or not, so an unticked one can be ticked again in the same place. */
-  assumedPool: { code: string; title: string; units: number; sem: string; options?: string[] }[];
+  assumedPool: { code: string; title: string; units: number; sem: string; options?: string[]; group?: string }[];
+  /** Requirements with options the student said they haven't taken yet, by suggested course code. */
+  skippedChoices?: string[];
   /** Past semesters the student has checked: touched a course there or tapped "Looks right". */
   reviewedSems: string[];
 }
@@ -108,7 +110,8 @@ export function unreviewedSems(a: WizardState, semesters: readonly Semester[]): 
 /** Ticks every usual course in these semesters that is not already listed. */
 export function tickAllUsual(d: WizardState, sems: readonly string[]) {
   const listed = new Set(d.history.map((h) => h.code));
-  for (const h of d.assumedPool) if (sems.includes(h.sem) && !listed.has(h.code)) d.history.push({ code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '' });
+  for (const h of d.assumedPool)
+    if (sems.includes(h.sem) && !listed.has(h.code) && !d.skippedChoices?.includes(h.code)) d.history.push({ code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '' });
   markReviewed(d, ...sems);
 }
 
