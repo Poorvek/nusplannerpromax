@@ -631,7 +631,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                                 placeholder="Other options"
                                 columns={2}
                                 options={usual.get(h.code)!.options!.map((c) => ({ value: c, label: c }))}
-                                value={h.code}
+                                value=""
                                 onChange={(code) => {
                                   const year = a.matricYear + Math.floor(semesters.findIndex((x) => x.id === h.sem) / 3);
                                   const info = courseInfo(data, code, year);

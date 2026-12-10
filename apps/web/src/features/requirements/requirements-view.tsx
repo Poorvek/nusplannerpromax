@@ -2,7 +2,8 @@ import { requirementProgress, type BasketLine, type GroupLine, type ItemStatus, 
 import { semesterUnits, unitBreakdown, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
 import { CheckCircle2, ChevronDown, Circle, CircleDashed, ExternalLink, Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import type { ModuleSummary } from '@plannerpromax/nusmods';
+import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardTitle } from '@/components/ui/card';
 import { BreakdownBar, UnitBreakdownView } from '@/features/overview/unit-breakdown';
@@ -10,8 +11,10 @@ import { CoursePicker } from '@/features/plan/course-picker';
 import { filterContext, requirementFilters, type CategoryFilter } from '@/features/plan/course-filter';
 import { useCourseFacts } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
+import { getModuleList } from '@/lib/nusmods';
 import { usePlan } from '@/lib/plan-context';
 import { cn } from '@/lib/utils';
+import { OpenRequirementRow, type OpenRequirement } from './open-requirement';
 
 const STATUS: Record<ItemStatus, { icon: typeof Circle; label: string; className: string }> = {
   done: { icon: CheckCircle2, label: 'Done', className: 'text-good' },
@@ -56,6 +59,25 @@ export function RequirementsView() {
   const setPick = (slot: Slot) => setPicking({ slot });
   const ctx = useMemo(() => filterContext(curriculum.status === 'ready' ? curriculum.data : null, plan), [curriculum, plan]);
   const progress = useMemo(() => (curriculum.status === 'ready' ? requirementProgress(curriculum.data, plan) : null), [curriculum, plan]);
+  // NUSMods course list for the courses that count towards each requirement.
+  const year =
+    plan.matricYear +
+    Math.floor(
+      Math.max(
+        0,
+        semesters.findIndex((s) => s.id === plan.currentSem),
+      ) / 3,
+    );
+  const [list, setList] = useState<ModuleSummary[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getModuleList(year)
+      .then(({ value }) => !cancelled && setList(value))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [year]);
 
   const header = (
     <header>
@@ -110,14 +132,39 @@ export function RequirementsView() {
       .sort((a, b) => order(a.sem) - order(b.sem))[0];
     setPicking({ slot: empty ?? pickFor(u.name, [], 'Primary degree', filters[0]?.category ?? 'UE', need), filters });
   };
+  const order = (id: string | null) => semesters.findIndex((x) => x.id === id);
+  const catsOf = (u: UnitLine) => progress.degree.requirements.find((q) => q.id === u.id)?.categories ?? [];
+  const openReq = (u: UnitLine): OpenRequirement => {
+    const cats = catsOf(u);
+    const filters = requirementFilters(cats, progress.degree.categories, ctx);
+    return {
+      key: u.id,
+      name: u.name.replace(/^GE · /, ''),
+      spaces: plan.slots
+        .filter((x) => cats.includes(x.category) && (x.sem === null || order(x.sem) >= order(plan.currentSem)) && !progress.unneeded.includes(x.id))
+        .sort((a, b) => order(a.sem) - order(b.sem)),
+      filters,
+      category: filters[0]?.category ?? cats[0] ?? 'UE',
+      showAll: () => findFor(u),
+      pickFor: (slot) => setPicking({ slot }),
+    };
+  };
+  const optionCtx = { plan, data: curriculum.data, list, year, fallbackSem: nextOpenSem(plan, semesters) };
+  const left = (u: UnitLine) => u.target - u.done - u.planned;
+  // The six General Education pillars, where the degree lists them on their own.
+  const pillars = progress.units.filter((u) => catsOf(u).length > 0 && catsOf(u).every((c) => c.startsWith('GE-')));
+  const pillarState = (u: UnitLine): ItemStatus => (u.done >= u.target ? 'done' : u.done + u.planned >= u.target ? 'planned' : 'missing');
+  const pillarCodes = (u: UnitLine) => plan.modules.filter((m) => catsOf(u).includes(m.category)).map((m) => m.code);
+  const firstOpenPillar = pillars.find((u) => pillarState(u) === 'missing')?.id;
   // Units each requirement still needs courses for. Empty spaces don't count: they are still to choose.
   const toChoose = [
-    ...progress.units.map((u) => ({ key: u.id, name: u.name, left: u.target - u.done - u.planned, find: () => findFor(u) })),
+    ...progress.units.filter((u) => !pillars.includes(u)).map((u) => ({ key: u.id, name: u.name, left: left(u), find: () => findFor(u), req: openReq(u) })),
     ...progress.parts.map((p) => ({
       key: p.key,
       name: `${p.kind} in ${p.name}`,
       left: (p.units ?? 0) - p.doneUnits - p.plannedUnits,
       find: () => document.getElementById(`${p.key}-title`)?.scrollIntoView({ behavior: 'smooth' }),
+      req: null,
     })),
   ].filter((x) => x.left > 0);
 
@@ -133,6 +180,37 @@ export function RequirementsView() {
         <UnitBreakdownView b={breakdown} />
       </Card>
 
+      {pillars.length > 0 && (
+        <Card aria-labelledby="pillars-title" className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <CardTitle id="pillars-title">General Education pillars</CardTitle>
+            <span className="text-[13px] text-muted">
+              {pillars.filter((u) => pillarState(u) === 'done').length} of {pillars.length} cleared · {pillars.filter((u) => pillarState(u) === 'planned').length} planned
+            </span>
+          </div>
+          <div className="mb-1 flex h-1.5 overflow-hidden rounded-full bg-canvas" aria-hidden>
+            <div className="bg-good" style={{ width: `${(pillars.filter((u) => pillarState(u) === 'done').length / pillars.length) * 100}%` }} />
+            <div className="bg-accent/60" style={{ width: `${(pillars.filter((u) => pillarState(u) === 'planned').length / pillars.length) * 100}%` }} />
+          </div>
+          <p className="m-0 mb-1 flex flex-col text-[13px] text-muted">
+            <span>Every student clears one course in each.</span>
+            <span>Tap an open one to see what counts.</span>
+          </p>
+          {pillars.map((u) => {
+            const state = pillarState(u);
+            if (state === 'missing') return <OpenRequirementRow key={u.id} req={openReq(u)} ctx={optionCtx} aside="Open" defaultOpen={u.id === firstOpenPillar} />;
+            const codes = pillarCodes(u).join(', ');
+            return (
+              <div key={u.id} className="flex min-h-11 items-center gap-2 px-2 text-[13px]">
+                <StatusIcon status={state} />
+                <span className="min-w-0 flex-1 font-medium">{u.name.replace(/^GE · /, '')}</span>
+                <span className="shrink-0 text-muted">{!codes ? (state === 'done' ? 'Cleared' : 'Planned') : state === 'done' ? `Cleared by ${codes}` : `Planned: ${codes}`}</span>
+              </div>
+            );
+          })}
+        </Card>
+      )}
+
       <Card aria-labelledby="choose-title" className="flex flex-col gap-1">
         <CardTitle id="choose-title" className="mb-1">
           Still to choose
@@ -141,15 +219,21 @@ export function RequirementsView() {
           <p className="m-0 text-[13px] text-muted">Every requirement has its courses.</p>
         ) : (
           <>
-            <p className="m-0 mb-1 text-[13px] text-muted">Units with no course picked yet.</p>
-            {toChoose.map((x) => (
-              <button key={x.key} type="button" onClick={x.find} className="flex min-h-11 items-center gap-2 rounded-[10px] px-2 text-left text-[13px] hover:bg-canvas">
-                <span className="min-w-0 flex-1 font-medium">{x.name}</span>
-                <span className="shrink-0 text-muted">
-                  {x.left}u · {Math.ceil(x.left / 4)} course{Math.ceil(x.left / 4) === 1 ? '' : 's'}
-                </span>
-              </button>
-            ))}
+            <p className="m-0 mb-1 flex flex-col text-[13px] text-muted">
+              <span>Units with no course picked yet.</span>
+              <span>Tap one to see what counts.</span>
+            </p>
+            {toChoose.map((x) => {
+              const aside = `${x.left}u · ${Math.ceil(x.left / 4)} course${Math.ceil(x.left / 4) === 1 ? '' : 's'}`;
+              return x.req ? (
+                <OpenRequirementRow key={x.key} req={x.req} ctx={optionCtx} aside={aside} />
+              ) : (
+                <button key={x.key} type="button" onClick={x.find} className="flex min-h-11 items-center gap-2 rounded-[10px] px-2 text-left text-[13px] hover:bg-canvas">
+                  <span className="min-w-0 flex-1 font-medium">{x.name}</span>
+                  <span className="shrink-0 text-muted">{aside}</span>
+                </button>
+              );
+            })}
           </>
         )}
       </Card>
