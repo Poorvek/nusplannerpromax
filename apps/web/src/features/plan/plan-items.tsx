@@ -29,9 +29,9 @@ export function recordResult(x: PlanModule, g: ResultGrade): void {
   x.assumed = false;
 }
 
-/** Results a course can take: exchange and CS/CU-graded courses are only credited (CS/CU). */
-export const resultOptions = (m: PlanModule, csu?: boolean) =>
-  RESULT_GRADES.filter((g) => g !== '' && (m.exchange || m.grading === 'CSU' || csu ? g === 'CS' || g === 'CU' : true));
+/** Results a course can take: exchange and CS/CU-graded courses are only credited (CS/CU); S and U only where S/U is allowed. */
+export const resultOptions = (m: PlanModule, csu?: boolean, su = true) =>
+  RESULT_GRADES.filter((g) => g !== '' && (m.exchange || m.grading === 'CSU' || csu ? g === 'CS' || g === 'CU' : su || (g !== 'S' && g !== 'U')));
 
 /** "+ Grade" beside something finished with no result, opening a small grade picker in place. */
 export function GradePicker({ code, options, onPick, value }: { code: string; options: readonly string[]; onPick: (g: string) => void; value?: string }) {
@@ -92,13 +92,13 @@ export function GradePicker({ code, options, onPick, value }: { code: string; op
 }
 
 /** The grade picker for a course: records the result on the course. */
-export function GradeButton({ m, csu }: { m: PlanModule; csu?: boolean }) {
+export function GradeButton({ m, csu, su }: { m: PlanModule; csu?: boolean; su?: boolean }) {
   const planId = useContext(PlanContext)?.plan.id;
   if (!planId) return null;
   return (
     <GradePicker
       code={m.code}
-      options={resultOptions(m, csu)}
+      options={resultOptions(m, csu, su)}
       onPick={(g) =>
         void plans.update(planId, `Recorded result for ${m.code}`, (d) => {
           const x = d.modules.find((y) => y.id === m.id);
@@ -257,6 +257,7 @@ export function ModuleRow({
   onOpen,
   needsGrade,
   csu,
+  su,
 }: {
   m: PlanModule;
   units: number;
@@ -265,6 +266,8 @@ export function ModuleRow({
   needsGrade?: boolean;
   /** NUSMods grades this course CS/CU only. */
   csu?: boolean;
+  /** The course can be S/U'd. */
+  su?: boolean;
 }) {
   const result = resultLabel(m, useContext(PlanContext)?.plan.hideGpa);
   return (
@@ -284,7 +287,7 @@ export function ModuleRow({
         {result && <Badge>{result}</Badge>}
         <span className="shrink-0 text-muted">{units}u</span>
       </button>
-      {needsGrade && !m.final && <GradeButton m={m} csu={csu} />}
+      {needsGrade && !m.final && <GradeButton m={m} csu={csu} su={su} />}
     </div>
   );
 }

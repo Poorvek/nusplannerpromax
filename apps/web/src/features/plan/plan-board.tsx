@@ -1,4 +1,4 @@
-import { BEFORE_NUS, checkPlan, semesterUnits, underloadAllowed, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { BEFORE_NUS, checkPlan, semesterUnits, suAllowed, underloadAllowed, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -300,6 +300,7 @@ export function PlanBoard() {
                                     onOpen={() => !justDragged() && setOpenId(m.id)}
                                     needsGrade={gradeDue}
                                     csu={facts(m.code)?.csu}
+                                    su={suAllowed(m.code, facts(m.code))}
                                   />
                                 </Draggable>
                               </li>
@@ -369,6 +370,7 @@ export function PlanBoard() {
         semesters={semesters}
         module={open}
         csu={open ? facts(open.code)?.csu : undefined}
+        suOk={open ? suAllowed(open.code, facts(open.code)) : true}
         issues={open ? (issues.get(open.id) ?? []) : []}
         onClose={() => setOpenId(null)}
         onMessage={setMessage}

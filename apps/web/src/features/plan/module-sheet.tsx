@@ -21,6 +21,7 @@ export function ModuleSheet({
   onClose,
   onMessage,
   csu,
+  suOk = true,
 }: {
   plan: Plan;
   semesters: Semester[];
@@ -30,6 +31,8 @@ export function ModuleSheet({
   onMessage: (text: string) => void;
   /** NUSMods grades this course CS/CU only. */
   csu?: boolean;
+  /** The course can be S/U'd. */
+  suOk?: boolean;
 }) {
   const [error, setError] = useState('');
   const [allCategories, setAllCategories] = useState(false);
@@ -168,7 +171,7 @@ export function ModuleSheet({
                   }
                   more={moreGrades ? { label: 'More', onClick: () => setAllGrades(true) } : undefined}
                 />
-                {letterFinal && (
+                {letterFinal && (suOk || m.su) && (
                   <label className="flex min-h-9 items-center gap-2 text-[13px]">
                     <input
                       type="checkbox"
@@ -185,6 +188,7 @@ export function ModuleSheet({
                     S/U this course
                   </label>
                 )}
+                {letterFinal && m.su && !suOk && <span className="text-xs text-warn">NUSMods doesn’t allow S/U for {m.code}.</span>}
                 {!plan.hideGpa && !m.final && (
                   <button type="button" className="self-start text-[13px] text-accent" onClick={() => setGradeMode('target')}>
                     Set a target instead

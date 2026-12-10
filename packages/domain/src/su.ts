@@ -96,6 +96,11 @@ export function suAllowedByLevel(code: string, hasPrereqs: boolean): boolean {
   return level === '1' || (level === '2' && !hasPrereqs);
 }
 
+/** Whether a course can be S/U'd: NUSMods' answer when it gives one, else NUS's default by level. */
+export function suAllowed(code: string, facts?: { su?: boolean; prereqTree?: unknown }): boolean {
+  return facts?.su ?? suAllowedByLevel(code, !!facts?.prereqTree);
+}
+
 /**
  * The S/U choices that raise projected GPA most within the allowance left. Each S/U exercise covers courses
  * completed in the current academic year, results already out included, and courses still to come; earlier

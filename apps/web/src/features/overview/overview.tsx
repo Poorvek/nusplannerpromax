@@ -8,7 +8,7 @@ import {
   LETTER_GRADES,
   requiredAverage,
   semesterUnits,
-  suAllowedByLevel,
+  suAllowed,
   suggestSu,
   suUsage,
   underloadAllowed,
@@ -58,7 +58,7 @@ export function Overview() {
   const gpaNow = cumulativeGpa(plan, semesters, 'current');
   const su = suUsage(plan, semesters);
   // NUSMods says which courses allow S/U; without it, NUS's default rule by level applies.
-  const canSu = (code: string) => facts(code)?.su ?? suAllowedByLevel(code, !!facts(code)?.prereqTree);
+  const canSu = (code: string) => suAllowed(code, facts(code));
   const suBest = useMemo(() => suggestSu(plan, semesters, (m) => canSu(m.code)), [plan, semesters, facts]);
   const suGuessed = suBest.picks.some((m) => facts(m.code)?.su === undefined);
   const [picker, setPicker] = useState<string | null>(null);
