@@ -4794,6 +4794,642 @@
       "primaryProgrammeIds": []
     },
     {
+      "id": "minor-language-studies-arabic",
+      "name": "Language Studies: Arabic",
+      "parentId": "minor-language-studies",
+      "track": "Arabic",
+      "faculty": "Faculty of Arts and Social Sciences",
+      "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/",
+      "type": "Open",
+      "minimumUnits": 20,
+      "versions": [
+        {
+          "fromYear": 2019,
+          "verifiedCohorts": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Arabic courses",
+              "detail": "20 units: five Arabic courses, or four and one recognised course. Include Level 6 or higher (LAR4202).",
+              "codes": [
+                "LAR1201",
+                "LAR2201",
+                "LAR3201",
+                "LAR3202",
+                "LAR4201",
+                "LAR4202",
+                "HY2261",
+                "HY3246",
+                "HY2255",
+                "MS3218",
+                "MS2221",
+                "MS3217",
+                "MS3216",
+                "GES1014",
+                "GESS1012",
+                "PH2242",
+                "SE3211",
+                "EL1101E",
+                "EL2101"
+              ],
+              "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/"
+            }
+          ],
+          "notes": [
+            "Start at the level your placement allows and go up one level each semester. One course must be Level 6 or higher: LAR4202.",
+            "Prior knowledge of Arabic means a placement test decides your starting level.",
+            "Offered only until AY2027/28, to students who declared by January 2026: LAR4201, LAR4202."
+          ],
+          "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cls/minor-in-language-studies/"]],
+          "coverage": "required-and-open-baskets"
+        }
+      ],
+      "notes": ["Track list read from the Centre for Language Studies page on 11 December 2026."],
+      "primaryProgrammeIds": []
+    },
+    {
+      "id": "minor-language-studies-bahasa-indonesia",
+      "name": "Language Studies: Bahasa Indonesia",
+      "parentId": "minor-language-studies",
+      "track": "Bahasa Indonesia",
+      "faculty": "Faculty of Arts and Social Sciences",
+      "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/",
+      "type": "Open",
+      "minimumUnits": 20,
+      "versions": [
+        {
+          "fromYear": 2019,
+          "verifiedCohorts": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Bahasa Indonesia courses",
+              "detail": "20 units: five Bahasa Indonesia courses, or four and one recognised course. Include Level 6 or higher (LAB4202).",
+              "codes": [
+                "LAB1201",
+                "LAB2201",
+                "LAB3201",
+                "LAB3202",
+                "LAB4201",
+                "LAB4202",
+                "PH2242",
+                "SE2213",
+                "SE2217",
+                "SE2223",
+                "SE2224",
+                "SE2225",
+                "SE3214",
+                "SE3233",
+                "SE1101E",
+                "SE2218",
+                "SE3222",
+                "SE3219",
+                "PS2245",
+                "EL1101E",
+                "EL2101"
+              ],
+              "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/"
+            }
+          ],
+          "notes": [
+            "Start at the level your placement allows and go up one level each semester. One course must be Level 6 or higher: LAB4202.",
+            "Prior knowledge of Bahasa Indonesia means a placement test decides your starting level.",
+            "Offered only until AY2027/28, to students who declared by January 2026: LAB4201, LAB4202."
+          ],
+          "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cls/minor-in-language-studies/"]],
+          "coverage": "required-and-open-baskets"
+        }
+      ],
+      "notes": ["Track list read from the Centre for Language Studies page on 11 December 2026."],
+      "primaryProgrammeIds": []
+    },
+    {
+      "id": "minor-language-studies-chinese",
+      "name": "Language Studies: Chinese",
+      "parentId": "minor-language-studies",
+      "track": "Chinese",
+      "faculty": "Faculty of Arts and Social Sciences",
+      "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/",
+      "type": "Open",
+      "minimumUnits": 20,
+      "versions": [
+        {
+          "fromYear": 2019,
+          "verifiedCohorts": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Chinese courses",
+              "detail": "20 units: five Chinese courses, or four and one recognised course. Include Level 6 or higher (LAC4202).",
+              "codes": [
+                "LAC1201",
+                "LAC2201",
+                "LAC3201",
+                "LAC3202",
+                "LAC4201",
+                "LAC4202",
+                "PH2242",
+                "CH2293",
+                "CH2299",
+                "CH3298",
+                "GEH1006",
+                "GEC1001",
+                "GEC1042",
+                "EL1101E",
+                "EL2101",
+                "HY1101E"
+              ],
+              "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/"
+            }
+          ],
+          "notes": [
+            "Start at the level your placement allows and go up one level each semester. One course must be Level 6 or higher: LAC4202.",
+            "Prior knowledge of Chinese means a placement test decides your starting level."
+          ],
+          "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cls/minor-in-language-studies/"]],
+          "coverage": "required-and-open-baskets"
+        }
+      ],
+      "notes": ["Track list read from the Centre for Language Studies page on 11 December 2026."],
+      "primaryProgrammeIds": []
+    },
+    {
+      "id": "minor-language-studies-french",
+      "name": "Language Studies: French",
+      "parentId": "minor-language-studies",
+      "track": "French",
+      "faculty": "Faculty of Arts and Social Sciences",
+      "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/",
+      "type": "Open",
+      "minimumUnits": 20,
+      "versions": [
+        {
+          "fromYear": 2019,
+          "verifiedCohorts": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "French courses",
+              "detail": "20 units: five French courses, or four and one recognised course. Include Level 6 or higher (LAF4202, LAF4203, LAF4204).",
+              "codes": [
+                "LAF1201",
+                "LAF2201",
+                "LAF3201",
+                "LAF3202",
+                "LAF4201",
+                "LAF4202",
+                "LAF4203",
+                "LAF4204",
+                "PH2242",
+                "EU1101E",
+                "EU2213",
+                "EU2221",
+                "EU3224",
+                "HY2210",
+                "EL1101E",
+                "EL2101",
+                "EN3227",
+                "PH3207",
+                "GEC1042",
+                "PS4218",
+                "PS2236",
+                "EU2217",
+                "PS3880H",
+                "EU3228",
+                "HY2253",
+                "HY2264",
+                "HY4205",
+                "HY2245",
+                "AH2101",
+                "SC3101"
+              ],
+              "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/"
+            }
+          ],
+          "notes": [
+            "Start at the level your placement allows and go up one level each semester. One course must be Level 6 or higher: LAF4202, LAF4203, LAF4204.",
+            "Prior knowledge of French means a placement test decides your starting level.",
+            "Offered only until AY2027/28, to students who declared by January 2026: LAF4203, LAF4204."
+          ],
+          "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cls/minor-in-language-studies/"]],
+          "coverage": "required-and-open-baskets"
+        }
+      ],
+      "notes": ["Track list read from the Centre for Language Studies page on 11 December 2026."],
+      "primaryProgrammeIds": []
+    },
+    {
+      "id": "minor-language-studies-german",
+      "name": "Language Studies: German",
+      "parentId": "minor-language-studies",
+      "track": "German",
+      "faculty": "Faculty of Arts and Social Sciences",
+      "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/",
+      "type": "Open",
+      "minimumUnits": 20,
+      "versions": [
+        {
+          "fromYear": 2019,
+          "verifiedCohorts": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "German courses",
+              "detail": "20 units: five German courses, or four and one recognised course. Include Level 6 or higher (LAG4202, LAG4203, LAG4204).",
+              "codes": [
+                "LAG1201",
+                "LAG2201",
+                "LAG3201",
+                "LAG3202",
+                "LAG3203",
+                "LAG4201",
+                "LAG4202",
+                "LAG4203",
+                "LAG4204",
+                "PH2242",
+                "EU1101E",
+                "EU2213",
+                "EU2221",
+                "EU3224",
+                "HY2210",
+                "HY2264",
+                "HY2245",
+                "SC3101",
+                "EL1101E",
+                "EL2101",
+                "PH2212",
+                "GEK2030",
+                "EU2214",
+                "PH3207",
+                "EU3227",
+                "PS2236",
+                "EU2217",
+                "PS3880H",
+                "EU3228",
+                "PS3267",
+                "HY3209",
+                "EU3230",
+                "HY3227",
+                "EU3212"
+              ],
+              "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/"
+            }
+          ],
+          "notes": [
+            "Start at the level your placement allows and go up one level each semester. One course must be Level 6 or higher: LAG4202, LAG4203, LAG4204.",
+            "Prior knowledge of German means a placement test decides your starting level.",
+            "Offered only until AY2027/28, to students who declared by January 2026: LAG3203, LAG4203, LAG4204."
+          ],
+          "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cls/minor-in-language-studies/"]],
+          "coverage": "required-and-open-baskets"
+        }
+      ],
+      "notes": ["Track list read from the Centre for Language Studies page on 11 December 2026."],
+      "primaryProgrammeIds": []
+    },
+    {
+      "id": "minor-language-studies-hindi",
+      "name": "Language Studies: Hindi",
+      "parentId": "minor-language-studies",
+      "track": "Hindi",
+      "faculty": "Faculty of Arts and Social Sciences",
+      "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/",
+      "type": "Open",
+      "minimumUnits": 20,
+      "versions": [
+        {
+          "fromYear": 2019,
+          "verifiedCohorts": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Hindi courses",
+              "detail": "20 units: five Hindi courses, or four and one recognised course. Include Level 6 or higher (LAH4202).",
+              "codes": [
+                "LAH1201",
+                "LAH2201",
+                "LAH3201",
+                "LAH3202",
+                "LAH4201",
+                "LAH4202",
+                "PH2242",
+                "HY1101E",
+                "SN1101E",
+                "SN2213",
+                "SN2234",
+                "SN2274",
+                "SN2277",
+                "SN2280",
+                "SN3274",
+                "EL1101E",
+                "EL2101",
+                "GEH1009",
+                "GEX1000",
+                "SN2285",
+                "GEN2000",
+                "AN2203",
+                "AH2204"
+              ],
+              "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/"
+            }
+          ],
+          "notes": [
+            "Start at the level your placement allows and go up one level each semester. One course must be Level 6 or higher: LAH4202.",
+            "Prior knowledge of Hindi means a placement test decides your starting level.",
+            "Offered only until AY2027/28, to students who declared by January 2026: LAH3201, LAH3202, LAH4201, LAH4202."
+          ],
+          "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cls/minor-in-language-studies/"]],
+          "coverage": "required-and-open-baskets"
+        }
+      ],
+      "notes": ["Track list read from the Centre for Language Studies page on 11 December 2026."],
+      "primaryProgrammeIds": []
+    },
+    {
+      "id": "minor-language-studies-japanese",
+      "name": "Language Studies: Japanese",
+      "parentId": "minor-language-studies",
+      "track": "Japanese",
+      "faculty": "Faculty of Arts and Social Sciences",
+      "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/",
+      "type": "Open",
+      "minimumUnits": 20,
+      "versions": [
+        {
+          "fromYear": 2019,
+          "verifiedCohorts": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Japanese courses",
+              "detail": "20 units: five Japanese courses, or four and one recognised course. Include Level 6 or higher (LAJ3202, LAJ3204, LAJ4203).",
+              "codes": [
+                "LAJ1201",
+                "LAJ2201",
+                "LAJ2202",
+                "LAJ2203",
+                "LAJ3201",
+                "LAJ3202",
+                "LAJ3204",
+                "LAJ4203",
+                "PH2242",
+                "HY1101E",
+                "JS2203",
+                "JS2213",
+                "JS2216",
+                "JS2225",
+                "JS2230",
+                "JS3213",
+                "JS3214",
+                "JS3223",
+                "JS3227",
+                "JS3230",
+                "JS4229",
+                "EL1101E",
+                "EL2101"
+              ],
+              "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/"
+            }
+          ],
+          "notes": [
+            "Start at the level your placement allows and go up one level each semester. One course must be Level 6 or higher: LAJ3202, LAJ3204, LAJ4203.",
+            "Prior knowledge of Japanese means a placement test decides your starting level."
+          ],
+          "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cls/minor-in-language-studies/"]],
+          "coverage": "required-and-open-baskets"
+        }
+      ],
+      "notes": ["Track list read from the Centre for Language Studies page on 11 December 2026."],
+      "primaryProgrammeIds": []
+    },
+    {
+      "id": "minor-language-studies-korean",
+      "name": "Language Studies: Korean",
+      "parentId": "minor-language-studies",
+      "track": "Korean",
+      "faculty": "Faculty of Arts and Social Sciences",
+      "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/",
+      "type": "Open",
+      "minimumUnits": 20,
+      "versions": [
+        {
+          "fromYear": 2019,
+          "verifiedCohorts": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Korean courses",
+              "detail": "20 units: five Korean courses, or four and one recognised course. Include Level 6 or higher (LAK4202, LAK4203, LAK4204).",
+              "codes": ["LAK1201", "LAK2201", "LAK3201", "LAK3202", "LAK3203", "LAK4201", "LAK4202", "LAK4203", "LAK4204", "PH2242", "HY1101E", "HY3206", "EL1101E", "EL2101"],
+              "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/"
+            }
+          ],
+          "notes": [
+            "Start at the level your placement allows and go up one level each semester. One course must be Level 6 or higher: LAK4202, LAK4203, LAK4204.",
+            "Prior knowledge of Korean means a placement test decides your starting level.",
+            "Offered only until AY2027/28, to students who declared by January 2026: LAK3203, LAK4203, LAK4204."
+          ],
+          "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cls/minor-in-language-studies/"]],
+          "coverage": "required-and-open-baskets"
+        }
+      ],
+      "notes": ["Track list read from the Centre for Language Studies page on 11 December 2026."],
+      "primaryProgrammeIds": []
+    },
+    {
+      "id": "minor-language-studies-malay",
+      "name": "Language Studies: Malay",
+      "parentId": "minor-language-studies",
+      "track": "Malay",
+      "faculty": "Faculty of Arts and Social Sciences",
+      "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/",
+      "type": "Open",
+      "minimumUnits": 20,
+      "versions": [
+        {
+          "fromYear": 2019,
+          "verifiedCohorts": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Malay courses",
+              "detail": "20 units: five Malay courses, or four and one recognised course. Include Level 6 or higher (LAM4202).",
+              "codes": ["LAM1201", "LAM2201", "LAM3201", "LAM3202", "LAM4201", "LAM4202", "PH2242", "HY1101E", "SE2224", "SE2225", "SE3214", "SE3233", "EL1101E", "EL2101"],
+              "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/"
+            }
+          ],
+          "notes": [
+            "Start at the level your placement allows and go up one level each semester. One course must be Level 6 or higher: LAM4202.",
+            "Prior knowledge of Malay means a placement test decides your starting level."
+          ],
+          "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cls/minor-in-language-studies/"]],
+          "coverage": "required-and-open-baskets"
+        }
+      ],
+      "notes": ["Track list read from the Centre for Language Studies page on 11 December 2026."],
+      "primaryProgrammeIds": []
+    },
+    {
+      "id": "minor-language-studies-spanish",
+      "name": "Language Studies: Spanish",
+      "parentId": "minor-language-studies",
+      "track": "Spanish",
+      "faculty": "Faculty of Arts and Social Sciences",
+      "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/",
+      "type": "Open",
+      "minimumUnits": 20,
+      "versions": [
+        {
+          "fromYear": 2019,
+          "verifiedCohorts": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Spanish courses",
+              "detail": "20 units: five Spanish courses, or four and one recognised course. Include Level 6 or higher (LAS4202, LAS4203, LAS4204).",
+              "codes": [
+                "LAS1201",
+                "LAS2201",
+                "LAS3201",
+                "LAS3202",
+                "LAS4201",
+                "LAS4202",
+                "LAS4203",
+                "LAS4204",
+                "PH2242",
+                "EU1101E",
+                "EU2213",
+                "HY2231",
+                "HY2210",
+                "HY2264",
+                "HY2253",
+                "HY3257",
+                "EL1101E",
+                "EL2101",
+                "PS3880H"
+              ],
+              "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/"
+            }
+          ],
+          "notes": [
+            "Start at the level your placement allows and go up one level each semester. One course must be Level 6 or higher: LAS4202, LAS4203, LAS4204.",
+            "Prior knowledge of Spanish means a placement test decides your starting level.",
+            "Offered only until AY2027/28, to students who declared by January 2026: LAS4203, LAS4204."
+          ],
+          "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cls/minor-in-language-studies/"]],
+          "coverage": "required-and-open-baskets"
+        }
+      ],
+      "notes": ["Track list read from the Centre for Language Studies page on 11 December 2026."],
+      "primaryProgrammeIds": []
+    },
+    {
+      "id": "minor-language-studies-thai",
+      "name": "Language Studies: Thai",
+      "parentId": "minor-language-studies",
+      "track": "Thai",
+      "faculty": "Faculty of Arts and Social Sciences",
+      "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/",
+      "type": "Open",
+      "minimumUnits": 20,
+      "versions": [
+        {
+          "fromYear": 2019,
+          "verifiedCohorts": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Thai courses",
+              "detail": "20 units: five Thai courses, or four and one recognised course. Include Level 6 or higher (LAT4202, LAT4203, LAT4204).",
+              "codes": [
+                "LAT1201",
+                "LAT2201",
+                "LAT3201",
+                "LAT3202",
+                "LAT4201",
+                "LAT4202",
+                "LAT4203",
+                "LAT4204",
+                "PH2242",
+                "HY1101E",
+                "SE2210",
+                "SE2212",
+                "SE2213",
+                "SE2214",
+                "SE2217",
+                "SE2221",
+                "SE2223",
+                "SE2224",
+                "SE2225",
+                "SE2229",
+                "SE3214",
+                "SE3224",
+                "SE3233",
+                "EL1101E",
+                "EL2101"
+              ],
+              "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/"
+            }
+          ],
+          "notes": [
+            "Start at the level your placement allows and go up one level each semester. One course must be Level 6 or higher: LAT4202, LAT4203, LAT4204.",
+            "Prior knowledge of Thai means a placement test decides your starting level.",
+            "Offered only until AY2027/28, to students who declared by January 2026: LAT4201, LAT4202, LAT4203, LAT4204."
+          ],
+          "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cls/minor-in-language-studies/"]],
+          "coverage": "required-and-open-baskets"
+        }
+      ],
+      "notes": ["Track list read from the Centre for Language Studies page on 11 December 2026."],
+      "primaryProgrammeIds": []
+    },
+    {
+      "id": "minor-language-studies-vietnamese",
+      "name": "Language Studies: Vietnamese",
+      "parentId": "minor-language-studies",
+      "track": "Vietnamese",
+      "faculty": "Faculty of Arts and Social Sciences",
+      "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/",
+      "type": "Open",
+      "minimumUnits": 20,
+      "versions": [
+        {
+          "fromYear": 2019,
+          "verifiedCohorts": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+          "units": 20,
+          "required": [],
+          "baskets": [
+            {
+              "name": "Vietnamese courses",
+              "detail": "20 units: five Vietnamese courses, or four and one recognised course. Include Level 6 or higher (LAV4202).",
+              "codes": ["LAV1201", "LAV2201", "LAV3201", "LAV3202", "LAV4201", "LAV4202", "PH2242", "HY1101E", "SE2210", "SE2217", "SE1101E", "EL1101E", "EL2101"],
+              "source": "https://fass.nus.edu.sg/cls/minor-in-language-studies/"
+            }
+          ],
+          "notes": [
+            "Start at the level your placement allows and go up one level each semester. One course must be Level 6 or higher: LAV4202.",
+            "Prior knowledge of Vietnamese means a placement test decides your starting level.",
+            "Offered only until AY2027/28, to students who declared by January 2026: LAV3201, LAV3202, LAV4201, LAV4202."
+          ],
+          "sources": [["Official minor requirements", "https://fass.nus.edu.sg/cls/minor-in-language-studies/"]],
+          "coverage": "required-and-open-baskets"
+        }
+      ],
+      "notes": ["Track list read from the Centre for Language Studies page on 11 December 2026."],
+      "primaryProgrammeIds": []
+    },
+    {
       "id": "minor-malay-studies",
       "name": "Malay Studies",
       "faculty": "Faculty of Arts and Social Sciences",

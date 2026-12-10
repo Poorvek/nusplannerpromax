@@ -1,13 +1,14 @@
 import type { AdditionalProgramme } from '@plannerpromax/curriculum';
-import { Check, X } from 'lucide-react';
+import { Check, ChevronDown, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/field';
 import { abbreviations } from '@/lib/abbreviations';
 import { cn } from '@/lib/utils';
 
-/** Languages with their own track in the Language Studies minor (Centre for Language Studies). */
-const LANGUAGE_MINOR = 'minor-language-studies';
+/** Languages taught as minor tracks, for a hint when someone looks for one among second majors. */
 const LANGUAGES = ['Arabic', 'Bahasa Indonesia', 'Chinese', 'French', 'German', 'Hindi', 'Japanese', 'Korean', 'Malay', 'Spanish', 'Thai', 'Vietnamese'];
+
+const haystack = (o: AdditionalProgramme) => `${o.name} ${o.faculty ?? ''} ${abbreviations(o.name).join(' ')}`.toLowerCase();
 
 /** Search-and-tick list for second majors and minors. Works the same with touch and keyboard. */
 export function ProgrammeSearch({
@@ -25,18 +26,62 @@ export function ProgrammeSearch({
 }) {
   const [query, setQuery] = useState('');
   const [browse, setBrowse] = useState(false);
+  // An umbrella programme (Language Studies) opens to its tracks instead of being picked itself.
+  const [opened, setOpened] = useState<string | null>(null);
   const show = browse || query.trim().length > 0;
   const q = query.trim().toLowerCase();
-  // "japanese" should also find the Language Studies minor, where each language is a track.
-  const language = q.length >= 3 ? LANGUAGES.find((l) => l.toLowerCase().startsWith(q) || q.startsWith(l.toLowerCase())) : undefined;
-  const hasLanguageMinor = options.some((o) => o.id === LANGUAGE_MINOR);
-  const results = useMemo(() => {
-    const list = q
-      ? options.filter((o) => (language && o.id === LANGUAGE_MINOR) || `${o.name} ${o.faculty ?? ''} ${abbreviations(o.name).join(' ')}`.toLowerCase().includes(q))
-      : options;
-    return list.slice(0, 40);
-  }, [options, q, language]);
+  const tracksOf = useMemo(() => {
+    const m = new Map<string, AdditionalProgramme[]>();
+    for (const o of options) if (o.parentId) m.set(o.parentId, [...(m.get(o.parentId) ?? []), o]);
+    return m;
+  }, [options]);
+  // Tracks matching the search, by umbrella: searching "japanese" opens Language Studies at its Japanese track.
+  const trackHits = useMemo(() => {
+    const m = new Map<string, AdditionalProgramme[]>();
+    if (q) for (const o of options) if (o.parentId && haystack(o).includes(q)) m.set(o.parentId, [...(m.get(o.parentId) ?? []), o]);
+    return m;
+  }, [options, q]);
+  const results = useMemo(() => options.filter((o) => !o.parentId && (!q || haystack(o).includes(q) || trackHits.has(o.id))).slice(0, 40), [options, q, trackHits]);
+  const total = options.filter((o) => !o.parentId).length;
+  const language = q.length >= 3 && trackHits.size === 0 ? LANGUAGES.find((l) => l.toLowerCase().startsWith(q) || q.startsWith(l.toLowerCase())) : undefined;
   const chosen = options.filter((o) => selected.includes(o.id));
+  const reset = () => {
+    setQuery('');
+    setBrowse(false);
+    setOpened(null);
+  };
+
+  const row = (o: AdditionalProgramme, nested = false) => {
+    const on = selected.includes(o.id);
+    const full = !on && selected.length >= max;
+    return (
+      <li key={o.id}>
+        <button
+          type="button"
+          disabled={full}
+          aria-pressed={on}
+          onClick={() => {
+            onToggle(o.id);
+            if (!on) reset();
+          }}
+          className={cn(
+            'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-canvas disabled:opacity-50',
+            nested && 'pl-6',
+            on && 'bg-accent-soft',
+          )}
+        >
+          <span className="min-w-0">
+            <span className="block font-medium">{nested ? o.track : o.name}</span>
+            <span className="block text-xs text-muted">
+              {o.track ? `${o.track} track` : (o.faculty ?? 'NUS')}
+              {o.minimumUnits ? ` · ${o.minimumUnits} units` : ''}
+            </span>
+          </span>
+          {on && <Check className="size-4 shrink-0 text-accent" aria-hidden />}
+        </button>
+      </li>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-2">
@@ -61,57 +106,45 @@ export function ProgrammeSearch({
       <Input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder={`Search ${options.length} options by name, short name or faculty`}
+        placeholder={`Search ${total} options by name, short name or faculty`}
         aria-label={`Search ${label.toLowerCase()}`}
       />
       {!show && (
         <button type="button" onClick={() => setBrowse(true)} className="self-start text-[13px] font-medium text-accent hover:underline">
-          Browse all {options.length}
+          Browse all {total}
         </button>
       )}
       {show && (
         <ul className="m-0 max-h-64 list-none overflow-y-auto rounded-[10px] border border-line p-1" aria-label={`${label} results`}>
           {results.map((o) => {
-            const on = selected.includes(o.id);
-            const full = !on && selected.length >= max;
+            const tracks = tracksOf.get(o.id);
+            if (!tracks) return row(o);
+            const hits = trackHits.get(o.id);
+            const open = opened === o.id || !!hits;
+            const listed = opened === o.id ? tracks : (hits ?? tracks);
             return (
               <li key={o.id}>
                 <button
                   type="button"
-                  disabled={full}
-                  aria-pressed={on}
-                  onClick={() => {
-                    onToggle(o.id);
-                    if (!on) {
-                      setQuery('');
-                      setBrowse(false);
-                    }
-                  }}
-                  className={cn(
-                    'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-canvas disabled:opacity-50',
-                    on && 'bg-accent-soft',
-                  )}
+                  aria-expanded={open}
+                  onClick={() => setOpened(open ? null : o.id)}
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-canvas"
                 >
                   <span className="min-w-0">
-                    <span className="block font-medium">
-                      {o.name}
-                      {language && o.id === LANGUAGE_MINOR && ` (${language} track)`}
-                    </span>
-                    <span className="block text-xs text-muted">
-                      {o.faculty ?? 'NUS'}
-                      {o.minimumUnits ? ` · ${o.minimumUnits} units` : ''}
-                    </span>
+                    <span className="block font-medium">{o.name}</span>
+                    <span className="block text-xs text-muted">Choose one of {tracks.length} languages</span>
                   </span>
-                  {on && <Check className="size-4 shrink-0 text-accent" aria-hidden />}
+                  <ChevronDown className={cn('size-4 shrink-0 text-muted transition-transform', open && 'rotate-180')} aria-hidden />
                 </button>
+                {open && <ul className="m-0 list-none p-0">{listed.map((t) => row(t, true))}</ul>}
               </li>
             );
           })}
-          {language && !hasLanguageMinor && (
+          {language && (
             <li className="p-3 text-[13px] text-muted">
               Learning {language}?
               <br />
-              It’s a track in the Language Studies minor.
+              It’s a Language Studies minor track, under Minors.
             </li>
           )}
           {results.length === 0 && !language && <li className="p-3 text-sm text-muted">Nothing matches “{query}”.</li>}
