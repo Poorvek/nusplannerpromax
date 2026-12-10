@@ -40,6 +40,9 @@ describe('app', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Took them all' }));
     expect(screen.queryAllByRole('button', { name: /^Took all usual courses in/ })).toHaveLength(0);
     expect(electives()).toEqual(before);
+    // A confirmed semester lists its courses as chips; tapping one opens its row.
+    fireEvent.click(screen.getByRole('button', { name: 'Edit IS1108' }));
+    expect(screen.getByRole('checkbox', { name: 'Took IS1108' }).getAttribute('aria-checked')).toBe('true');
     // The last step creates the plan; picking electives waits for the board.
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 

@@ -2,7 +2,7 @@ import { additionalOptions, buildDraftPlan, courseInfo, degreeOptions, resolveDe
 import { parseShareUrl } from '@plannerpromax/nusmods';
 import { buildSemesters, type ResultGrade, type Slot } from '@plannerpromax/domain';
 import { Check, ChevronDown, Link2, Plus, Trash2, Undo2, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker } from '@/components/ui/pickers';
@@ -450,6 +450,16 @@ export function StepHistory({ data, a, set }: StepProps) {
   // Each past semester folds to one line; the first starts open.
   // Each past semester is confirmed in one tap; only "Some are different" opens the editable list.
   const [editing, setEditing] = useState<string[]>([]);
+  // A course tapped in a confirmed semester: its row opens, scrolls into view and is briefly highlighted.
+  const [focusCode, setFocusCode] = useState('');
+  useEffect(() => {
+    if (!focusCode) return;
+    const el = document.querySelector<HTMLElement>(`[data-code="${focusCode}"]`);
+    el?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    el?.querySelector<HTMLElement>('button, [role=checkbox], [role=radio]')?.focus({ preventScroll: true });
+    const t = setTimeout(() => setFocusCode(''), 1600);
+    return () => clearTimeout(t);
+  }, [focusCode]);
   const edit = (id: string, on = true) => setEditing((o) => (on ? (o.includes(id) ? o : [...o, id]) : o.filter((x) => x !== id)));
   const [openSpaces, setOpenSpaces] = useState<string[]>([]);
   const [pasteSem, setPasteSem] = useState('');
@@ -519,7 +529,14 @@ export function StepHistory({ data, a, set }: StepProps) {
     const shown = expanded ? ordered : ordered.slice(0, SHOWN);
     const name = c.group ?? (degree && requirementLabel(data, degree, c.code)?.text) ?? 'Choose one';
     return (
-      <li key={`choice-${c.group ?? c.code}`} className="flex flex-col gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-3 py-2.5 text-[13px]">
+      <li
+        key={`choice-${c.group ?? c.code}`}
+        data-code={c.code}
+        className={cn(
+          'flex flex-col gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-3 py-2.5 text-[13px] transition-shadow',
+          focusCode === c.code && 'ring-2 ring-accent',
+        )}
+      >
         <p className="m-0">
           <b>{name}</b> <span className="text-muted">· tap the one you took</span>
         </p>
@@ -804,7 +821,29 @@ export function StepHistory({ data, a, set }: StepProps) {
                       </Button>
                     )}
                   </div>
-                  {mode === 'done' && <p className="m-0 text-muted">{taken.length ? taken.map((h) => h.code).join(', ') : 'Its usual courses are planned for later.'}</p>}
+                  {mode === 'done' &&
+                    (taken.length ? (
+                      <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+                        {taken.map((h) => (
+                          <li key={h.code}>
+                            <button
+                              type="button"
+                              title={h.title}
+                              aria-label={`Edit ${h.code}`}
+                              onClick={() => {
+                                edit(s.id);
+                                setFocusCode(h.code);
+                              }}
+                              className="min-h-8 rounded-full border border-line bg-surface px-3 font-medium text-ink hover:border-accent hover:text-accent"
+                            >
+                              {h.code}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="m-0 text-muted">Its usual courses are planned for later.</p>
+                    ))}
                   {mode === 'ask' && (
                     <>
                       <p className="m-0 text-muted">Did you take these?</p>
@@ -878,9 +917,11 @@ export function StepHistory({ data, a, set }: StepProps) {
                           return (
                             <li
                               key={h.code}
+                              data-code={h.code}
                               className={cn(
-                                'relative flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface py-1.5 pl-2.5 pr-2.5 text-[13px] sm:pr-11',
+                                'relative flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface py-1.5 pl-2.5 pr-2.5 text-[13px] transition-shadow sm:pr-11',
                                 off && 'border-dashed bg-transparent',
+                                focusCode === h.code && 'ring-2 ring-accent',
                               )}
                             >
                               {!own && (
