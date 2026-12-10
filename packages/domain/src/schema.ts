@@ -77,6 +77,8 @@ export const slotSchema = z.object({
   programme: z.string().max(200).default(''),
   codes: z.array(moduleCodeSchema).max(500).default([]),
   kind: z.enum(['elective', 'basket', 'exchange', 'internship']).default('elective'),
+  /** The usual course for this space, added with one tap. The student can pick any of `codes` instead. */
+  suggest: z.object({ code: moduleCodeSchema, title: z.string().max(300), units: z.number().min(0).max(100) }).optional(),
 });
 export type Slot = z.infer<typeof slotSchema>;
 

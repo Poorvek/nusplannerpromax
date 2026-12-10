@@ -150,7 +150,10 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   const issuesFor = (code: string) => checkCourse(plan, semesters, code, target.id, facts, { exchange: slot?.kind === 'exchange' });
   const ranked = useMemo(() => {
     const withIssues = candidates.map((c) => ({ c, issues: issuesFor(c.code) }));
-    return limited ? withIssues.sort((a, b) => a.issues.filter((i) => i.severity === 'error').length - b.issues.filter((i) => i.severity === 'error').length) : withIssues;
+    const sorted = limited ? withIssues.sort((a, b) => a.issues.filter((i) => i.severity === 'error').length - b.issues.filter((i) => i.severity === 'error').length) : withIssues;
+    // The usual course for this space comes first.
+    const usual = space?.suggest?.code;
+    return usual ? [...sorted.filter((x) => x.c.code === usual), ...sorted.filter((x) => x.c.code !== usual)] : sorted;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [candidates, target.id, plan, facts, limited]);
 
@@ -330,6 +333,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                           <b>{c.code}</b> <span className="text-muted">{c.title}</span>
                         </span>
                         {inPlan.has(c.code) && <Badge>In plan</Badge>}
+                        {c.code === space?.suggest?.code && <Badge tone="accent">Suggested</Badge>}
                         <span className="text-xs text-muted">{categoryFor(c.code)}</span>
                         {c.units != null && <span className="shrink-0 text-muted">{c.units}u</span>}
                       </span>

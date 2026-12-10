@@ -117,3 +117,35 @@ describe('polytechnic advanced placement credits', () => {
     expect(apc.every((m) => m.final && m.grade === 'CS' && m.grading === 'CSU')).toBe(true);
   });
 });
+
+describe('courses with options', () => {
+  const fresher: SetupAnswers = {
+    ...senior,
+    matricYear: 2025,
+    degreeId: 'fass-economics',
+    combination: { secondDegree: null, secondMajors: [], minors: [], totalUnits: null },
+    currentSem: 'Y1S1',
+    exchangeSems: [],
+    internships: [],
+    history: [],
+  };
+
+  it('become open spaces that suggest the usual course, instead of planned courses', () => {
+    const draft = buildDraftPlan(data, fresher)!;
+    expect(draft.modules.some((m) => m.choice)).toBe(false);
+    const writing = draft.slots.find((s) => s.label === 'Writing')!;
+    expect(writing.suggest?.code).toBeTruthy();
+    expect(writing.codes).toContain(writing.suggest!.code);
+    expect(writing.sem).toBeTruthy();
+    const content = draftToPlanContent(data, fresher, draft, () => Math.random().toString(36).slice(2));
+    expect(content.slots.find((s) => s.label === 'Writing')?.suggest?.code).toBe(writing.suggest!.code);
+  });
+
+  it('are planned once the student picks one, and the space goes away', () => {
+    const writing = buildDraftPlan(data, fresher)!.slots.find((s) => s.label === 'Writing')!;
+    const other = writing.codes.find((c) => c !== writing.suggest!.code)!;
+    const picked = buildDraftPlan(data, { ...fresher, picks: [{ code: other, title: '', units: 4, sem: writing.sem!, category: writing.category, programmes: [] }] })!;
+    expect(picked.slots.some((s) => s.label === 'Writing')).toBe(false);
+    expect(picked.modules.some((m) => m.code === other)).toBe(true);
+  });
+});

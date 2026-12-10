@@ -143,29 +143,39 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
               {sl.map((x, i) => (
                 <li key={`${x.label}-${i}`}>
                   {canPick(x.sem) && data && (x.kind === 'elective' || x.kind === 'basket') ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPick({
-                          id: `setup-${i}`,
-                          sem: x.sem!,
-                          units: x.units,
-                          category: x.category,
-                          label: x.label,
-                          detail: x.detail,
-                          programme: x.programme,
-                          codes: x.codes,
-                          kind: x.kind,
-                        })
-                      }
-                      className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
-                    >
-                      <Plus className="size-4 shrink-0" aria-hidden />
-                      <span className="min-w-0 flex-1">
-                        <span className="font-medium">Pick:</span> {x.label}
-                      </span>
-                      <span>{x.units}u</span>
-                    </button>
+                    <div className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-1.5 text-[13px] text-muted hover:border-accent">
+                      <button
+                        type="button"
+                        onClick={() => setPick(slotFromDraft(x, String(i)))}
+                        className="flex min-h-9 min-w-0 flex-1 items-center gap-2 text-left hover:text-accent"
+                      >
+                        <Plus className="size-4 shrink-0" aria-hidden />
+                        <span className="min-w-0 flex-1">
+                          <span className="font-medium">Pick:</span> {x.label}
+                          {x.suggest && <span className="block text-xs">Suggested: {x.suggest.code}</span>}
+                        </span>
+                        {!x.suggest && <span>{x.units}u</span>}
+                      </button>
+                      {x.suggest && (
+                        <Button
+                          size="sm"
+                          variant="soft"
+                          className="shrink-0"
+                          aria-label={`Add ${x.suggest.code} for ${x.label}`}
+                          onClick={() =>
+                            set((d) => {
+                              const s = x.suggest!;
+                              d.picks = [
+                                ...(d.picks ?? []).filter((p) => p.code !== s.code),
+                                { ...s, sem: x.sem!, category: x.category, programmes: x.programme ? [x.programme] : [] },
+                              ];
+                            })
+                          }
+                        >
+                          <Plus aria-hidden /> Add {x.suggest.code}
+                        </Button>
+                      )}
+                    </div>
                   ) : (
                     <div className={cn('flex items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-[13px] text-muted')}>
                       <span className="min-w-0 flex-1">{x.label}</span>

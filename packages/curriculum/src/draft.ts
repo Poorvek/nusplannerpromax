@@ -129,7 +129,20 @@ export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan
     internships: a.internships,
     taken: [...history, ...[...modules, ...picked].map((m) => ({ code: m.code, units: m.units, sem: m.sem, category: m.category }))],
   });
-  return { degree, parts, semesters, modules: [...modules, ...picked], slots };
+  // A course chosen from a list of options is suggested, not planned: the student adds it with one tap or picks another.
+  const open = (m: DraftModule) => m.choice && m.placement !== 'manual' && !a.prefer.includes(m.code) && !a.pinned?.[m.code];
+  const choices: DraftSlot[] = modules.filter(open).map((m) => ({
+    sem: m.sem,
+    units: m.units,
+    category: m.category,
+    label: m.choice!.group,
+    detail: `Any of these ${m.choice!.options.length} courses counts.`,
+    programme: m.programmes[0] ?? '',
+    codes: m.choice!.options,
+    kind: 'elective',
+    suggest: { code: m.code, title: m.title, units: m.units },
+  }));
+  return { degree, parts, semesters, modules: [...modules.filter((m) => !open(m)), ...picked], slots: [...choices, ...slots] };
 }
 
 /** Turns the setup answers and their draft into plan modules and slots. Unplaced items go to the last semester's tray. */
@@ -195,6 +208,7 @@ export function draftToPlanContent(data: CurriculumData, a: SetupAnswers, draft:
     programme: s.programme,
     codes: s.codes,
     kind: s.kind,
+    ...(s.suggest ? { suggest: s.suggest } : {}),
   }));
   return { modules: [...apc, ...history, ...generated], slots, durationYears: draft.semesters.length / 3 };
 }

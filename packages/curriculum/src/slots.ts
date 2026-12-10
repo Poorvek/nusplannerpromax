@@ -15,6 +15,8 @@ export interface DraftSlot {
   programme: string;
   codes: string[];
   kind: 'elective' | 'basket' | 'exchange' | 'internship';
+  /** The usual course for this space, added with one tap. */
+  suggest?: { code: string; title: string; units: number };
 }
 
 export interface SlotInput {

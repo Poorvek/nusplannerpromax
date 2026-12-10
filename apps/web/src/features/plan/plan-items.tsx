@@ -1,4 +1,4 @@
-import { gradePoint, RESULT_GRADES, type Internship, type Issue, type PlanModule, type ResultGrade, type Slot } from '@plannerpromax/domain';
+import { gradePoint, newModule, RESULT_GRADES, type Internship, type Issue, type PlanModule, type ResultGrade, type Slot } from '@plannerpromax/domain';
 import { AlertCircle, AlertTriangle, Plus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { useContext, useEffect, useRef, useState } from 'react';
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { PlanContext } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
 import { useUnneededSlots } from '@/lib/unneeded';
-import { cn } from '@/lib/utils';
+import { cn, newId } from '@/lib/utils';
 
 export function resultLabel(m: PlanModule, hideGrades = false): string | null {
   // A letter grade with S/U exercised shows as S (D or better) or U.
@@ -322,6 +322,44 @@ export function SlotRow({ slot, onPick, internship, gradeDue }: { slot: Slot; on
       </div>
     );
   }
+  const { suggest, sem } = slot;
+  if (suggest && planId && sem)
+    return (
+      <div className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-1.5 text-[13px] text-muted hover:border-accent">
+        <button type="button" onClick={onPick} className="flex min-h-9 min-w-0 flex-1 flex-col text-left hover:text-accent">
+          <span>
+            <span className="font-medium text-ink">Pick: </span>
+            {slot.label}
+          </span>
+          <span className="text-xs">Suggested: {suggest.code}</span>
+        </button>
+        <Button
+          size="sm"
+          variant="soft"
+          className="shrink-0"
+          aria-label={`Add ${suggest.code} for ${slot.label}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            void plans.update(planId, `Added ${suggest.code} for ${slot.label}`, (d) => {
+              d.modules.push(
+                newModule({
+                  id: newId(),
+                  code: suggest.code,
+                  title: suggest.title,
+                  units: suggest.units,
+                  sem,
+                  category: slot.category,
+                  programmes: slot.programme ? [slot.programme] : [],
+                }),
+              );
+              d.slots = d.slots.filter((x) => x.id !== slot.id);
+            });
+          }}
+        >
+          <Plus aria-hidden /> Add {suggest.code}
+        </Button>
+      </div>
+    );
   return (
     <button
       type="button"

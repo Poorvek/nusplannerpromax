@@ -57,4 +57,5 @@ export const slotFromDraft = (x: DraftPlan['slots'][number], key: string): Slot 
   programme: x.programme,
   codes: x.codes,
   kind: x.kind,
+  ...(x.suggest ? { suggest: x.suggest } : {}),
 });
