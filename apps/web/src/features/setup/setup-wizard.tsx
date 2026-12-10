@@ -3,6 +3,7 @@ import { buildSemesters } from '@plannerpromax/domain';
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { ThemeMenu } from '@/components/theme-menu';
 import { Card } from '@/components/ui/card';
 import { readJsonFile } from '@/lib/backup';
 import { useCurriculum } from '@/lib/curriculum';
@@ -119,7 +120,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
   }
 
   const current = STEPS[step]!;
-  const lead = step === 4 && a.history.some((h) => h.assumed) ? 'Untick anything you didn’t take.' : '';
+  const lead = step === 4 && a.assumedPool.length > 0 ? 'Tick what you took.' : '';
   return (
     <main className="flex min-h-dvh flex-col items-center gap-6 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-5 sm:pt-10">
       <div className="flex w-full max-w-2xl items-center justify-between gap-3">
@@ -127,13 +128,16 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
           <div aria-hidden className="flex size-7 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-inverse">
             P
           </div>
-          <b className="text-[15px]">NUS PlannerProMax</b>
+          <b className="whitespace-nowrap text-[15px]">NUS PlannerProMax</b>
         </div>
-        {onCancel && (
-          <Button variant="ghost" size="sm" onClick={onCancel}>
-            Cancel
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          <ThemeMenu />
+          {onCancel && (
+            <Button variant="ghost" size="sm" onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
+        </div>
       </div>
 
       <Card className="flex w-full max-w-2xl flex-col gap-5 p-4 sm:p-7">
@@ -176,12 +180,13 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
         {askReview && unchecked.length > 0 && (
           <div role="alert" className="flex flex-col gap-3 rounded-xl bg-warn-soft px-4 py-3 text-[13px] text-warn">
             <span>
-              <b>Some semesters are still our guesses.</b> {unchecked.length <= 3 ? unchecked.map((s) => s.label).join(', ') : `${unchecked.length} semesters`}{' '}
-              {unchecked.length === 1 ? 'hasn’t' : 'haven’t'} been checked. Your progress counts them as done.
+              <b>Nothing ticked in {unchecked.length <= 3 ? unchecked.map((s) => s.label).join(', ') : `${unchecked.length} semesters`}.</b>
+              <br />
+              Courses you don’t tick are planned for later semesters.
             </span>
             <span className="flex flex-wrap gap-2">
               <Button ref={reviewRef} size="sm" variant="primary" onClick={reviewNow}>
-                Review all years now
+                Tick them now
               </Button>
               <Button
                 size="sm"
@@ -191,7 +196,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
                   setStep(5);
                 }}
               >
-                I’ll do it later
+                Continue anyway
               </Button>
             </span>
           </div>

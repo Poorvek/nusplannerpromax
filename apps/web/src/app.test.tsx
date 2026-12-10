@@ -31,10 +31,11 @@ describe('app', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Y3 Sem 2' }));
     next();
 
-    // Y1 courses are pre-filled as assumed done; the student only unticks what they didn't take.
-    expect((await screen.findByRole('checkbox', { name: 'Took IS1108' })).getAttribute('aria-checked')).toBe('true');
+    // Past courses are suggested, not ticked; one tap ticks them all.
+    expect((await screen.findByRole('checkbox', { name: 'Took IS1108' })).getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Took them all' }));
+    expect(screen.getByRole('checkbox', { name: 'Took IS1108' }).getAttribute('aria-checked')).toBe('true');
     next();
-    fireEvent.click(await screen.findByRole('button', { name: 'I’ll do it later' }));
 
     expect(await screen.findByRole('heading', { name: 'Your plan' })).toBeTruthy();
     // Move a course in the preview: it is pinned as the student's own pick.

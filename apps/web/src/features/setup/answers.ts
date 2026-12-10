@@ -18,7 +18,7 @@ export interface WizardState extends SetupAnswers {
   /** What the assumed history was derived from, so it is filled in once and redone only when that changes. */
   assumedFrom: string;
   /** Every course that was assumed, ticked or not, so an unticked one can be ticked again in the same place. */
-  assumedPool: { code: string; title: string; units: number; sem: string }[];
+  assumedPool: { code: string; title: string; units: number; sem: string; options?: string[] }[];
   /** Past semesters the student has checked: touched a course there or tapped "Looks right". */
   reviewedSems: string[];
 }
@@ -82,8 +82,9 @@ export function followDate(d: WizardState, durationYears = 4, today = new Date()
 }
 
 /**
- * Fills past semesters with the courses the degree would normally have placed there, marked as assumed.
- * Runs once per degree, programmes, matriculation year and current semester: courses the student removed stay removed.
+ * Lists the courses the degree would normally have placed in past semesters, as suggestions to tick.
+ * Nothing is ticked for the student: a course counts as taken only once they say so.
+ * Runs once per degree, programmes, matriculation year and current semester.
  */
 export function fillAssumedHistory(data: CurriculumData, d: WizardState) {
   const key = JSON.stringify([d.degreeId, d.matricYear, d.currentSem, d.combination]);
@@ -92,7 +93,6 @@ export function fillAssumedHistory(data: CurriculumData, d: WizardState) {
   d.reviewedSems = [];
   d.history = d.history.filter((h) => !h.assumed);
   d.assumedPool = assumedHistory(data, d);
-  d.history.push(...d.assumedPool.map((h) => ({ ...h, grade: '' as const, assumed: true })));
 }
 
 /** Records that the student has checked these semesters. */
@@ -100,9 +100,26 @@ export function markReviewed(d: WizardState, ...sems: string[]) {
   d.reviewedSems = [...new Set([...d.reviewedSems, ...sems])];
 }
 
-/** Past semesters, in order, that still hold assumed courses the student has not checked. */
+/** Past semesters, in order, with usual courses suggested but nothing ticked or entered, that the student has not looked at. */
 export function unreviewedSems(a: WizardState, semesters: readonly Semester[]): Semester[] {
-  return semesters.filter((s) => !a.reviewedSems.includes(s.id) && a.history.some((h) => h.sem === s.id && h.assumed));
+  return semesters.filter((s) => !a.reviewedSems.includes(s.id) && a.assumedPool.some((h) => h.sem === s.id) && !a.history.some((h) => h.sem === s.id));
+}
+
+/** Ticks every usual course in these semesters that is not already listed. */
+export function tickAllUsual(d: WizardState, sems: readonly string[]) {
+  const listed = new Set(d.history.map((h) => h.code));
+  for (const h of d.assumedPool) if (sems.includes(h.sem) && !listed.has(h.code)) d.history.push({ code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '' });
+  markReviewed(d, ...sems);
+}
+
+/** Swaps a usual course for another option of its requirement, in the suggestions and, if ticked, in what was taken. */
+export function swapUsual(d: WizardState, from: string, to: { code: string; title: string; units: number }) {
+  const p = d.assumedPool.find((x) => x.code === from);
+  if (!p || from === to.code) return;
+  Object.assign(p, to);
+  const h = d.history.find((x) => x.code === from);
+  if (h) Object.assign(h, to);
+  markReviewed(d, p.sem);
 }
 
 /**

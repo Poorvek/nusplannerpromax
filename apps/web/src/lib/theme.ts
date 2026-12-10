@@ -15,9 +15,10 @@ const darkQuery = () => (typeof window !== 'undefined' && typeof window.matchMed
 function read(): ThemeChoice {
   try {
     const v = localStorage.getItem(THEME_KEY);
-    return v === 'light' || v === 'dark' ? v : 'system';
+    // Light unless the student chose otherwise: following a dark phone by default surprised people.
+    return v === 'dark' || v === 'system' ? v : 'light';
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 
@@ -31,8 +32,7 @@ function apply(choice: ThemeChoice) {
 
 export function setTheme(choice: ThemeChoice) {
   try {
-    if (choice === 'system') localStorage.removeItem(THEME_KEY);
-    else localStorage.setItem(THEME_KEY, choice);
+    localStorage.setItem(THEME_KEY, choice);
   } catch {
     // private mode: still switch for this visit
   }
@@ -61,7 +61,7 @@ export function useTheme(): ThemeChoice {
       return () => listeners.delete(l);
     },
     read,
-    () => 'system',
+    () => 'light',
   );
 }
 

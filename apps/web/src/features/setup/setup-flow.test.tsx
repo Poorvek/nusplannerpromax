@@ -15,7 +15,7 @@ afterEach(async () => {
 });
 
 describe('setup history step', () => {
-  it('moves a course to another past semester, asks about unchecked years and keeps the rest as guesses', async () => {
+  it('ticks a suggested past course, moves it, and ticks a whole semester at once', async () => {
     render(
       <>
         <SetupWizard />
@@ -36,43 +36,37 @@ describe('setup history step', () => {
     await screen.findByRole('heading', { name: 'Exchange and internships' });
     next();
 
-    // IS1108 is assumed in its usual semester; move it to the special term.
-    expect((await screen.findByRole('checkbox', { name: 'Took IS1108' })).getAttribute('aria-checked')).toBe('true');
+    // IS1108 is suggested in its usual semester, not ticked. Tick it, then move it to the special term.
+    expect((await screen.findByRole('checkbox', { name: 'Took IS1108' })).getAttribute('aria-checked')).toBe('false');
     const from = screen.getByRole('checkbox', { name: 'Took IS1108' }).closest('section')!.id.replace('history-', '');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Took IS1108' }));
+    expect(screen.getByRole('checkbox', { name: 'Took IS1108' }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: /^Move IS1108/ }));
     fireEvent.click(await screen.findByRole('radio', { name: 'Y1 ST' }));
     await waitFor(() => expect(within(section('Y1ST')!).getByText('IS1108')).toBeTruthy());
-    // moved, so no longer a guess: still listed and ticked
-    expect(screen.getByRole('checkbox', { name: 'Took IS1108' }).getAttribute('aria-checked')).toBe('true');
-    expect(within(section(from)!).queryByText('IS1108')).toBeNull();
     expect(screen.getByRole('status').textContent).toMatch(/Moved IS1108 to Y1 Special term/);
-    // the semester it left counts as checked
-    expect(within(section(from)!).queryByRole('button', { name: /looks right/ })).toBeNull();
 
-    // Y2 still holds only guesses: Next asks first.
+    // Other semesters have nothing ticked: Next asks first, and one tap ticks a whole semester.
     next();
-    expect(await screen.findByText('Some semesters are still our guesses.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Review all years now' }));
-    expect(document.activeElement?.textContent).toMatch(/Looks right/);
-    // One tap confirms a semester.
-    const confirmed = (document.activeElement as HTMLElement).closest('section')!.id.replace('history-', '');
+    expect(await screen.findByText(/^Nothing ticked in/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Tick them now' }));
+    expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Took all usual courses in/);
+    const ticked = (document.activeElement as HTMLElement).closest('section')!.id.replace('history-', '');
     fireEvent.click(document.activeElement as HTMLElement);
-    expect(within(section(confirmed)!).getByText('Checked')).toBeTruthy();
+    expect(within(section(ticked)!).queryByRole('checkbox', { checked: false })).toBeNull();
 
     next();
-    fireEvent.click(await screen.findByRole('button', { name: 'I’ll do it later' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue anyway' }));
     expect(await screen.findByRole('heading', { name: 'Your plan' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 
-    // The plan keeps unchecked guesses marked, and only those.
+    // Only what the student ticked counts as taken; nothing is a guess.
     await waitFor(async () => expect(await db.plans.count()).toBe(1), { timeout: 10_000 });
     const plan = (await db.plans.toArray())[0]!;
-    const is1108 = plan.modules.find((m) => m.code === 'IS1108')!;
-    expect(is1108.sem).toBe('Y1ST');
-    expect(is1108.assumed).toBeUndefined();
-    const guessed = plan.modules.filter((m) => m.assumed);
-    expect(guessed.length).toBeGreaterThan(0);
-    expect(guessed.every((m) => ![from, 'Y1ST', confirmed].includes(m.sem))).toBe(true);
+    expect(plan.modules.find((m) => m.code === 'IS1108')!.sem).toBe('Y1ST');
+    expect(plan.modules.some((m) => m.assumed)).toBe(false);
+    expect(plan.modules.some((m) => m.sem === ticked && m.final === false)).toBe(true);
+    expect(from).not.toBe('Y1ST');
 
     // The tour opens once, right after setup.
     expect(await screen.findByRole('dialog', { name: 'Home' })).toBeTruthy();

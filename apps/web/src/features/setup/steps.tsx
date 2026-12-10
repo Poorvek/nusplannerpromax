@@ -11,7 +11,7 @@ import { UniversityInput } from '@/components/university-input';
 import { guessSepFaculty } from '@/features/exchange/sep';
 import { getModule } from '@/lib/nusmods';
 import { cn } from '@/lib/utils';
-import { followDate, markReviewed, moveCurrentSem, moveHistory, type Update, type WizardState } from './answers';
+import { followDate, markReviewed, moveCurrentSem, moveHistory, swapUsual, tickAllUsual, type Update, type WizardState } from './answers';
 import { ProgrammeSearch } from './option-search';
 import { SetupPicker, slotFromDraft } from './setup-picker';
 
@@ -361,6 +361,7 @@ export function StepHistory({ data, a, set }: StepProps) {
   const [exemptMsg, setExemptMsg] = useState('');
 
   const assumed = a.assumedPool;
+  const usual = new Map(assumed.map((h) => [h.code, h]));
   const entered = (s: string) => a.history.some((h) => h.sem === s && !h.assumed);
   // A pasted link's semester: the oldest past semester of its kind with nothing entered yet.
   const parsed = parseShareUrl(link);
@@ -410,7 +411,7 @@ export function StepHistory({ data, a, set }: StepProps) {
   const toggleAssumed = (h: { code: string; title: string; units: number; sem: string }, on: boolean) =>
     set((d) => {
       markReviewed(d, h.sem);
-      d.history = on ? d.history.filter((x) => x.code !== h.code) : [...d.history, { code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '', assumed: true }];
+      d.history = on ? d.history.filter((x) => x.code !== h.code) : [...d.history, { code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '' }];
     });
 
   const addExemption = async () => {
@@ -532,23 +533,38 @@ export function StepHistory({ data, a, set }: StepProps) {
       ) : (
         <>
           {assumed.length > 0 && (
-            <div className="flex gap-2 rounded-xl bg-canvas px-4 py-3 text-[13px]">
-              <span>
-                <b>We filled these in from your degree’s usual schedule.</b>{' '}
-                <span className="text-muted">
-                  They’re marked “Assumed”. Untick any you didn’t take, or tap the semester button to move one. Tap “Looks right” when a semester is correct. Grades optional.
-                </span>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-canvas px-4 py-3 text-[13px]">
+              <span className="flex flex-col">
+                <b>These are the usual courses for your degree.</b>
+                <span className="text-muted">Tick the ones you took. Grades are optional.</span>
+                <span className="text-muted">Took another option? Tap “Other options”.</span>
               </span>
+              {assumed.some((h) => !a.history.some((x) => x.code === h.code)) && (
+                <Button
+                  size="sm"
+                  variant="soft"
+                  onClick={() =>
+                    set((d) =>
+                      tickAllUsual(
+                        d,
+                        past.map((x) => x.id),
+                      ),
+                    )
+                  }
+                >
+                  <Check aria-hidden /> Took them all
+                </Button>
+              )}
             </div>
           )}
 
           {past.map((s) => {
             const rows = a.history.filter((h) => h.sem === s.id);
             const unticked = assumed.filter((h) => h.sem === s.id && !a.history.some((x) => x.code === h.code));
-            const spaces = pastSpaces(s.id);
+            // Spaces for electives taken here show once the semester has something ticked; before that they are just noise.
+            const spaces = rows.length > 0 || a.reviewedSems.includes(s.id) ? pastSpaces(s.id) : [];
             const units = rows.reduce((n, r) => n + r.units, 0);
-            const guessed = rows.some((r) => r.assumed);
-            const checked = a.reviewedSems.includes(s.id);
+
             return (
               <section key={s.id} id={`history-${s.id}`} aria-label={s.label} className="flex scroll-mt-4 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px]">
@@ -558,16 +574,11 @@ export function StepHistory({ data, a, set }: StepProps) {
                       · {rows.length} course{rows.length === 1 ? '' : 's'} · {units}u
                     </span>
                   </h3>
-                  {guessed &&
-                    (checked ? (
-                      <span className="flex items-center gap-1 text-xs font-medium text-good">
-                        <Check className="size-3.5" aria-hidden /> Checked
-                      </span>
-                    ) : (
-                      <Button size="sm" variant="soft" data-looks-right aria-label={`${s.label} looks right`} onClick={() => set((d) => markReviewed(d, s.id))}>
-                        <Check aria-hidden /> Looks right
-                      </Button>
-                    ))}
+                  {unticked.length > 0 && (
+                    <Button size="sm" variant="soft" data-looks-right aria-label={`Took all usual courses in ${s.label}`} onClick={() => set((d) => tickAllUsual(d, [s.id]))}>
+                      <Check aria-hidden /> Took all
+                    </Button>
+                  )}
                 </div>
                 <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                   {[...rows, ...unticked.map((h) => ({ ...h, grade: '' as ResultGrade, assumed: true, off: true }))]
@@ -605,15 +616,31 @@ export function StepHistory({ data, a, set }: StepProps) {
                               {!off && <Check className="size-4" aria-hidden />}
                             </button>
                           }
-                          <span className={cn('min-w-0 flex-1', off && 'text-muted line-through')}>
+                          <span className={cn('min-w-0 flex-1', off && 'text-muted')}>
                             <b>{h.code}</b> <span className="text-muted">{h.title}</span>
                           </span>
                           {/* On phones the controls get a line of their own, lined up under the name. */}
                           <span className="flex items-center gap-2 max-sm:w-full max-sm:pl-8">
                             {/* Kept, unseen, on courses you entered so every row's columns line up. */}
-                            <Badge tone="neutral" className={cn(!h.assumed && 'invisible')} aria-hidden={!h.assumed || undefined}>
-                              Assumed
+                            <Badge tone="neutral" className={cn(!usual.has(h.code) && 'invisible')} aria-hidden={!usual.has(h.code) || undefined}>
+                              Usual
                             </Badge>
+                            {(usual.get(h.code)?.options?.length ?? 0) > 1 && (
+                              <PopoverPicker
+                                label={`Other options for ${h.code}`}
+                                placeholder="Other options"
+                                columns={2}
+                                options={usual.get(h.code)!.options!.map((c) => ({ value: c, label: c }))}
+                                value={h.code}
+                                onChange={(code) => {
+                                  const year = a.matricYear + Math.floor(semesters.findIndex((x) => x.id === h.sem) / 3);
+                                  const info = courseInfo(data, code, year);
+                                  set((d) => swapUsual(d, h.code, { code, title: info?.t ?? '', units: info?.u ?? h.units }));
+                                  setMessage(`Swapped ${h.code} for ${code}.`);
+                                }}
+                                className="shrink-0 whitespace-nowrap px-2"
+                              />
+                            )}
                             <span className="text-muted">{h.units}u</span>
                             {!off && (
                               <PopoverPicker

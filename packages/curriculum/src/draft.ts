@@ -49,7 +49,7 @@ function draftFrame(data: CurriculumData, a: SetupAnswers): { degree: ResolvedDe
  * history for students who are not in their first semester. Codes already in `a.history` are left out,
  * and courses the student entered themselves count towards choice groups.
  */
-export function assumedHistory(data: CurriculumData, a: SetupAnswers): { code: string; title: string; units: number; sem: string }[] {
+export function assumedHistory(data: CurriculumData, a: SetupAnswers): { code: string; title: string; units: number; sem: string; options?: string[] }[] {
   const frame = draftFrame(data, a);
   if (!frame) return [];
   const { degree, parts, semesters } = frame;
@@ -70,7 +70,7 @@ export function assumedHistory(data: CurriculumData, a: SetupAnswers): { code: s
   const has = new Set(a.history.map((h) => h.code));
   return modules
     .filter((m) => m.sem && (m.placement === 'official' || m.placement === 'suggested') && semesters.findIndex((s) => s.id === m.sem) < now && !has.has(m.code))
-    .map((m) => ({ code: m.code, title: m.title, units: m.units, sem: m.sem! }));
+    .map((m) => ({ code: m.code, title: m.title, units: m.units, sem: m.sem!, ...(m.choice ? { options: m.choice.options } : {}) }));
 }
 
 /** The 20-unit UE block's code. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../../../../../packages/curriculum/test/load';
-import { fillAssumedHistory, followDate, guessCurrentSem, initialAnswers, type WizardState } from './answers';
+import { buildSemesters } from '@plannerpromax/domain';
+import { fillAssumedHistory, followDate, guessCurrentSem, initialAnswers, swapUsual, tickAllUsual, unreviewedSems, type WizardState } from './answers';
 
 const on = (iso: string) => new Date(`${iso}T12:00:00`);
 
@@ -43,35 +44,41 @@ describe('fillAssumedHistory', () => {
     history: [{ code: 'CS1101S', title: 'Programming Methodology', units: 4, sem: 'Y1S1', grade: '' }],
   });
 
-  it('adds past courses once, marked as assumed, and keeps what the student entered', () => {
+  it('suggests the usual past courses without ticking any, and leaves out what the student entered', () => {
     const a = senior();
     fillAssumedHistory(data, a);
-    const assumed = a.history.filter((h) => h.assumed);
-    expect(assumed.length).toBeGreaterThan(5);
-    expect(a.history.find((h) => h.code === 'CS1101S')?.assumed).toBeUndefined();
-    expect(new Set(a.history.map((h) => h.code)).size).toBe(a.history.length);
+    expect(a.assumedPool.length).toBeGreaterThan(5);
+    expect(a.assumedPool.some((h) => h.code === 'CS1101S')).toBe(false);
+    expect(a.history.map((h) => h.code)).toEqual(['CS1101S']);
+  });
 
-    // a removed course is not added back while nothing changed
-    expect(a.assumedPool.map((h) => h.code)).toEqual(assumed.map((h) => h.code));
-    const removed = assumed[0]!.code;
-    a.history = a.history.filter((h) => h.code !== removed);
+  it('ticks a semester at once, and swaps a usual course for another option', () => {
+    const a = senior();
     fillAssumedHistory(data, a);
-    expect(a.history.some((h) => h.code === removed)).toBe(false);
-    // it stays in the pool so the student can tick it again
-    expect(a.assumedPool.some((h) => h.code === removed)).toBe(true);
+    tickAllUsual(a, ['Y1S1']);
+    const y1s1 = a.assumedPool.filter((h) => h.sem === 'Y1S1').map((h) => h.code);
+    expect(y1s1.length).toBeGreaterThan(0);
+    for (const c of y1s1) expect(a.history.find((h) => h.code === c)?.assumed).toBeUndefined();
+    expect(a.history.some((h) => h.sem === 'Y1S2')).toBe(false);
+    expect(unreviewedSems(a, buildSemesters(2024, 4)).map((s) => s.id)).not.toContain('Y1S1');
+
+    const choice = a.assumedPool.find((h) => (h.options?.length ?? 0) > 1)!;
+    const other = choice.options!.find((c) => c !== choice.code)!;
+    const { code: was, sem } = choice;
+    swapUsual(a, was, { code: other, title: 'Other', units: 4 });
+    expect(a.assumedPool.find((h) => h.code === other)?.sem).toBe(sem);
+    expect(a.assumedPool.filter((h) => h.code === was && h.sem === sem)).toEqual([]);
   });
 
   it('starts over when the current semester changes', () => {
     const a = senior();
     fillAssumedHistory(data, a);
-    const y3 = a.history.filter((h) => h.assumed).length;
+    const y3 = a.assumedPool.length;
     a.currentSem = 'Y2S1';
-    a.history = a.history.filter((h) => ['Y1S1', 'Y1S2', 'Y1ST'].includes(h.sem));
     fillAssumedHistory(data, a);
-    const assumed = a.history.filter((h) => h.assumed);
-    expect(assumed.length).toBeGreaterThan(0);
-    expect(assumed.length).toBeLessThan(y3);
-    expect(assumed.every((h) => h.sem.startsWith('Y1'))).toBe(true);
+    expect(a.assumedPool.length).toBeGreaterThan(0);
+    expect(a.assumedPool.length).toBeLessThan(y3);
+    expect(a.assumedPool.every((h) => h.sem.startsWith('Y1'))).toBe(true);
   });
 
   it('adds nothing in the first semester', () => {

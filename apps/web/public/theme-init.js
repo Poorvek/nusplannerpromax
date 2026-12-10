@@ -3,7 +3,8 @@
 (function () {
   try {
     var t = localStorage.getItem('plannerpromax:theme');
-    var d = t === 'dark' || (t !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    // Light unless dark or System was chosen.
+    var d = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var r = document.documentElement;
     if (d) r.classList.add('dark');
     r.style.colorScheme = d ? 'dark' : 'light';
