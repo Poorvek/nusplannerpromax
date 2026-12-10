@@ -5,6 +5,10 @@ import { Input } from '@/components/ui/field';
 import { abbreviations } from '@/lib/abbreviations';
 import { cn } from '@/lib/utils';
 
+/** Languages with their own track in the Language Studies minor (Centre for Language Studies). */
+const LANGUAGE_MINOR = 'minor-language-studies';
+const LANGUAGES = ['Arabic', 'Bahasa Indonesia', 'Chinese', 'French', 'German', 'Hindi', 'Japanese', 'Korean', 'Malay', 'Spanish', 'Thai', 'Vietnamese'];
+
 /** Search-and-tick list for second majors and minors. Works the same with touch and keyboard. */
 export function ProgrammeSearch({
   label,
@@ -22,11 +26,16 @@ export function ProgrammeSearch({
   const [query, setQuery] = useState('');
   const [browse, setBrowse] = useState(false);
   const show = browse || query.trim().length > 0;
+  const q = query.trim().toLowerCase();
+  // "japanese" should also find the Language Studies minor, where each language is a track.
+  const language = q.length >= 3 ? LANGUAGES.find((l) => l.toLowerCase().startsWith(q) || q.startsWith(l.toLowerCase())) : undefined;
+  const hasLanguageMinor = options.some((o) => o.id === LANGUAGE_MINOR);
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = q ? options.filter((o) => `${o.name} ${o.faculty ?? ''} ${abbreviations(o.name).join(' ')}`.toLowerCase().includes(q)) : options;
+    const list = q
+      ? options.filter((o) => (language && o.id === LANGUAGE_MINOR) || `${o.name} ${o.faculty ?? ''} ${abbreviations(o.name).join(' ')}`.toLowerCase().includes(q))
+      : options;
     return list.slice(0, 40);
-  }, [options, query]);
+  }, [options, q, language]);
   const chosen = options.filter((o) => selected.includes(o.id));
 
   return (
@@ -84,7 +93,10 @@ export function ProgrammeSearch({
                   )}
                 >
                   <span className="min-w-0">
-                    <span className="block font-medium">{o.name}</span>
+                    <span className="block font-medium">
+                      {o.name}
+                      {language && o.id === LANGUAGE_MINOR && ` (${language} track)`}
+                    </span>
                     <span className="block text-xs text-muted">
                       {o.faculty ?? 'NUS'}
                       {o.minimumUnits ? ` · ${o.minimumUnits} units` : ''}
@@ -95,7 +107,14 @@ export function ProgrammeSearch({
               </li>
             );
           })}
-          {results.length === 0 && <li className="p-3 text-sm text-muted">Nothing matches “{query}”.</li>}
+          {language && !hasLanguageMinor && (
+            <li className="p-3 text-[13px] text-muted">
+              Learning {language}?
+              <br />
+              It’s a track in the Language Studies minor.
+            </li>
+          )}
+          {results.length === 0 && !language && <li className="p-3 text-sm text-muted">Nothing matches “{query}”.</li>}
         </ul>
       )}
     </div>

@@ -564,7 +564,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                         <Check className="size-3.5" aria-hidden /> Checked
                       </span>
                     ) : (
-                      <Button size="sm" data-looks-right aria-label={`${s.label} looks right`} onClick={() => set((d) => markReviewed(d, s.id))}>
+                      <Button size="sm" variant="soft" data-looks-right aria-label={`${s.label} looks right`} onClick={() => set((d) => markReviewed(d, s.id))}>
                         <Check aria-hidden /> Looks right
                       </Button>
                     ))}
@@ -608,40 +608,43 @@ export function StepHistory({ data, a, set }: StepProps) {
                           <span className={cn('min-w-0 flex-1', off && 'text-muted line-through')}>
                             <b>{h.code}</b> <span className="text-muted">{h.title}</span>
                           </span>
-                          {/* Kept, unseen, on courses you entered so every row's columns line up. */}
-                          <Badge tone="neutral" className={cn(!h.assumed && 'invisible')} aria-hidden={!h.assumed || undefined}>
-                            Assumed
-                          </Badge>
-                          <span className="text-muted">{h.units}u</span>
-                          {!off && (
-                            <PopoverPicker
-                              label={`Grade for ${h.code}`}
-                              placeholder="Grade"
-                              options={[{ value: '' as ResultGrade, label: 'None' }, ...GRADES.map((g) => ({ value: g, label: g }))]}
-                              value={h.grade}
-                              onChange={(g) =>
-                                set((d) => {
-                                  d.history.find((x) => x.code === h.code)!.grade = g;
-                                  markReviewed(d, s.id);
-                                })
-                              }
-                            />
-                          )}
-                          {!off && past.length > 1 && (
-                            <PopoverPicker
-                              label={`Move ${h.code}`}
-                              placeholder="Move"
-                              columns={3}
-                              options={past.map((x) => ({ value: x.id, label: semShortId(x.id) }))}
-                              value={h.sem}
-                              onChange={(id) => {
-                                if (id === h.sem) return;
-                                set((d) => moveHistory(d, h.code, id));
-                                setMessage(`Moved ${h.code} to ${semesters.find((x) => x.id === id)?.label}.`);
-                              }}
-                              className="min-w-0 px-2"
-                            />
-                          )}
+                          {/* On phones the controls get a line of their own, lined up under the name. */}
+                          <span className="flex items-center gap-2 max-sm:w-full max-sm:pl-8">
+                            {/* Kept, unseen, on courses you entered so every row's columns line up. */}
+                            <Badge tone="neutral" className={cn(!h.assumed && 'invisible')} aria-hidden={!h.assumed || undefined}>
+                              Assumed
+                            </Badge>
+                            <span className="text-muted">{h.units}u</span>
+                            {!off && (
+                              <PopoverPicker
+                                label={`Grade for ${h.code}`}
+                                placeholder="Grade"
+                                options={[{ value: '' as ResultGrade, label: 'None' }, ...GRADES.map((g) => ({ value: g, label: g }))]}
+                                value={h.grade}
+                                onChange={(g) =>
+                                  set((d) => {
+                                    d.history.find((x) => x.code === h.code)!.grade = g;
+                                    markReviewed(d, s.id);
+                                  })
+                                }
+                              />
+                            )}
+                            {!off && past.length > 1 && (
+                              <PopoverPicker
+                                label={`Move ${h.code}`}
+                                placeholder="Move"
+                                columns={3}
+                                options={past.map((x) => ({ value: x.id, label: semShortId(x.id) }))}
+                                value={h.sem}
+                                onChange={(id) => {
+                                  if (id === h.sem) return;
+                                  set((d) => moveHistory(d, h.code, id));
+                                  setMessage(`Moved ${h.code} to ${semesters.find((x) => x.id === id)?.label}.`);
+                                }}
+                                className="shrink-0 whitespace-nowrap px-2"
+                              />
+                            )}
+                          </span>
                         </li>
                       );
                     })}

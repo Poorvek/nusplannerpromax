@@ -267,25 +267,28 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
         </Card>
       ) : (
         <>
-          <Card className="overflow-x-auto p-2 sm:p-3" data-layout={layout}>
-            {(() => {
-              const Grid = horizontal ? HorizontalGrid : VerticalGrid;
-              return (
-                <Grid
-                  days={days}
-                  lessons={placed}
-                  firstHour={firstHour}
-                  hours={hours}
-                  clashing={clashing}
-                  picking={picking}
-                  onLesson={(p) =>
-                    p.selected
-                      ? setPicking(picking?.code === p.code && picking.type === p.lessonType ? null : p.options > 1 ? { code: p.code, type: p.lessonType } : null)
-                      : void choose(p.code, p.lessonType, p.classNo)
-                  }
-                />
-              );
-            })()}
+          {/* Scroll inside the padding: with the padding inside the scroll area, Safari let lessons show beside the pinned day names. */}
+          <Card className="p-2 sm:p-3" data-layout={layout}>
+            <div className="overflow-x-auto">
+              {(() => {
+                const Grid = horizontal ? HorizontalGrid : VerticalGrid;
+                return (
+                  <Grid
+                    days={days}
+                    lessons={placed}
+                    firstHour={firstHour}
+                    hours={hours}
+                    clashing={clashing}
+                    picking={picking}
+                    onLesson={(p) =>
+                      p.selected
+                        ? setPicking(picking?.code === p.code && picking.type === p.lessonType ? null : p.options > 1 ? { code: p.code, type: p.lessonType } : null)
+                        : void choose(p.code, p.lessonType, p.classNo)
+                    }
+                  />
+                );
+              })()}
+            </div>
           </Card>
 
           <div className="grid gap-4 md:grid-cols-2">

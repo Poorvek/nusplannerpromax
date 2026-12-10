@@ -104,6 +104,22 @@
       "primaryProgrammeIds": ["fass-chinese-studies"]
     },
     {
+      "id": "second-civil-infrastructure",
+      "name": "Civil Infrastructure",
+      "faculty": "College of Design and Engineering",
+      "source": "https://www.nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/double-major-programmes",
+      "type": "Restricted",
+      "minimumUnits": 40,
+      "startYear": 2019,
+      "endYear": 2020,
+      "versions": [],
+      "notes": [
+        "Catalogue listing verified in December 2026. Only for the AY2019/20 and AY2020/21 cohorts.",
+        "Check eligibility and the detailed curriculum with the host faculty."
+      ],
+      "primaryProgrammeIds": []
+    },
+    {
       "id": "second-communications-and-new-media",
       "name": "Communications and New Media",
       "faculty": "Faculty of Arts and Social Sciences",

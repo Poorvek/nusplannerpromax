@@ -225,6 +225,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
           {step < STEPS.length - 1 ? (
             <Button
               variant="primary"
+              size="lg"
               disabled={!canNext}
               onClick={() => {
                 // Leaving the history step with semesters nobody checked: ask once whether to check them now.
@@ -238,7 +239,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
               {step === 1 || step === 3 || step === 4 ? 'Next' : 'Continue'} <ArrowRight aria-hidden />
             </Button>
           ) : (
-            <Button variant="primary" disabled={!draft || busy} onClick={() => void create()}>
+            <Button variant="primary" size="lg" disabled={!draft || busy} onClick={() => void create()}>
               {busy ? 'Creating...' : 'Create my plan'}
             </Button>
           )}

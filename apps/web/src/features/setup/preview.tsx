@@ -95,46 +95,49 @@ export function StepPreview({ draft, a, set }: { draft: DraftPlan; a: WizardStat
             <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
               {mods.map((m) => (
                 <li key={m.code} className="flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-2 text-[13px]">
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-0 flex-1 max-sm:basis-full">
                     <b>{m.code}</b> <span className="text-muted">{m.title}</span>
                   </span>
-                  {m.choice && (
+                  {/* On phones the controls get a line of their own instead of squeezing the name. */}
+                  <span className="flex items-center gap-2 max-sm:w-full">
+                    {m.choice && (
+                      <PopoverPicker
+                        label={`Choose for ${m.choice.group}`}
+                        columns={2}
+                        options={m.choice.options.map((o) => ({ value: o, label: o }))}
+                        value={m.code}
+                        onChange={(code) =>
+                          set((d) => {
+                            d.prefer = [...d.prefer.filter((c) => !m.choice!.options.includes(c)), code];
+                          })
+                        }
+                      />
+                    )}
+                    <Badge tone={placementTone[m.placement]} title={m.reason}>
+                      {placementText[m.placement]}
+                    </Badge>
+                    <span className="text-muted">{m.units}u</span>
                     <PopoverPicker
-                      label={`Choose for ${m.choice.group}`}
-                      columns={2}
-                      options={m.choice.options.map((o) => ({ value: o, label: o }))}
-                      value={m.code}
-                      onChange={(code) =>
+                      label={`Move ${m.code}`}
+                      placeholder="Move"
+                      columns={3}
+                      options={movable.map((x) => ({ value: x.id, label: x.id.replace(/^Y(\d)S(\d)$/, 'Y$1 S$2').replace(/^Y(\d)ST$/, 'Y$1 ST') }))}
+                      value={m.sem ?? ''}
+                      onChange={(id) =>
                         set((d) => {
-                          d.prefer = [...d.prefer.filter((c) => !m.choice!.options.includes(c)), code];
+                          const p = d.picks?.find((x) => x.code === m.code);
+                          if (p) p.sem = id;
+                          else d.pinned = { ...d.pinned, [m.code]: id };
                         })
                       }
+                      className="shrink-0 whitespace-nowrap px-2"
                     />
-                  )}
-                  <Badge tone={placementTone[m.placement]} title={m.reason}>
-                    {placementText[m.placement]}
-                  </Badge>
-                  <span className="text-muted">{m.units}u</span>
-                  <PopoverPicker
-                    label={`Move ${m.code}`}
-                    placeholder="Move"
-                    columns={3}
-                    options={movable.map((x) => ({ value: x.id, label: x.id.replace(/^Y(\d)S(\d)$/, 'Y$1 S$2').replace(/^Y(\d)ST$/, 'Y$1 ST') }))}
-                    value={m.sem ?? ''}
-                    onChange={(id) =>
-                      set((d) => {
-                        const p = d.picks?.find((x) => x.code === m.code);
-                        if (p) p.sem = id;
-                        else d.pinned = { ...d.pinned, [m.code]: id };
-                      })
-                    }
-                    className="min-w-0 px-2"
-                  />
-                  {picked.has(m.code) && (
-                    <Button variant="ghost" size="icon" aria-label={`Remove ${m.code}`} onClick={() => set((d) => void (d.picks = d.picks?.filter((x) => x.code !== m.code)))}>
-                      <X aria-hidden />
-                    </Button>
-                  )}
+                    {picked.has(m.code) && (
+                      <Button variant="ghost" size="icon" aria-label={`Remove ${m.code}`} onClick={() => set((d) => void (d.picks = d.picks?.filter((x) => x.code !== m.code)))}>
+                        <X aria-hidden />
+                      </Button>
+                    )}
+                  </span>
                 </li>
               ))}
               {sl.map((x, i) => (

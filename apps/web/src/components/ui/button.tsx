@@ -8,7 +8,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-inverse hover:bg-accent/90',
+        primary: 'bg-accent font-semibold text-inverse shadow-sm hover:bg-accent/90',
+        // A step the user should take, quieter than the one main action.
+        soft: 'bg-accent-soft font-semibold text-accent hover:bg-accent/15',
         outline: 'border border-line-strong bg-surface text-ink hover:bg-canvas',
         ghost: 'text-ink hover:bg-canvas',
         danger: 'border border-line-strong bg-surface text-bad hover:bg-bad-soft',
@@ -16,6 +18,7 @@ const buttonVariants = cva(
       size: {
         default: 'min-h-11 px-3.5 md:min-h-9',
         sm: 'min-h-10 px-2.5 md:min-h-8',
+        lg: 'min-h-12 px-5 text-[15px]',
         icon: 'size-11 md:size-9',
       },
     },
