@@ -1,7 +1,7 @@
 import { buildSemesters, FAILING_RESULTS, isDone, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { additionalParts, industryCategory, resolveDegree, type ResolvedDegree } from './resolve';
 import { basketCount } from './slots';
-import { listCategory, type CurriculumData, type ManualCheck, type Requirement, type Source } from './types';
+import { inCourseSet, listCategory, type CurriculumData, type MajorRules, type ManualCheck, type Requirement, type Source } from './types';
 
 /**
  * Degree progress for a plan: unit targets by category, compulsory courses, and each
@@ -41,6 +41,31 @@ export function countIssues(r: Pick<Requirement, 'constraints' | 'lists' | 'unit
   }
   if (r.lists?.length) {
     for (const m of mods) if (!listCategory(r.lists, m.code)) issues.push(`${m.code} is not on the official list.`);
+  }
+  return issues;
+}
+
+/** The level of a course, from the first digit of its number: EC4101 is level 4. */
+function levelOf(code: string): number {
+  return Number(/\d/.exec(code)?.[0] ?? 0);
+}
+
+/** Level minimums, required sets and caps across the major, counting every course in it, done or planned. */
+export function majorRuleIssues(rules: MajorRules | undefined, mods: readonly Pick<PlanModule, 'code' | 'units'>[], filled = true): string[] {
+  if (!rules) return [];
+  const issues: string[] = [];
+  // Minimums only matter once the major's units are filled; before that, the remaining picks can still meet them.
+  for (const l of filled ? (rules.levels ?? []) : []) {
+    const need = l.minUnits - sum(mods.filter((m) => levelOf(m.code) >= l.level));
+    if (need > 0) issues.push(`Needs ${need}u more at level ${l.level}000 or above.`);
+  }
+  for (const s of filled ? (rules.atLeast ?? []) : []) {
+    const need = s.minUnits - sum(mods.filter((m) => inCourseSet(s, m.code)));
+    if (need > 0) issues.push(`Needs ${need}u more from ${s.name}.`);
+  }
+  for (const s of rules.atMost ?? []) {
+    const have = sum(mods.filter((m) => inCourseSet(s, m.code)));
+    if (have > s.maxUnits) issues.push(`Only ${s.maxUnits}u from ${s.name} can count (${have}u planned).`);
   }
   return issues;
 }
@@ -172,7 +197,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
         done,
         planned: sum(mods) - doneMods + sum(plannedSlots.filter(inReq(r.categories))),
         toPick: sum(pickSlots.filter(inReq(r.categories))),
-        issues: countIssues(r, mods),
+        issues: [...countIssues(r, mods), ...(r.categories.includes('CORE') ? majorRuleIssues(degree.majorRules, mods, sum(mods) >= r.units!) : [])],
       };
     });
 

@@ -1,4 +1,16 @@
-import type { AdditionalProgramme, Basket, CourseBundleVersion, CourseList, CurriculumData, DegreeListing, FrameworkConfig, ManualCheck, RequiredGroup, Source } from './types';
+import type {
+  AdditionalProgramme,
+  Basket,
+  CourseBundleVersion,
+  CourseList,
+  CurriculumData,
+  DegreeListing,
+  FrameworkConfig,
+  MajorRules,
+  ManualCheck,
+  RequiredGroup,
+  Source,
+} from './types';
 
 /** Picks the newest version that applies to a cohort: the latest `fromYear` not after it. */
 export function versionFor<T extends { fromYear: number }>(versions: readonly T[] | undefined, year: number): T | undefined {
@@ -63,6 +75,8 @@ export interface ResolvedDegree extends FrameworkConfig {
   majorElectives: CourseList[];
   /** True when the research covers electives; with an empty list it means the major has none (all compulsory). */
   majorElectivesKnown: boolean;
+  /** Level minimums and caps across the major, where research gives them. */
+  majorRules?: MajorRules;
   manualChecks: ManualCheck[];
   courseCoverage: 'researched' | 'unavailable';
   courseCohortVerified: boolean;
@@ -74,6 +88,7 @@ interface BundleResult {
   electives: NonNullable<CourseBundleVersion['electives']>;
   /** True when research says what the electives are, even if the answer is "none". */
   electivesKnown: boolean;
+  majorRules?: MajorRules;
   manual: ManualCheck[];
   sources: Source[];
   notes: string[];
@@ -123,6 +138,7 @@ export function courseBundle(data: CurriculumData, id: string, year: number, see
     // A programme's own elective list replaces what it inherits.
     electives: v.electives ?? parents.flatMap((x) => x.electives),
     electivesKnown: v.electives !== undefined || parents.some((x) => x.electivesKnown),
+    ...((v.majorRules ?? parents.find((x) => x.majorRules)?.majorRules) ? { majorRules: v.majorRules ?? parents.find((x) => x.majorRules)!.majorRules } : {}),
     manual: [...parents.flatMap((x) => x.manual), ...(v.manual ?? [])],
     sources: [...parents.flatMap((x) => x.sources), ...(v.sources ?? [])],
     notes: [...parents.flatMap((x) => x.notes), ...(v.notes ?? [])],
@@ -174,6 +190,7 @@ export function resolveDegree(data: CurriculumData, id: string, year: number): R
   c.requiredCourses = [...new Map(courses.required.map((r) => [`${[...r.codes].sort().join('|')}:${r.choose ?? 1}`, r])).values()];
   const electiveCategory = electiveCategoryOf(c.categories);
   c.majorElectivesKnown = courses.electivesKnown;
+  if (courses.majorRules) c.majorRules = courses.majorRules;
   c.majorElectives = courses.electives.map((l) => ({ ...l, codes: l.codes ?? [], category: l.category ?? electiveCategory }));
   c.prereq = { ...(c.prereq ?? {}), ...courses.prerequisites };
   c.manualChecks = courses.manual;
@@ -237,6 +254,8 @@ export interface ProgrammePart {
   baskets: Basket[];
   coverage: string;
   verified: boolean;
+  /** Specialisations only: where their units count. */
+  countsIn?: 'major' | 'ue';
   notes: string[];
   sources: Source[];
 }
@@ -283,6 +302,7 @@ export function additionalParts(data: CurriculumData, combination: Combination, 
         baskets: v?.baskets ?? [],
         coverage: v?.coverage ?? 'unresearched',
         verified: (v?.verifiedCohorts ?? []).includes(year),
+        ...(v?.countsIn ? { countsIn: v.countsIn } : {}),
         notes: [...(entry.notes ?? []), ...(v?.notes ?? [])],
         sources: [...(v?.sources ?? []), ...(entry.source ? ([['Programme listing', entry.source]] as Source[]) : [])],
       });

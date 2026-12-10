@@ -88,9 +88,9 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
   for (const p of parts) {
     if (p.type === 'degree') continue;
     const programme = `${p.kind}: ${p.name}`;
-    // A specialisation's spaces sit in the major when its courses are major electives, else in unrestricted electives.
+    // A specialisation inside the major fills its elective spaces; one on top of the major uses unrestricted electives.
     const codes = [...new Set(p.baskets.flatMap((b) => b.codes ?? []))];
-    const inMajor = p.type === 'specialisation' && codes.length > 0 ? majorElectiveCategory(degree, codes[0]!) : null;
+    const inMajor = p.type === 'specialisation' && p.countsIn !== 'ue' && codes.length > 0 ? majorElectiveCategory(degree, codes[0]!) : null;
     const category = inMajor && codes.every((c) => majorElectiveCategory(degree, c) === inMajor) ? inMajor : electiveCategory;
     const requiredUnits = taken.filter((t) => p.required.some((r) => r.codes.includes(t.code))).reduce((n, t) => n + t.units, 0);
     let left = Math.max(0, (p.units ?? 0) - requiredUnits);

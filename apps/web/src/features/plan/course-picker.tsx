@@ -128,16 +128,19 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     setSemOpen(false);
   }, [open, initialSem, slot, plan.currentSem]);
 
+  // Also loaded for a space's own list, to spot listed courses NUSMods no longer offers.
   useEffect(() => {
-    if (!open || limited) return;
+    if (!open) return;
     let cancelled = false;
     getModuleList(startYear)
       .then(({ value }) => !cancelled && setList(value))
-      .catch((e: Error) => !cancelled && setStatus(`${e.message} You can still pick from courses in the bundled catalogue.`));
+      .catch((e: Error) => !cancelled && !limited && setStatus(`${e.message} You can still pick from courses in the bundled catalogue.`));
     return () => {
       cancelled = true;
     };
   }, [open, startYear, limited]);
+  const offered = useMemo(() => (list ? new Set(list.map((m) => m.moduleCode)) : null), [list]);
+  const retired = (code: string) => Boolean(limited && offered && !offered.has(code));
 
   // Basket courses missing from the bundled catalogue: fetch their title and units from NUSMods.
   const [looked, setLooked] = useState<Record<string, { title: string; units: number }>>({});
@@ -177,9 +180,11 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     const sorted = limited ? withIssues.sort((a, b) => a.issues.filter((i) => i.severity === 'error').length - b.issues.filter((i) => i.severity === 'error').length) : withIssues;
     // The usual course for this space comes first.
     const usual = space?.suggest?.code;
-    return usual ? [...sorted.filter((x) => x.c.code === usual), ...sorted.filter((x) => x.c.code !== usual)] : sorted;
+    const first = usual ? [...sorted.filter((x) => x.c.code === usual), ...sorted.filter((x) => x.c.code !== usual)] : sorted;
+    // Courses NUSMods no longer lists go last.
+    return [...first.filter((x) => !retired(x.c.code)), ...first.filter((x) => retired(x.c.code))];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [candidates, target.id, plan, facts, limited]);
+  }, [candidates, target.id, plan, facts, limited, offered]);
 
   async function choose(candidate: Candidate) {
     if (inPlan.has(candidate.code)) return setStatus(`${candidate.code} is already in your plan.`);
@@ -395,7 +400,10 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                           type="button"
                           disabled={busy}
                           onClick={() => pick(c)}
-                          className="flex min-h-11 w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-accent-soft disabled:opacity-60"
+                          className={cn(
+                            'flex min-h-11 w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-accent-soft disabled:opacity-60',
+                            retired(c.code) && 'opacity-60',
+                          )}
                         >
                           <span className="flex w-full items-center gap-2">
                             <span className="min-w-0 flex-1">
@@ -403,6 +411,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                             </span>
                             {inPlan.has(c.code) && <Badge>In plan</Badge>}
                             {c.code === space?.suggest?.code && <Badge tone="accent">Suggested</Badge>}
+                            {retired(c.code) && <Badge>Not offered</Badge>}
                             <span className="text-xs text-muted">{categories[suggestedCategory(data, plan, c.code)] ?? suggestedCategory(data, plan, c.code)}</span>
                             {c.units != null && <span className="shrink-0 text-muted">{c.units}u</span>}
                           </span>

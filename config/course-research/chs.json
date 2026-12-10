@@ -372,7 +372,56 @@
             "rule": "EL-recognised courses: at most 8u count",
             "source": "https://fass.nus.edu.sg/ell/single-major-b-a-honours-in-english-language/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 28
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "EL-coded level-4000+",
+              "codes": [],
+              "prefixes": ["EL4", "EL5"],
+              "minUnits": 12
+            }
+          ],
+          "atMost": [
+            {
+              "name": "EL level-5000",
+              "codes": [],
+              "prefixes": ["EL5"],
+              "maxUnits": 4
+            },
+            {
+              "name": "EL-recognised courses",
+              "codes": [
+                "CL2280",
+                "TRA2101",
+                "CL2281",
+                "INT2101",
+                "CL2291",
+                "CH3210",
+                "CL3201",
+                "CL3207",
+                "CL3317",
+                "CL3213",
+                "CL3214",
+                "CL3217",
+                "EN3245",
+                "PH2242",
+                "PH3245",
+                "PH4242",
+                "PS4220",
+                "TRA2111"
+              ],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -479,7 +528,67 @@
             "rule": "EN-recognised courses: at most 8u count",
             "source": "https://fass.nus.edu.sg/ell/single-major-b-a-honours-in-english-literature/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 28
+            },
+            {
+              "level": 4,
+              "minUnits": 12
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "EN level-2000",
+              "codes": [],
+              "prefixes": ["EN2"],
+              "minUnits": 4
+            },
+            {
+              "name": "Pre-1800 literature",
+              "codes": [
+                "EN2201",
+                "EN2205",
+                "EN2209",
+                "EN2214",
+                "EN2216",
+                "EN3218",
+                "EN3220",
+                "EN3221",
+                "EN3222",
+                "EN3226",
+                "EN3227",
+                "EN3228",
+                "EN3229",
+                "EN4221",
+                "EN4222",
+                "EN4227",
+                "EN4251",
+                "EN4269",
+                "EN4880A"
+              ],
+              "prefixes": [],
+              "minUnits": 8
+            }
+          ],
+          "atMost": [
+            {
+              "name": "EN level-5000",
+              "codes": [],
+              "prefixes": ["EN5"],
+              "maxUnits": 4
+            },
+            {
+              "name": "EN-recognised courses",
+              "codes": ["EL3222", "EL3258", "EL4221", "EL4253", "PH2209", "PH2219", "PH2224", "PH3214", "PS4220", "TS2239", "TS2241", "TS2880C", "TS3246", "TS4212", "TS4220"],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -604,7 +713,51 @@
             "rule": "TS-recognised courses: at most 8u count",
             "source": "https://fass.nus.edu.sg/ell/single-major-b-a-honours-in-theatre-and-performance-studies/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 28
+            },
+            {
+              "level": 4,
+              "minUnits": 12
+            }
+          ],
+          "atMost": [
+            {
+              "name": "TS level-5000",
+              "codes": [],
+              "prefixes": ["TS5"],
+              "maxUnits": 4
+            },
+            {
+              "name": "TS-recognised courses",
+              "codes": [
+                "EL4222",
+                "EN2203",
+                "EN2206",
+                "EN3220",
+                "EN3226",
+                "EN3242",
+                "EN3248",
+                "EN4242",
+                "EN4244",
+                "EN4271",
+                "GESS1021",
+                "CFA1112",
+                "CFA2112",
+                "CFA3160",
+                "NHT2209",
+                "NHT2212",
+                "SE2224"
+              ],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -803,7 +956,31 @@
             "rule": "GE or GE-recognised courses to make up 60u: at least 16u at level 3000 and at least 20u at level 4000 or higher; at most one level-5000 GE course (department approval)",
             "source": "https://fass.nus.edu.sg/geog/first-major/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 4,
+              "minUnits": 20
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "GE level-3000",
+              "codes": [],
+              "prefixes": ["GE3"],
+              "minUnits": 16
+            }
+          ],
+          "atMost": [
+            {
+              "name": "GE level-5000 (one course)",
+              "codes": [],
+              "prefixes": ["GE5"],
+              "maxUnits": 4
+            }
+          ]
+        }
       },
       {
         "fromYear": 2026,
@@ -878,7 +1055,37 @@
             "rule": "GE or GE-recognised courses: at least 20u at level 2000, at least 16u at level 3000, at least 12u at level 4000 or higher; at most one level-5000 GE course",
             "source": "https://fass.nus.edu.sg/geog/first-major/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 4,
+              "minUnits": 12
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "GE level-2000",
+              "codes": [],
+              "prefixes": ["GE2"],
+              "minUnits": 20
+            },
+            {
+              "name": "GE level-3000",
+              "codes": [],
+              "prefixes": ["GE3"],
+              "minUnits": 16
+            }
+          ],
+          "atMost": [
+            {
+              "name": "GE level-5000 (one course)",
+              "codes": [],
+              "prefixes": ["GE5"],
+              "maxUnits": 4
+            }
+          ]
+        }
       }
     ]
   },
@@ -1176,7 +1383,76 @@
             "rule": "EC-recognised courses: at most 8u in total count toward the major",
             "source": "https://fass.nus.edu.sg/ecs/requirements-for-economics-major/"
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "EC level-3000",
+              "codes": [],
+              "prefixes": ["EC3"],
+              "minUnits": 16
+            },
+            {
+              "name": "EC level-4000+",
+              "codes": ["PE4101E", "PE4102E", "FE5213"],
+              "prefixes": ["EC4", "EC5"],
+              "minUnits": 20
+            }
+          ],
+          "atMost": [
+            {
+              "name": "EC-recognised courses",
+              "codes": [
+                "ACC1701X",
+                "ACC1701XA",
+                "ACC1701XB",
+                "ACC1701XC",
+                "ACC1701XD",
+                "ACC1701XE",
+                "BSE3701",
+                "BSP1703",
+                "BSS4003A",
+                "BSN4811",
+                "BSN4811A",
+                "BT1101",
+                "BT1101HS",
+                "MA1101R",
+                "MA2001",
+                "MA1102R",
+                "MA2002",
+                "MA1505",
+                "PC2174A",
+                "MA1506",
+                "MA1507",
+                "MA1508",
+                "MA1508E",
+                "MA1511",
+                "MA1512",
+                "MA1513",
+                "MA1521",
+                "MA1531",
+                "MA2108",
+                "MA3110",
+                "ST1131",
+                "ST2131",
+                "MA2216",
+                "MA2116",
+                "ST3131",
+                "PP5141",
+                "RE1704",
+                "RE2705"
+              ],
+              "prefixes": [],
+              "maxUnits": 8
+            },
+            {
+              "name": "MA1511/MA1512/MA1513",
+              "codes": ["MA1511", "MA1512", "MA1513"],
+              "prefixes": [],
+              "maxUnits": 4
+            }
+          ]
+        }
       }
     ]
   },
@@ -1378,7 +1654,85 @@
             "rule": "SC-recognised courses: at most 2 at level 4000 (no overall unit cap stated for cohorts 2024-2026)",
             "source": "https://fass.nus.edu.sg/socanth/recognised-courses-undergraduate/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 36
+            },
+            {
+              "level": 4,
+              "minUnits": 20
+            }
+          ],
+          "atMost": [
+            {
+              "name": "SC level-5000 (two courses)",
+              "codes": [],
+              "prefixes": ["SC5"],
+              "maxUnits": 8
+            },
+            {
+              "name": "SC-recognised level-4000 (two courses)",
+              "codes": [
+                "AN4201",
+                "AN4202",
+                "GL4881A",
+                "GL4888A",
+                "GL4889A",
+                "HY4205",
+                "EU4224",
+                "HY4207",
+                "HY4210",
+                "HY4211",
+                "HY4212",
+                "EU4214",
+                "HY4215",
+                "HY4216",
+                "HY4219",
+                "AS4219",
+                "HY4222",
+                "HY4225",
+                "HY4227",
+                "HY4229",
+                "HY4230",
+                "JS4230",
+                "MS4101",
+                "MS4201",
+                "MS4204",
+                "MS4880A",
+                "MS4880B",
+                "PS4201",
+                "PS4208",
+                "PS4217A",
+                "PS4218",
+                "PS4219",
+                "PS4221",
+                "PS4228",
+                "PS4230",
+                "PS4231",
+                "PS4332",
+                "PS4881B",
+                "PS4882A",
+                "PS4882E",
+                "PS4882F",
+                "PS4883A",
+                "PS4884A",
+                "PL4880M",
+                "SE4217",
+                "SE4226",
+                "SN4101",
+                "SN4233",
+                "SN4261",
+                "SN4262",
+                "SN4263"
+              ],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -1516,7 +1870,33 @@
             "rule": "AN-recognised courses: at most 20u in total, at most 8u at level 4000 and at most 8u at level 5000 (department approval)",
             "source": "https://fass.nus.edu.sg/socanth/recognised-courses-undergraduate/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 36
+            },
+            {
+              "level": 4,
+              "minUnits": 20
+            }
+          ],
+          "atMost": [
+            {
+              "name": "AN-recognised courses",
+              "codes": ["SC2209", "SC2217", "SC2220", "SC3203", "SC3204", "SC3213", "SC4205", "SC4880A", "SC4880B", "SC4880C", "SC4880D"],
+              "prefixes": [],
+              "maxUnits": 20
+            },
+            {
+              "name": "AN-recognised level-4000",
+              "codes": ["SC4205", "SC4880A", "SC4880B", "SC4880C", "SC4880D"],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -1703,9 +2083,34 @@
             "prefixes": ["NM"],
             "codes": [],
             "rule": "NM or NM-recognised courses to make up 60u: at least 16u at level 3000 (NM3550C does not count) and at least 20u at level 4000 or higher (at most 2 level-5000 NM courses, with department approval)",
-            "source": "https://fass.nus.edu.sg/cnm/undergraduate-major/"
+            "source": "https://fass.nus.edu.sg/cnm/undergraduate-major/",
+            "exclude": ["NM3550C"]
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 4,
+              "minUnits": 20
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "NM level-3000",
+              "codes": [],
+              "prefixes": ["NM3"],
+              "minUnits": 16
+            }
+          ],
+          "atMost": [
+            {
+              "name": "NM level-5000 (two courses)",
+              "codes": [],
+              "prefixes": ["NM5"],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -2183,7 +2588,112 @@
             "rule": "PL-recognised courses",
             "source": "https://fass.nus.edu.sg/psy/honours-programme/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 4,
+              "minUnits": 20
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "Level-4000 Capstone group",
+              "codes": ["PL4201", "PL4202", "PL4242", "PL4245", "PL4246"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "Level-4000 Biological, Cognitive and Developmental group",
+              "codes": [
+                "PL4205",
+                "PL4221",
+                "PL4222",
+                "PL4235",
+                "PL4238",
+                "PL4243",
+                "PL4244",
+                "PL4247",
+                "PL4249",
+                "PL4251",
+                "PL4253",
+                "PL4254",
+                "PL4880J",
+                "PL4880K",
+                "PL4880L",
+                "PL4880Q",
+                "PL4880R",
+                "PL4880V",
+                "PL5303",
+                "PL5304",
+                "PL5308"
+              ],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "Level-4000 Abnormal/Clinical, Social and Applied group",
+              "codes": [
+                "PL4207",
+                "PL4208",
+                "PL4214",
+                "PL4216",
+                "PL4218",
+                "PL4219",
+                "PL4223",
+                "PL4224",
+                "PL4225",
+                "PL4226",
+                "PL4228",
+                "PL4229",
+                "PL4230",
+                "PL4231",
+                "PL4232",
+                "PL4233",
+                "PL4234",
+                "PL4236",
+                "PL4237",
+                "PL4239",
+                "PL4240",
+                "PL4248",
+                "PL4252",
+                "PL4256",
+                "PL4257",
+                "PL4880C",
+                "PL4880F",
+                "PL4880G",
+                "PL4880H",
+                "PL4880M",
+                "PL4880P",
+                "PL4880S",
+                "PL4880T",
+                "PL5221",
+                "PL5222",
+                "PL5225",
+                "PL5305",
+                "PL5306",
+                "PL5307",
+                "PL5309"
+              ],
+              "prefixes": [],
+              "minUnits": 4
+            }
+          ],
+          "atMost": [
+            {
+              "name": "PL3231 / PL328x research courses (two)",
+              "codes": [],
+              "prefixes": ["PL3231", "PL3281", "PL3282", "PL3283", "PL3284", "PL3285", "PL3286", "PL3287", "PL3289"],
+              "maxUnits": 8
+            },
+            {
+              "name": "PL level-5000",
+              "codes": [],
+              "prefixes": ["PL5"],
+              "maxUnits": 4
+            }
+          ]
+        }
       },
       {
         "fromYear": 2026,
@@ -2426,7 +2936,112 @@
             "rule": "PL-recognised courses",
             "source": "https://fass.nus.edu.sg/psy/honours-programme/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 4,
+              "minUnits": 16
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "Level-4000 Capstone group",
+              "codes": ["PL4201", "PL4202", "PL4242", "PL4245", "PL4246"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "Level-4000 Biological, Cognitive and Developmental group",
+              "codes": [
+                "PL4205",
+                "PL4221",
+                "PL4222",
+                "PL4235",
+                "PL4238",
+                "PL4243",
+                "PL4244",
+                "PL4247",
+                "PL4249",
+                "PL4251",
+                "PL4253",
+                "PL4254",
+                "PL4880J",
+                "PL4880K",
+                "PL4880L",
+                "PL4880Q",
+                "PL4880R",
+                "PL4880V",
+                "PL5303",
+                "PL5304",
+                "PL5308"
+              ],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "Level-4000 Abnormal/Clinical, Social and Applied group",
+              "codes": [
+                "PL4207",
+                "PL4208",
+                "PL4214",
+                "PL4216",
+                "PL4218",
+                "PL4219",
+                "PL4223",
+                "PL4224",
+                "PL4225",
+                "PL4226",
+                "PL4228",
+                "PL4229",
+                "PL4230",
+                "PL4231",
+                "PL4232",
+                "PL4233",
+                "PL4234",
+                "PL4236",
+                "PL4237",
+                "PL4239",
+                "PL4240",
+                "PL4248",
+                "PL4252",
+                "PL4256",
+                "PL4257",
+                "PL4880C",
+                "PL4880F",
+                "PL4880G",
+                "PL4880H",
+                "PL4880M",
+                "PL4880P",
+                "PL4880S",
+                "PL4880T",
+                "PL5221",
+                "PL5222",
+                "PL5225",
+                "PL5305",
+                "PL5306",
+                "PL5307",
+                "PL5309"
+              ],
+              "prefixes": [],
+              "minUnits": 4
+            }
+          ],
+          "atMost": [
+            {
+              "name": "PL3231 / PL328x research courses (two)",
+              "codes": [],
+              "prefixes": ["PL3231", "PL3281", "PL3282", "PL3283", "PL3284", "PL3285", "PL3286", "PL3287", "PL3289"],
+              "maxUnits": 8
+            },
+            {
+              "name": "PL level-5000",
+              "codes": [],
+              "prefixes": ["PL5"],
+              "maxUnits": 4
+            }
+          ]
+        }
       }
     ]
   },
@@ -2528,7 +3143,23 @@
             "rule": "MS courses to make up 60u: at least 16u at level 3000 and at least 20u at level 4000 or higher (MS4101 counts)",
             "source": "https://fass.nus.edu.sg/mls/honours-programme-and-single-major/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 4,
+              "minUnits": 20
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "MS level-3000",
+              "codes": [],
+              "prefixes": ["MS3"],
+              "minUnits": 16
+            }
+          ]
+        }
       },
       {
         "fromYear": 2026,
@@ -2569,7 +3200,23 @@
             "rule": "MS courses to make up 60u: at least 16u at level 3000 and at least 12u at level 4000 or higher",
             "source": "https://fass.nus.edu.sg/mls/honours-programme-and-single-major/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 4,
+              "minUnits": 12
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "MS level-3000",
+              "codes": [],
+              "prefixes": ["MS3"],
+              "minUnits": 16
+            }
+          ]
+        }
       }
     ]
   },
@@ -2893,7 +3540,27 @@
             "rule": "SW-recognised courses (Cohort 2017 onwards list)",
             "source": "https://fass.nus.edu.sg/swk/entry-graduation-requirement-undergraduate/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 36
+            },
+            {
+              "level": 4,
+              "minUnits": 20
+            }
+          ],
+          "atMost": [
+            {
+              "name": "SW level-5000 (one course)",
+              "codes": [],
+              "prefixes": ["SW5"],
+              "maxUnits": 4
+            }
+          ]
+        }
       }
     ]
   },
@@ -3139,15 +3806,35 @@
             "prefixes": ["MA22", "MA32", "MA42"],
             "codes": [],
             "rule": "Pass two additional MA22xx/MA32xx/MA42xx courses (8u), beyond the 2000-level core",
-            "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/06/MA_2122_15062026.pdf"
+            "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/06/MA_2122_15062026.pdf",
+            "exclude": ["MA2288", "MA2289", "MA3288", "MA3289", "MA4288", "MA4289"]
           },
           {
             "prefixes": ["MA32", "MA42", "MA52", "MA62"],
             "codes": ["ST3236", "ST4238"],
             "rule": "Pass five courses (20-22u) coded MA32xx/MA42xx/MA52xx/MA62xx, or ST3236/ST4238; at most three (12u) may be MA52xx/MA62xx",
-            "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/06/MA_2122_15062026.pdf"
+            "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/06/MA_2122_15062026.pdf",
+            "exclude": ["MA3288", "MA3289", "MA4288", "MA4289", "MA5288", "MA5289", "MA6288", "MA6289", "MA5232", "MA5266"]
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "Five advanced courses (MA32/42/52/62xx, ST3236, ST4238)",
+              "codes": ["ST3236", "ST4238"],
+              "prefixes": ["MA32", "MA42", "MA52", "MA62"],
+              "minUnits": 20
+            }
+          ],
+          "atMost": [
+            {
+              "name": "MA52xx/MA62xx",
+              "codes": [],
+              "prefixes": ["MA52", "MA62"],
+              "maxUnits": 12
+            }
+          ]
+        }
       }
     ]
   },
@@ -3394,7 +4081,8 @@
             "prefixes": ["ST32", "ST42"],
             "codes": [],
             "rule": "Level 3000: three courses from ST32xx or ST42xx (12u), excluding ST328x UROPS and ST4288",
-            "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf"
+            "source": "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf",
+            "exclude": ["ST328", "ST4288"]
           },
           {
             "prefixes": ["ST42"],
@@ -3579,9 +4267,34 @@
             "prefixes": ["LSM22", "LSM32", "LSM42"],
             "codes": ["LSM4352", "LSM3991", "LSM4991"],
             "rule": "Pass 40u of LSM22xx/32xx/42xx/LSM4352/LSM3991/LSM4991; at most 12u LSM22xx; at least 12u LSM42xx/4352/4991 (one LSM4288 variant + one LSM42xx, or three LSM42xx); only 4u from LSM3991/LSM4991",
-            "source": "https://www.dbs.nus.edu.sg/wp-content/uploads/sites/7/2024/07/lifesciencesAY2122.pdf"
+            "source": "https://www.dbs.nus.edu.sg/wp-content/uploads/sites/7/2024/07/lifesciencesAY2122.pdf",
+            "exclude": ["LSM2289", "LSM3289"]
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "LSM42xx / LSM4352 / LSM4991",
+              "codes": ["LSM4352", "LSM4991"],
+              "prefixes": ["LSM42"],
+              "minUnits": 12
+            }
+          ],
+          "atMost": [
+            {
+              "name": "LSM22xx",
+              "codes": [],
+              "prefixes": ["LSM22"],
+              "maxUnits": 12
+            },
+            {
+              "name": "LSM3991 / LSM4991",
+              "codes": ["LSM3991", "LSM4991"],
+              "prefixes": [],
+              "maxUnits": 4
+            }
+          ]
+        }
       }
     ]
   },
@@ -3835,9 +4548,26 @@
             "prefixes": ["PC32", "PC42"],
             "codes": ["PC3130", "PC3991", "PC4991"],
             "rule": "Any 24u from PC3130, PC32xx (excl. PC3289 variants and PC3274A), PC42xx (excl. PC4288 variants), PC3991 or PC4991",
-            "source": "https://www.physics.nus.edu.sg/student/primary-major-in-physics/"
+            "source": "https://www.physics.nus.edu.sg/student/primary-major-in-physics/",
+            "exclude": ["PC3289", "PC3274A", "PC4288"]
           }
-        ]
+        ],
+        "majorRules": {
+          "atMost": [
+            {
+              "name": "PC3991 / PC4991 (only one)",
+              "codes": ["PC3991", "PC4991"],
+              "prefixes": [],
+              "maxUnits": 4
+            },
+            {
+              "name": "UROPS (PC3288 variants)",
+              "codes": [],
+              "prefixes": ["PC3288"],
+              "maxUnits": 4
+            }
+          ]
+        }
       },
       {
         "fromYear": 2026,
@@ -3942,9 +4672,26 @@
             "prefixes": ["PC32", "PC42"],
             "codes": ["PC3130", "PC3991", "PC4991"],
             "rule": "Any 20u from PC3130, PC32xx (excl. PC3289 variants, PC3270, PC3274A), PC42xx (excl. PC4288 variants), PC3991 or PC4991",
-            "source": "https://www.physics.nus.edu.sg/student/primary-major-in-physics/"
+            "source": "https://www.physics.nus.edu.sg/student/primary-major-in-physics/",
+            "exclude": ["PC3289", "PC3274A", "PC4288", "PC3270"]
           }
-        ]
+        ],
+        "majorRules": {
+          "atMost": [
+            {
+              "name": "PC3991 / PC4991 (only one)",
+              "codes": ["PC3991", "PC4991"],
+              "prefixes": [],
+              "maxUnits": 4
+            },
+            {
+              "name": "UROPS (PC3288 variants)",
+              "codes": [],
+              "prefixes": ["PC3288"],
+              "maxUnits": 4
+            }
+          ]
+        }
       }
     ]
   },
@@ -4891,7 +5638,23 @@
             "rule": "Pass 8u from: QF4104/QF4204, QF4205, QF4211/DSE4211, QF4212/DSE4212, QF4288 (8u project over two semesters)",
             "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/02/QF_2122_23022026.pdf"
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "Level-3000 choice",
+              "codes": ["ST3131", "MA3270", "ST3236", "MA3238"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "Level-4000 options",
+              "codes": ["QF4104", "QF4204", "QF4205", "QF4211", "DSE4211", "QF4212", "DSE4212", "QF4288"],
+              "prefixes": [],
+              "minUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -5505,7 +6268,17 @@
             "rule": "20u from the list at level 4000; at least one of DSE4288, DSE4211/QF4211, DSE4212/QF4212, DSE4231",
             "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/DSE_2425_2526_06072026.pdf"
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "DSE4288 / DSE4211 / QF4211 / DSE4212 / QF4212 / DSE4231",
+              "codes": ["DSE4288", "DSE4211", "QF4211", "DSE4212", "QF4212", "DSE4231"],
+              "prefixes": [],
+              "minUnits": 4
+            }
+          ]
+        }
       },
       {
         "fromYear": 2026,
@@ -5688,7 +6461,17 @@
             "rule": "20u from the list at level 4000; at least one of DSE4288, DSE4211/QF4211, DSE4212/QF4212, DSE4231",
             "source": "https://www.math.nus.edu.sg/wp-content/uploads/sites/4/2026/07/DSE_2627_06072026.pdf"
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "DSE4288 / DSE4211 / QF4211 / DSE4212 / QF4212 / DSE4231",
+              "codes": ["DSE4288", "DSE4211", "QF4211", "DSE4212", "QF4212", "DSE4231"],
+              "prefixes": [],
+              "minUnits": 4
+            }
+          ]
+        }
       }
     ]
   },
@@ -5828,7 +6611,64 @@
             "rule": "PH-recognised courses: at most 8u count (HS29xx courses count as level 2000)",
             "source": "https://fass.nus.edu.sg/philo/recognised-courses/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 36
+            },
+            {
+              "level": 4,
+              "minUnits": 20
+            }
+          ],
+          "atMost": [
+            {
+              "name": "PH level-5000 (two courses)",
+              "codes": [],
+              "prefixes": ["PH5"],
+              "maxUnits": 8
+            },
+            {
+              "name": "PH-recognised courses",
+              "codes": [
+                "CH2252",
+                "CH3253",
+                "CH2161",
+                "CH3254",
+                "CH3255",
+                "CH3261",
+                "CH3883",
+                "CH4251",
+                "CH4261",
+                "CH4883",
+                "EL2101",
+                "EL3203",
+                "EL4203",
+                "EN2277",
+                "EN3241",
+                "EN3264",
+                "EN4242",
+                "LL4541V",
+                "PS2203",
+                "PS2204",
+                "PE2101P",
+                "PE3101P",
+                "PE4101P",
+                "PE4102P",
+                "PE4103P",
+                "PE4104P",
+                "HS2918",
+                "HS2921",
+                "HS2922",
+                "HS2927"
+              ],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       },
       {
         "fromYear": 2026,
@@ -5907,7 +6747,64 @@
             "rule": "PH-recognised courses: at most 8u count",
             "source": "https://fass.nus.edu.sg/philo/recognised-courses/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 28
+            },
+            {
+              "level": 4,
+              "minUnits": 12
+            }
+          ],
+          "atMost": [
+            {
+              "name": "PH level-5000 (two courses)",
+              "codes": [],
+              "prefixes": ["PH5"],
+              "maxUnits": 8
+            },
+            {
+              "name": "PH-recognised courses",
+              "codes": [
+                "CH2252",
+                "CH3253",
+                "CH2161",
+                "CH3254",
+                "CH3255",
+                "CH3261",
+                "CH3883",
+                "CH4251",
+                "CH4261",
+                "CH4883",
+                "EL2101",
+                "EL3203",
+                "EL4203",
+                "EN2277",
+                "EN3241",
+                "EN3264",
+                "EN4242",
+                "LL4541V",
+                "PS2203",
+                "PS2204",
+                "PE2101P",
+                "PE3101P",
+                "PE4101P",
+                "PE4102P",
+                "PE4103P",
+                "PE4104P",
+                "HS2918",
+                "HS2921",
+                "HS2922",
+                "HS2927"
+              ],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -6060,7 +6957,78 @@
             "rule": "HY-recognised courses: at most 8u count",
             "source": "https://fass.nus.edu.sg/hist/history-recognised-modules/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 36
+            },
+            {
+              "level": 4,
+              "minUnits": 20
+            }
+          ],
+          "atMost": [
+            {
+              "name": "HY level-5000",
+              "codes": [],
+              "prefixes": ["HY5"],
+              "maxUnits": 4
+            },
+            {
+              "name": "HY-recognised courses",
+              "codes": [
+                "CH4243",
+                "MS4201",
+                "MS4202",
+                "AR2227",
+                "AR2228",
+                "AH2101",
+                "AH2203",
+                "AH2204",
+                "AH3201",
+                "AH3203",
+                "AH3204",
+                "AH3550",
+                "GESS1007",
+                "GESS1008",
+                "GESS1010",
+                "CH3882A",
+                "GL2101",
+                "MS4880B",
+                "PS3880C",
+                "PS4230",
+                "PS4883A",
+                "SN2279",
+                "SE2211",
+                "SE2222",
+                "YHU2228",
+                "YHU2238",
+                "YHU2271",
+                "YHU2307",
+                "YHU2314",
+                "YHU3209",
+                "YHU3226",
+                "YHU3238",
+                "YHU3268",
+                "YHU3278",
+                "YHU3279",
+                "YHU3285",
+                "YHU3287",
+                "YHU3299",
+                "YHU3314",
+                "YHU3318",
+                "YHU3322",
+                "YHU4222",
+                "YHU4223",
+                "YHU4226"
+              ],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       },
       {
         "fromYear": 2026,
@@ -6161,7 +7129,78 @@
             "rule": "HY-recognised courses: at most 8u count",
             "source": "https://fass.nus.edu.sg/hist/history-recognised-modules/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 36
+            },
+            {
+              "level": 4,
+              "minUnits": 12
+            }
+          ],
+          "atMost": [
+            {
+              "name": "HY level-5000",
+              "codes": [],
+              "prefixes": ["HY5"],
+              "maxUnits": 4
+            },
+            {
+              "name": "HY-recognised courses",
+              "codes": [
+                "CH4243",
+                "MS4201",
+                "MS4202",
+                "AR2227",
+                "AR2228",
+                "AH2101",
+                "AH2203",
+                "AH2204",
+                "AH3201",
+                "AH3203",
+                "AH3204",
+                "AH3550",
+                "GESS1007",
+                "GESS1008",
+                "GESS1010",
+                "CH3882A",
+                "GL2101",
+                "MS4880B",
+                "PS3880C",
+                "PS4230",
+                "PS4883A",
+                "SN2279",
+                "SE2211",
+                "SE2222",
+                "YHU2228",
+                "YHU2238",
+                "YHU2271",
+                "YHU2307",
+                "YHU2314",
+                "YHU3209",
+                "YHU3226",
+                "YHU3238",
+                "YHU3268",
+                "YHU3278",
+                "YHU3279",
+                "YHU3285",
+                "YHU3287",
+                "YHU3299",
+                "YHU3314",
+                "YHU3318",
+                "YHU3322",
+                "YHU4222",
+                "YHU4223",
+                "YHU4226"
+              ],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -6407,14 +7446,41 @@
             "prefixes": ["JS", "LAJ"],
             "codes": [],
             "rule": "JS or LAJ courses to make up 60u: at least 36u at level 3000 or higher (JS3101 and the LAJ3xxx course count), including at least 20u at level 4000+; at most 1 level-5000 JS course. LAJ4203 and LAJ4205 do NOT count",
-            "source": "https://fass.nus.edu.sg/jps/honours-programme/"
+            "source": "https://fass.nus.edu.sg/jps/honours-programme/",
+            "exclude": ["LAJ4203", "LAJ4205"]
           },
           {
             "codes": ["GESS1013", "EC3375", "GE3219", "HY2208", "HY2232", "HY3253", "PS2238", "TS2232"],
             "rule": "JS-recognised courses (for the major): at most 8u count",
             "source": "https://fass.nus.edu.sg/jps/recognised-modules/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 36
+            },
+            {
+              "level": 4,
+              "minUnits": 20
+            }
+          ],
+          "atMost": [
+            {
+              "name": "JS level-5000 (one course)",
+              "codes": [],
+              "prefixes": ["JS5"],
+              "maxUnits": 4
+            },
+            {
+              "name": "JS-recognised courses",
+              "codes": ["GESS1013", "EC3375", "GE3219", "HY2208", "HY2232", "HY3253", "PS2238", "TS2232"],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -6563,7 +7629,72 @@
             "rule": "SE-recognised courses: at most 8u (language excluded), at most 4u of it at level 4000",
             "source": "https://fass.nus.edu.sg/sea/recognised-courses/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 28
+            },
+            {
+              "level": 4,
+              "minUnits": 12
+            }
+          ],
+          "atMost": [
+            {
+              "name": "SE level-5000 (two courses)",
+              "codes": [],
+              "prefixes": ["SE5"],
+              "maxUnits": 8
+            },
+            {
+              "name": "SE-recognised courses",
+              "codes": [
+                "CH4235",
+                "EC3373",
+                "EC4373",
+                "EN3269",
+                "TS3233",
+                "GE3251",
+                "GE4219",
+                "HY2233",
+                "HY2250",
+                "HY3201",
+                "HY3202",
+                "HY3204",
+                "HY3217",
+                "HY3225",
+                "HY3228",
+                "HY3231",
+                "HY3237",
+                "HY3246",
+                "HY3247",
+                "HY3257",
+                "HY3262",
+                "HY4215",
+                "HY4216",
+                "HY4217",
+                "MS2211",
+                "MS3210",
+                "MS3211",
+                "MS3212",
+                "AN2203",
+                "SC3212",
+                "PS4205",
+                "SN2277"
+              ],
+              "prefixes": [],
+              "maxUnits": 8
+            },
+            {
+              "name": "SE-recognised level-4000",
+              "codes": ["CH4235", "EC4373", "GE4219", "HY4215", "HY4216", "HY4217", "PS4205"],
+              "prefixes": [],
+              "maxUnits": 4
+            }
+          ]
+        }
       }
     ]
   },
@@ -6677,7 +7808,41 @@
             "rule": "Tamil or Hindi language courses (CLS): optional, at most 8u count",
             "source": "https://fass.nus.edu.sg/sas/recognised-courses/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 36
+            },
+            {
+              "level": 4,
+              "minUnits": 12
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "SN-coded courses",
+              "codes": [],
+              "prefixes": ["SN"],
+              "minUnits": 28
+            }
+          ],
+          "atMost": [
+            {
+              "name": "SN / SN-recognised level-5000 (one course)",
+              "codes": [],
+              "prefixes": ["SN5"],
+              "maxUnits": 4
+            },
+            {
+              "name": "Tamil / Hindi language courses",
+              "codes": ["LAH1201", "LAH2201", "LAH3201", "LAH3202", "LAH4201", "LAH4202", "LAL1201", "LAL2201"],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -7152,7 +8317,147 @@
             "rule": "GL-recognised non-language courses (each tagged with a theme in the list); no more than 16u of electives from a single discipline",
             "source": "https://fass.nus.edu.sg/globalstudies/wp-content/uploads/sites/27/2025/03/GL-recognised-list-2020-onwards-revised-7-2-2025.pdf"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 4,
+              "minUnits": 20
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "Advanced methodology requirement",
+              "codes": [
+                "NM4102",
+                "GE3230A",
+                "GE3233",
+                "GE3240",
+                "GL3201",
+                "MS4101",
+                "PH3201",
+                "PS3257",
+                "SC3101",
+                "SC3209",
+                "SC3213",
+                "SC3221",
+                "SC3227",
+                "SN4101",
+                "SE4101",
+                "HY4230"
+              ],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "Level-3000 GL / GL-recognised",
+              "codes": [
+                "NM3205",
+                "NM3210",
+                "NM3224",
+                "PH3213",
+                "PH3248",
+                "PH3201",
+                "EC3373",
+                "EC3361",
+                "EC3375",
+                "GE3204",
+                "GE3221",
+                "GE3246",
+                "GE3237",
+                "GE3241",
+                "GE3219",
+                "GE3231",
+                "GE3210",
+                "GE3226",
+                "GE3247",
+                "HY3256",
+                "HY3260",
+                "HY3254",
+                "HY3209",
+                "HY3258",
+                "HY3206",
+                "HY3247",
+                "HY3246",
+                "HY3214",
+                "HY3242",
+                "HY3253",
+                "HY3248",
+                "HY3205",
+                "HY3217",
+                "PS3880E",
+                "PS3274",
+                "PS3273",
+                "PS3271",
+                "PS3263",
+                "PS3262",
+                "PS3252",
+                "PS3251",
+                "PS3240",
+                "PS3236",
+                "SC3101",
+                "SC3202",
+                "SC3209",
+                "SC3211",
+                "SC3212",
+                "SC3221",
+                "SC3227",
+                "SC3208",
+                "SE3211",
+                "SE3214",
+                "SE3216",
+                "SE3219",
+                "SE3220",
+                "SE3226",
+                "SE3227",
+                "MS3216",
+                "MS3217",
+                "JS3213",
+                "JS3222",
+                "JS3223",
+                "JS3226",
+                "EN3264",
+                "TS3242",
+                "EL3216",
+                "EL3252",
+                "EL3251",
+                "EL3254",
+                "TS3234",
+                "EN3269",
+                "TS3233",
+                "TS3248",
+                "SN3223",
+                "SN3231",
+                "SN3232",
+                "SN3261",
+                "SN3262",
+                "SN3279",
+                "SN3281",
+                "CH3243",
+                "CH3298",
+                "CH3248",
+                "CH3291",
+                "CH3245",
+                "CH3247",
+                "CH3246",
+                "CH3295",
+                "GE3254",
+                "TR3202N",
+                "PS3216"
+              ],
+              "prefixes": ["GL3"],
+              "minUnits": 16
+            }
+          ],
+          "atMost": [
+            {
+              "name": "Level-5000 (one course)",
+              "codes": [],
+              "prefixes": ["GL5"],
+              "maxUnits": 4
+            }
+          ]
+        }
       }
     ]
   },
@@ -7343,7 +8648,89 @@
             "rule": "Non-PS courses listed under the PS subfields on the course-listing page (treated as PS-recognised; at most 8u overall)",
             "source": "https://fass.nus.edu.sg/pol/listing-by-subfields/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 4,
+              "minUnits": 20
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "Singapore Politics",
+              "codes": ["PS2249", "PS2244", "PS3249", "PS3273"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "PS-coded courses",
+              "codes": [],
+              "prefixes": ["PS"],
+              "minUnits": 52
+            }
+          ],
+          "atMost": [
+            {
+              "name": "PS level-5000 (one course)",
+              "codes": [],
+              "prefixes": ["PS5"],
+              "maxUnits": 4
+            },
+            {
+              "name": "PS-recognised (non-PS) courses",
+              "codes": [
+                "EU2203",
+                "GE2222",
+                "GL4886A",
+                "GL4887A",
+                "GL4888A",
+                "JS2223",
+                "JS4227",
+                "SE4227",
+                "SC4201",
+                "SC4217",
+                "SC4218",
+                "SC4882A",
+                "SN2213",
+                "EU3228",
+                "HY4209",
+                "HY4225",
+                "JS4224",
+                "SC4882B",
+                "SC4883",
+                "SN3223",
+                "GL4882A",
+                "GL4882B",
+                "GL4882C",
+                "GL4882D",
+                "GL4883A",
+                "GL4883B",
+                "GL4883C",
+                "GL4884A",
+                "GL4884B",
+                "GL4885A",
+                "GL4889A",
+                "GL4889B",
+                "CDE2502",
+                "CDE3505",
+                "SC4203",
+                "GL4881A",
+                "PH2202",
+                "PH4202",
+                "PH4203",
+                "PH4205",
+                "PH4210",
+                "PH4262",
+                "NM5201R",
+                "SE5294R",
+                "PP5181"
+              ],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -7572,7 +8959,88 @@
             "rule": "CL-recognised courses: at most 8u in total, counted together with CL courses taught in English (3rd digit 9). CH2121/CH2141 are core and not under this cap",
             "source": "https://fass.nus.edu.sg/cs/recognised-courses/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 16
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "CH / CL level-4000+",
+              "codes": [],
+              "prefixes": ["CH4", "CH5", "CL4", "CL5"],
+              "minUnits": 12
+            }
+          ],
+          "atMost": [
+            {
+              "name": "CH level-5000 (two courses)",
+              "codes": [],
+              "prefixes": ["CH5"],
+              "maxUnits": 8
+            },
+            {
+              "name": "CL-recognised + English-taught CL courses",
+              "codes": ["CH3221", "EL3201", "EL3205", "EL3208", "EL3209", "EL3211", "EL3231", "EL3251"],
+              "prefixes": [
+                "CL109",
+                "CL119",
+                "CL129",
+                "CL139",
+                "CL149",
+                "CL159",
+                "CL169",
+                "CL179",
+                "CL189",
+                "CL199",
+                "CL209",
+                "CL219",
+                "CL229",
+                "CL239",
+                "CL249",
+                "CL259",
+                "CL269",
+                "CL279",
+                "CL289",
+                "CL299",
+                "CL309",
+                "CL319",
+                "CL329",
+                "CL339",
+                "CL349",
+                "CL359",
+                "CL369",
+                "CL379",
+                "CL389",
+                "CL399",
+                "CL409",
+                "CL419",
+                "CL429",
+                "CL439",
+                "CL449",
+                "CL459",
+                "CL469",
+                "CL479",
+                "CL489",
+                "CL499",
+                "CL509",
+                "CL519",
+                "CL529",
+                "CL539",
+                "CL549",
+                "CL559",
+                "CL569",
+                "CL579",
+                "CL589",
+                "CL599"
+              ],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -7806,7 +9274,94 @@
             "rule": "CH-recognised (non-CL) courses: at most 8u in total, counted together with CH courses taught in English (codes whose 3rd digit is 9)",
             "source": "https://fass.nus.edu.sg/cs/recognised-courses/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 28
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "One of the CH/CL level-2000 choices",
+              "codes": ["CH2162", "CL3220", "CH2221", "CL2221", "CH2243", "CL2231", "CH2252", "CL2240"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "CH / CL level-4000+",
+              "codes": [],
+              "prefixes": ["CH4", "CH5", "CL4", "CL5"],
+              "minUnits": 12
+            }
+          ],
+          "atMost": [
+            {
+              "name": "Level-5000 (two courses)",
+              "codes": [],
+              "prefixes": ["CH5", "CL5"],
+              "maxUnits": 8
+            },
+            {
+              "name": "CH-recognised (non-CL) + English-taught CH courses",
+              "codes": ["PH2301", "PH2302", "PH3301", "PH3302", "PH4205", "PH4311", "PH4312"],
+              "prefixes": [
+                "CH109",
+                "CH119",
+                "CH129",
+                "CH139",
+                "CH149",
+                "CH159",
+                "CH169",
+                "CH179",
+                "CH189",
+                "CH199",
+                "CH209",
+                "CH219",
+                "CH229",
+                "CH239",
+                "CH249",
+                "CH259",
+                "CH269",
+                "CH279",
+                "CH289",
+                "CH299",
+                "CH309",
+                "CH319",
+                "CH329",
+                "CH339",
+                "CH349",
+                "CH359",
+                "CH369",
+                "CH379",
+                "CH389",
+                "CH399",
+                "CH409",
+                "CH419",
+                "CH429",
+                "CH439",
+                "CH449",
+                "CH459",
+                "CH469",
+                "CH479",
+                "CH489",
+                "CH499",
+                "CH509",
+                "CH519",
+                "CH529",
+                "CH539",
+                "CH549",
+                "CH559",
+                "CH569",
+                "CH579",
+                "CH589",
+                "CH599"
+              ],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -7902,7 +9457,41 @@
             "rule": "CL-recognised courses: at most 8u count",
             "source": "https://fass.nus.edu.sg/cs/recognised-courses/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 28
+            },
+            {
+              "level": 4,
+              "minUnits": 12
+            }
+          ],
+          "atLeast": [
+            {
+              "name": "One of CL2211/CL2221/CL2231/CL2240/CL3312",
+              "codes": ["CL2211", "CL2221", "CL2231", "CL2240", "CL3312"],
+              "prefixes": [],
+              "minUnits": 4
+            }
+          ],
+          "atMost": [
+            {
+              "name": "CH level-5000 (two courses)",
+              "codes": [],
+              "prefixes": ["CH5"],
+              "maxUnits": 8
+            },
+            {
+              "name": "CL-recognised courses",
+              "codes": ["EL3201", "EL3205", "EL3208", "EL3209", "EL3211", "EL3231", "EL3251"],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -7974,7 +9563,33 @@
             "rule": "Other CH-recognised courses: at most 8u count",
             "source": "https://fass.nus.edu.sg/cs/recognised-courses/"
           }
-        ]
+        ],
+        "majorRules": {
+          "levels": [
+            {
+              "level": 3,
+              "minUnits": 28
+            },
+            {
+              "level": 4,
+              "minUnits": 12
+            }
+          ],
+          "atMost": [
+            {
+              "name": "CH level-5000 (two courses)",
+              "codes": [],
+              "prefixes": ["CH5"],
+              "maxUnits": 8
+            },
+            {
+              "name": "Other CH-recognised courses",
+              "codes": ["PH2301", "PH2302", "PH3301", "PH3302", "PH4205", "PH4311", "PH4312"],
+              "prefixes": [],
+              "maxUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -9616,7 +11231,50 @@
             "rule": "LKYSPP courses recognised toward PS subfield requirements",
             "source": "https://chs.nus.edu.sg/programmes/ppe/"
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "One of PH3202/PH3203/PH3213/PH3230",
+              "codes": ["PH3202", "PH3203", "PH3213", "PH3230"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "Singapore-related PS elective",
+              "codes": ["PS2249", "PS2244", "PS3249", "PS3273"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "PE level-4000",
+              "codes": [
+                "PP5203",
+                "PP5905",
+                "PP5512",
+                "PP5164",
+                "PP5193",
+                "PP5198",
+                "PP5909",
+                "PS4237",
+                "PS4219",
+                "PS4313",
+                "PS4881D",
+                "PS4229",
+                "PS4882H",
+                "PS4882E",
+                "PS4882D",
+                "PS4226",
+                "PS4308",
+                "LL4104V",
+                "LL4308V",
+                "EC4398"
+              ],
+              "prefixes": ["PE4"],
+              "minUnits": 20
+            }
+          ]
+        }
       }
     ]
   },
@@ -9864,7 +11522,17 @@
             "rule": "One of: Capstone project or Industrial Attachment (level 4000, integrative); codes not given on the page",
             "source": "https://chs.nus.edu.sg/programmes/gi/"
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "CS/BT/IS/IT level-3000/4000",
+              "codes": [],
+              "prefixes": ["CS3", "CS4", "BT3", "BT4", "IS3", "IS4", "IT3", "IT4"],
+              "minUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -10190,7 +11858,8 @@
             "prefixes": ["CM3", "CM4"],
             "codes": [],
             "rule": "Any four CM courses at level 3000 or 4000 (16u), excluding CM3288, CM3288x, CM3289, CM3289x, CM4288 and UPIP courses",
-            "source": "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf"
+            "source": "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf",
+            "exclude": ["CM3288", "CM3289", "CM4288"]
           }
         ]
       },
@@ -10307,7 +11976,8 @@
             "prefixes": ["CM3", "CM4"],
             "codes": [],
             "rule": "Any three CM courses at level 3000 or 4000 (12u), same exclusions",
-            "source": "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf"
+            "source": "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf",
+            "exclude": ["CM3288", "CM3289", "CM4288"]
           }
         ]
       }
@@ -10914,7 +12584,155 @@
             "rule": "Pass 1 ENV-Recognised Course (4u) from this list",
             "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY24-to-AY25-revised.pdf"
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "Integrated core (2 of ENV3101/3104/3202A/3206 or UROP)",
+              "codes": ["ENV3101", "ENV3104", "ENV3202A", "ENV3206", "GE3551", "GE3551R", "LSM3288", "LSM3288R", "ENV3288", "ENV3288R"],
+              "prefixes": [],
+              "minUnits": 8
+            },
+            {
+              "name": "LSM22xx from the BES list",
+              "codes": ["LSM2251", "LSM2252"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "LSM32xx from the BES list",
+              "codes": ["LSM3252", "LSM3254", "LSM3255", "LSM3256", "LSM3258", "LSM3259", "LSM3265", "LSM3266", "LSM3267"],
+              "prefixes": [],
+              "minUnits": 8
+            },
+            {
+              "name": "LSM42xx from the BES list",
+              "codes": ["LSM4201", "LSM4251", "LSM4254", "LSM4255", "LSM4256", "LSM4257", "LSM4258", "LSM4261", "LSM4262", "LSM4263", "LSM4264", "LSM4266", "LSM4267", "LSM4268"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "GE2xxx from the BES list",
+              "codes": ["GE2101", "GE2102", "GE2205", "GE2208", "GE2215", "GE2231"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "GE3xxx from the BES list",
+              "codes": ["GE3207", "GE3212", "GE3226", "GE3231", "GE3238", "GE3240", "GE3251", "GE3254", "GE3255", "GE3256", "GE3259", "GE3250", "GE3253"],
+              "prefixes": [],
+              "minUnits": 8
+            },
+            {
+              "name": "GE4xxx from the BES list",
+              "codes": [
+                "GE4207",
+                "GE4211",
+                "GE4214",
+                "GE4218",
+                "GE4219",
+                "GE4220",
+                "GE4221",
+                "GE4222",
+                "GE4224",
+                "GE4227",
+                "GE4232",
+                "GE4233",
+                "GE4234",
+                "GE4235",
+                "GE4239",
+                "GE4240",
+                "GE4241",
+                "GE4237",
+                "GE4212"
+              ],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "Level-4000 (1 LSM42xx + 1 GE4xxx + 8u compulsory level 4000)",
+              "codes": [
+                "GE4207",
+                "GE4211",
+                "GE4212",
+                "GE4214",
+                "GE4218",
+                "GE4219",
+                "GE4220",
+                "GE4221",
+                "GE4222",
+                "GE4224",
+                "GE4227",
+                "GE4232",
+                "GE4233",
+                "GE4234",
+                "GE4235",
+                "GE4237",
+                "GE4239",
+                "GE4240",
+                "GE4241",
+                "GE4401",
+                "LSM4201",
+                "LSM4251",
+                "LSM4254",
+                "LSM4255",
+                "LSM4256",
+                "LSM4257",
+                "LSM4258",
+                "LSM4261",
+                "LSM4262",
+                "LSM4263",
+                "LSM4264",
+                "LSM4266",
+                "LSM4267",
+                "LSM4268",
+                "LSM4288E"
+              ],
+              "prefixes": [],
+              "minUnits": 16
+            },
+            {
+              "name": "ENV-Recognised course",
+              "codes": [
+                "AN2203",
+                "AN2206",
+                "EC2383",
+                "ESE2000",
+                "ESE3101",
+                "ESE3201",
+                "ESE3301",
+                "GEN2004",
+                "GL3203",
+                "HY2235",
+                "JS2234",
+                "LAD2004",
+                "LAD3006",
+                "PC3442",
+                "PH2216",
+                "PH2226",
+                "PF3504",
+                "PS3274",
+                "RE3705",
+                "RE3901",
+                "SC3212",
+                "ENV2991",
+                "ENV3991",
+                "ENV4991",
+                "RE2701"
+              ],
+              "prefixes": [],
+              "minUnits": 4
+            }
+          ],
+          "atMost": [
+            {
+              "name": "UROP/UROPS in the integrated core",
+              "codes": ["GE3551", "GE3551R", "LSM3288", "LSM3288R", "ENV3288", "ENV3288R"],
+              "prefixes": [],
+              "maxUnits": 4
+            }
+          ]
+        }
       },
       {
         "fromYear": 2026,
@@ -11200,7 +13018,150 @@
             "rule": "Pass 1 ENV-Recognised Course (4u) from this list",
             "source": "https://envstudies.nus.edu.sg/wp-content/uploads/sites/2/2026/09/FoS_BES-XDP-Cohort-AY26-onwards.pdf"
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "Integrated core (2 of ENV3101/3104/3202A/3206 or UROP)",
+              "codes": ["ENV3101", "ENV3104", "ENV3202A", "ENV3206", "GE3551", "GE3551R", "LSM3288", "LSM3288R", "ENV3288", "ENV3288R"],
+              "prefixes": [],
+              "minUnits": 8
+            },
+            {
+              "name": "LSM22xx from the BES list",
+              "codes": ["LSM2251", "LSM2252"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "LSM32xx from the BES list",
+              "codes": ["LSM3252", "LSM3254", "LSM3255", "LSM3256", "LSM3258", "LSM3259", "LSM3265", "LSM3266", "LSM3267"],
+              "prefixes": [],
+              "minUnits": 8
+            },
+            {
+              "name": "LSM42xx from the BES list",
+              "codes": ["LSM4201", "LSM4251", "LSM4254", "LSM4255", "LSM4256", "LSM4257", "LSM4258", "LSM4261", "LSM4262", "LSM4263", "LSM4264", "LSM4266", "LSM4267", "LSM4268"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "GE2xxx from the BES list",
+              "codes": ["GE2101", "GE2102", "GE2205", "GE2208", "GE2215", "GE2231"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "GE3xxx from the BES list",
+              "codes": ["GE3207", "GE3212", "GE3226", "GE3231", "GE3238", "GE3240", "GE3251", "GE3254", "GE3255", "GE3256", "GE3259"],
+              "prefixes": [],
+              "minUnits": 8
+            },
+            {
+              "name": "GE4xxx from the BES list",
+              "codes": [
+                "GE4207",
+                "GE4211",
+                "GE4214",
+                "GE4218",
+                "GE4219",
+                "GE4220",
+                "GE4221",
+                "GE4222",
+                "GE4224",
+                "GE4227",
+                "GE4232",
+                "GE4233",
+                "GE4234",
+                "GE4235",
+                "GE4239",
+                "GE4240",
+                "GE4241"
+              ],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "Level-4000 (1 LSM42xx + 1 GE4xxx + 8u compulsory level 4000)",
+              "codes": [
+                "GE4207",
+                "GE4211",
+                "GE4214",
+                "GE4218",
+                "GE4219",
+                "GE4220",
+                "GE4221",
+                "GE4222",
+                "GE4224",
+                "GE4227",
+                "GE4232",
+                "GE4233",
+                "GE4234",
+                "GE4235",
+                "GE4239",
+                "GE4240",
+                "GE4241",
+                "GE4401",
+                "LSM4201",
+                "LSM4251",
+                "LSM4254",
+                "LSM4255",
+                "LSM4256",
+                "LSM4257",
+                "LSM4258",
+                "LSM4261",
+                "LSM4262",
+                "LSM4263",
+                "LSM4264",
+                "LSM4266",
+                "LSM4267",
+                "LSM4268",
+                "LSM4288E"
+              ],
+              "prefixes": [],
+              "minUnits": 16
+            },
+            {
+              "name": "ENV-Recognised course",
+              "codes": [
+                "AN2203",
+                "AN2206",
+                "EC2383",
+                "ESE2000",
+                "ESE3101",
+                "ESE3201",
+                "ESE3301",
+                "GEN2004",
+                "GL3203",
+                "HY2235",
+                "JS2234",
+                "LAD2004",
+                "LAD3006",
+                "PC3442",
+                "PH2216",
+                "PH2226",
+                "PF3504",
+                "PS3274",
+                "RE3705",
+                "RE3901",
+                "SC3212",
+                "ENV2991",
+                "ENV3991",
+                "ENV4991"
+              ],
+              "prefixes": [],
+              "minUnits": 4
+            }
+          ],
+          "atMost": [
+            {
+              "name": "UROP/UROPS in the integrated core",
+              "codes": ["GE3551", "GE3551R", "LSM3288", "LSM3288R", "ENV3288", "ENV3288R"],
+              "prefixes": [],
+              "maxUnits": 4
+            }
+          ]
+        }
       }
     ]
   },

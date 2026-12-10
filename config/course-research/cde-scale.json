@@ -2586,7 +2586,69 @@
             "rule": "Technical Electives: 8u from the EE elective list (by concentration area)",
             "source": "https://cde.nus.edu.sg/ece/undergraduate/electrical-engineering/technical-electives/"
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "Extended Core Elective",
+              "codes": ["EE3131C", "EE3408C", "EE3331C", "EE3431C", "EE3731C", "EE3104C"],
+              "prefixes": [],
+              "minUnits": 4
+            },
+            {
+              "name": "EE Technical Electives",
+              "codes": [
+                "EE4204",
+                "EE4205",
+                "EE4210",
+                "EE4211",
+                "EE4216",
+                "CG3207",
+                "EE4407",
+                "EE4218",
+                "EE4415",
+                "EE3305",
+                "ME3243",
+                "EE3306",
+                "ME3163",
+                "EE4302",
+                "EE4307",
+                "EE4308",
+                "EE4311",
+                "EE4312",
+                "EE4314",
+                "EE4315",
+                "EE4705",
+                "EE4409",
+                "EE4435",
+                "EE4436",
+                "EE4437",
+                "EE4438",
+                "EE4501",
+                "EE4502",
+                "EE4503",
+                "EE4505",
+                "EE4509",
+                "EE4511",
+                "EE4513",
+                "EE4212",
+                "EE4309",
+                "EE4704",
+                "EE3105",
+                "EE4101",
+                "EE4104",
+                "EE4112",
+                "EE4115",
+                "EE3801",
+                "EE4802",
+                "IE4213",
+                "EE4032"
+              ],
+              "prefixes": [],
+              "minUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -3768,7 +3830,17 @@
             "rule": "16u of ISE technical electives from Annex B",
             "source": "https://cde.nus.edu.sg/isem/wp-content/uploads/sites/12/2025/02/AY2025-26-ISE-Curriculum-_Nov2026.pdf"
           }
-        ]
+        ],
+        "majorRules": {
+          "atMost": [
+            {
+              "name": "Level-5000 technical electives",
+              "codes": ["IE5108", "IE5121", "IE5202", "IE5205", "IE5206", "IE5207", "IE5208", "IE5210", "IE5213", "IE5221", "IE5231", "IE5301", "IE5603", "IE5604", "MT5023G"],
+              "prefixes": [],
+              "maxUnits": 16
+            }
+          ]
+        }
       },
       {
         "fromYear": 2026,
@@ -3982,7 +4054,17 @@
             "rule": "16u of ISE technical electives from Annex B",
             "source": "https://cde.nus.edu.sg/isem/wp-content/uploads/sites/12/2025/02/AY2025-26-ISE-Curriculum-_Nov2026.pdf"
           }
-        ]
+        ],
+        "majorRules": {
+          "atMost": [
+            {
+              "name": "Level-5000 technical electives",
+              "codes": ["IE5108", "IE5121", "IE5202", "IE5205", "IE5206", "IE5207", "IE5208", "IE5210", "IE5213", "IE5221", "IE5231", "IE5301", "IE5603", "IE5604", "MT5023G"],
+              "prefixes": [],
+              "maxUnits": 16
+            }
+          ]
+        }
       }
     ]
   },
@@ -8608,7 +8690,17 @@
             "rule": "Major Requirements - Elective Courses: 20 Units; at least two Level-4000 electives and three other electives from the list (unless exempted by SCALE and ECE).",
             "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-electronics-engineering"
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "Level-4000 electives",
+              "codes": ["TEE4101", "TEE4204", "TEE4210", "TEE4407", "TEE4436", "TEE4305", "TEE4211", "TME4245"],
+              "prefixes": [],
+              "minUnits": 8
+            }
+          ]
+        }
       },
       {
         "fromYear": 2026,
@@ -8763,7 +8855,17 @@
             "rule": "Major Requirements - Elective Courses: 20 Units; at least two Level-4000 electives and three other electives from the list (unless exempted by SCALE and ECE).",
             "source": "https://scale.nus.edu.sg/programmes/undergraduate-programmes/btech-engineering/btech-electronics-engineering"
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "Level-4000 electives",
+              "codes": ["TEE4101", "TEE4204", "TEE4210", "TEE4407", "TEE4436", "TEE4305", "TEE4211", "TME4245"],
+              "prefixes": [],
+              "minUnits": 8
+            }
+          ]
+        }
       }
     ]
   },
@@ -9992,7 +10094,17 @@
             "rule": "Major Requirements - Elective Courses: 20 Units (5 courses); at least 3 of the 5 must be Level-4000.",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/school-of-continuing-lifelong-education/undergraduate-education/"
           }
-        ]
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "Level-4000 electives",
+              "codes": ["TBA4204", "TBA4215", "TBA4220", "TBA4230", "TBA4250"],
+              "prefixes": [],
+              "minUnits": 12
+            }
+          ]
+        }
       }
     ]
   },

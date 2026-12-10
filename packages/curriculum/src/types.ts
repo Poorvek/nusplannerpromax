@@ -75,15 +75,47 @@ export interface CourseList {
   codes: string[];
   /** Any course whose code starts with one of these counts too. */
   prefixes?: string[];
+  /** Codes or patterns the prefixes would match but that do not count, e.g. project courses. */
+  exclude?: string[];
   source?: string;
+}
+
+/**
+ * Whether a code fits a pattern. A pattern with a digit matches by its start ("MA3288" also matches MA3288R,
+ * "LSM22" matches LSM2201); a bare subject matches that subject's courses only ("GE" matches GE3201, not GEA1000).
+ */
+export function codeMatches(pattern: string, code: string): boolean {
+  return /\d/.test(pattern) ? code.startsWith(pattern) : new RegExp(`^${pattern}\\d`).test(code);
 }
 
 /** The category an official list puts a course in, if any. */
 export function listCategory(lists: readonly CourseList[] | undefined, code: string): string | null {
   for (const l of lists ?? []) {
+    if ((l.exclude ?? []).some((p) => codeMatches(p, code))) continue;
     if (l.codes.includes(code) || (l.prefixes ?? []).some((p) => new RegExp(`^${p}\\d`).test(code))) return l.category;
   }
   return null;
+}
+
+/** A set of courses picked by code or pattern, for a major's unit rules. */
+export interface CourseSet {
+  name: string;
+  codes?: string[];
+  prefixes?: string[];
+}
+
+/** Unit rules across a whole major, core and electives together. */
+export interface MajorRules {
+  /** At least this many units at this level or above (level 4 = 4000-level courses). */
+  levels?: { level: number; minUnits: number }[];
+  /** At least this many units from a set of courses. */
+  atLeast?: (CourseSet & { minUnits: number })[];
+  /** At most this many units from a set can count towards the major. */
+  atMost?: (CourseSet & { maxUnits: number })[];
+}
+
+export function inCourseSet(set: CourseSet, code: string): boolean {
+  return (set.codes ?? []).includes(code) || (set.prefixes ?? []).some((p) => codeMatches(p, code));
 }
 
 export interface FrameworkConfig {
@@ -125,6 +157,7 @@ export interface CourseBundleVersion {
   coverage?: string;
   /** Courses that count as major or programme electives, by code or subject prefix. Category defaults to the major's elective category. */
   electives?: (Omit<CourseList, 'category'> & { category?: string; rule?: string })[];
+  majorRules?: MajorRules;
 }
 
 export interface CourseBundle {
@@ -161,6 +194,8 @@ export interface AdditionalProgramme {
     baskets?: Basket[];
     basketRules?: unknown;
     coverage?: string;
+    /** Specialisations: whether their courses fill the major's electives or sit on top of it in unrestricted electives. */
+    countsIn?: 'major' | 'ue';
     notes?: string[];
     sources?: Source[];
   }[];

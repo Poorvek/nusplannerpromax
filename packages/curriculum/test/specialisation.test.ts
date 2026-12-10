@@ -47,6 +47,12 @@ describe('specialisations', () => {
     expect(me.every((s) => s.category === 'UE' || s.category === 'CORE')).toBe(true);
   });
 
+  it('on top of the major, use unrestricted electives', () => {
+    const slots = buildDraftPlan(data, fresher('fos-mathematics', ['spec-fos-mathematics-pure-mathematics']))!.slots.filter((s) => s.programme.startsWith('Specialisation'));
+    expect(slots.length).toBeGreaterThan(0);
+    expect(slots.every((s) => s.category === 'UE')).toBe(true);
+  });
+
   it('can be tried in What if', () => {
     const a = fresher('soc-cs');
     let n = 0;
