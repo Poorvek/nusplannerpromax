@@ -55,7 +55,7 @@ export function AppShell() {
   const { plan, semesters } = state;
 
   return (
-    <PlanContext.Provider value={{ plan, semesters }}>
+    <PlanContext.Provider key={plan.id} value={{ plan, semesters }}>
       <GradingSync plan={plan} semesters={semesters} />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:p-2">
         Skip to content

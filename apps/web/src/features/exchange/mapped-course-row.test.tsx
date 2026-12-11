@@ -1,7 +1,7 @@
 import { emptyPlan, newModule, type PlanModule } from '@plannerpromax/domain';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { creditFor, guessSystem } from './credit-systems';
 import { MappedCourseRow } from './mapped-course-row';
 
@@ -74,5 +74,19 @@ describe('credit systems', () => {
     expect(creditFor(p, 'Y3S1')).toMatchObject({ system: 'ECTS', hostCredits: 30, nusUnits: 20, saved: false });
     const saved = { ...p, exchangeCredit: { Y3S1: { system: 'JP', hostCredits: 2, nusUnits: 2 } } };
     expect(creditFor(saved, 'Y3S1')).toMatchObject({ system: 'JP', hostCredits: 2, saved: true });
+  });
+});
+
+describe('mapping form syncing', () => {
+  it('refreshes host fields after an edit elsewhere or undo without writing the old value back', () => {
+    const m = newModule({ id: 'm', code: 'CS3230', sem: 'Y3S1', hostCourse: 'Before', hostCredits: 5 });
+    const edit = vi.fn();
+    const props = { rate: null, systemLabel: 'ECTS', categories: ['UE'], edit, onRemove() {}, onChangeCourse() {} };
+    const { rerender } = render(<MappedCourseRow {...props} m={m} />);
+    rerender(<MappedCourseRow {...props} m={{ ...m, hostCourse: 'After', hostCredits: 10 }} />);
+    expect((screen.getByLabelText('Host course') as HTMLInputElement).value).toBe('After');
+    expect((screen.getByLabelText(/Host credits/) as HTMLInputElement).value).toBe('10');
+    fireEvent.blur(screen.getByLabelText('Host course'));
+    expect(edit).not.toHaveBeenCalled();
   });
 });

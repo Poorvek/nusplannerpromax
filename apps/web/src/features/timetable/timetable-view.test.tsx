@@ -1,6 +1,8 @@
 import { buildSemesters, emptyPlan, newModule } from '@plannerpromax/domain';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { db } from '@/lib/db';
+import { plans } from '@/lib/plans';
 import { LAYOUT_KEY } from './layout';
 import { TimetableView } from './timetable-view';
 
@@ -10,7 +12,7 @@ vi.mock('@/lib/nusmods', () => ({
       acadYear: '2025-2026',
       moduleCode: code,
       title: 'Test course',
-      moduleCredit: 4,
+      moduleCredit: code === 'CS1010' ? 6 : 4,
       semesterData: [
         {
           semester: 1,
@@ -26,7 +28,12 @@ const plan = emptyPlan({ id: 'p1', name: 'Test', matricYear: 2025, currentSem: '
 
 describe('TimetableView layout', () => {
   beforeEach(() => localStorage.clear());
-  afterEach(cleanup);
+  afterEach(async () => {
+    cleanup();
+    await db.plans.clear();
+    await db.snapshots.clear();
+    await db.meta.clear();
+  });
 
   it('switches between vertical and horizontal and remembers the choice', async () => {
     const { container, unmount } = render(<TimetableView plan={plan} semesters={semesters} />);
@@ -45,5 +52,43 @@ describe('TimetableView layout', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Vertical timetable' }));
     expect(localStorage.getItem(LAYOUT_KEY)).toBe('vertical');
+  });
+
+  it('follows a shorter plan without keeping a missing semester selected', async () => {
+    const long = { ...plan, currentSem: 'Y4S2' };
+    const { rerender } = render(<TimetableView plan={long} semesters={semesters} />);
+    rerender(<TimetableView plan={{ ...plan, durationYears: 1 }} semesters={buildSemesters(2025, 1)} />);
+    expect((await screen.findByRole('radio', { name: 'Y1 Sem 1' })).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('does not offer an exchange semester after it is marked away', () => {
+    const { rerender } = render(<TimetableView plan={plan} semesters={semesters} />);
+    rerender(<TimetableView plan={{ ...plan, exchangeSems: ['Y1S1'] }} semesters={semesters} />);
+    expect(screen.getByRole('radio', { name: 'Y1 Sem 2' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('shows a useful empty state when every regular semester is on exchange', () => {
+    render(<TimetableView plan={{ ...plan, exchangeSems: semesters.filter(s => s.type !== 3).map(s => s.id) }} semesters={semesters} />);
+    expect(screen.getByText(/No NUS semesters available/)).toBeTruthy();
+  });
+
+  it('includes a year-long course in both semesters of its split', async () => {
+    const split = { ...plan, currentSem: 'Y1S2', modules: [{ ...plan.modules[0]!, split: { Y1S1: 2, Y1S2: 2 } }] };
+    render(<TimetableView plan={split} semesters={semesters} />);
+    expect(await screen.findByText('CS1010')).toBeTruthy();
+    expect(screen.queryByText(/No courses in Y1 Sem 2 yet/)).toBeNull();
+  });
+
+  it('imports the actual course credits and reports only courses applied to this semester', async () => {
+    const stored = await plans.create({ name: 'Import test', matricYear: 2025, currentSem: 'Y1S1', modules: [newModule({ id: 'elsewhere', code: 'CS2030', sem: 'Y2S1' })] });
+    render(<TimetableView plan={stored} semesters={semesters} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Share / import' }));
+    fireEvent.change(screen.getByLabelText('NUSMods share link'), { target: { value: 'https://nusmods.com/timetable/sem-1/share?CS1010=LEC:1&CS2030=LEC:1' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Import$/ }));
+    await screen.findByText(/Imported 1 course/);
+    const saved = await db.plans.get(stored.id);
+    expect(saved?.modules.find(m => m.code === 'CS1010')).toMatchObject({ title: 'Test course', units: 6, sem: 'Y1S1' });
+    expect(saved?.modules.find(m => m.code === 'CS2030')?.sem).toBe('Y2S1');
+    expect(saved?.timetable.Y1S1?.modules.CS2030).toBeUndefined();
   });
 });

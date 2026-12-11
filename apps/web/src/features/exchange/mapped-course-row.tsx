@@ -75,6 +75,7 @@ export function MappedCourseRow({
         <Field label="Host course">
           <Input
             autoFocus={focusHost}
+            key={m.hostCourse}
             defaultValue={m.hostCourse}
             placeholder="Code and title"
             onBlur={(e) => e.target.value.trim() !== m.hostCourse && edit(`Set host course for ${name}`, (x) => void (x.hostCourse = e.target.value.trim()))}
@@ -86,6 +87,7 @@ export function MappedCourseRow({
             min={0}
             step={0.5}
             inputMode="decimal"
+            key={m.hostCredits ?? ''}
             defaultValue={m.hostCredits ?? ''}
             onBlur={(e) => {
               const v = e.target.value === '' ? null : Math.max(0, Number(e.target.value));
@@ -127,6 +129,7 @@ export function MappedCourseRow({
               inputMode="decimal"
               aria-label={`Other NUS units for ${name}`}
               className="w-20"
+              key={m.units}
               defaultValue={m.units}
               onBlur={(e) => e.target.value !== '' && setUnits(Math.min(40, Math.max(0, Number(e.target.value))))}
             />
@@ -162,6 +165,7 @@ export function MappedCourseRow({
         <div className="flex flex-col gap-3 border-t border-line p-3">
           <Field label="Unlisted NUS equivalent" hint={'For a mapping with no exact NUS course, like CS4xxx.\nLeave empty if it maps to the course above.'}>
             <Input
+              key={m.mappedAs ?? ''}
               defaultValue={m.mappedAs ?? ''}
               placeholder="e.g. CS4xxx"
               maxLength={200}
@@ -173,6 +177,7 @@ export function MappedCourseRow({
           </Field>
           <Field label="Fallback">
             <Input
+              key={m.hostFallback}
               defaultValue={m.hostFallback}
               placeholder="Backup host course if this one falls through"
               onBlur={(e) => e.target.value.trim() !== m.hostFallback && edit(`Set fallback for ${name}`, (x) => void (x.hostFallback = e.target.value.trim()))}

@@ -1,6 +1,6 @@
 import type { Plan, Semester } from '@plannerpromax/domain';
 import { abbreviate, findClashes, lessonGroups, parseShareUrl, resolveSharedChoice, shareUrl, type ClassChoice } from '@plannerpromax/nusmods';
-import { newModule } from '@plannerpromax/domain';
+import { activeInSemester, newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { AlertCircle, Columns3, Link2, Plus, Rows3, Share2, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -21,16 +21,24 @@ const isPhone = () => typeof window !== 'undefined' && typeof window.matchMedia 
 
 /** A weekly timetable for one semester of the plan, laid out like NUSMods, with class switching and clash checks. */
 export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; semesters: Semester[]; onAddCourse?: (sem: string) => void }) {
-  const choosable = semesters.filter((s) => !plan.exchangeSems.includes(s.id) && (s.type !== 3 || plan.modules.some((m) => m.sem === s.id)));
+  const choosable = semesters.filter((s) => !plan.exchangeSems.includes(s.id) && (s.type !== 3 || plan.modules.some((m) => activeInSemester(m, s.id))));
+  if (!choosable.length) return <Card className="p-4">No NUS semesters available for a timetable. Change your exchange semesters to plan classes here.</Card>;
+  return <SemesterTimetable key={plan.id} plan={plan} semesters={semesters} choosable={choosable} onAddCourse={onAddCourse} />;
+}
+
+function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: Plan; semesters: Semester[]; choosable: Semester[]; onAddCourse?: (sem: string) => void }) {
   const now = semesters.find((s) => s.id === plan.currentSem);
-  const [semId, setSemId] = useState(() => choosable.find((s) => s.index >= (now?.index ?? 0))?.id ?? choosable[0]?.id ?? plan.currentSem);
-  const sem = semesters.find((s) => s.id === semId)!;
+  const fallback = choosable.find((s) => s.index >= (now?.index ?? 0)) ?? choosable[0]!;
+  const [selectedSem, setSemId] = useState(fallback.id);
+  // A shorter plan or a newly selected exchange semester can invalidate the old choice.
+  const sem = choosable.find((s) => s.id === selectedSem) ?? fallback;
+  const semId = sem.id;
   // On phones the semester chips scroll sideways: bring the selected one into view.
   const chipRow = useRef<HTMLDivElement>(null);
   useEffect(() => {
     chipRow.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   }, [semId]);
-  const { codes, loaded, saved, choices, startYear } = useSemesterLessons(plan, sem);
+  const { codes, loaded, choices, startYear } = useSemesterLessons(plan, sem);
   const [picking, setPicking] = useState<{ code: string; type: string } | null>(null);
   const [message, setMessage] = useState('');
   const [importText, setImportText] = useState('');
@@ -86,7 +94,7 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
   async function choose(code: string, type: string, cls: string) {
     await plans.update(plan.id, `Changed ${code} ${type.toLowerCase()} to ${cls}`, (draft) => {
       const entry = (draft.timetable[semId] ??= { modules: {} });
-      entry.modules[code] = { ...saved[code], [type]: cls };
+      entry.modules[code] = { ...entry.modules[code], [type]: cls };
     });
     setPicking(null);
   }
@@ -96,7 +104,7 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
     if (!parsed) return setMessage('Not a NUSMods share link.');
     const added: string[] = [];
     const problems: string[] = [];
-    const resolved: Record<string, ClassChoice> = {};
+    const resolved: Record<string, { choice: ClassChoice; title: string; units: number }> = {};
     for (const [code, shared] of Object.entries(parsed.modules)) {
       try {
         const { value } = await getModule(startYear, code);
@@ -105,26 +113,33 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
           problems.push(`${code} has no classes in ${sem.label}`);
           continue;
         }
-        resolved[code] = resolveSharedChoice(lessons, shared);
-        if (!plan.modules.some((m) => m.code === code)) added.push(code);
-        else if (!codes.includes(code)) problems.push(`${code} is already planned in another semester, so its classes were not changed`);
+        if (plan.modules.some((m) => m.code === code) && !codes.includes(code)) {
+          problems.push(`${code} is already planned in another semester, so its classes were not changed`);
+          continue;
+        }
+        resolved[code] = { choice: resolveSharedChoice(lessons, shared), title: value.title, units: value.moduleCredit };
       } catch (e) {
         problems.push(`${code}: ${(e as Error).message}`);
       }
     }
+    let imported = 0;
     await plans.update(plan.id, 'Imported a NUSMods timetable', (draft) => {
       const entry = (draft.timetable[semId] ??= { modules: {} });
-      for (const [code, choice] of Object.entries(resolved)) {
+      for (const [code, { choice, title, units }] of Object.entries(resolved)) {
         const existing = draft.modules.find((m) => m.code === code);
-        if (existing && existing.sem !== semId) continue;
-        if (!existing) draft.modules.push(newModule({ id: newId(), code, sem: semId, title: '', units: 4 }));
+        if (existing && (!activeInSemester(existing, semId) || existing.exchange)) continue;
+        if (!existing) {
+          draft.modules.push(newModule({ id: newId(), code, sem: semId, title, units }));
+          added.push(code);
+        }
+        imported++;
         entry.modules[code] = choice;
       }
     });
     setImportText('');
     setMessage(
       [
-        `Imported ${Object.keys(resolved).length} course(s).`,
+        `Imported ${imported} course(s).`,
         added.length ? `Added to your plan: ${added.join(', ')}.` : '',
         parsed.semester !== nusmodsSem(sem) ? `The link was for Semester ${parsed.semester}; it was applied to ${sem.label}.` : '',
         ...problems,

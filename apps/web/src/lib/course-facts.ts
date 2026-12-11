@@ -43,7 +43,8 @@ export function useCourseFacts(plan: Plan, semesters: readonly Semester[]) {
 
   useEffect(() => {
     let cancelled = false;
-    const queue = [...wanted].filter(([code]) => !live[code]);
+    // moving a course to another academic year must reload its exams and prerequisites
+    const queue = [...wanted].filter(([code, year]) => !live[`${year}:${code}`]);
     const worker = async () => {
       for (let next = queue.shift(); next && !cancelled; next = queue.shift()) {
         const [code, year] = next;
@@ -51,7 +52,7 @@ export function useCourseFacts(plan: Plan, semesters: readonly Semester[]) {
         for (const y of [year, year - 1, year - 2]) {
           try {
             const { value } = await getModule(y, code);
-            if (!cancelled) setLive((prev) => ({ ...prev, [code]: factsFromDetail(value, data ? catalogueFacts(data, code) : undefined) }));
+            if (!cancelled) setLive((prev) => ({ ...prev, [`${year}:${code}`]: factsFromDetail(value, data ? catalogueFacts(data, code) : undefined) }));
             break;
           } catch {
             // offline or unknown on NUSMods for this year: try an earlier one, else the catalogue facts stand
@@ -67,6 +68,6 @@ export function useCourseFacts(plan: Plan, semesters: readonly Semester[]) {
   }, [wanted, data]);
 
   return useMemo(() => {
-    return (code: string): CourseFacts | undefined => live[code] ?? (data ? catalogueFacts(data, code) : undefined);
-  }, [live, data]);
+    return (code: string): CourseFacts | undefined => live[`${wanted.get(code)}:${code}`] ?? (data ? catalogueFacts(data, code) : undefined);
+  }, [live, data, wanted]);
 }
