@@ -75,6 +75,7 @@ export function SettingsPage() {
         <CardTitle id="plan-settings">This plan</CardTitle>
         <Field label="Plan name">
           <Input
+            key={plan.name}
             defaultValue={plan.name}
             maxLength={120}
             onBlur={(e) => e.target.value.trim() && e.target.value !== plan.name && void save('Renamed plan', (d) => void (d.name = e.target.value.trim()))}
@@ -130,13 +131,14 @@ export function SettingsPage() {
                 : 'Your degree has no S/U by default. Check your own entitlement.'
             }
           >
-            <Input type="number" min={0} max={200} defaultValue={plan.suTotal} onBlur={(e) => void save('Changed S/U total', (d) => void (d.suTotal = Number(e.target.value)))} />
+            <Input type="number" min={0} max={200} key={plan.suTotal} defaultValue={plan.suTotal} onBlur={(e) => void save('Changed S/U total', (d) => void (d.suTotal = Number(e.target.value)))} />
           </Field>
           <Field label="Flexible S/U units" hint={`Usable in any year. Your degree's default is ${suFlex}.`}>
             <Input
               type="number"
               min={0}
               max={200}
+              key={plan.suCarryCap}
               defaultValue={plan.suCarryCap}
               onBlur={(e) => void save('Changed flexible S/U', (d) => void (d.suCarryCap = Number(e.target.value)))}
             />

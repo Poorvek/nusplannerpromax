@@ -141,6 +141,7 @@ function InternshipRow({
       {kind === 'Other' && (
         <Field label="Name">
           <Input
+            key={i.name}
             defaultValue={i.name}
             maxLength={200}
             placeholder="For example a summer internship"
@@ -167,7 +168,7 @@ function InternshipRow({
           </div>
         ) : (
           <Field label="Course code" hint={codeError || (kind === 'Other' ? 'Optional' : undefined)} className="w-40">
-            <Input defaultValue={i.code} maxLength={12} placeholder={`e.g. ${example}`} aria-invalid={!!codeError} onBlur={(e) => commitCode(e.target.value)} />
+            <Input key={i.code} defaultValue={i.code} maxLength={12} placeholder={`e.g. ${example}`} aria-invalid={!!codeError} onBlur={(e) => commitCode(e.target.value)} />
           </Field>
         )}
       </div>
@@ -187,6 +188,7 @@ function InternshipRow({
           {customDates && (
             <Input
               aria-label={`Dates for ${i.name || 'internship'}, in your own words`}
+              key={mode === null ? i.period : ''}
               defaultValue={mode === null ? i.period : ''}
               maxLength={100}
               placeholder="For example Jun to Nov"
