@@ -1,4 +1,4 @@
-import type { Plan, Semester } from '@plannerpromax/domain';
+import { activeInSemester, type Plan, type Semester } from '@plannerpromax/domain';
 import { lessonGroups, solveChoices, type Lesson, type ModuleDetail, type PlacedLesson } from '@plannerpromax/nusmods';
 import { useEffect, useMemo, useState } from 'react';
 import { getModule } from '@/lib/nusmods';
@@ -11,7 +11,7 @@ export type Loaded = { status: 'loading' } | { status: 'error'; message: string 
 /** Loads NUSMods data (cached by getModule) for the courses planned in one semester. */
 export function useSemesterLessons(plan: Plan, sem: Semester) {
   const startYear = Number(sem.nusmodsYear.slice(0, 4));
-  const codes = useMemo(() => plan.modules.filter((m) => m.sem === sem.id && !m.exchange).map((m) => m.code), [plan.modules, sem.id]);
+  const codes = useMemo(() => plan.modules.filter((m) => activeInSemester(m, sem.id) && !m.exchange).map((m) => m.code), [plan.modules, sem.id]);
   const [loaded, setLoaded] = useState<Record<string, Loaded>>({});
 
   useEffect(() => {
