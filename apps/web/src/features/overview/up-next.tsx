@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { examCountdown, nextClass, teachingOver, type TeachingTerm } from './next-class';
 
 /** The semester's teaching dates, when published. */
-function termOf(semester: Semester): TeachingTerm | undefined {
+export function termOf(semester: Semester): TeachingTerm | undefined {
   const cal = semesterCalendar(semester);
   return cal && { classesStart: cal.classesStart, recess: cal.recess, reading: cal.reading, holidays: holidayDates() };
 }

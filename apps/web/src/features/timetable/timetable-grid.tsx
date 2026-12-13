@@ -18,6 +18,28 @@ export interface GridProps {
   /** The class just swapped in, so its block can settle and take focus. */
   settled: { code: string; type: string; classNo: string } | null;
   onLesson: (p: GridLesson) => void;
+  /** Today and the minute of the day in Singapore, only on a teaching day of this semester. */
+  now?: { day: string; minute: number } | null;
+}
+
+/** Where the current time sits, in hours from the top of the grid, or null outside it. */
+function nowOffset(grid: GridProps, day: string): number | null {
+  if (!grid.now || grid.now.day !== day) return null;
+  const at = grid.now.minute / 60 - grid.firstHour;
+  return at >= 0 && at <= grid.hours.length ? at : null;
+}
+
+/** A thin accent line with a dot at its start, through whatever lesson is on now. */
+function NowLine({ at, vertical }: { at: number; vertical: boolean }) {
+  return (
+    <div
+      aria-hidden
+      className={cn('pointer-events-none absolute z-10 bg-accent', vertical ? 'inset-x-0 h-0.5' : 'inset-y-0 w-0.5')}
+      style={vertical ? { top: at * HOUR_H - 1 } : { left: at * HOUR_W - 1 }}
+    >
+      <span className={cn('absolute size-2 rounded-full bg-accent', vertical ? '-left-1 -top-[3px]' : '-left-[3px] -top-1')} />
+    </div>
+  );
 }
 
 export const HOUR_H = 52; // vertical: pixels per hour
@@ -105,6 +127,7 @@ export function VerticalGrid(grid: GridProps) {
             {hours.map((h, i) => (
               <div key={h} className="absolute inset-x-0 border-t border-line/70" style={{ top: i * HOUR_H }} />
             ))}
+            {nowOffset(grid, day) !== null && <NowLine at={nowOffset(grid, day)!} vertical />}
             {placed.map(({ item, lane }) => {
               const { from, length } = timeSpan(item, firstHour);
               return (
@@ -152,6 +175,7 @@ export function HorizontalGrid(grid: GridProps) {
               {hours.map((h, i) => (
                 <div key={h} className="absolute inset-y-0 border-l border-line/70" style={{ left: i * HOUR_W }} />
               ))}
+              {nowOffset(grid, day) !== null && <NowLine at={nowOffset(grid, day)!} vertical={false} />}
               {placed.map(({ item, lane }) => {
                 const { from, length } = timeSpan(item, firstHour);
                 return (

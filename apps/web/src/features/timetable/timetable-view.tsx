@@ -18,6 +18,8 @@ import { DAYS, hourRange, readLayout, saveLayout, type Layout } from './layout';
 import { useTimetableColours } from './palettes';
 import { HorizontalGrid, VerticalGrid, type GridLesson } from './timetable-grid';
 import { useWhack } from '../whack/use-whack';
+import { sgt, teachingWeek } from '../overview/next-class';
+import { termOf } from '../overview/up-next';
 
 /** Today if it is a weekday, else Monday (weekends look ahead to the coming week). */
 const todayName = () => DAYS[(new Date().getDay() + 6) % 7 < 5 ? (new Date().getDay() + 6) % 7 : 0]!;
@@ -106,6 +108,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
 
   const days = oneDay && !horizontal ? [day] : DAYS.filter((d, i) => i < 5 || placed.some((p) => p.day === d));
   const { firstHour, hours } = hourRange(placed);
+  const nowInTerm = useNowInTerm(sem);
 
   const whack = useWhack({
     plan,
@@ -398,6 +401,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
                       ghostClash={ghostClash}
                       picking={picking}
                       settled={settled}
+                      now={nowInTerm}
                       onLesson={(p) =>
                         p.selected
                           ? setPicking(picking?.code === p.code && picking.type === p.lessonType ? null : p.options > 1 ? { code: p.code, type: p.lessonType } : null)
@@ -462,4 +466,21 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
       )}
     </div>
   );
+}
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/** Singapore day and minute, refreshed each minute, but only on a teaching day of `sem` (not holidays, recess or reading week). */
+function useNowInTerm(sem: Semester): { day: string; minute: number } | null {
+  const [tick, setTick] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setTick(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  const term = termOf(sem);
+  if (!term) return null;
+  const t = sgt(new Date(tick));
+  const iso = new Date(t.dayNumber * 86_400_000).toISOString().slice(0, 10);
+  if (teachingWeek(t.dayNumber, term) === null || term.holidays?.has(iso)) return null;
+  return { day: WEEKDAYS[t.dayIndex]!, minute: t.minutes };
 }

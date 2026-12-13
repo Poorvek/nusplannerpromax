@@ -4,7 +4,7 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 const SGT_OFFSET = 8 * 3_600_000;
 
 /** Singapore wall-clock parts for an instant. Singapore has no daylight saving, so a fixed offset is exact. */
-function sgt(now: Date) {
+export function sgt(now: Date) {
   const d = new Date(now.getTime() + SGT_OFFSET);
   return { dayIndex: (d.getUTCDay() + 6) % 7, minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), dayNumber: Math.floor(d.getTime() / 86_400_000) };
 }
