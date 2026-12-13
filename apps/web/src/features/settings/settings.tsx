@@ -51,6 +51,11 @@ export function SettingsPage() {
   const [palette, setPalette] = usePalette();
   // The tab lives in the URL hash, so a link or reload lands on it.
   const [tab, setTab] = useState<Tab>(tabFromHash);
+  useEffect(() => {
+    const onHash = () => setTab(tabFromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   const pick = (t: Tab) => {
     setTab(t);
     history.replaceState(history.state, '', `#${t}`);
@@ -86,7 +91,7 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="flex flex-col gap-5">
       <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Settings and data</h1>
       <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">
         {message}
@@ -294,7 +299,7 @@ function PalettePicker({ value, onChange }: { value: PaletteId; onChange: (id: P
     <div
       role="radiogroup"
       aria-label="Timetable colours"
-      className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+      className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6"
       onKeyDown={(e) => {
         const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
         if (!step) return;
