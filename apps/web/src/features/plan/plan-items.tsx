@@ -270,8 +270,9 @@ export function ModuleRow({
         issues?.some((i) => i.severity === 'error') ? 'border-bad/50' : issues?.length ? 'border-warn/50' : m.assumed ? 'border-dashed border-line-strong' : 'border-line',
       )}
     >
-      <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-2.5 py-2 text-left">
-        <span className="min-w-0 flex-1">
+      {/* Phones: the title takes its own line and the tags wrap under it, so nothing is squeezed off the edge. */}
+      <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-2 text-left sm:flex-nowrap">
+        <span className="min-w-0 basis-full sm:basis-auto sm:flex-1">
           <b>{m.mappedAs || m.code}</b> <span className="text-muted">{m.title}</span>
         </span>
         {tag && (
@@ -290,7 +291,7 @@ export function ModuleRow({
         <IssueBadge issues={issues} />
         <PlacementBadge m={m} card />
         <GuessBadge m={m} />
-        {result && <Badge>{result}</Badge>}
+        {result && <Badge className="shrink-0 whitespace-nowrap">{result}</Badge>}
         <span className="shrink-0 text-muted">{units}u</span>
       </button>
       {needsGrade && !m.final && <GradeButton m={m} csu={csu} su={su} />}
