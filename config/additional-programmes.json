@@ -14485,12 +14485,24 @@
           "coverage": "partial",
           "notes": [
             "CM3288S and CM3288SR are alternatives (count once).",
-            "CM-coded courses here can likely also fill the major's four Level 3000/4000 CM electives; the sheet gives no explicit double-count rule."
+            "CM-coded courses here can likely also fill the major's four Level 3000/4000 CM electives; the sheet gives no explicit double-count rule.",
+            "Read on top of the major, like the other Science specialisations: at most 8 units may also count for the major, so at least 12 sit in unrestricted electives."
           ],
           "sources": [
-            ["Official specialisation requirements", "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf"]
+            [
+              "Official specialisation requirements",
+              "https://chemistry.nus.edu.sg/wp-content/uploads/sites/3/2023/03/CM-major_CHS-For-cohort-2021_22-onwards_Revised-Nov-2026.pdf"
+            ],
+            [
+              "Faculty of Science: a Specialisation under a Primary Major may overlap with it by at most 8 units",
+              "https://www.science.nus.edu.sg/undergraduates/general-academic-requirements-and-policies/"
+            ],
+            [
+              "NUS Registrar: at least 12 units or 60% of a Specialisation must not overlap with other requirements",
+              "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/specialisations"
+            ]
           ],
-          "countsIn": "major"
+          "countsIn": "ue"
         }
       ]
     },
@@ -15040,10 +15052,21 @@
             "Requirement sheet is for cohorts AY2021/22 onwards (version updated July 2026).",
             "Courses marked ^ on the sheet (CS, DSE/QF, MA4268, QF4103) may need extra prerequisites.",
             "No double-count rule is printed; ST32xx/42xx courses can presumably also fill the major's ST electives.",
-            "DSE4211/QF4211 and DSE4212/QF4212 are cross-listed pairs (count once)."
+            "DSE4211/QF4211 and DSE4212/QF4212 are cross-listed pairs (count once).",
+            "Read on top of the major, like the other Science specialisations: at most 8 units may also count for the major, so at least 12 sit in unrestricted electives."
           ],
-          "sources": [["Official specialisation requirements", "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf"]],
-          "countsIn": "major"
+          "sources": [
+            ["Official specialisation requirements", "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf"],
+            [
+              "Faculty of Science: a Specialisation under a Primary Major may overlap with it by at most 8 units",
+              "https://www.science.nus.edu.sg/undergraduates/general-academic-requirements-and-policies/"
+            ],
+            [
+              "NUS Registrar: at least 12 units or 60% of a Specialisation must not overlap with other requirements",
+              "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/specialisations"
+            ]
+          ],
+          "countsIn": "ue"
         }
       ]
     },
@@ -15078,10 +15101,21 @@
             "Requirement sheet is for cohorts AY2021/22 onwards (version updated July 2026).",
             "Courses marked ^ on the sheet (CS, DSE/QF, MA4268, QF4103) may need extra prerequisites.",
             "No double-count rule is printed; ST32xx/42xx courses can presumably also fill the major's ST electives.",
-            "Total 20 units, with at least 8 units from each list."
+            "Total 20 units, with at least 8 units from each list.",
+            "Read on top of the major, like the other Science specialisations: at most 8 units may also count for the major, so at least 12 sit in unrestricted electives."
           ],
-          "sources": [["Official specialisation requirements", "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf"]],
-          "countsIn": "major"
+          "sources": [
+            ["Official specialisation requirements", "https://www.stat.nus.edu.sg/wp-content/uploads/sites/8/2026/07/STHON-AY21-22-after_updated-July-2026.pdf"],
+            [
+              "Faculty of Science: a Specialisation under a Primary Major may overlap with it by at most 8 units",
+              "https://www.science.nus.edu.sg/undergraduates/general-academic-requirements-and-policies/"
+            ],
+            [
+              "NUS Registrar: at least 12 units or 60% of a Specialisation must not overlap with other requirements",
+              "https://nus.edu.sg/registrar/academic-information-policies/undergraduate-students/special-programmes/specialisations"
+            ]
+          ],
+          "countsIn": "ue"
         }
       ]
     },
@@ -15186,29 +15220,29 @@
             },
             {
               "id": "course-2",
-              "name": "Economics of Sustainability",
-              "codes": ["RE3905"],
-              "choose": 1,
-              "units": 4
-            },
-            {
-              "id": "course-3",
               "name": "Sustainability Risk Management",
               "codes": ["FIN3722"],
               "choose": 1,
               "units": 4
             },
             {
-              "id": "course-4",
+              "id": "course-3",
               "name": "Measuring Success in Philanthropy and Impact Investing",
               "codes": ["FIN4715"],
               "choose": 1,
               "units": 4
             },
             {
-              "id": "course-5",
+              "id": "course-4",
               "name": "Sustainability and Finance",
               "codes": ["FIN4720"],
+              "choose": 1,
+              "units": 4
+            },
+            {
+              "id": "course-5",
+              "name": "Economics of Sustainability",
+              "codes": ["RE3905"],
               "choose": 1,
               "units": 4
             }
@@ -15219,7 +15253,8 @@
             "All five courses are compulsory.",
             "Open to BBA students from Cohort 2023 with Finance as primary major; Finance second-majors may also declare it.",
             "All courses can double count with the Finance major, which has only four electives (two L3000, two L4000).",
-            "So the third Level-3000 course is read with unrestricted-elective units: about 4 units sit on top."
+            "So the third Level-3000 course is read with unrestricted-elective units: about 4 units sit on top.",
+            "Listed with RE3905 last: the two Level-4000 courses fill the major's Level-4000 electives, two of the three Level-3000 courses fill its Level-3000 electives, and RE3905 is the one read as an unrestricted elective."
           ],
           "sources": [["Official specialisation requirements", "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"]],
           "countsIn": "major"

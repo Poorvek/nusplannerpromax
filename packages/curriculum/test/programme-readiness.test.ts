@@ -209,20 +209,13 @@ function runAll() {
  */
 const KNOWN: [cause: RegExp, label: RegExp, why: string][] = [
   // Needs research: compulsory courses add up to more than the requirement they count for.
-  [/^compulsory courses exceed major/, /^music-/, 'YST majors list 72-96u of compulsory courses against a 68u major; some may belong to the 28u Music Studies block.'],
+  [
+    /^compulsory courses exceed major/,
+    /^music-(audio 2023|voice 202[45])/,
+    'Unit mismatches: the 2023 Audio rows add to 70u under a 68u heading, and NUSMods gives MUA4191 10u (MUA3191 6u in 2024) where the researched Voice list gives 8u (4u).',
+  ],
   [/^compulsory courses exceed major/, /^cde-architecture 2024/, 'Architecture 2024 lists 72u of compulsory courses (8u design studios) against a 60u major.'],
   [/^compulsory courses exceed major/, /^cde-industrial-design 202[34]/, 'Industrial Design 2023-24 lists 62u of compulsory courses against a 60u major.'],
-  [
-    /^more units than the degree needs/,
-    /^music-\S+ \d+ (\+minor-|poly)/,
-    'Follows from the music entry above: the extra major units already use the UE a minor or exemption would fill.',
-  ],
-  // Needs research: how a specialisation sits in its major.
-  [
-    /^requirement rule broken: major/,
-    /^biz-finance 2025 \+spec-biz-finance-sustainable-finance/,
-    'Sustainable Finance fills the major without the 8u of Level-4000 Finance electives the major asks for.',
-  ],
   // Missing feature: double-degree programmes have their own totals, durations and waivers; the app plans the second degree's compulsory courses only.
   [/^second degree short/, /./, 'Double-degree totals and waivers are not modelled.'],
   [

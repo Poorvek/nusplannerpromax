@@ -551,7 +551,8 @@
                     "group": "Curriculum unit targets",
                     "units": 56,
                     "categories": ["COMMON"],
-                    "codes": []
+                    "codes": [],
+                    "source": "https://fass.nus.edu.sg/swk/entry-graduation-requirement-undergraduate/"
                   },
                   {
                     "id": "GE-CN",
@@ -589,9 +590,10 @@
                     "id": "common",
                     "name": "Faculty / common curriculum",
                     "group": "Curriculum unit targets",
-                    "units": 48,
+                    "units": 56,
                     "categories": ["COMMON"],
-                    "codes": []
+                    "codes": [],
+                    "source": "https://fass.nus.edu.sg/swk/entry-graduation-requirement-undergraduate/"
                   },
                   {
                     "id": "GE-CN",
@@ -614,7 +616,7 @@
                     "id": "ue",
                     "name": "Unrestricted electives",
                     "group": "Curriculum unit targets",
-                    "units": 48,
+                    "units": 40,
                     "categories": ["UE"],
                     "codes": []
                   }
