@@ -205,6 +205,7 @@ export function useWhack(a: WhackArgs) {
     setNewBest(isBest);
     setLeft(0);
     setPhase('over');
+    sound.current?.stopMusic();
     sound.current?.end();
   };
 
@@ -328,11 +329,14 @@ export function useWhack(a: WhackArgs) {
       setPhase('play');
       setGo(true);
       sound.current?.go();
+      sound.current?.music();
       startedAt.current = performance.now();
       later(() => setGo(false), 600);
       tick.current = setInterval(() => {
         const remaining = Math.max(0, ROUND_MS - (performance.now() - startedAt.current));
         setLeft(remaining);
+        // The music speeds up for the last ten seconds.
+        if (remaining < 10_000) sound.current?.hurry();
         if (remaining <= 0) finish();
       }, 100);
       spawnLoop();
