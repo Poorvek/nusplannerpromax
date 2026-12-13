@@ -35,7 +35,6 @@ export function CheckPanel({
     facts,
   });
   const summary = semesterExchangeSummary(plan, sem, credit);
-  const toMap = summary.totalUnits - summary.plannedUnits;
   const warnings = [
     ...check.warnings,
     ...(summary.mismatch && summary.converted ? [`Host credits convert to ${fmt(summary.converted.rounded)}u, not ${fmt(summary.comparedUnits)}u.`] : []),
@@ -77,7 +76,6 @@ export function CheckPanel({
             </li>
           ))}
         </ul>
-        {toMap > 0 && <p className="m-0 text-xs text-muted">{fmt(toMap)}u still to map.</p>}
         {summary.converted && (
           <p className="m-0 text-xs text-muted">
             {fmt(summary.hostCredits)} {unitLabel} = {fmt(summary.converted.rounded)}u at NUS
