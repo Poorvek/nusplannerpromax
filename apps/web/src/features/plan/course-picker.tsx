@@ -28,6 +28,7 @@ import { getModule, getModuleList } from '@/lib/nusmods';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
 import { filterModules, type CategoryFilter } from './course-filter';
+import { ProgressRings, ringTakes, useRings } from './progress-rings';
 
 interface Candidate {
   code: string;
@@ -72,6 +73,11 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   const [category, setCategory] = useState('');
   // A course picked that the plan already has: say where, and offer to go there.
   const [already, setAlready] = useState<PlanModule | null>(null);
+  // Progress rings: the course under the pointer, and the programme whose courses alone are listed.
+  const rings = useRings(data, plan);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [ringKey, setRingKey] = useState<string | null>(null);
+  const ring = rings.find((r) => r.key === ringKey) ?? null;
   // What this semester's space is used for: '' keeps its own requirement, a slot id takes that requirement instead, 'any' takes any course.
   const [spaceFor, setSpaceFor] = useState('');
   const categories = allocationCategories(data, plan);
@@ -165,6 +171,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     setSemOpen(false);
     setAlready(null);
     setCountAs(null);
+    setHovered(null);
+    setRingKey(null);
     countRef.current = '';
   }, [open, initialSem, slot, plan.currentSem]);
 
@@ -209,10 +217,18 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
         })
         .filter((c) => !q || `${c.code} ${c.title}`.toLowerCase().includes(q));
     }
+    if (ring?.codes && !limited)
+      return ring.codes
+        .filter((c) => !inPlan.has(c))
+        .map((code) => {
+          const info = data ? courseInfo(data, code, startYear) : null;
+          return { code, title: info?.t ?? looked[code]?.title ?? list?.find((m) => m.moduleCode === code)?.title ?? '', units: info?.u ?? null };
+        })
+        .filter((c) => !q || `${c.code} ${c.title}`.toLowerCase().includes(q));
     if (list && chosenFilter && !showAll) return filterModules(list, chosenFilter, query, inPlan).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     if (list) return searchModules(list, query, { limit: 30 }).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     return [];
-  }, [limited, space, inPlan, data, startYear, list, query, chosenFilter, showAll, looked]);
+  }, [limited, space, inPlan, data, startYear, list, query, chosenFilter, showAll, looked, ring]);
 
   const issuesFor = (code: string) => checkCourse(plan, semesters, code, target.id, facts, { exchange: slot?.kind === 'exchange' });
   const ranked = useMemo(() => {
@@ -222,9 +238,10 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     const usual = space?.suggest?.code;
     const first = usual ? [...sorted.filter((x) => x.c.code === usual), ...sorted.filter((x) => x.c.code !== usual)] : sorted;
     // Courses NUSMods no longer lists go last.
-    return [...first.filter((x) => !retired(x.c.code)), ...first.filter((x) => retired(x.c.code))];
+    const kept = ring?.categories ? first.filter((x) => ringTakes(ring, x.c.code, data, plan)) : first;
+    return [...kept.filter((x) => !retired(x.c.code)), ...kept.filter((x) => retired(x.c.code))];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [candidates, target.id, plan, facts, limited, offered]);
+  }, [candidates, target.id, plan, facts, limited, offered, ring]);
 
   // Mapping on exchange: a course already planned for a later semester, core ones included, moves here instead.
   const movable = (code: string) =>
@@ -494,6 +511,19 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
             )}
             {!confirm && (
               <>
+                {!limited && (
+                  <ProgressRings
+                    rings={rings}
+                    active={ringKey}
+                    onSelect={setRingKey}
+                    gain={Object.fromEntries(
+                      rings.map((r) => [
+                        r.key,
+                        hovered && !inPlan.has(hovered) && ringTakes(r, hovered, data, plan) ? (ranked.find((x) => x.c.code === hovered)?.c.units ?? 4) : 0,
+                      ]),
+                    )}
+                  />
+                )}
                 {filters && filters.length > 1 && (
                   <ChipGroup
                     label="Counts towards"
@@ -547,6 +577,10 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                           type="button"
                           disabled={busy}
                           onClick={() => pick(c)}
+                          onMouseEnter={() => setHovered(c.code)}
+                          onMouseLeave={() => setHovered(null)}
+                          onFocus={() => setHovered(c.code)}
+                          onBlur={() => setHovered(null)}
                           className={cn(
                             'flex min-h-11 w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-accent-soft disabled:opacity-60',
                             retired(c.code) && 'opacity-60',

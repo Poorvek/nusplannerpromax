@@ -109,7 +109,8 @@ export function ChipGroup<T extends string | number>({
   );
   return (
     <div role="radiogroup" aria-label={label} className={cn('flex flex-wrap gap-1.5', className)} onMouseLeave={() => setUnfolded(null)}>
-      {options.map((o) => {
+      {/* Folded groups (GE) go last, so unfolding one adds chips at the end instead of pushing the rest along. */}
+      {[...options.filter((o) => !o.group), ...options.filter((o) => o.group)].map((o) => {
         if (!o.group) return radio(o);
         const members = options.filter((x) => x.group === o.group);
         if (members[0] !== o) return null;

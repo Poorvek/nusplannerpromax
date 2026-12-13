@@ -330,3 +330,17 @@ describe('course sheet grades', () => {
     await waitFor(() => expect(m.su).toBe(true));
   });
 });
+
+describe('progress rings', () => {
+  it("show what's left in the major and a specialisation, and list a specialisation's courses on tap", async () => {
+    const p = makePlan();
+    p.combination = { secondDegree: null, secondMajors: [], minors: [], specialisations: ['spec-soc-bais-digital-product-and-platform-management'], totalUnits: null };
+    picker(p);
+    const rings = await screen.findByRole('group', { name: "What's left to pick" });
+    expect(within(rings).getByRole('button', { name: /^Major: \d+u left/ })).toBeTruthy();
+    const spec = within(rings).getByRole('button', { name: /Digital Product and Platform Management: 20u left/ });
+    fireEvent.click(spec);
+    expect(spec.getAttribute('aria-pressed')).toBe('true');
+    expect(await screen.findByText('IS4233')).toBeTruthy();
+  });
+});
