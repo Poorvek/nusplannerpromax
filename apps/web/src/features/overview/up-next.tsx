@@ -3,8 +3,15 @@ import { Link } from '@tanstack/react-router';
 import { CalendarClock, CalendarDays, GraduationCap } from 'lucide-react';
 import { nextKeyDate, shortDate } from '@/features/explore/key-dates';
 import { nusmodsSem, useSemesterLessons } from '@/features/timetable/use-semester-lessons';
+import { holidayDates, semesterCalendar } from '@/lib/academic-calendar';
 import { cn } from '@/lib/utils';
-import { examCountdown, nextClass, teachingOver } from './next-class';
+import { examCountdown, nextClass, teachingOver, type TeachingTerm } from './next-class';
+
+/** The semester's teaching dates, when published. */
+function termOf(semester: Semester): TeachingTerm | undefined {
+  const cal = semesterCalendar(semester);
+  return cal && { classesStart: cal.classesStart, recess: cal.recess, reading: cal.reading, holidays: holidayDates() };
+}
 
 export interface UpNextItem {
   key: 'class' | 'date' | 'exam';
@@ -21,7 +28,7 @@ export function useUpNext(plan: Plan, semester: Semester, semesters: readonly Se
     return date ? [{ code, date }] : [];
   });
   const exam = examCountdown(exams);
-  const next = teachingOver(exams) ? null : nextClass(chosen);
+  const next = teachingOver(exams) ? null : nextClass(chosen, new Date(), termOf(semester));
   return [
     ...(next ? [{ key: 'class' as const, text: `Next: ${next.text}` }] : []),
     ...(key ? [{ key: 'date' as const, text: `${key.title} · ${shortDate(key.date)} · ${inDays(key.inDays)}` }] : []),
@@ -41,7 +48,7 @@ export function UpNext({ plan, semester, semesters, className }: { plan: Plan; s
     return date ? [{ code, date }] : [];
   });
   const exam = examCountdown(exams);
-  const next = teachingOver(exams) ? null : nextClass(chosen);
+  const next = teachingOver(exams) ? null : nextClass(chosen, new Date(), termOf(semester));
   if (!next && !exam && !key) return null;
   return (
     <div className={cn('flex flex-col gap-2 rounded-xl border border-line bg-surface px-3.5 py-3 text-[13px]', className)}>

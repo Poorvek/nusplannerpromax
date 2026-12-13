@@ -42,6 +42,17 @@ export interface AcademicCalendar {
 /** Official NUS dates, copied into config/academic-calendar.json. Years that are missing are simply not shown. */
 export const academicCalendar = data as unknown as AcademicCalendar;
 
+/** A regular semester's dates, by the NUSMods year ("2026-2027") and type (1 or 2). Special terms have none here. */
+export function semesterCalendar(sem: { nusmodsYear: string; type: number }, calendar: AcademicCalendar = academicCalendar): SemesterCalendar | undefined {
+  const year = calendar.years[sem.nusmodsYear.slice(0, 4)];
+  return sem.type === 1 ? year?.sem1 : sem.type === 2 ? year?.sem2 : undefined;
+}
+
+/** Public holidays and NUS closure days across every year listed, as yyyy-mm-dd. */
+export function holidayDates(calendar: AcademicCalendar = academicCalendar): Set<string> {
+  return new Set(Object.values(calendar.years).flatMap((y) => (y.holidays ?? []).map(([, date]) => date)));
+}
+
 /** The latest start of classes or end of exams on or before `today` (yyyy-mm-dd): when a plan usually changes. */
 export function lastTermMilestone(today: string, calendar: AcademicCalendar = academicCalendar): string | null {
   const dates = Object.values(calendar.years).flatMap((y) => [y.sem1, y.sem2].flatMap((s) => (s ? [s.classesStart, s.exams[1]] : [])));

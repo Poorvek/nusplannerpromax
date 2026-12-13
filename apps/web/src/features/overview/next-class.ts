@@ -19,20 +19,75 @@ export interface NextClass {
   text: string;
 }
 
+/** The semester's dates, when NUS has published them. Without them, lessons repeat every week from today. */
+export interface TeachingTerm {
+  classesStart: string;
+  recess: [string, string];
+  reading: [string, string];
+  /** yyyy-mm-dd days with no classes. */
+  holidays?: ReadonlySet<string>;
+}
+
+const dayNumber = (iso: string) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
+const isoOf = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10);
+
 /**
- * The next lesson from `now` in Singapore time: later today, else the next day with a lesson.
- * Teaching weeks are ignored (we do not know the semester start date here), so a lesson that only
- * runs in some weeks may be listed on a week it does not meet.
+ * The teaching week (1 to 13) a day falls in, or null on days without classes: before the semester,
+ * recess week, and from reading week on. Week 7 is the week after recess.
  */
-export function nextClass(lessons: readonly (PlacedLesson & { code: string })[], now = new Date()): NextClass | null {
+export function teachingWeek(day: number, term: TeachingTerm): number | null {
+  const start = dayNumber(term.classesStart);
+  const [recessStart, recessEnd] = term.recess.map(dayNumber) as [number, number];
+  if (day < start || day >= dayNumber(term.reading[0]) || (day >= recessStart && day <= recessEnd)) return null;
+  return Math.floor((day - start) / 7) + 1 - (day > recessEnd ? 1 : 0);
+}
+
+function meetsOn(l: PlacedLesson, day: number, week: number): boolean {
+  if (Array.isArray(l.weeks)) return l.weeks.length === 0 || l.weeks.includes(week);
+  return day >= dayNumber(l.weeks.start) && day <= dayNumber(l.weeks.end);
+}
+
+/** "Mon 11 Jan", with the year when it is months away in another year. */
+const shortDay = (day: number, today: number) => {
+  const d = new Date(day * 86_400_000);
+  const year = d.getUTCFullYear() !== new Date(today * 86_400_000).getUTCFullYear() && day - today > 60 ? ` ${d.getUTCFullYear()}` : '';
+  return `${DAYS[(d.getUTCDay() + 6) % 7]!.slice(0, 3)} ${d.getUTCDate()} ${d.toLocaleString('en-SG', { month: 'short', timeZone: 'UTC' })}${year}`;
+};
+
+/**
+ * The next lesson from `now` in Singapore time. With the semester's dates it skips days before classes start,
+ * recess, reading week on, public holidays and weeks a lesson does not meet. Without them it looks a week ahead.
+ */
+export function nextClass(lessons: readonly (PlacedLesson & { code: string })[], now = new Date(), term?: TeachingTerm): NextClass | null {
   const t = sgt(now);
-  for (let offset = 0; offset < 7; offset++) {
+  const horizon = term ? Math.max(0, dayNumber(term.reading[0]) - t.dayNumber) : 7;
+  for (let offset = 0; offset < horizon; offset++) {
+    const dayNo = t.dayNumber + offset;
     const day = DAYS[(t.dayIndex + offset) % 7]!;
-    const candidates = lessons.filter((l) => l.day === day && (offset > 0 || minutes(l.endTime) > t.minutes)).sort((a, b) => minutes(a.startTime) - minutes(b.startTime));
+    let week = 0;
+    if (term) {
+      const w = teachingWeek(dayNo, term);
+      if (w === null || term.holidays?.has(isoOf(dayNo))) continue;
+      week = w;
+    }
+    const candidates = lessons
+      .filter((l) => l.day === day && (offset > 0 || minutes(l.endTime) > t.minutes) && (!term || meetsOn(l, dayNo, week)))
+      .sort((a, b) => minutes(a.startTime) - minutes(b.startTime));
     const l = candidates[0];
     if (!l) continue;
     const until = offset * 1440 + minutes(l.startTime) - t.minutes;
-    const when = until <= 0 ? 'now' : until < 60 ? `in ${until} min` : offset === 0 ? `in ${Math.round(until / 60)} h` : offset === 1 ? 'tomorrow' : day.slice(0, 3);
+    const when =
+      until <= 0
+        ? 'now'
+        : until < 60
+          ? `in ${until} min`
+          : offset === 0
+            ? `in ${Math.round(until / 60)} h`
+            : offset === 1
+              ? 'tomorrow'
+              : offset < 7
+                ? day.slice(0, 3)
+                : shortDay(dayNo, t.dayNumber);
     const parts = [`${l.code} ${abbreviate(l.lessonType)}`, clock(l.startTime), l.venue, when].filter(Boolean);
     return { text: parts.join(' · ') };
   }

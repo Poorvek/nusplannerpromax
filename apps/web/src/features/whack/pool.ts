@@ -1,5 +1,7 @@
 import type { Semester } from '@plannerpromax/domain';
-import { academicCalendar, type AcademicCalendar, type SemesterCalendar } from '@/lib/academic-calendar';
+import { academicCalendar, semesterCalendar, type AcademicCalendar } from '@/lib/academic-calendar';
+
+export { semesterCalendar };
 
 export type Season = 'reading' | 'exam' | null;
 export type CardKind = 'normal' | 'golden' | 'trap';
@@ -40,11 +42,6 @@ const GOLD = '#ffb800';
 
 /** Today in Singapore as yyyy-mm-dd. */
 export const sgtDay = (now: Date) => new Date(now.getTime() + SGT_OFFSET).toISOString().slice(0, 10);
-
-export function semesterCalendar(sem: Pick<Semester, 'nusmodsYear' | 'type'>, calendar: AcademicCalendar = academicCalendar): SemesterCalendar | undefined {
-  const year = calendar.years[sem.nusmodsYear.slice(0, 4)];
-  return sem.type === 1 ? year?.sem1 : sem.type === 2 ? year?.sem2 : undefined;
-}
 
 /** Reading week or the exam period of a semester, by the official calendar. Special terms have neither. */
 export function examSeason(sem: Pick<Semester, 'nusmodsYear' | 'type'> | undefined, now: Date, calendar: AcademicCalendar = academicCalendar): Season {
