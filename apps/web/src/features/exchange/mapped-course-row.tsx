@@ -3,7 +3,7 @@ import { ChevronDown, Replace, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
-import { ChipGroup, ChoiceField } from '@/components/ui/pickers';
+import { categoryChoice, ChipGroup, ChipToggles, ChoiceField } from '@/components/ui/pickers';
 
 const STATUSES = [
   ['draft', 'Draft'],
@@ -26,6 +26,8 @@ export function MappedCourseRow({
   rate,
   systemLabel,
   categories,
+  names,
+  programmes,
   edit,
   onRemove,
   onChangeCourse,
@@ -39,6 +41,10 @@ export function MappedCourseRow({
   focusHost?: boolean;
   /** "Counts as" choices: UE and the categories in this plan. */
   categories: string[];
+  /** Full names for categories, where the degree gives them. */
+  names?: Record<string, string>;
+  /** Minors, second majors and specialisations in the plan, as "Minor: Management". */
+  programmes?: string[];
   edit: (reason: string, fn: (m: PlanModule) => void) => void;
   onRemove: () => void;
   onChangeCourse: () => void;
@@ -58,7 +64,7 @@ export function MappedCourseRow({
           <b className="block">{name}</b>
           <span className="text-muted">
             {m.mappedAs && !isUnlisted(m) ? `${m.code} · ` : ''}
-            {m.units}u · {categoryLabel(m.category)}
+            {m.units}u · {names?.[m.category] ?? categoryLabel(m.category)}
           </span>
         </div>
         <div className="flex shrink-0 items-center">
@@ -141,11 +147,22 @@ export function MappedCourseRow({
         <ChipGroup
           label={`What ${name} counts as`}
           size="sm"
-          options={categories.map((c) => ({ value: c, label: categoryLabel(c) }))}
+          options={categories.map((c) => (names?.[c] ? categoryChoice(c, names[c]) : { value: c, label: categoryLabel(c) }))}
           value={m.category}
           onChange={(c) => edit(`Counted ${name} as ${categoryLabel(c)}`, (x) => void (x.category = c))}
         />
       </ChoiceField>
+
+      {programmes && programmes.length > 0 && (
+        <ChoiceField label="Also counts for">
+          <ChipToggles
+            label={`Programmes ${name} also counts for`}
+            options={programmes.map((p) => ({ value: p, label: p }))}
+            value={m.programmes.filter((p) => programmes.includes(p))}
+            onChange={(next) => edit(`Changed what ${name} also counts for`, (x) => void (x.programmes = [...x.programmes.filter((p) => !programmes.includes(p)), ...next]))}
+          />
+        </ChoiceField>
+      )}
 
       <ChoiceField label="Status">
         <ChipGroup

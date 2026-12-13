@@ -14,6 +14,7 @@ function Harness({ init }: { init: Partial<PlanModule> }) {
         rate={{ hostCredits: 30, nusUnits: 20 }}
         systemLabel="ECTS"
         categories={['UE', 'CORE']}
+        programmes={['Minor: Management']}
         edit={(_, fn) =>
           setM((prev) => {
             const d = structuredClone(prev);
@@ -33,6 +34,16 @@ const stored = (): PlanModule => JSON.parse(screen.getByTestId('m').textContent!
 afterEach(cleanup);
 
 describe('mapped exchange course', () => {
+  it('can also count for a minor', () => {
+    render(<Harness init={{}} />);
+    const minor = screen.getByRole('button', { name: 'Minor: Management' });
+    fireEvent.click(minor);
+    expect(stored().programmes).toEqual(['Minor: Management']);
+    expect(minor.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(minor);
+    expect(stored().programmes).toEqual([]);
+  });
+
   it('shows the converted value and sets NUS units from chips, the suggestion and Other', () => {
     render(<Harness init={{ hostCredits: 4 }} />);
     // 4 ECTS at 30 = 20u is 2.67u, rounded up to 3u like the NUS SEP calculator

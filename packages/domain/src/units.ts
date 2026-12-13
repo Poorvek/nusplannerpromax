@@ -39,11 +39,11 @@ export interface UnitBreakdown {
   target: number | null;
   /** Passed, plus elective spaces in past semesters. */
   done: number;
-  /** In the current semester, no result yet (courses and elective spaces). */
+  /** In the current semester, no result yet (courses and internships). */
   thisSem: number;
   /** Courses and internships in later semesters. */
   planned: number;
-  /** Requirement spaces still to take: in a later semester, or with no semester yet. Only the total matters, not when. */
+  /** Requirement spaces still to take: this semester, a later one, or with no semester yet. Only the total matters, not when. */
   toPick: number;
   /** Units the degree needs that no course or space in the plan covers. */
   notPlaced: number;
@@ -64,12 +64,13 @@ export function unitBreakdown(plan: Plan, semesters: readonly Semester[], target
   const covered = Math.max(moduleDone, coveredUnits(plan));
   const current = semesterIndex(semesters, plan.currentSem);
   const slotUnits = (pick: (s: Plan['slots'][number]) => boolean) => plan.slots.filter((s) => !skip.has(s.id) && pick(s)).reduce((n, s) => n + s.units, 0);
-  // An elective space in a past semester was taken; one in the current semester is being taken.
+  // An elective space in a past semester was taken. One in the current semester is only a suggestion until a course fills it,
+  // so it is still to pick, as the plan's "+ Nu suggested" shows; an internship there is being done.
   const at = (s: Plan['slots'][number]) => (s.sem === null ? null : semesterIndex(semesters, s.sem));
   const pastSlots = slotUnits((s) => at(s) !== null && at(s)! < current);
-  const nowSlots = slotUnits((s) => at(s) === current);
+  const nowSlots = slotUnits((s) => at(s) === current && s.kind === 'internship');
   const internships = slotUnits((s) => at(s) !== null && at(s)! > current && s.kind === 'internship');
-  const toPick = slotUnits((s) => (at(s) === null || at(s)! > current) && s.kind !== 'internship');
+  const toPick = slotUnits((s) => (at(s) === null || at(s)! >= current) && s.kind !== 'internship');
   const done = moduleDone + pastSlots;
   const thisSem = moduleNow + nowSlots;
   const planned = Math.max(0, covered - moduleDone - moduleNow) + internships;

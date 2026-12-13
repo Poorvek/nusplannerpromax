@@ -223,6 +223,22 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
       };
     });
 
+  // Units past what a requirement needs, and courses no requirement takes, count as unrestricted electives.
+  const ue = units.find((u) => degree.requirements.find((r) => r.id === u.id)?.categories.includes('UE'));
+  if (ue) {
+    const counted = new Set(degree.requirements.filter((r) => r.units).flatMap((r) => r.categories));
+    const loose = modules.filter((m) => !counted.has(m.category));
+    ue.done += sum(loose.filter(isPassed));
+    ue.planned += sum(loose) - sum(loose.filter(isPassed));
+    for (const u of units) {
+      if (u === ue) continue;
+      const extraDone = Math.max(0, u.done - u.target);
+      const extraAll = Math.max(0, u.done + u.planned - u.target);
+      ue.done += extraDone;
+      ue.planned += extraAll - extraDone;
+    }
+  }
+
   const doneMods = sum(modules.filter(isPassed));
   const done = doneMods + sum(doneSlots);
   const combination = plan.combination;

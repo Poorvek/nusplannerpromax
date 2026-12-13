@@ -1,5 +1,7 @@
 import { newModule, type Plan, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
-import { useState } from 'react';
+import { allocationCategories, requirementProgress } from '@plannerpromax/curriculum';
+import { useMemo, useState } from 'react';
+import { useCurriculum } from '@/lib/curriculum';
 import { plans } from '@/lib/plans';
 import { newId } from '@/lib/utils';
 import { creditFor, systemById } from './credit-systems';
@@ -23,6 +25,12 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
       const m = d.modules.find((x) => x.id === id);
       if (m) fn(m);
     });
+
+  const curriculum = useCurriculum();
+  const data = curriculum.status === 'ready' ? curriculum.data : null;
+  const names = useMemo(() => allocationCategories(data, plan), [data, plan]);
+  // A mapped course can also count for a minor, second major or specialisation.
+  const programmes = useMemo(() => (data ? (requirementProgress(data, plan)?.parts.map((p) => `${p.kind}: ${p.name}`) ?? []) : []), [data, plan]);
 
   // "Counts as": UE first, then the programme and GE categories this plan already uses.
   const categories = ['UE', ...[...new Set([...plan.modules, ...plan.slots].map((x) => x.category))].filter((c) => c !== 'UE').sort()];
@@ -124,6 +132,8 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
       rate: credit.hostCredits > 0 && credit.nusUnits > 0 ? credit : null,
       systemLabel: credit.system === SEP_SYSTEM && sep ? sep.unit : system.id === 'Other' ? 'host' : system.label,
       categories,
+      names,
+      programmes,
       edit: (reason: string, fn: (x: PlanModule) => void) => editModule(m.id, reason, fn),
       onRemove: () => update(`Removed ${m.mappedAs || m.code}`, (d) => void (d.modules = d.modules.filter((x) => x.id !== m.id))),
       onChangeCourse: () => changeCourse(m),

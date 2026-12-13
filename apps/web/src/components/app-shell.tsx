@@ -1,4 +1,4 @@
-import { Outlet } from '@tanstack/react-router';
+import { Outlet, useRouterState } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { internshipSlotsMissing, syncInternshipSlots } from '@/features/exchange/internships';
@@ -20,6 +20,7 @@ import { CategorySync } from './category-sync';
 
 export function AppShell() {
   const state = useActivePlan();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [searchOpen, setSearchOpen] = useState(false);
   const creating = useNewPlanOpen();
   // Stored like planView. Undefined only while loading, so the shell waits for it and the rail never jumps on reload.
@@ -77,7 +78,10 @@ export function AppShell() {
             className="mx-auto flex w-full min-w-0 max-w-[1240px] flex-col gap-5 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5 md:px-9 md:pb-7 md:pt-0"
           >
             <SetupReminder plan={plan} />
-            <Outlet />
+            {/* Each page fades in when you switch tabs; the same page with new search params stays put. */}
+            <div key={pathname} className="flex min-w-0 animate-page-in flex-col gap-5">
+              <Outlet />
+            </div>
           </main>
         </div>
         <MobileTabBar />

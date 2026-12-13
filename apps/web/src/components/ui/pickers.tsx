@@ -47,6 +47,32 @@ const chip = (on: boolean, size: 'sm' | 'md') =>
   );
 
 /** Single choice shown as chips. Best for up to about a dozen short options. */
+/** Chips where any number can be on, such as the programmes a course also counts for. */
+export function ChipToggles({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: string; label: string }[];
+  value: string[];
+  onChange: (next: string[]) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+      {options.map((o) => {
+        const on = value.includes(o.value);
+        return (
+          <button key={o.value} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])} className={chip(on, 'sm')}>
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function ChipGroup<T extends string | number>({
   options,
   value,
