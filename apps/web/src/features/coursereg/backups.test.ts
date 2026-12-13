@@ -48,9 +48,10 @@ describe('selectBackups', () => {
 
 describe('nextRegularSem', () => {
   const semesters = buildSemesters(2024);
-  it('skips special terms, exchange and internship semesters', () => {
+  it('skips special terms, but not past an exchange or internship semester', () => {
     const plan = emptyPlan({ id: 'p', name: 'p', matricYear: 2024, currentSem: 'Y1S2', exchangeSems: ['Y2S1'] });
-    expect(nextRegularSem(plan, semesters)?.id).toBe('Y2S2');
+    // The next semester is exchange: nothing to register for, and Y2S2's CourseReg is a year away.
+    expect(nextRegularSem(plan, semesters)).toBeNull();
     expect(nextRegularSem({ ...plan, currentSem: 'Y1S1' }, semesters)?.id).toBe('Y1S2');
   });
   it('is null in the last semester', () => {

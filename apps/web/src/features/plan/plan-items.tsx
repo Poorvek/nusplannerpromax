@@ -254,6 +254,18 @@ export function IssueBadge({ issues }: { issues: Issue[] | undefined }) {
 /** One course as a tappable row. Opens its sheet for details, moves and swaps. */
 /** Short names for what a course counts towards, for a tag on its row. */
 const SHORT_TAG: Record<string, string> = { CORE: 'Major core', PE: 'Major elective', UE: 'UE', ID: 'ID', CD: 'CD', COMMON: 'Common core' };
+/** Phone-width forms of long tags. */
+const PHONE_TAG: Record<string, string> = {
+  'Digital Literacy': 'Digital Lit.',
+  'Data Literacy': 'Data Lit.',
+  'Computing Ethics': 'Ethics',
+  'Critique & Expression': 'Critique',
+  'Cultures & Connections': 'Cultures',
+  'Communities & Engagement': 'Communities',
+  'Singapore Studies': 'Singapore',
+};
+const phoneTag = (tag: string) => PHONE_TAG[tag] ?? tag.split(' ')[0];
+
 export function countsTag(category: string, names: Record<string, string>): string {
   return SHORT_TAG[category] ?? (names[category] ?? category).replace(/^GE · /, '');
 }
@@ -293,8 +305,16 @@ export function ModuleRow({
           <b>{m.mappedAs || m.code}</b> <span className="text-muted">{m.title}</span>
         </span>
         {tag && (
-          <Badge className="max-w-[11rem] shrink truncate" title={`Counts towards ${tag}`}>
-            {tag}
+          // Never cut off: the title wraps instead. Phones show a short form ("Communities").
+          <Badge className="shrink-0 whitespace-nowrap" title={`Counts towards ${tag}`}>
+            {tag.length > 14 ? (
+              <>
+                <span className="sm:hidden">{phoneTag(tag)}</span>
+                <span className="hidden sm:inline">{tag}</span>
+              </>
+            ) : (
+              tag
+            )}
           </Badge>
         )}
         <IssueBadge issues={issues} />

@@ -2,11 +2,15 @@ import type { Plan, Semester } from '@plannerpromax/domain';
 import type { ModuleSummary } from '@plannerpromax/nusmods';
 import { levelOf, type CategoryFilter } from '../plan/course-filter';
 
-/** The first regular semester after the current one, or null when none is left. Special terms, exchange and internship terms are skipped. */
+/** The regular semester after the current one (special terms skipped), or null when it is exchange, an internship, or none is left. */
 export function nextRegularSem(plan: Plan, semesters: readonly Semester[]): Semester | null {
   const now = semesters.find((s) => s.id === plan.currentSem);
   if (!now) return null;
-  return semesters.find((s) => s.index > now.index && s.type !== 3 && !plan.exchangeSems.includes(s.id) && !plan.internships.some((i) => i.sem === s.id)) ?? null;
+  // Only the semester right after this one: CourseReg for a later one is a year or more away. Exchange and
+  // internship semesters have nothing to register for, so then there is no list yet.
+  const next = semesters.find((s) => s.index > now.index && s.type !== 3);
+  if (!next || plan.exchangeSems.includes(next.id) || plan.internships.some((i) => i.sem === next.id)) return null;
+  return next;
 }
 
 export interface PoolInput {
