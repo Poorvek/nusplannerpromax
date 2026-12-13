@@ -16,6 +16,7 @@ import { AppSidebar } from './app-sidebar';
 import { MobileTabBar, MobileTopBar } from './mobile-nav';
 import { ThemeMenu } from './theme-menu';
 import { Toaster } from './toaster';
+import { CategorySync } from './category-sync';
 
 export function AppShell() {
   const state = useActivePlan();
@@ -59,6 +60,7 @@ export function AppShell() {
     <PlanContext.Provider key={plan.id} value={{ plan, semesters }}>
       <GradingSync plan={plan} semesters={semesters} />
       <Toaster planId={plan.id} />
+      <CategorySync plan={plan} semesters={semesters} />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:p-2">
         Skip to content
       </a>

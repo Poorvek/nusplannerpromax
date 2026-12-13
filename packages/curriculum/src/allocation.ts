@@ -31,6 +31,22 @@ export function allocationCategories(data: CurriculumData | null, plan: Plan): R
 }
 
 /**
+ * Categories for courses already taken, in order. A course keeps a category it was given; otherwise it counts for
+ * the requirement it naturally fits (a GE pillar by prefix, an ID or CD list, a major elective) while that still
+ * needs units, and as an unrestricted elective after that.
+ */
+export function categoriesInOrder(data: CurriculumData, degree: ResolvedDegree, items: readonly { code: string; units: number; category?: string }[]): string[] {
+  const counted: { category: string; units: number }[] = [];
+  return items.map((h) => {
+    let category = h.category || suggestedCategoryForDegree(data, degree, h.code);
+    const req = !h.category ? degree.requirements.find((r) => r.units && r.categories.includes(category)) : undefined;
+    if (req && counted.filter((c) => req.categories.includes(c.category)).reduce((n, c) => n + c.units, 0) >= req.units!) category = 'UE';
+    counted.push({ category, units: h.units });
+    return category;
+  });
+}
+
+/**
  * The category for a course placed in an unrestricted elective space.
  * A GE course still clears its pillar while the pillar needs units; past that it is an unrestricted elective.
  */

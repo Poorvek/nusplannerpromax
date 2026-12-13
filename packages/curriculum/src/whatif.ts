@@ -12,6 +12,7 @@ import {
   type Semester,
   type Slot,
 } from '@plannerpromax/domain';
+import { categoriesInOrder } from './allocation';
 import { draftToPlanContent, type DraftPlan, type SetupAnswers } from './draft';
 import { generatePlan, loadBand } from './generate';
 import { additionalName, additionalParts, emptyCombination, requiredCategory, resolveDegree } from './resolve';
@@ -137,7 +138,8 @@ function scenarioDraft(data: CurriculumData, a: SetupAnswers, fixed: readonly Fi
     prefer: a.prefer,
     pinned: a.pinned,
   });
-  const history = a.history.map((h) => ({ code: h.code, units: h.units, sem: h.sem, category: h.category || requiredCategory(data, degree, h.code).category || 'UE' }));
+  const historyCategories = categoriesInOrder(data, degree, a.history);
+  const history = a.history.map((h, i) => ({ code: h.code, units: h.units, sem: h.sem, category: historyCategories[i]! }));
   const slots = generateSlots({
     degree,
     parts,

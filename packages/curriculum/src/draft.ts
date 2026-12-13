@@ -1,6 +1,7 @@
 import { BEFORE_NUS, buildSemesters, newModule, type ResultGrade, type PlanCombination, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
 import { generatePlan, type DraftModule } from './generate';
 import { additionalParts, courseInfo, emptyCombination, requiredCategory, resolveDegree, type ProgrammePart, type ResolvedDegree } from './resolve';
+import { categoriesInOrder } from './allocation';
 import { generateSlots, type DraftSlot } from './slots';
 import type { CurriculumData } from './types';
 
@@ -103,12 +104,9 @@ export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan
     prefer: a.prefer,
     pinned: a.pinned,
   });
-  const history = [...apcCourses(a), ...a.history].map((h) => ({
-    code: h.code,
-    units: h.units,
-    sem: h.sem,
-    category: ('category' in h && h.category) || requiredCategory(data, degree, h.code).category || 'UE',
-  }));
+  const taken = [...apcCourses(a), ...a.history];
+  const takenCategories = categoriesInOrder(data, degree, taken);
+  const history = taken.map((h, i) => ({ code: h.code, units: h.units, sem: h.sem, category: takenCategories[i]! }));
   const picked: DraftModule[] = (a.picks ?? []).map((p) => ({
     code: p.code,
     title: p.title,
@@ -150,14 +148,15 @@ export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan
 export function draftToPlanContent(data: CurriculumData, a: SetupAnswers, draft: DraftPlan, newId: () => string): { modules: PlanModule[]; slots: Slot[]; durationYears: number } {
   const lastOpen = [...draft.semesters].reverse().find((s) => s.type !== 3)!.id;
   const lookupYear = (sem: string) => a.matricYear + Math.floor(draft.semesters.findIndex((s) => s.id === sem) / 3);
-  const history = a.history.map((h) =>
+  const historyCategories = categoriesInOrder(data, draft.degree, a.history);
+  const history = a.history.map((h, i) =>
     newModule({
       id: newId(),
       code: h.code,
       sem: h.sem,
       title: h.title,
       units: h.units,
-      category: h.category || requiredCategory(data, draft.degree, h.code).category || 'UE',
+      category: historyCategories[i]!,
       grade: h.grade,
       final: h.grade !== '',
       su: h.grade === 'S' || h.grade === 'U',

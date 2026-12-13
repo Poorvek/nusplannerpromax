@@ -1,4 +1,4 @@
-import { courseInfo, requiredCategory, resolveDegree } from '@plannerpromax/curriculum';
+import { courseInfo, resolveDegree, suggestedCategoryForDegree } from '@plannerpromax/curriculum';
 import { fillOpenSpace, newModule, parseModuleCsv, type CsvParseResult, type PlanModule } from '@plannerpromax/domain';
 import { FileSpreadsheet } from 'lucide-react';
 import { useState } from 'react';
@@ -57,7 +57,7 @@ export function SpreadsheetImport({ onMessage }: { onMessage: (m: string) => voi
             sem: r.sem,
             title: r.title || info?.t || '',
             units: r.units ?? info?.u ?? 4,
-            category: (data && degree && requiredCategory(data, degree, r.code).category) || 'UE',
+            category: suggestedCategoryForDegree(data, degree, r.code),
           });
           d.modules.push(m);
           fillOpenSpace(d, m, semesters);

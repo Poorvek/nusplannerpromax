@@ -1,4 +1,4 @@
-import { pillarFor, requiredCategory, type CurriculumData, type ResolvedDegree } from '@plannerpromax/curriculum';
+import { pillarFor, suggestedCategoryForDegree, type CurriculumData, type ResolvedDegree } from '@plannerpromax/curriculum';
 import { Badge } from '@/components/ui/badge';
 
 /** Short names for broad requirements a course only counts towards. */
@@ -15,7 +15,7 @@ const SHORT: Record<string, string> = {
 export function requirementLabel(data: CurriculumData, degree: ResolvedDegree, code: string): { text: string; clears: boolean } | null {
   const pillar = pillarFor(data, degree, code);
   if (pillar) return { text: `Clears ${pillar}`, clears: true };
-  const cat = requiredCategory(data, degree, code).category;
+  const cat = suggestedCategoryForDegree(data, degree, code);
   if (cat === 'ETH') return { text: `Clears ${degree.categories.ETH ?? 'Ethics'}`, clears: true };
   // A named common-curriculum course, such as Writing or Scientific Inquiry I.
   const group = degree.requiredCourses.find((g) => g.codes.includes(code));

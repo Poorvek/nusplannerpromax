@@ -1,3 +1,4 @@
+import { categoryInElectiveSpace } from '@plannerpromax/curriculum';
 import type { Plan, Semester } from '@plannerpromax/domain';
 import { abbreviate, findClashes, lessonGroups, parseShareUrl, resolveSharedChoice, shareUrl, type ClassChoice } from '@plannerpromax/nusmods';
 import { activeInSemester, fillOpenSpace, newModule } from '@plannerpromax/domain';
@@ -9,6 +10,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/field';
 import { ChipGroup } from '@/components/ui/pickers';
 import { getModule } from '@/lib/nusmods';
+import { useCurriculum } from '@/lib/curriculum';
 import { nusmodsSem, useSemesterLessons } from './use-semester-lessons';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
@@ -27,6 +29,7 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
 }
 
 function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: Plan; semesters: Semester[]; choosable: Semester[]; onAddCourse?: (sem: string) => void }) {
+  const curriculum = useCurriculum();
   const now = semesters.find((s) => s.id === plan.currentSem);
   const fallback = choosable.find((s) => s.index >= (now?.index ?? 0)) ?? choosable[0]!;
   const [selectedSem, setSemId] = useState(fallback.id);
@@ -129,7 +132,14 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
         const existing = draft.modules.find((m) => m.code === code);
         if (existing && (!activeInSemester(existing, semId) || existing.exchange)) continue;
         if (!existing) {
-          const m = newModule({ id: newId(), code, sem: semId, title, units });
+          const m = newModule({
+            id: newId(),
+            code,
+            sem: semId,
+            title,
+            units,
+            category: categoryInElectiveSpace(curriculum.status === 'ready' ? curriculum.data : null, draft, code),
+          });
           draft.modules.push(m);
           fillOpenSpace(draft, m, semesters);
           added.push(code);
