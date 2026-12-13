@@ -72,10 +72,11 @@ describe('guessed courses on the board', () => {
     const buttons = await screen.findAllByRole('button', { name: /guess.* Confirm all/ }, { timeout: 5000 });
     expect(buttons).toHaveLength(2);
     fireEvent.click(buttons[0]!);
-    await waitFor(async () => expect(await assumedCodes()).toEqual(['CS2030S']));
-    expect(within(document.body).getAllByText('Guess')).toHaveLength(1);
+    // Saves go through IndexedDB: allow for a busy machine when the whole suite runs at once.
+    await waitFor(async () => expect(await assumedCodes()).toEqual(['CS2030S']), { timeout: 5000 });
+    await waitFor(() => expect(within(document.body).getAllByText('Guess')).toHaveLength(1), { timeout: 5000 });
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    await waitFor(async () => expect(await assumedCodes()).toEqual(['CS1101S', 'CS1231S', 'CS2030S']));
+    await waitFor(async () => expect(await assumedCodes()).toEqual(['CS1101S', 'CS1231S', 'CS2030S']), { timeout: 5000 });
   });
 });
 
