@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 
-type Toast = { id: number; text: string };
+type Toast = { id: number; text: string; undo: boolean };
 let listener: ((t: Toast) => void) | null = null;
 let next = 0;
 
 /** Shows a short note at the bottom of the screen, with Undo for the last plan change. */
-export function toast(text: string): void {
-  listener?.({ id: ++next, text });
+export function toast(text: string, { undo = true }: { undo?: boolean } = {}): void {
+  listener?.({ id: ++next, text, undo });
 }
 
 export function Toaster({ planId }: { planId: string }) {
@@ -31,7 +31,7 @@ export function Toaster({ planId }: { planId: string }) {
 
   async function undo() {
     const reason = await plans.undo(planId);
-    setCurrent({ id: ++next, text: reason ? `Undid: ${reason}.` : 'Nothing to undo.' });
+    setCurrent({ id: ++next, text: reason ? `Undid: ${reason}.` : 'Nothing to undo.', undo: false });
   }
 
   return (
@@ -44,7 +44,7 @@ export function Toaster({ planId }: { planId: string }) {
       )}
     >
       <span className="min-w-0 flex-1">{current?.text}</span>
-      {current && !current.text.startsWith('Undid') && current.text !== 'Nothing to undo.' && (
+      {current?.undo && (
         <button type="button" onClick={() => void undo()} className="min-h-9 shrink-0 font-semibold text-accent-soft hover:underline">
           Undo
         </button>

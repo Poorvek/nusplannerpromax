@@ -17,6 +17,7 @@ import { plans } from '@/lib/plans';
 import { ThemeMenu } from '@/components/theme-menu';
 import { Switch } from '@/components/ui/switch';
 import { useExtras } from '@/lib/extras';
+import { toast } from '@/components/toaster';
 import { cn } from '@/lib/utils';
 import { PALETTES, usePalette, type PaletteId } from '@/features/timetable/palettes';
 import { SpreadsheetImport } from './spreadsheet-import';
@@ -78,7 +79,9 @@ export function SettingsPage() {
     if (!file) return;
     try {
       const imported = await plans.importBackup(await readJsonFile(file), file.name.replace(/\.json$/i, ''));
-      setMessage(`Imported “${imported.name}” as a new plan. Your other plans are unchanged.`);
+      // The new plan is now the active one: show it on Home, with a note that outlives the switch.
+      toast(`Imported “${imported.name}”. Switched to it.`, { undo: false });
+      await navigate({ to: '/' });
     } catch (e) {
       setMessage((e as Error).message);
     }

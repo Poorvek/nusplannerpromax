@@ -59,45 +59,48 @@ export function AppShell() {
   const { plan, semesters } = state;
 
   return (
-    <PlanContext.Provider key={plan.id} value={{ plan, semesters }}>
-      <GradingSync plan={plan} semesters={semesters} />
+    <>
+      {/* Outside the keyed provider, so a note survives a plan switch (e.g. after importing a backup). */}
       <Toaster planId={plan.id} />
-      <CategorySync plan={plan} semesters={semesters} />
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:p-2">
-        Skip to content
-      </a>
-      <div className="min-h-dvh md:flex">
-        <AppSidebar plan={plan} onSearch={() => setSearchOpen(true)} collapsed={collapsed} onToggle={toggleSidebar} />
-        <PlanAlerts plan={plan} semesters={semesters} home={pathname === '/'}>
-          {(bell, stack) => (
-            <>
-              <MobileTopBar plan={plan} onSearch={() => setSearchOpen(true)} bell={bell} />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <div className="relative">
-                  {/* Slim desktop bar so the theme control never sits on top of a page header. */}
-                  <div className="hidden h-11 items-center justify-end px-4 md:flex">
-                    <ThemeMenu />
+      <PlanContext.Provider key={plan.id} value={{ plan, semesters }}>
+        <GradingSync plan={plan} semesters={semesters} />
+        <CategorySync plan={plan} semesters={semesters} />
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:p-2">
+          Skip to content
+        </a>
+        <div className="min-h-dvh md:flex">
+          <AppSidebar plan={plan} onSearch={() => setSearchOpen(true)} collapsed={collapsed} onToggle={toggleSidebar} />
+          <PlanAlerts plan={plan} semesters={semesters} home={pathname === '/'}>
+            {(bell, stack) => (
+              <>
+                <MobileTopBar plan={plan} onSearch={() => setSearchOpen(true)} bell={bell} />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <div className="relative">
+                    {/* Slim desktop bar so the theme control never sits on top of a page header. */}
+                    <div className="hidden h-11 items-center justify-end px-4 md:flex">
+                      <ThemeMenu />
+                    </div>
+                    {stack}
                   </div>
-                  {stack}
+                  <main
+                    id="main"
+                    className="mx-auto flex w-full min-w-0 max-w-[1240px] flex-col gap-5 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5 md:px-9 md:pb-7 md:pt-0"
+                  >
+                    <SetupReminder plan={plan} />
+                    {/* Each page fades in when you switch tabs; the same page with new search params stays put. */}
+                    <div key={pathname} className="flex min-w-0 animate-page-in flex-col gap-5">
+                      <Outlet />
+                    </div>
+                  </main>
                 </div>
-                <main
-                  id="main"
-                  className="mx-auto flex w-full min-w-0 max-w-[1240px] flex-col gap-5 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5 md:px-9 md:pb-7 md:pt-0"
-                >
-                  <SetupReminder plan={plan} />
-                  {/* Each page fades in when you switch tabs; the same page with new search params stays put. */}
-                  <div key={pathname} className="flex min-w-0 animate-page-in flex-col gap-5">
-                    <Outlet />
-                  </div>
-                </main>
-              </div>
-            </>
-          )}
-        </PlanAlerts>
-        <MobileTabBar />
-      </div>
-      <GlobalPicker plan={plan} semesters={semesters} open={searchOpen} onOpenChange={setSearchOpen} />
-      <Tour />
-    </PlanContext.Provider>
+              </>
+            )}
+          </PlanAlerts>
+          <MobileTabBar />
+        </div>
+        <GlobalPicker plan={plan} semesters={semesters} open={searchOpen} onOpenChange={setSearchOpen} />
+        <Tour />
+      </PlanContext.Provider>
+    </>
   );
 }
