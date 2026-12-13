@@ -1,6 +1,7 @@
 import type { Plan, Semester } from '@plannerpromax/domain';
 import { Bell } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useUpNext } from '@/features/overview/up-next';
 import { AlertStack } from './alert-stack';
 import { alertId, useAlerts, useDismissed } from './use-alerts';
 
@@ -11,9 +12,11 @@ const PEEK_MS = 4000;
  * The plan's alerts, worked out once for the whole app. Gives the shell a bell for the phone top bar
  * and the slim pill centred in the empty strip at the top on desktop, so neither covers or moves anything.
  * A new alert opens the list for a moment, like a phone notification; ones already seen stay folded.
+ * On Home it is a dynamic island: it also cycles through the next class, key date and exam.
  */
-export function PlanAlerts({ plan, semesters, children }: { plan: Plan; semesters: Semester[]; children: (bell: ReactNode, stack: ReactNode) => ReactNode }) {
+export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; semesters: Semester[]; home: boolean; children: (bell: ReactNode, stack: ReactNode) => ReactNode }) {
   const { items, health } = useAlerts(plan, semesters);
+  const upNext = useUpNext(plan, semesters.find((s) => s.id === plan.currentSem) ?? semesters[0]!, semesters);
   const { dismissed, dismiss, restore } = useDismissed(plan.id);
   const [open, setOpenState] = useState(false);
   const shown = items.filter((i) => !dismissed.has(alertId(i)));
@@ -63,6 +66,7 @@ export function PlanAlerts({ plan, semesters, children }: { plan: Plan; semester
   const stack = (
     <AlertStack
       items={shown}
+      info={home ? upNext : []}
       health={health}
       dismissedCount={hidden}
       open={open}

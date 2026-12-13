@@ -1,6 +1,7 @@
 import { assumedHistory, type CurriculumData, type SetupAnswers } from '@plannerpromax/curriculum';
 import { buildSemesters, semesterId, type Semester } from '@plannerpromax/domain';
 import { currentAcademicYearStart } from '@plannerpromax/nusmods';
+import { academicCalendar } from '@/lib/academic-calendar';
 
 /** Setup answers plus the fields only the wizard needs. */
 export interface WizardState extends SetupAnswers {
@@ -27,6 +28,7 @@ export interface WizardState extends SetupAnswers {
 
 /**
  * Best guess at the current semester from today's date. NUS terms: Aug to Dec is Sem 1, Jan to Apr is Sem 2.
+ * Once Sem 1 exams end (from the NUS calendar, else roughly 10 Dec), the student is planning Sem 2, so that is used.
  * May to Jul is the special term; most students are then planning the coming Sem 1, so that is used.
  * Clamped to the programme: before matriculation gives Y1 Sem 1, after the last year gives its Sem 2.
  */
@@ -35,6 +37,9 @@ export function guessCurrentSem(matricYear: number, durationYears = 4, today = n
   const ayStart = currentAcademicYearStart(today);
   let year = ayStart - matricYear + 1;
   let type: 1 | 2 = month <= 3 ? 2 : 1;
+  const iso = `${today.getFullYear()}-${String(month + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const sem1End = academicCalendar.years[String(ayStart)]?.sem1?.exams[1] ?? `${ayStart}-12-09`;
+  if (month >= 7 && iso > sem1End) type = 2;
   if (month >= 4 && month <= 6) year += 1;
   if (year < 1) [year, type] = [1, 1];
   if (year > durationYears) [year, type] = [durationYears, 2];

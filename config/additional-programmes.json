@@ -13818,7 +13818,7 @@
           "baskets": [
             {
               "name": "AI in MSE electives",
-              "detail": "Electives from the list to reach 20 units.",
+              "detail": "4 courses (16 units) from the list; with the required course they make 20 units.",
               "codes": ["MLE4101B", "MLE4112", "MLE4214", "MLE4217", "MLE4218", "MLE4230", "MLE5215", "MLE5223"]
             }
           ],
@@ -13901,7 +13901,7 @@
           "baskets": [
             {
               "name": "Renewable Energy electives",
-              "detail": "Electives from the list to reach 20 units.",
+              "detail": "4 courses (16 units) from the list; with the required course they make 20 units.",
               "codes": ["MLE3102", "MLE4224", "MLE4208", "MLE4210", "MLE4221", "MLE4225", "MLE4227", "MLE4101B", "MLE5245"]
             }
           ],
@@ -15087,12 +15087,12 @@
           "baskets": [
             {
               "name": "List FBS1",
-              "detail": "At least 8 units must come from FBS1.",
+              "detail": "At least 8 units from FBS1; the last 4 units may come from either list.",
               "codes": ["ST3234", "ST3246", "DSE4211", "QF4211", "DSE4212", "QF4212", "QF4103", "ST4245", "ST4253"]
             },
             {
               "name": "List FBS2",
-              "detail": "At least 8 units must come from FBS2.",
+              "detail": "At least 8 units from FBS2; the last 4 units may come from either list.",
               "codes": ["ST3232", "ST3236", "MA3238", "MA3238S", "ST3239", "ST3244", "ST4238", "ST4252"]
             }
           ],

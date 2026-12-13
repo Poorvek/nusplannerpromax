@@ -40,11 +40,21 @@ const SLOT = 4;
 
 const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
 
-/** "Choose two distinct subjects" gives 2. Returns null when the basket text gives no count. */
+const NUM = '(\\d+|one|two|three|four|five|six|seven|eight)';
+const num = (s: string) => NUMBER_WORDS[s.toLowerCase()] ?? Number(s);
+
+/**
+ * "Choose two distinct subjects" gives 2, "5 courses (20 units) from the list" gives 5, "20 units from the list" gives 5 (4 units a course).
+ * Returns null when the basket text gives no count, and for caps ("At most 8 units") or alternatives ("Either 5 courses, or 3...").
+ */
 export function basketCount(detail: string | undefined): number | null {
-  const m = /\b(?:choose|select|take|complete)\s+(?:any\s+|at least\s+)?(\d+|one|two|three|four|five|six|seven|eight)\b/i.exec(detail ?? '');
-  if (!m) return null;
-  return NUMBER_WORDS[m[1]!.toLowerCase()] ?? Number(m[1]);
+  const text = (detail ?? '').trim();
+  const units = new RegExp(`^(?:choose\\s*)?(?:pass\\s+)?(?:any\\s+|at least\\s*)?(\\d+)\\s*units?\\b(?=\\s*(?:from|:))`, 'i').exec(text);
+  if (units) return Math.ceil(Number(units[1]) / SLOT);
+  const verb = new RegExp(`\\b(?:choose|select|take|complete)\\s*(?:any\\s+|at least\\s*)?${NUM}\\b`, 'i').exec(text);
+  if (verb) return num(verb[1]!);
+  const courses = new RegExp(`^(?:pass\\s+)?(?:any\\s+|at least\\s+)?${NUM}\\s+(?:more\\s+|additional\\s+)?(?:courses?|modules?)\\b`, 'i').exec(text);
+  return courses ? num(courses[1]!) : null;
 }
 
 function chunks(units: number): number[] {

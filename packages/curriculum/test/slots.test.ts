@@ -20,6 +20,12 @@ describe('generateSlots', () => {
     expect(basketCount('Choose two distinct subjects. Equivalent variants count once.')).toBe(2);
     expect(basketCount('Choose 3 courses')).toBe(3);
     expect(basketCount('Any listed course')).toBeNull();
+    expect(basketCount('5 courses (20 units) from the list.')).toBe(5);
+    expect(basketCount('Pass any 20 units from this list.')).toBe(5);
+    expect(basketCount('Choose2: EN2274, EN3242, EN3248')).toBe(2);
+    expect(basketCount('Choose 16 units from PL2131, PL3102, PL3103, PL3104, PL3105, PL3106.')).toBe(4);
+    expect(basketCount('At most 8 units from this list')).toBeNull();
+    expect(basketCount('Either 5 courses (20 units), or 3 courses (12 units) plus a robotics capstone.')).toBeNull();
   });
 
   it('fills a BAIS plan to 160 units with the minor, exchange and internship', () => {

@@ -81,7 +81,8 @@ export function Overview() {
         <FinishSetup plan={plan} semesters={semesters} checks={req?.degree.manualChecks ?? []} />
       </div>
 
-      {current && <UpNext plan={plan} semester={current} semesters={semesters} />}
+      {/* On desktop the alert pill at the top shows these; phones keep the card. */}
+      {current && <UpNext plan={plan} semester={current} semesters={semesters} className="md:hidden" />}
       <TimetableView plan={plan} semesters={semesters} onAddCourse={setPicker} />
       <CoursePicker
         plan={plan}

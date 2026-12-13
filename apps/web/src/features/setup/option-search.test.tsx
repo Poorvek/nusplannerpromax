@@ -16,7 +16,7 @@ describe('programme search with tracks', () => {
   it('opens Language Studies at the language you search for', () => {
     const onToggle = vi.fn();
     render(<ProgrammeSearch label="Minors" options={options} selected={[]} onToggle={onToggle} />);
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search minors' }), { target: { value: 'japanese' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Search minors' }), { target: { value: 'japanese' } });
     const list = within(screen.getByRole('list', { name: 'Minors results' }));
     expect(list.getByRole('button', { name: /Language Studies/, expanded: true })).toBeTruthy();
     expect(list.queryByRole('button', { name: /Korean track/ })).toBeNull();

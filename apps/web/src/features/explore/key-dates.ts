@@ -1,5 +1,7 @@
 import type { Plan, Semester } from '@plannerpromax/domain';
+import windows from '../../../../../config/application-windows.json';
 import { academicCalendar, type AcademicCalendar, type DateRange } from '@/lib/academic-calendar';
+import { sepFacultyOf } from '../exchange/sep';
 
 export type KeyDateKind = 'classes' | 'break' | 'exams' | 'coursereg' | 'deadline' | 'holiday' | 'plan' | 'mine';
 
@@ -49,6 +51,65 @@ const range = (r: DateRange) => ({ date: r[0], end: r[1] });
 
 /** A NUSMods exam instant as Singapore wall-clock yyyy-mm-ddThh:mm. */
 const examLocal = (instant: string) => new Date(Date.parse(instant) + SGT_OFFSET).toISOString().slice(0, 16);
+
+type RuleDate = [number, string];
+interface WindowSpec {
+  title?: string;
+  exact?: Record<string, { range: [string, string]; selfSourced?: string; rough: boolean }>;
+  rule: { range: [RuleDate, RuleDate]; selfSourced?: RuleDate; rough: boolean };
+}
+const windowSpecs = windows as unknown as Record<string, WindowSpec>;
+
+interface AppWindow {
+  range: [string, string];
+  selfSourced?: string;
+  rough: boolean;
+}
+
+/** The application window for a semester: exact dates for that academic year when known, else the usual rule. */
+function windowFor(key: string, ayStart: number): AppWindow {
+  const spec = windowSpecs[key]!;
+  const exact = spec.exact?.[ayStart];
+  if (exact) return exact;
+  const at = ([years, md]: RuleDate) => `${ayStart + years}-${md}`;
+  return { range: [at(spec.rule.range[0]), at(spec.rule.range[1])], selfSourced: spec.rule.selfSourced && at(spec.rule.selfSourced), rough: spec.rule.rough };
+}
+
+/** Which SoC internship cycle an internship follows, or null when it has no dated window here. */
+function internshipCycle(plan: Plan, i: Plan['internships'][number], sem: Semester | undefined) {
+  if (!sem || sem.type === 3) return null;
+  const text = `${i.code} ${i.name}`;
+  const dtlp = /\bIS4010\b|DTLP/i.test(text);
+  const atap = /\bCP3880\b|ATAP/i.test(text);
+  if (!dtlp && !atap && sepFacultyOf(plan) !== 'SoC') return null;
+  return { title: dtlp ? 'DTLP applications' : atap ? 'ATAP applications' : 'Internship applications (ATAP/DTLP cycle)' };
+}
+
+/** Dated application windows for the plan's exchange and internship semesters. */
+function applicationDates(plan: Plan, semesters: readonly Semester[]): KeyDate[] {
+  const out: KeyDate[] = [];
+  const note = (s: Semester, rough: boolean) => `For ${s.label}${rough ? ' · about' : ''}`;
+  const push = (id: string, title: string, s: Semester, w: AppWindow, selfSourced = false) => {
+    const [a, b] = w.range;
+    out.push({ id, date: selfSourced ? w.selfSourced! : a, ...(selfSourced ? {} : { end: b }), title, kind: 'deadline', semId: s.id, note: note(s, w.rough) });
+  };
+  for (const sem of plan.exchangeSems) {
+    const s = semesters.find((x) => x.id === sem);
+    if (!s || s.type === 3) continue;
+    const ay = Number(s.nusmodsYear.slice(0, 4));
+    push(`apply:exchange1:${sem}`, windows['exchange-round1'].title, s, windowFor('exchange-round1', ay));
+    if (s.type === 2) push(`apply:exchange2:${sem}`, windows['exchange-round2'].title, s, windowFor('exchange-round2', ay));
+  }
+  for (const i of plan.internships) {
+    const s = semesters.find((x) => x.id === i.sem);
+    const cycle = internshipCycle(plan, i, s);
+    if (!s || !cycle) continue;
+    const w = windowFor(s.type === 1 ? 'intern-sem1' : 'intern-sem2', Number(s.nusmodsYear.slice(0, 4)));
+    push(`apply:intern:${i.id}`, cycle.title, s, w);
+    if (w.selfSourced) push(`apply:intern-self:${i.id}`, `${cycle.title.replace(' applications', '')}: self-sourced request due`, s, w, true);
+  }
+  return out;
+}
 
 export function keyDates(plan: Plan, semesters: readonly Semester[], calendar: AcademicCalendar, opts: KeyDateOptions): KeyDate[] {
   const out = new Map<string, KeyDate>();
@@ -104,6 +165,8 @@ export function keyDates(plan: Plan, semesters: readonly Semester[], calendar: A
     }
   }
 
+  for (const d of applicationDates(plan, semesters)) add(d);
+
   for (const e of opts.exams ?? []) add({ id: `exam:${e.code}`, date: examLocal(e.date), title: `${e.code} exam`, kind: 'exams' });
   for (const t of plan.tasks) add({ id: t.id, date: t.date, title: t.title, kind: 'mine', semId: t.sem ?? undefined, done: t.done });
 
@@ -124,11 +187,17 @@ export function lookOutFor(plan: Plan, semesters: readonly Semester[], calendar:
     out.push({ id: `coursereg:${next.id}`, semId: next.id, title: `CourseReg for ${next.label}`, hint: `NUS posts the dates by ${next.type === 1 ? 'end May' : 'end November'}` });
   }
   for (const sem of plan.exchangeSems.filter(later)) {
-    const host = plan.exchangeHosts[sem];
-    out.push({ id: `exchange:${sem}`, semId: sem, title: `Exchange application${host ? ` (${host})` : ''}`, hint: 'Usually about a year before' });
     out.push({ id: `mapping:${sem}`, semId: sem, title: `Course mapping for ${label(sem)}`, hint: 'Usually a few months before you go' });
   }
   for (const i of plan.internships.filter((x) => later(x.sem))) {
+    if (
+      internshipCycle(
+        plan,
+        i,
+        semesters.find((s) => s.id === i.sem),
+      )
+    )
+      continue;
     out.push({ id: `intern:${i.id}`, semId: i.sem, title: `Apply for ${i.name || 'internship'}`, hint: 'Many open 6 to 9 months before' });
   }
   return out.sort((a, b) => (semesters.find((s) => s.id === a.semId)?.index ?? 0) - (semesters.find((s) => s.id === b.semId)?.index ?? 0));

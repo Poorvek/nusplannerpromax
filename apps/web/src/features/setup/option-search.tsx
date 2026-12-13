@@ -1,6 +1,6 @@
 import type { AdditionalProgramme } from '@plannerpromax/curriculum';
 import { Check, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Input } from '@/components/ui/field';
 import { abbreviations } from '@/lib/abbreviations';
 import { cn } from '@/lib/utils';
@@ -45,7 +45,35 @@ export function ProgrammeSearch({
   const total = options.filter((o) => !o.parentId).length;
   const language = q.length >= 3 && trackHits.size === 0 ? LANGUAGES.find((l) => l.toLowerCase().startsWith(q) || q.startsWith(l.toLowerCase())) : undefined;
   const chosen = options.filter((o) => selected.includes(o.id));
+  const id = useId();
+  const listRef = useRef<HTMLUListElement>(null);
+  // Arrow keys highlight a row of the list while focus stays in the search box; Enter ticks it.
+  const [active, setActive] = useState(-1);
+  const rows = () => [...(listRef.current?.querySelectorAll<HTMLButtonElement>('li > button:not(:disabled)') ?? [])];
+  useEffect(() => {
+    rows().forEach((b, i) => {
+      b.id = `${id}-${i}`;
+      b.tabIndex = -1;
+      b.toggleAttribute('data-active', i === active);
+    });
+    if (active >= 0) rows()[active]?.scrollIntoView?.({ block: 'nearest' });
+  });
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    const n = rows().length;
+    if (!show || n === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive((active + 1) % n);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive(active <= 0 ? n - 1 : active - 1);
+    } else if (e.key === 'Enter' && active >= 0 && active < n) {
+      e.preventDefault();
+      rows()[active]!.click();
+    } else if (e.key === 'Escape') setActive(-1);
+  };
   const reset = () => {
+    setActive(-1);
     setQuery('');
     setBrowse(false);
     setOpened(null);
@@ -65,7 +93,7 @@ export function ProgrammeSearch({
             if (!on) reset();
           }}
           className={cn(
-            'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-canvas disabled:opacity-50',
+            'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-canvas disabled:opacity-50 data-[active]:bg-canvas data-[active]:ring-2 data-[active]:ring-inset data-[active]:ring-accent',
             nested && 'pl-6',
             on && 'bg-accent-soft dark:bg-line',
           )}
@@ -108,7 +136,16 @@ export function ProgrammeSearch({
       )}
       <Input
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setActive(e.target.value.trim() ? 0 : -1);
+        }}
+        onKeyDown={onKeyDown}
+        role="combobox"
+        aria-expanded={show}
+        aria-controls={`${id}-list`}
+        aria-autocomplete="list"
+        aria-activedescendant={show && active >= 0 ? `${id}-${active}` : undefined}
         placeholder={`Search ${total} options by name, short name or faculty`}
         aria-label={`Search ${label.toLowerCase()}`}
       />
@@ -118,7 +155,7 @@ export function ProgrammeSearch({
         </button>
       )}
       {show && (
-        <ul className="m-0 max-h-64 list-none overflow-y-auto rounded-[10px] border border-line p-1" aria-label={`${label} results`}>
+        <ul ref={listRef} id={`${id}-list`} className="m-0 max-h-64 list-none overflow-y-auto rounded-[10px] border border-line p-1" aria-label={`${label} results`}>
           {results.map((o) => {
             const tracks = tracksOf.get(o.id);
             if (!tracks) return row(o);
@@ -131,7 +168,7 @@ export function ProgrammeSearch({
                   type="button"
                   aria-expanded={open}
                   onClick={() => setOpened(open ? null : o.id)}
-                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-canvas"
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-canvas data-[active]:bg-canvas data-[active]:ring-2 data-[active]:ring-inset data-[active]:ring-accent"
                 >
                   <span className="min-w-0">
                     <span className="block font-medium">{o.name}</span>

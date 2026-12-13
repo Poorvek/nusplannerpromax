@@ -1,7 +1,7 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import type { Semester } from '@plannerpromax/domain';
 import { Check, ChevronDown, ChevronRight, Search } from 'lucide-react';
-import { Fragment, useId, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { abbreviations } from '@/lib/abbreviations';
 
@@ -46,7 +46,48 @@ const chip = (on: boolean, size: 'sm' | 'md') =>
       : 'border-line-strong bg-surface text-ink hover:border-accent hover:text-accent dark:border-transparent dark:bg-line',
   );
 
-/** Single choice shown as chips. Best for up to about a dozen short options. */
+/**
+ * Arrow keys inside a radiogroup move the selection between its enabled radios (wrapping), like native radios.
+ * Pair with `tabStop` so only one radio sits in the tab order.
+ */
+function radioKeys(e: KeyboardEvent<HTMLElement>) {
+  const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+  const step = keys[e.key];
+  const radios = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]:not(:disabled)')];
+  const at = radios.indexOf(e.target as HTMLElement);
+  if ((step === undefined && e.key !== 'Home' && e.key !== 'End') || at < 0) return;
+  e.preventDefault();
+  const next = e.key === 'Home' ? radios[0] : e.key === 'End' ? radios.at(-1) : radios[(at + step! + radios.length) % radios.length];
+  next?.focus();
+  // A popup that closes on pick only moves focus; Enter or Space then picks.
+  if (!e.currentTarget.dataset.moveOnly) next?.click();
+}
+
+/** Roving tabindex: the chosen radio, or the first enabled one when nothing is chosen, is the single tab stop. */
+function tabStops<V>(items: { value: V; disabled?: boolean }[], value: V | null | undefined): V | undefined {
+  return (items.find((o) => o.value === value && !o.disabled) ?? items.find((o) => !o.disabled))?.value;
+}
+
+/** Arrow keys move a highlight through a list; Enter picks it. Returns the key handler and where the highlight is. */
+function useListKeys(count: number, onPick: (i: number) => void) {
+  const [active, setActive] = useState(-1);
+  const at = active < count ? active : -1;
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (count === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive((i) => (i + 1) % count);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive((i) => (i <= 0 ? count - 1 : i - 1));
+    } else if (e.key === 'Enter' && at >= 0) {
+      e.preventDefault();
+      onPick(at);
+    } else if (e.key === 'Escape') setActive(-1);
+  };
+  return { active: at, setActive, onKeyDown };
+}
+
 /** Chips where any number can be on, such as the programmes a course also counts for. */
 export function ChipToggles({
   label,
@@ -73,6 +114,7 @@ export function ChipToggles({
   );
 }
 
+/** Single choice shown as chips. Best for up to about a dozen short options. Arrow keys move the choice. */
 export function ChipGroup<T extends string | number>({
   options,
   value,
@@ -92,12 +134,16 @@ export function ChipGroup<T extends string | number>({
   more?: { label: string; onClick: () => void };
 }) {
   const [unfolded, setUnfolded] = useState<string | null>(null);
+  // Chips shown now: loose ones, plus the members of the unfolded group.
+  const shown = options.filter((o) => !o.group || o.group === unfolded);
+  const stop = tabStops(shown, value);
   const radio = (o: Choice<T>, i = 0) => (
     <button
       key={String(o.value)}
       type="button"
       role="radio"
       aria-checked={o.value === value}
+      tabIndex={o.value === stop ? 0 : -1}
       disabled={o.disabled}
       title={o.hint}
       onClick={() => onChange(o.value)}
@@ -108,7 +154,7 @@ export function ChipGroup<T extends string | number>({
     </button>
   );
   return (
-    <div role="radiogroup" aria-label={label} className={cn('flex flex-wrap gap-1.5', className)} onMouseLeave={() => setUnfolded(null)}>
+    <div role="radiogroup" aria-label={label} className={cn('flex flex-wrap gap-1.5', className)} onMouseLeave={() => setUnfolded(null)} onKeyDown={radioKeys}>
       {/* Folded groups (GE) go last, so unfolding one adds chips at the end instead of pushing the rest along. */}
       {[...options.filter((o) => !o.group), ...options.filter((o) => o.group)].map((o) => {
         if (!o.group) return radio(o);
@@ -171,8 +217,12 @@ export function SemesterPicker({
   const [earlier, setEarlier] = useState(false);
   const all = [...new Set(semesters.map((s) => s.year))];
   const years = earlier || fromYear === undefined ? all : all.filter((y) => y >= fromYear);
+  const stop = tabStops(
+    semesters.filter((s) => years.includes(s.year) && (showSpecial || s.type !== 3)).map((s) => ({ value: s.id, disabled: !allow(s) })),
+    value,
+  );
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-col gap-1.5">
+    <div role="radiogroup" aria-label={label} className="flex flex-col gap-1.5" onKeyDown={radioKeys}>
       {years.length < all.length && (
         <button type="button" onClick={() => setEarlier(true)} className={cn(chip(false, 'sm'), 'self-start border-dashed text-muted')}>
           Earlier years
@@ -192,6 +242,7 @@ export function SemesterPicker({
                   role="radio"
                   aria-checked={s.id === value}
                   aria-label={`${s.label} (${s.academicLabel})`}
+                  tabIndex={s.id === stop ? 0 : -1}
                   disabled={!allow(s)}
                   onClick={() => onChange(s.id)}
                   className={chip(s.id === value, 'sm')}
@@ -248,13 +299,21 @@ export function PopoverPicker<T extends string>({
           className="z-[60] rounded-xl border border-line bg-surface p-2 shadow-lg data-[state=open]:animate-pop-in"
           aria-label={label}
         >
-          <div role="radiogroup" aria-label={label} className="grid gap-1" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+          <div
+            role="radiogroup"
+            aria-label={label}
+            className="grid gap-1"
+            style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+            data-move-only
+            onKeyDown={radioKeys}
+          >
             {options.map((o) => (
               <button
                 key={o.value}
                 type="button"
                 role="radio"
                 aria-checked={o.value === value}
+                tabIndex={o.value === tabStops(options, value) ? 0 : -1}
                 title={o.hint}
                 onClick={() => {
                   onChange(o.value);
@@ -284,6 +343,7 @@ export function SearchPicker<T extends string>({
   placeholder,
   disabled,
   emptyText = 'Nothing matches.',
+  autoFocus,
 }: {
   options: (Choice<T> & { search?: string })[];
   value: T | '' | null;
@@ -292,6 +352,8 @@ export function SearchPicker<T extends string>({
   placeholder: string;
   disabled?: boolean;
   emptyText?: string;
+  /** Put the cursor in the search when it appears, e.g. right after the field before it was answered. */
+  autoFocus?: boolean;
 }) {
   const id = useId();
   const [query, setQuery] = useState('');
@@ -309,6 +371,18 @@ export function SearchPicker<T extends string>({
     const exact = (o: (typeof options)[number]) => (short.get(o.value)!.includes(q) ? 0 : 1);
     return q ? [...found].sort((a, b) => exact(a) - exact(b)) : found;
   }, [options, query, short]);
+
+  const shown = results.slice(0, 60);
+  const pick = (o: (typeof options)[number]) => {
+    onChange(o.value);
+    setEditing(false);
+    setQuery('');
+  };
+  const keys = useListKeys(shown.length, (i) => pick(shown[i]!));
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    listRef.current?.querySelector('[data-active="true"]')?.scrollIntoView?.({ block: 'nearest' });
+  }, [keys.active]);
 
   if (chosen && !editing) {
     return (
@@ -335,6 +409,7 @@ export function SearchPicker<T extends string>({
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
         <input
           id={id}
+          autoFocus={autoFocus}
           role="combobox"
           aria-expanded
           aria-controls={`${id}-list`}
@@ -342,25 +417,30 @@ export function SearchPicker<T extends string>({
           disabled={disabled}
           value={query}
           autoComplete="off"
-          onChange={(e) => setQuery(e.target.value)}
+          aria-autocomplete="list"
+          aria-activedescendant={keys.active >= 0 ? `${id}-${keys.active}` : undefined}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            keys.setActive(e.target.value.trim() ? 0 : -1);
+          }}
+          onKeyDown={keys.onKeyDown}
           placeholder={placeholder}
           className="min-h-11 w-full rounded-[9px] border border-line-strong bg-surface py-2 pl-9 pr-3 text-base placeholder:text-muted disabled:opacity-50 sm:min-h-10 sm:text-sm"
         />
       </div>
       {!disabled && (
-        <ul id={`${id}-list`} role="listbox" aria-label={label} className="m-0 max-h-64 list-none overflow-y-auto rounded-[10px] border border-line p-1">
-          {results.slice(0, 60).map((o) => (
-            <li key={o.value} role="option" aria-selected={o.value === value}>
+        <ul ref={listRef} id={`${id}-list`} role="listbox" aria-label={label} className="m-0 max-h-64 list-none overflow-y-auto rounded-[10px] border border-line p-1">
+          {shown.map((o, i) => (
+            <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === value}>
               <button
                 type="button"
-                onClick={() => {
-                  onChange(o.value);
-                  setEditing(false);
-                  setQuery('');
-                }}
+                tabIndex={-1}
+                data-active={i === keys.active}
+                onClick={() => pick(o)}
                 className={cn(
                   'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-canvas',
                   o.value === value && 'bg-accent-soft dark:bg-line',
+                  i === keys.active && 'bg-canvas ring-2 ring-inset ring-accent',
                 )}
               >
                 <span className="min-w-0">

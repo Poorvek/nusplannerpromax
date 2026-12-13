@@ -68,7 +68,7 @@ export function AppShell() {
       </a>
       <div className="min-h-dvh md:flex">
         <AppSidebar plan={plan} onSearch={() => setSearchOpen(true)} collapsed={collapsed} onToggle={toggleSidebar} />
-        <PlanAlerts plan={plan} semesters={semesters}>
+        <PlanAlerts plan={plan} semesters={semesters} home={pathname === '/'}>
           {(bell, stack) => (
             <>
               <MobileTopBar plan={plan} onSearch={() => setSearchOpen(true)} bell={bell} />

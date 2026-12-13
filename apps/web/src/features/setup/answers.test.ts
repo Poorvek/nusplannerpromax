@@ -7,7 +7,10 @@ const on = (iso: string) => new Date(`${iso}T12:00:00`);
 
 describe('guessCurrentSem', () => {
   it('reads the semester from the date and matriculation year', () => {
-    expect(guessCurrentSem(2024, 4, on('2026-12-09'))).toBe('Y3S1');
+    expect(guessCurrentSem(2024, 4, on('2026-12-05'))).toBe('Y3S1');
+    // Sem 1 exams end on 5 Dec 2026, so the next day the student is planning Sem 2.
+    expect(guessCurrentSem(2024, 4, on('2026-12-06'))).toBe('Y3S2');
+    expect(guessCurrentSem(2024, 4, on('2026-12-09'))).toBe('Y3S2');
     expect(guessCurrentSem(2024, 4, on('2026-08-01'))).toBe('Y3S1');
     expect(guessCurrentSem(2024, 4, on('2027-01-15'))).toBe('Y3S2');
     expect(guessCurrentSem(2024, 4, on('2027-04-30'))).toBe('Y3S2');
@@ -26,11 +29,11 @@ describe('guessCurrentSem', () => {
   it('follows the matriculation year until the student picks a semester', () => {
     const a = { ...initialAnswers(), matricYear: 2024 };
     followDate(a, 4, on('2026-12-09'));
-    expect(a.currentSem).toBe('Y3S1');
+    expect(a.currentSem).toBe('Y3S2');
     a.currentSemManual = true;
     a.matricYear = 2025;
     followDate(a, 4, on('2026-12-09'));
-    expect(a.currentSem).toBe('Y3S1');
+    expect(a.currentSem).toBe('Y3S2');
   });
 });
 

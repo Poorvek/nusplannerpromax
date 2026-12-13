@@ -79,6 +79,8 @@ export function StepDegree({ data, a, set }: StepProps) {
         <ChoiceField label="Degree or major" hint={a.degreeId ? undefined : `${degrees.length} options for the ${ay(a.matricYear)} intake.`}>
           <SearchPicker
             key={a.facultyId}
+            // Picking a faculty moves straight on to its degrees, so the keyboard flow doesn't stall.
+            autoFocus={!a.degreeId}
             label="Degree or major"
             placeholder="Search degrees"
             options={degrees.map((d) => ({ value: d.id, label: d.name }))}

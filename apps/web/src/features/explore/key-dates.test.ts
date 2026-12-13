@@ -52,7 +52,49 @@ describe('lookOutFor', () => {
       exchangeHosts: { Y3S1: 'ETH Zurich' },
       internships: [{ id: 'i1', sem: 'Y3S2', name: 'Google', code: '', period: '', credit: '', notes: '' }],
     });
-    expect(lookOutFor(p, semesters).map((l) => l.title)).toEqual(['Exchange application (ETH Zurich)', 'Course mapping for Y3 Sem 1', 'Apply for Google']);
+    expect(lookOutFor(p, semesters).map((l) => l.title)).toEqual(['Course mapping for Y3 Sem 1', 'Apply for Google']);
+  });
+  it('drops internships that now have dated windows', () => {
+    const p = plan({ degreeId: 'soc-cs', internships: [{ id: 'i1', sem: 'Y3S1', name: 'ATAP', code: 'CP3880', period: '', credit: '', notes: '' }] });
+    expect(lookOutFor(p, semesters).map((l) => l.id)).not.toContain('intern:i1');
+  });
+});
+
+describe('application windows', () => {
+  const win = (list: ReturnType<typeof dates>, id: string) => list.find((d) => d.id === id);
+  it('dates exchange rounds for a Sem 2 exchange', () => {
+    const list = dates(plan({ exchangeSems: ['Y3S2'] }), { showPast: true });
+    expect(win(list, 'apply:exchange1:Y3S2')).toMatchObject({
+      date: '2026-09-10',
+      end: '2026-10-11',
+      title: 'Exchange applications (Round 1)',
+      note: 'For Y3 Sem 2',
+      kind: 'deadline',
+    });
+    expect(win(list, 'apply:exchange2:Y3S2')).toMatchObject({ date: '2027-03-08', end: '2027-04-11', note: 'For Y3 Sem 2 · about' });
+  });
+  it('has no Round 2 for a Sem 1 exchange, and marks rule-based dates as about', () => {
+    const list = dates(plan({ exchangeSems: ['Y4S1'] }));
+    expect(win(list, 'apply:exchange2:Y4S1')).toBeUndefined();
+    expect(win(list, 'apply:exchange1:Y4S1')).toMatchObject({ date: '2027-09-10', end: '2027-10-15', note: 'For Y4 Sem 1 · about' });
+  });
+  it('dates an ATAP internship in Sem 1 with its self-sourced deadline', () => {
+    const list = dates(plan({ internships: [{ id: 'i1', sem: 'Y3S1', name: 'Intern', code: 'CP3880', period: '', credit: '', notes: '' }] }));
+    expect(win(list, 'apply:intern:i1')).toMatchObject({ date: '2027-02-04', end: '2027-05-14', title: 'ATAP applications', note: 'For Y3 Sem 1' });
+    expect(win(list, 'apply:intern-self:i1')).toMatchObject({ date: '2027-05-28' });
+  });
+  it('uses the ATAP/DTLP cycle label for SoC plans, and skips other faculties', () => {
+    const intern = [{ id: 'i1', sem: 'Y3S1', name: 'Google', code: '', period: '', credit: '', notes: '' }];
+    expect(win(dates(plan({ degreeId: 'soc-cs', internships: intern })), 'apply:intern:i1')?.title).toBe('Internship applications (ATAP/DTLP cycle)');
+    expect(win(dates(plan({ degreeId: 'biz-bba', internships: intern })), 'apply:intern:i1')).toBeUndefined();
+  });
+  it('hides windows that ended more than a week ago', () => {
+    const p = plan({ exchangeSems: ['Y3S2'], internships: [{ id: 'i1', sem: 'Y2S2', name: 'DTLP', code: '', period: '', credit: '', notes: '' }] });
+    expect(win(dates(p), 'apply:exchange1:Y3S2')).toBeUndefined(); // ended 11 Oct 2026
+    expect(win(dates(p), 'apply:exchange2:Y3S2')).toBeDefined();
+    expect(win(dates(p), 'apply:intern:i1')).toBeUndefined(); // ended 13 Nov 2026
+    expect(win(dates(p), 'apply:intern-self:i1')).toBeUndefined(); // 27 Nov 2026
+    expect(win(dates(p, { showPast: true }), 'apply:intern:i1')).toMatchObject({ date: '2026-09-17', end: '2026-11-13', title: 'DTLP applications' });
   });
 });
 

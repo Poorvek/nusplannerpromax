@@ -4,6 +4,7 @@ import { newModule } from '@plannerpromax/domain';
 import {
   additionalOptions,
   additionalParts,
+  basketCount,
   buildDraftPlan,
   draftToPlanContent,
   emptyCombination,
@@ -85,5 +86,60 @@ describe('specialisations', () => {
     expect(requirementProgress(data, plan)!.unneeded.filter((id) => spaces.some((s) => s.id === id))).toEqual([]);
     plan.modules = [...plan.modules, newModule({ id: 'added', code: 'IS3150', sem: 'Y2S2', units: 4, category: suggestedCategory(data, plan, 'IS3150') })];
     expect(requirementProgress(data, plan)!.unneeded.filter((id) => spaces.some((s) => s.id === id))).toHaveLength(1);
+  });
+});
+
+describe('specialisation course counts', () => {
+  const planWith = (codes: string[]) => {
+    const a = fresher('soc-bais', ['spec-soc-bais-digital-product-and-platform-management']);
+    const base = { ...emptyPlan({ id: 'p', name: 'P', matricYear: 2025, degreeId: 'soc-bais' }), combination: { ...a.combination, totalUnits: null } };
+    const modules = codes.map((code, i) => newModule({ id: `m${i}`, code, sem: 'Y3S1', units: 4, category: suggestedCategory(data, base, code) }));
+    return { ...base, modules };
+  };
+  const dppm = (codes: string[]) => requirementProgress(data, planWith(codes))!.parts.find((p) => p.name === 'Digital Product and Platform Management')!;
+
+  it('BAIS Digital Product and Platform Management needs 5 courses (20 units) from its list', () => {
+    const three = dppm(['IS3150', 'IS3240', 'IS4236']);
+    expect(three.units).toBe(20);
+    expect(three.baskets).toHaveLength(1);
+    expect(three.baskets[0]).toMatchObject({ choose: 5, matched: ['IS3150', 'IS3240', 'IS4236'], status: 'missing' });
+
+    const five = dppm(['IS3150', 'IS3240', 'IS4236', 'IS4243', 'IS4250']);
+    expect(five.baskets[0]).toMatchObject({ choose: 5, status: 'planned' });
+    expect(five.doneUnits + five.plannedUnits).toBe(20);
+  });
+
+  it('BAIS specialisation courses still count as programme electives too', () => {
+    const plan = planWith(['IS3150', 'IS3240', 'IS4236', 'IS4243', 'IS4250']);
+    expect(plan.modules.every((m) => m.category === 'PE')).toBe(true);
+  });
+
+  // These have alternative routes or units that float between lists, which a per-list course count can't express.
+  const ALTERNATIVE_ROUTES = new Set([
+    'spec-cde-computer-engineering-robotics',
+    'spec-cde-electrical-engineering-robotics',
+    'spec-cde-biomedical-engineering-robotics',
+    'spec-cde-mechanical-engineering-robotics',
+    'spec-cde-materials-science-engineering-robotics',
+    'spec-cde-mechanical-engineering-energy-and-sustainability',
+    'spec-cde-industrial-systems-engineering-sustainability-analytics',
+    'spec-cde-materials-science-engineering-nanostructured-materials-nanotechnology',
+    'spec-fos-statistics-data-science',
+    'spec-fos-statistics-finance-business-statistics',
+    'spec-fos-dsa-operations-research',
+    'spec-fos-dsa-statistical-methodology',
+  ]);
+
+  it('no specialisation asks for fewer units than its total', () => {
+    const short: string[] = [];
+    for (const s of data.additional.specialisations ?? []) {
+      if (ALTERNATIVE_ROUTES.has(s.id)) continue;
+      for (const v of s.versions ?? []) {
+        const required = (v.required ?? []).reduce((n, g) => n + (g.units ?? 4 * (g.choose ?? 1)), 0);
+        const baskets = (v.baskets ?? []).reduce((n, b) => n + 4 * (basketCount(b.detail) ?? 1), 0);
+        if (required + baskets < (v.units ?? s.minimumUnits ?? 0)) short.push(`${s.id} (${v.fromYear}): ${required + baskets}/${v.units}u`);
+      }
+    }
+    expect(short).toEqual([]);
   });
 });

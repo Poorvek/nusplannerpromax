@@ -1,0 +1,59 @@
+{
+  "_about": "Application windows for exchange (SEP) and SoC internships (ATAP/DTLP via NUS TalentConnect). Checked Dec 2026 against comp.nus.edu.sg. 'exact' is keyed by the start year of the target academic year, e.g. 2027 for AY2027/28. 'rule' is the fallback for other years: [years after the target AY's start year, 'MM-DD']. rough marks estimates.",
+  "exchange-round1": {
+    "title": "Exchange applications (Round 1)",
+    "exact": { "2027": { "range": ["2026-09-10", "2026-10-11"], "rough": false } },
+    "rule": {
+      "range": [
+        [-1, "09-10"],
+        [-1, "10-15"]
+      ],
+      "rough": true
+    }
+  },
+  "exchange-round2": {
+    "title": "Exchange applications (Round 2)",
+    "exact": { "2027": { "range": ["2027-03-08", "2027-04-11"], "rough": true } },
+    "rule": {
+      "range": [
+        [0, "03-08"],
+        [0, "04-11"]
+      ],
+      "rough": true
+    }
+  },
+  "intern-sem1": {
+    "exact": {
+      "2027": {
+        "range": ["2027-02-04", "2027-05-14"],
+        "selfSourced": "2027-05-28",
+        "rough": false
+      }
+    },
+    "rule": {
+      "range": [
+        [0, "02-04"],
+        [0, "05-14"]
+      ],
+      "selfSourced": [0, "05-28"],
+      "rough": true
+    }
+  },
+  "intern-sem2": {
+    "exact": {
+      "2026": {
+        "range": ["2026-09-17", "2026-11-13"],
+        "selfSourced": "2026-11-27",
+        "rough": false
+      }
+    },
+    "rule": {
+      "range": [
+        [0, "09-17"],
+        [0, "11-13"]
+      ],
+      "selfSourced": [0, "11-27"],
+      "rough": true
+    }
+  }
+}

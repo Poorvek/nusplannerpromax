@@ -1,5 +1,7 @@
-import { AlertCircle, AlertTriangle, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { Link } from '@tanstack/react-router';
+import { AlertCircle, AlertTriangle, CalendarClock, CalendarDays, GraduationCap, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { UpNextItem } from '@/features/overview/up-next';
 import { FixButton, type FixItem } from '@/features/plan/plan-items';
 import { cn } from '@/lib/utils';
 
@@ -44,13 +46,19 @@ function Pill({ item, onDismiss, onFix }: { item: FixItem; onDismiss: () => void
   );
 }
 
+const INFO_ICON = { class: CalendarClock, date: CalendarDays, exam: GraduationCap } as const;
+/** How long each line shows in the island before the next one slides in. */
+const SLIDE_MS = 5000;
+
 /**
  * What needs sorting out, folded into one slim pill in the empty strip at the top of the page, so it covers nothing.
- * Hover (or tap) drops the alerts down over the page. × hides one until it changes or a new term starts.
+ * On Home it is a dynamic island: it also cycles through the next class, key date and exam.
+ * Hover (or tap) drops everything down over the page. × hides an alert until it changes or a new term starts.
  * On phones the pill is replaced by the bell in the top bar.
  */
 export function AlertStack({
   items,
+  info = [],
   health,
   dismissedCount,
   open,
@@ -60,6 +68,8 @@ export function AlertStack({
   className,
 }: {
   items: FixItem[];
+  /** Useful lines for Home: next class, key date, exam. */
+  info?: UpNextItem[];
   health: number;
   dismissedCount: number;
   open: boolean;
@@ -85,10 +95,19 @@ export function AlertStack({
     };
   }, [open, onOpenChange]);
 
-  if (items.length === 0 && dismissedCount === 0 && !open) return null;
+  // The pill shows the worst alert first, then each useful line in turn.
   const top = items[0];
-  const bad = top?.severity === 'error';
-  const [title, detail] = top ? split(top.text) : ['', ''];
+  const slides = [...(top ? [{ alert: top } as const] : []), ...info.map((i) => ({ info: i }) as const)];
+  const [slide, setSlide] = useState(0);
+  useEffect(() => {
+    if (open || slides.length < 2) return;
+    const t = window.setInterval(() => setSlide((n) => n + 1), SLIDE_MS);
+    return () => window.clearInterval(t);
+  }, [open, slides.length]);
+
+  if (slides.length === 0 && dismissedCount === 0 && !open) return null;
+  const current = slides[slide % Math.max(slides.length, 1)];
+  const toggle = () => onOpenChange(canHover() || !open);
   return (
     <div
       ref={ref}
@@ -98,31 +117,31 @@ export function AlertStack({
       onMouseEnter={() => canHover() && onOpenChange(true)}
       onMouseLeave={() => canHover() && onOpenChange(false)}
     >
-      {top ? (
+      {current ? (
         <button
           type="button"
-          onClick={() => onOpenChange(canHover() || !open)}
+          onClick={toggle}
           aria-expanded={open}
           className={cn(
-            'hidden h-8 max-w-[440px] items-center gap-2 rounded-full border px-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/.06)] md:flex',
-            bad ? 'border-bad/30 bg-bad-soft' : 'border-warn/30 bg-warn-soft',
+            'hidden h-8 max-w-[460px] items-center gap-2 overflow-hidden rounded-full border px-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/.06)] transition-colors duration-300 md:flex',
+            'alert' in current ? (current.alert.severity === 'error' ? 'border-bad/30 bg-bad-soft' : 'border-warn/30 bg-warn-soft') : 'border-line bg-surface',
           )}
         >
-          <span aria-hidden className={cn('size-2 shrink-0 rounded-full', bad ? 'bg-bad' : 'bg-warn')} />
-          <span className="min-w-0 truncate">
-            <b>{title}</b>
-            {detail && <span className="text-muted"> · {detail}</span>}
+          <span key={slide % slides.length} className="flex min-w-0 animate-page-in items-center gap-2">
+            {'alert' in current ? <AlertLine item={current.alert} /> : <InfoLine item={current.info} />}
           </span>
           {items.length > 1 && <span className="shrink-0 font-medium text-muted">+{items.length - 1}</span>}
-          <span className="shrink-0 border-l border-ink/10 pl-2 text-muted">
-            Health <b className={healthTone(health)}>{health}</b>
-          </span>
+          {items.length > 0 && (
+            <span className="shrink-0 border-l border-ink/10 pl-2 text-muted">
+              Health <b className={healthTone(health)}>{health}</b>
+            </span>
+          )}
         </button>
       ) : (
         // Everything dismissed: a quiet way back to them.
         <button
           type="button"
-          onClick={() => onOpenChange(canHover() || !open)}
+          onClick={toggle}
           aria-expanded={open}
           className="hidden h-8 items-center rounded-full border border-line bg-surface px-3 text-[13px] text-muted hover:text-ink md:flex"
         >
@@ -141,18 +160,34 @@ export function AlertStack({
         >
           <div className="flex animate-pop-in flex-col gap-2">
             <div className="flex items-center justify-between gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-1 text-xs text-muted shadow-sm">
-              <span>{items.length > 0 ? `${items.length} to sort out` : 'Nothing new to sort out'}</span>
+              <span>{items.length > 0 ? `${items.length} to sort out` : dismissedCount > 0 ? 'Nothing new to sort out' : 'Coming up'}</span>
               <span>
                 Plan health <b className={healthTone(health)}>{health}</b>/100
               </span>
             </div>
-            <ul className={cn('m-0 grid list-none gap-2 p-0', items.length >= 2 && 'lg:grid-cols-2', items.length >= 3 && 'xl:grid-cols-3')}>
-              {items.map((item) => (
-                <li key={item.key} className="flex rounded-2xl bg-surface [&>*]:flex-1">
-                  <Pill item={item} onDismiss={() => onDismiss(item)} onFix={() => onOpenChange(false)} />
+            {items.length > 0 && (
+              <ul className={cn('m-0 grid list-none gap-2 p-0', items.length >= 2 && 'lg:grid-cols-2', items.length >= 3 && 'xl:grid-cols-3')}>
+                {items.map((item) => (
+                  <li key={item.key} className="flex rounded-2xl bg-surface [&>*]:flex-1">
+                    <Pill item={item} onDismiss={() => onDismiss(item)} onFix={() => onOpenChange(false)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {info.length > 0 && (
+              <ul className="m-0 flex list-none flex-col gap-2 rounded-2xl border border-line bg-surface px-3.5 py-3 text-[13px] shadow-[0_8px_24px_rgb(0_0_0/.08)]">
+                {info.map((i) => (
+                  <li key={i.key} className="flex items-start gap-2.5">
+                    <InfoLine item={i} wrap />
+                  </li>
+                ))}
+                <li>
+                  <Link to="/explore" onClick={() => onOpenChange(false)} className="text-xs font-medium text-accent">
+                    All dates
+                  </Link>
                 </li>
-              ))}
-            </ul>
+              </ul>
+            )}
             {dismissedCount > 0 && (
               <button
                 type="button"
@@ -166,6 +201,29 @@ export function AlertStack({
         </div>
       )}
     </div>
+  );
+}
+
+function AlertLine({ item }: { item: FixItem }) {
+  const [title, detail] = split(item.text);
+  return (
+    <>
+      <span aria-hidden className={cn('size-2 shrink-0 rounded-full', item.severity === 'error' ? 'bg-bad' : 'bg-warn')} />
+      <span className="min-w-0 truncate">
+        <b>{title}</b>
+        {detail && <span className="text-muted"> · {detail}</span>}
+      </span>
+    </>
+  );
+}
+
+function InfoLine({ item, wrap }: { item: UpNextItem; wrap?: boolean }) {
+  const Icon = INFO_ICON[item.key];
+  return (
+    <>
+      <Icon className={cn('size-4 shrink-0 text-accent', wrap && 'mt-0.5')} aria-hidden />
+      <span className={cn('min-w-0', !wrap && 'truncate')}>{item.text}</span>
+    </>
   );
 }
 

@@ -61,6 +61,29 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
   const unchecked = data && step === 4 ? unreviewedSems(a, buildSemesters(a.matricYear, resolveDegree(data, a.degreeId, a.matricYear)?.durationYears ?? 4)) : [];
   const canNext = step === 0 ? Boolean(data && a.degreeId && resolveDegree(data, a.degreeId, a.matricYear)) : true;
 
+  function goNext() {
+    setAskReview(false);
+    // Entering the history step: fill past semesters with the usual courses, once per set of answers.
+    if (step + 1 === 4 && data) set((d) => fillAssumedHistory(data, d));
+    setStep(step + 1);
+  }
+
+  /** Enter moves on when nothing focused would use it: the page itself, or a choice that is already picked. */
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || e.defaultPrevented || step >= LAST || !canNext || askReview || busy) return;
+      const t = e.target as HTMLElement;
+      if (t.closest?.('[role="dialog"]')) return;
+      const picked = t.getAttribute?.('role') === 'radio' && t.getAttribute('aria-checked') === 'true' && mainRef.current?.contains(t);
+      if (t !== document.body && !picked) return;
+      e.preventDefault();
+      goNext();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
+
   async function create() {
     const draft = data && a.degreeId ? buildDraftPlan(data, a) : null;
     if (!data || !draft) return;
@@ -129,7 +152,10 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
   const wide = step === LAST;
   const lead = step === 4 && a.assumedPool.length > 0 ? 'Confirm what you took.' : '';
   return (
-    <main className="flex min-h-dvh flex-col items-center gap-6 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-5 sm:pt-10">
+    <main
+      ref={mainRef}
+      className="flex min-h-dvh flex-col items-center gap-6 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-5 sm:pt-10"
+    >
       <div className={cn('flex w-full max-w-2xl items-center justify-between gap-3', wide && 'lg:max-w-4xl')}>
         <div className="flex items-center gap-2.5">
           <div aria-hidden className="flex size-7 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-inverse">
@@ -234,17 +260,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
             </Button>
           )}
           {step < LAST ? (
-            <Button
-              variant="primary"
-              size="lg"
-              disabled={!canNext}
-              onClick={() => {
-                setAskReview(false);
-                // Entering the history step: fill past semesters with the usual courses, once per set of answers.
-                if (step + 1 === 4 && data) set((d) => fillAssumedHistory(data, d));
-                setStep(step + 1);
-              }}
-            >
+            <Button variant="primary" size="lg" disabled={!canNext} onClick={goNext}>
               {step === 1 || step === 3 ? 'Next' : 'Continue'} <ArrowRight aria-hidden />
             </Button>
           ) : (
