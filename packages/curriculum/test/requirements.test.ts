@@ -1,6 +1,6 @@
-import { emptyPlan, newModule } from '@plannerpromax/domain';
+import { emptyPlan, newModule, planSchema } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
-import { requirementProgress } from '../src';
+import { buildDraftPlan, draftToPlanContent, emptyCombination, requirementProgress, type Combination, type SetupAnswers } from '../src';
 import { loadConfig } from './load';
 
 const data = loadConfig();
@@ -113,5 +113,42 @@ describe('unrestricted electives', () => {
     const ue = p.units.find((u) => u.name === 'Unrestricted electives')!;
     expect([ue.done, ue.planned]).toEqual([4, 4]);
     expect(p.units.find((u) => u.name.includes('Cultures'))?.target).toBe(4);
+  });
+});
+
+describe('a fresh plan from setup', () => {
+  const planOf = (degreeId: string, matricYear: number, combination: Partial<Combination> = {}) => {
+    const a: SetupAnswers = {
+      matricYear,
+      degreeId,
+      combination: { ...emptyCombination(), ...combination },
+      currentSem: 'Y1S1',
+      exchangeSems: [],
+      internships: [],
+      history: [],
+      prefer: [],
+    };
+    let n = 0;
+    const content = draftToPlanContent(data, a, buildDraftPlan(data, a)!, () => `s${n++}`);
+    return planSchema.parse(emptyPlan({ id: 'p', name: 'P', matricYear, degreeId, combination: a.combination, ...content }));
+  };
+
+  it('keeps the space for a compulsory choice even when its category has units to spare', () => {
+    // Social Work's field practice fills 8u of the common curriculum, but Scientific Inquiry II still needs a course.
+    const plan = planOf('fass-social-work', 2024);
+    const r = requirementProgress(data, plan)!;
+    const space = plan.slots.find((s) => s.label === 'Scientific Inquiry II')!;
+    expect(r.unneeded).not.toContain(space.id);
+    // the extra common units count as unrestricted electives
+    const ue = r.units.find((u) => u.id === 'ue')!;
+    expect(ue.done + ue.planned + ue.toPick).toBeGreaterThanOrEqual(ue.target);
+  });
+
+  it("keeps a minor's space for a compulsory choice it still needs", () => {
+    // Three EL courses from the major sit in one of the minor's choices; its EN choice is still open.
+    const plan = planOf('fass-english-language-linguistics', 2023, { minors: ['minor-english-studies'] });
+    const r = requirementProgress(data, plan)!;
+    const space = plan.slots.find((s) => s.programme === 'Minor: English Studies' && s.codes.includes('EN2201'))!;
+    expect(r.unneeded).not.toContain(space.id);
   });
 });

@@ -87,6 +87,31 @@ export function apcCourses(a: SetupAnswers): { code: string; title: string; unit
   ];
 }
 
+/**
+ * A course chosen from a list of options is suggested, not planned: the student adds it with one tap or picks another.
+ * One that another programme also needs stays planned, since most of the first list's options would not count for both.
+ */
+export function splitChoices(a: Pick<SetupAnswers, 'prefer' | 'pinned'>, modules: readonly DraftModule[]): { planned: DraftModule[]; choices: DraftSlot[] } {
+  const open = (m: DraftModule) => m.choice && m.placement !== 'manual' && !a.prefer.includes(m.code) && !a.pinned?.[m.code] && new Set(m.programmes).size < 2;
+  const choices: DraftSlot[] = modules.filter(open).map((m) => ({
+    sem: m.sem,
+    units: m.units,
+    category: m.category,
+    label: m.choice!.group,
+    detail: `Any of these ${m.choice!.options.length} courses counts.`,
+    programme: m.programmes[0] ?? '',
+    codes: m.choice!.options,
+    kind: 'elective',
+    suggest: { code: m.code, title: m.title, units: m.units },
+  }));
+  return { planned: modules.filter((m) => !open(m)), choices };
+}
+
+/** Choice spaces as the courses they suggest, for counting what a draft already holds. */
+export function asTaken(choices: readonly DraftSlot[]) {
+  return choices.map((c) => ({ code: c.suggest!.code, units: c.units, sem: c.sem, category: c.category, open: true }));
+}
+
 export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan | null {
   const frame = draftFrame(data, a);
   if (!frame) return null;
@@ -119,6 +144,7 @@ export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan
     programmes: p.programmes,
     choice: null,
   }));
+  const { planned, choices } = splitChoices(a, modules);
   const slots = generateSlots({
     degree,
     parts,
@@ -126,22 +152,9 @@ export function buildDraftPlan(data: CurriculumData, a: SetupAnswers): DraftPlan
     currentSem: a.currentSem,
     exchangeSems: a.exchangeSems,
     internships: a.internships,
-    taken: [...history, ...[...modules, ...picked].map((m) => ({ code: m.code, units: m.units, sem: m.sem, category: m.category }))],
+    taken: [...history, ...[...planned, ...picked].map((m) => ({ code: m.code, units: m.units, sem: m.sem, category: m.category })), ...asTaken(choices)],
   });
-  // A course chosen from a list of options is suggested, not planned: the student adds it with one tap or picks another.
-  const open = (m: DraftModule) => m.choice && m.placement !== 'manual' && !a.prefer.includes(m.code) && !a.pinned?.[m.code];
-  const choices: DraftSlot[] = modules.filter(open).map((m) => ({
-    sem: m.sem,
-    units: m.units,
-    category: m.category,
-    label: m.choice!.group,
-    detail: `Any of these ${m.choice!.options.length} courses counts.`,
-    programme: m.programmes[0] ?? '',
-    codes: m.choice!.options,
-    kind: 'elective',
-    suggest: { code: m.code, title: m.title, units: m.units },
-  }));
-  return { degree, parts, semesters, modules: [...modules.filter((m) => !open(m)), ...picked], slots: [...choices, ...slots] };
+  return { degree, parts, semesters, modules: [...planned, ...picked], slots: [...choices, ...slots] };
 }
 
 /** Turns the setup answers and their draft into plan modules and slots. Unplaced items go to the last semester's tray. */

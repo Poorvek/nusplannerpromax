@@ -39,11 +39,21 @@ export function categoriesInOrder(data: CurriculumData, degree: ResolvedDegree, 
   const counted: { category: string; units: number }[] = [];
   return items.map((h) => {
     let category = h.category || suggestedCategoryForDegree(data, degree, h.code);
-    const req = !h.category ? degree.requirements.find((r) => r.units && r.categories.includes(category)) : undefined;
-    if (req && counted.filter((c) => req.categories.includes(c.category)).reduce((n, c) => n + c.units, 0) >= req.units!) category = 'UE';
+    if (!h.category && !requirementHasRoom(degree, counted, category)) category = 'UE';
     counted.push({ category, units: h.units });
     return category;
   });
+}
+
+/** Whether one more course of this category still counts towards its requirement: units left, and count limits such as "at most 1 CD course". */
+export function requirementHasRoom(degree: ResolvedDegree, counted: readonly { category: string; units: number }[], category: string): boolean {
+  const req = degree.requirements.find((r) => r.units && r.categories.includes(category));
+  if (!req) return true;
+  const inReq = counted.filter((c) => req.categories.includes(c.category));
+  if (inReq.reduce((n, c) => n + c.units, 0) >= req.units!) return false;
+  return !(req.constraints ?? []).some(
+    (c) => c.maxCount !== undefined && c.categories.includes(category) && inReq.filter((x) => c.categories.includes(x.category)).length >= c.maxCount,
+  );
 }
 
 /**

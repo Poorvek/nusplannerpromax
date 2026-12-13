@@ -164,6 +164,86 @@ describe('courses with options', () => {
   });
 });
 
+describe('drafts with add-ons and long prerequisite chains', () => {
+  const fresh = (degreeId: string, matricYear: number, combination: Partial<SetupAnswers['combination']> = {}, more: Partial<SetupAnswers> = {}) =>
+    buildDraftPlan(data, {
+      matricYear,
+      degreeId,
+      combination: { secondDegree: null, secondMajors: [], minors: [], specialisations: [], totalUnits: null, ...combination },
+      currentSem: 'Y1S1',
+      exchangeSems: [],
+      internships: [],
+      history: [],
+      prefer: [],
+      ...more,
+    })!;
+  const semOf = (d: ReturnType<typeof fresh>, code: string) => d.semesters.findIndex((s) => s.id === d.modules.find((m) => m.code === code)?.sem);
+
+  it("count a minor's compulsory course towards a degree choice it is one of", () => {
+    // HS2907 is compulsory for Geosciences and one of the two CHS interdisciplinary courses.
+    const d = fresh('fass-history', 2023, { minors: ['minor-geosciences'] });
+    expect(d.modules.find((m) => m.code === 'HS2907')?.programmes).toEqual(expect.arrayContaining(['Primary degree', 'Minor: Geosciences']));
+    expect(d.slots.filter((s) => s.label === 'Interdisciplinary courses')).toHaveLength(1);
+  });
+
+  it('plan a choice two programmes need, since most of its options would count for only one', () => {
+    // CS1010S clears Digital Literacy and is the Computer Science minor's programming course; COS1000 would only clear the first.
+    const d = fresh('chs-fos-physics', 2024, { minors: ['minor-computer-science'] });
+    expect(d.modules.find((m) => m.code === 'CS1010S')?.programmes).toEqual(expect.arrayContaining(['Primary degree', 'Minor: Computer Science']));
+    expect(d.slots.some((s) => s.label === 'Digital Literacy')).toBe(false);
+  });
+
+  it('put a specialisation that sits on top of the major in unrestricted electives', () => {
+    const d = fresh('fos-food-science-technology', 2024, { specialisations: ['spec-fos-food-science-technology-industrial-applications'] });
+    expect(d.modules.find((m) => m.code === 'FST4277')?.category).toBe('UE');
+  });
+
+  it('place a course needing two of its prerequisites after both', () => {
+    // PC2130 needs both PC1101 and PC2174A.
+    const d = fresh('fos-physics', 2024);
+    expect(semOf(d, 'PC2130')).toBeGreaterThan(Math.max(semOf(d, 'PC1101'), semOf(d, 'PC2174A')));
+  });
+
+  it('start a long chain early enough to finish it', () => {
+    // GL1101E, GL2101 (Sem 1), GL2104 (Sem 1), GL4101 (Sem 1) and GL4102 follow one another.
+    const d = fresh('fass-global-studies', 2025);
+    expect(d.modules.find((m) => m.code === 'GL4101')?.sem).toBeTruthy();
+    expect(semOf(d, 'GL4102')).toBeGreaterThan(semOf(d, 'GL4101'));
+  });
+
+  it('follow a prerequisite that applies only to some cohorts', () => {
+    // AR3328 needs AR2328A from the AY2024/25 intake.
+    const d = fresh('cde-architecture', 2025, { specialisations: ['spec-cde-architecture-integrated-design'], minors: ['minor-real-estate'], secondMajors: ['second-physics'] });
+    expect(semOf(d, 'AR3328')).toBeGreaterThan(semOf(d, 'AR2328A'));
+  });
+
+  it('leave a course unplaced when its prerequisite could not be placed', () => {
+    const d = fresh('music-composition', 2024, {}, { exchangeSems: ['Y3S1'], internships: [{ sem: 'Y2ST', name: 'Summer internship', units: 4 }] });
+    const after = d.modules.find((m) => m.code === 'MUA4102')!;
+    expect(after.sem).toBeNull();
+    expect(after.reason).toBe('Needs MUA4101 first, which could not be placed.');
+  });
+
+  it('count a minor course towards ID/CD only within its limits', () => {
+    // BAIS takes at most one CD course; the Meteorology minor brings three PC courses.
+    const d = fresh('soc-bais', 2025, { minors: ['minor-meteorology-and-climate-science'] });
+    expect(d.modules.filter((m) => m.category === 'CD')).toHaveLength(1);
+  });
+
+  it('count major courses already in the plan towards a minor that lists them', () => {
+    // MA2001 is in the DSA major and in the Data Analytics minor's mathematics basket.
+    const d = fresh('fos-dsa', 2025, { minors: ['minor-data-analytics'] });
+    expect(d.slots.some((s) => s.programme === 'Minor: Data Analytics' && s.kind === 'basket')).toBe(false);
+  });
+
+  it('take units past a requirement off the unrestricted electives', () => {
+    // Social Work's field practice sits in the common curriculum; the extra 8u count as UE.
+    const d = fresh('fass-social-work', 2024);
+    const units = [...d.modules, ...d.slots].reduce((n, x) => n + x.units, 0);
+    expect(units).toBe(160);
+  });
+});
+
 describe('pillarFor', () => {
   it('names the pillar a GE course or a recognised substitute clears', async () => {
     const { pillarFor, resolveDegree } = await import('../src');

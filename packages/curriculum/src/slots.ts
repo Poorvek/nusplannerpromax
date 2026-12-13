@@ -28,8 +28,8 @@ export interface SlotInput {
   exchangeSems: readonly string[];
   /** Internship semesters; a positive `units` reserves that many credit units in the semester. */
   internships: readonly { sem: string; units: number; name: string }[];
-  /** What is already in the plan or the draft: history plus drafted compulsory courses. */
-  taken: readonly { category: string; units: number; sem: string | null; code: string }[];
+  /** What is already in the plan or the draft: history plus drafted compulsory courses. `open` marks a suggestion from a choice the student may swap. */
+  taken: readonly { category: string; units: number; sem: string | null; code: string; open?: boolean }[];
 }
 
 /** Target load for a semester when spreading electives: the middle of the usual 18 to 23 band. */
@@ -92,7 +92,10 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
     const codes = [...new Set(p.baskets.flatMap((b) => b.codes ?? []))];
     const inMajor = p.type === 'specialisation' && p.countsIn !== 'ue' && codes.length > 0 ? majorElectiveCategory(degree, codes[0]!) : null;
     const category = inMajor && codes.every((c) => majorElectiveCategory(degree, c) === inMajor) ? inMajor : electiveCategory;
-    const requiredUnits = taken.filter((t) => p.required.some((r) => r.codes.includes(t.code))).reduce((n, t) => n + t.units, 0);
+    // Courses already in the plan from the programme's lists count towards it, as the requirements page counts them.
+    // A suggestion for another requirement's choice does not: the student may pick a different option there.
+    const required = new Set(p.required.flatMap((r) => r.codes));
+    const requiredUnits = taken.filter((t) => required.has(t.code) || (!t.open && codes.includes(t.code))).reduce((n, t) => n + t.units, 0);
     let left = Math.max(0, (p.units ?? 0) - requiredUnits);
     for (const b of p.baskets) {
       const count = basketCount(b.detail);
@@ -118,9 +121,14 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
   }
 
   // Degree unit targets not yet covered by compulsory courses, history or the slots above.
+  // Units past what another requirement needs count as unrestricted electives, as on the requirements page.
+  const counted = degree.requirements.filter((r) => r.units && r.categories.length);
+  const overflow = () =>
+    counted.filter((r) => !r.categories.includes('UE')).reduce((n, r) => n + Math.max(0, unitsIn(r.categories) - r.units!), 0) +
+    unitsIn([...new Set([...taken.map((t) => t.category), ...slots.map((x) => x.category)])].filter((c) => !counted.some((r) => r.categories.includes(c))));
   for (const r of degree.requirements) {
     if (!r.units || r.categories.length === 0) continue;
-    const left = r.units - unitsIn(r.categories);
+    const left = r.units - unitsIn(r.categories) - (r.categories.includes('UE') ? overflow() : 0);
     for (const u of chunks(left)) {
       slots.push({ sem: null, units: u, category: r.categories[0]!, label: r.name, detail: '', programme: 'Primary degree', codes: [], kind: 'elective' });
     }

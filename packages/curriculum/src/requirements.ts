@@ -1,7 +1,7 @@
 import { buildSemesters, FAILING_RESULTS, isDone, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { additionalParts, industryCategory, resolveDegree, type ResolvedDegree } from './resolve';
 import { basketCount } from './slots';
-import { inCourseSet, listCategory, type CurriculumData, type MajorRules, type ManualCheck, type Requirement, type Source } from './types';
+import { inCourseSet, listCategory, type CurriculumData, type MajorRules, type ManualCheck, type Requirement, type RequiredGroup, type Source } from './types';
 
 /**
  * Degree progress for a plan: unit targets by category, compulsory courses, and each
@@ -169,20 +169,30 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
   // A programme needs only as many open spaces as its units still missing: a course added directly fills one too.
   // Spaces whose list already has a course in the plan go first; the rest stay in semester order.
 
+  // A space offering a compulsory group's options stays while the group still needs a course, whatever the units say.
+  const inPlan = new Set(modules.map((m) => m.code));
+  const stillNeeded = (groups: readonly RequiredGroup[]) => {
+    const left = new Map(groups.map((g) => [g, (g.choose ?? 1) - g.codes.filter((c) => inPlan.has(c)).length]));
+    return (s: Slot) => {
+      const g = s.codes.length ? groups.find((x) => left.get(x)! > 0 && s.codes.every((c) => x.codes.includes(c))) : undefined;
+      if (g) left.set(g, left.get(g)! - 1);
+      return !!g;
+    };
+  };
+  const forGroup = stillNeeded(degree.requiredCourses);
   for (const r of degree.requirements) {
     if (!r.units) continue;
     const credit = sum(modules.filter((m) => r.categories.includes(m.category))) + sum(plan.slots.filter((s) => !open(s) && inReq(r.categories)(s)));
     let need = r.units - credit;
     const spaces = plan.slots.filter((s) => open(s) && s.programme === 'Primary degree' && inReq(r.categories)(s)).sort((a, b) => order(a) - order(b));
     for (const s of spaces) {
-      if (need > 0) need -= s.units;
+      if (forGroup(s) || need > 0) need -= s.units;
       else unneeded.add(s.id);
     }
   }
   // A programme needs only as many open spaces as its units still missing: a course added directly fills one too.
   // Spaces whose list already has a course in the plan go first; the rest stay in semester order.
   // A space also holds units for its degree category, so until the programme is complete it stays while that category would fall short without it.
-  const inPlan = new Set(modules.map((m) => m.code));
   const slack = (s: Slot) =>
     Math.min(
       ...degree.requirements
@@ -196,8 +206,9 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
     const filled = sum(partMods(p)) >= p.units;
     const covered = (s: Slot) => (s.codes.some((c) => inPlan.has(c)) ? 1 : 0);
     const spaces = mine.filter(open).sort((a, b) => covered(a) - covered(b) || order(a) - order(b));
+    const forPartGroup = stillNeeded(p.required);
     for (const s of spaces) {
-      if (need > 0) need -= s.units;
+      if (forPartGroup(s) || need > 0) need -= s.units;
       else if (filled || slack(s) >= s.units) unneeded.add(s.id);
     }
   }
@@ -236,6 +247,8 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
       const extraAll = Math.max(0, u.done + u.planned - u.target);
       ue.done += extraDone;
       ue.planned += extraAll - extraDone;
+      // So do spaces past it, such as a compulsory choice beyond the requirement's units.
+      ue.toPick += Math.max(0, u.done + u.planned + u.toPick - u.target) - extraAll;
     }
   }
 
