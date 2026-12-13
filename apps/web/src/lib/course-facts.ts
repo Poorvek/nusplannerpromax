@@ -9,6 +9,7 @@ import { getModule } from './nusmods';
 export function factsFromDetail(detail: ModuleDetail, base?: CourseFacts): CourseFacts {
   const exams: Record<number, string> = {};
   for (const s of detail.semesterData) if (s.examDate) exams[s.semester] = s.examDate;
+  const hours = Array.isArray(detail.workload) ? detail.workload.reduce((n, h) => n + h, 0) : 0;
   return {
     prereqTree: (detail.prereqTree as PrereqTree | undefined) ?? base?.prereqTree ?? null,
     offered: detail.semesterData.length ? detail.semesterData.map((s) => s.semester) : base?.offered,
@@ -16,6 +17,7 @@ export function factsFromDetail(detail: ModuleDetail, base?: CourseFacts): Cours
     exams,
     su: detail.attributes ? detail.attributes.su === true : undefined,
     csu: detail.gradingBasisDescription ? /satisfactory/i.test(detail.gradingBasisDescription) : undefined,
+    weeklyHours: hours > 0 ? hours : undefined,
   };
 }
 

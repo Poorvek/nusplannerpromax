@@ -1,0 +1,1252 @@
+{
+  "_about": "NUS results from the Graduate Employment Survey (GES), latest year per degree. Fresh graduates about 6 months after finishing. Overall and full-time permanent employment rates in percent; gross monthly median salary in SGD. scope: exact = this degree; broad = the whole degree across majors; closest = nearest surveyed degree for new programmes; none = not surveyed.",
+  "_source": "https://data.gov.sg/datasets/d_3c55210de27fcccda2ed0c63fdd2b352/view",
+  "degrees": {
+    "chs-fos-dsa": {
+      "ges": "Bachelor of Science (Data Science and Analytics)",
+      "year": 2024,
+      "employed": 85.9,
+      "ftPerm": 77.0,
+      "medianPay": 5400,
+      "scope": "exact"
+    },
+    "chs-fos-bes": {
+      "ges": "Bachelor of Environmental Studies",
+      "year": 2024,
+      "employed": 90.0,
+      "ftPerm": 62.5,
+      "medianPay": 4300,
+      "scope": "exact"
+    },
+    "fos-dsa": {
+      "ges": "Bachelor of Science (Data Science and Analytics)",
+      "year": 2024,
+      "employed": 85.9,
+      "ftPerm": 77.0,
+      "medianPay": 5400,
+      "scope": "exact"
+    },
+    "fos-bes": {
+      "ges": "Bachelor of Environmental Studies",
+      "year": 2024,
+      "employed": 90.0,
+      "ftPerm": 62.5,
+      "medianPay": 4300,
+      "scope": "exact"
+    },
+    "fos-pharmacy": {
+      "ges": "Bachelor of Science (Pharmacy)#**",
+      "year": 2024,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "exact"
+    },
+    "soc-cs": {
+      "ges": "Bachelor of Computing (Computer Science)",
+      "year": 2024,
+      "employed": 89.1,
+      "ftPerm": 87.8,
+      "medianPay": 6500,
+      "scope": "exact"
+    },
+    "soc-infosec": {
+      "ges": "Bachelor of Computing (Information Security)",
+      "year": 2024,
+      "employed": 91.2,
+      "ftPerm": 88.2,
+      "medianPay": 6110,
+      "scope": "exact"
+    },
+    "soc-bza": {
+      "ges": "Bachelor of Science (Business Analytics)",
+      "year": 2024,
+      "employed": 92.5,
+      "ftPerm": 87.8,
+      "medianPay": 5400,
+      "scope": "exact"
+    },
+    "soc-is": {
+      "ges": "Bachelor of Computing (Information Systems)",
+      "year": 2024,
+      "employed": 90.3,
+      "ftPerm": 87.5,
+      "medianPay": 6000,
+      "scope": "exact"
+    },
+    "soc-ceg": {
+      "ges": "Bachelor of Engineering (Computer Engineering)",
+      "year": 2024,
+      "employed": 90.4,
+      "ftPerm": 84.2,
+      "medianPay": 5800,
+      "scope": "exact"
+    },
+    "cde-biomedical-engineering": {
+      "ges": "Bachelor of Engineering (Biomedical Engineering)",
+      "year": 2024,
+      "employed": 70.2,
+      "ftPerm": 63.8,
+      "medianPay": 4325,
+      "scope": "exact"
+    },
+    "cde-chemical-engineering": {
+      "ges": "Bachelor of Engineering (Chemical Engineering)",
+      "year": 2024,
+      "employed": 90.1,
+      "ftPerm": 87.4,
+      "medianPay": 4760,
+      "scope": "exact"
+    },
+    "cde-civil-engineering": {
+      "ges": "Bachelor of Engineering (Civil Engineering)",
+      "year": 2024,
+      "employed": 94.2,
+      "ftPerm": 88.4,
+      "medianPay": 4200,
+      "scope": "exact"
+    },
+    "cde-computer-engineering": {
+      "ges": "Bachelor of Engineering (Computer Engineering)",
+      "year": 2024,
+      "employed": 90.4,
+      "ftPerm": 84.2,
+      "medianPay": 5800,
+      "scope": "exact"
+    },
+    "cde-electrical-engineering": {
+      "ges": "Bachelor of Engineering (Electrical Engineering)",
+      "year": 2024,
+      "employed": 88.4,
+      "ftPerm": 86.0,
+      "medianPay": 5000,
+      "scope": "exact"
+    },
+    "cde-engineering-science": {
+      "ges": "Bachelor of Engineering (Engineering Science)^",
+      "year": 2024,
+      "employed": 85.7,
+      "ftPerm": 81.0,
+      "medianPay": 5500,
+      "scope": "exact"
+    },
+    "cde-environmental-sustainability-engineering": {
+      "ges": "Bachelor of Engineering (Environmental Engineering)^",
+      "year": 2024,
+      "employed": 87.5,
+      "ftPerm": 75.0,
+      "medianPay": 4701,
+      "scope": "exact"
+    },
+    "cde-industrial-systems-engineering": {
+      "ges": "Bachelor of Engineering (Industrial and Systems Engineering)",
+      "year": 2024,
+      "employed": 85.7,
+      "ftPerm": 82.1,
+      "medianPay": 4900,
+      "scope": "exact"
+    },
+    "cde-materials-science-engineering": {
+      "ges": "Bachelor of Engineering (Materials Science and Engineering)",
+      "year": 2024,
+      "employed": 95.7,
+      "ftPerm": 87.0,
+      "medianPay": 5000,
+      "scope": "exact"
+    },
+    "cde-mechanical-engineering": {
+      "ges": "Bachelor of Engineering (Mechanical Engineering)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 82.4,
+      "medianPay": 5000,
+      "scope": "exact"
+    },
+    "cde-architecture": {
+      "ges": "Bachelor of Arts (Architecture)#^",
+      "year": 2024,
+      "employed": 96.5,
+      "ftPerm": 94.1,
+      "medianPay": 4995,
+      "scope": "exact"
+    },
+    "cde-industrial-design": {
+      "ges": "Bachelor of Arts (Industrial Design)",
+      "year": 2024,
+      "employed": 76.7,
+      "ftPerm": 60.0,
+      "medianPay": 4025,
+      "scope": "exact"
+    },
+    "cde-landscape-architecture": {
+      "ges": "Bachelor of Landscape Architecture^",
+      "year": 2024,
+      "employed": 70.6,
+      "ftPerm": 52.9,
+      "medianPay": 3800,
+      "scope": "exact"
+    },
+    "biz-bba": {
+      "ges": "Bachelor of Business Administration (Hons)",
+      "year": 2024,
+      "employed": 91.1,
+      "ftPerm": 84.9,
+      "medianPay": 4900,
+      "scope": "exact"
+    },
+    "biz-accountancy": {
+      "ges": "Bachelor of Business Administration (Accountancy) (Hons)",
+      "year": 2024,
+      "employed": 96.9,
+      "ftPerm": 94.5,
+      "medianPay": 4388,
+      "scope": "exact"
+    },
+    "biz-real-estate": {
+      "ges": "Bachelor of Science (Real Estate)",
+      "year": 2024,
+      "employed": 92.5,
+      "ftPerm": 81.7,
+      "medianPay": 4100,
+      "scope": "exact"
+    },
+    "dentistry-bds": {
+      "ges": "Bachelor of Dental Surgery^",
+      "year": 2024,
+      "employed": 100.0,
+      "ftPerm": 100.0,
+      "medianPay": 4550,
+      "scope": "exact"
+    },
+    "law-llb": {
+      "ges": "Bachelor of Laws#",
+      "year": 2024,
+      "employed": 93.8,
+      "ftPerm": 90.4,
+      "medianPay": 7000,
+      "scope": "exact"
+    },
+    "medicine-mbbs": {
+      "ges": "Bachelor of Medicine and Bachelor of Surgery#**",
+      "year": 2024,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "exact"
+    },
+    "nursing-bsc": {
+      "ges": "Bachelor of Science (Nursing)",
+      "year": 2024,
+      "employed": 88.3,
+      "ftPerm": 83.4,
+      "medianPay": 3950,
+      "scope": "exact"
+    },
+    "nursing-bsc-hons": {
+      "ges": "Bachelor of Science (Nursing) (Hons)",
+      "year": 2024,
+      "employed": 94.9,
+      "ftPerm": 94.3,
+      "medianPay": 4050,
+      "scope": "exact"
+    },
+    "music-bmus": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "exact"
+    },
+    "chs-fass-anthropology": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "chs-fass-communications-new-media": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "chs-fass-economics": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "chs-fass-english-language-linguistics": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-english-literature": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-geography": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "chs-fass-global-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-history": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-japanese-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-malay-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-philosophy": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-political-science": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "chs-fass-psychology": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "chs-fass-social-work": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "chs-fass-sociology": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "chs-fass-south-asian-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-southeast-asian-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-theatre-performance-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-chinese-language": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-chinese-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-chinese-languages-cultures": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-chinese-studies-bilingual": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-ppe": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "chs-fass-gix": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "chs-fos-chemistry": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "chs-fos-food-science-technology": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "chs-fos-life-sciences": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "chs-fos-mathematics": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "chs-fos-pharmaceutical-science": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "chs-fos-physics": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "chs-fos-quantitative-finance": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "chs-fos-statistics": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "chs-fos-dsaai": {
+      "ges": "Bachelor of Science (Data Science and Analytics)",
+      "year": 2024,
+      "employed": 85.9,
+      "ftPerm": 77.0,
+      "medianPay": 5400,
+      "scope": "closest",
+      "note": "Closest: Data Science and Analytics. New degree, no graduates surveyed yet."
+    },
+    "chs-fos-dse": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "fass-anthropology": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "fass-communications-new-media": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "fass-economics": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "fass-english-language-linguistics": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-english-literature": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-geography": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "fass-global-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-history": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-japanese-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-malay-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-philosophy": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-political-science": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "fass-psychology": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "fass-social-work": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "fass-sociology": {
+      "ges": "Bachelor of Social Sciences",
+      "year": 2024,
+      "employed": 86.1,
+      "ftPerm": 73.9,
+      "medianPay": 4210,
+      "scope": "broad",
+      "note": "All BSocSci majors together"
+    },
+    "fass-south-asian-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-southeast-asian-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-theatre-performance-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-chinese-language": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-chinese-studies": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-chinese-languages-cultures": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-chinese-studies-bilingual": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-ppe": {
+      "ges": "Bachelor of Arts (Hons)",
+      "year": 2024,
+      "employed": 83.0,
+      "ftPerm": 67.4,
+      "medianPay": 4419,
+      "scope": "broad",
+      "note": "All BA majors together"
+    },
+    "fass-gix": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "fos-chemistry": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "fos-food-science-technology": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "fos-life-sciences": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "fos-mathematics": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "fos-pharmaceutical-science": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "fos-physics": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "fos-quantitative-finance": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "fos-statistics": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "fos-dsaai": {
+      "ges": "Bachelor of Science (Data Science and Analytics)",
+      "year": 2024,
+      "employed": 85.9,
+      "ftPerm": 77.0,
+      "medianPay": 5400,
+      "scope": "closest",
+      "note": "Closest: Data Science and Analytics. New degree, no graduates surveyed yet."
+    },
+    "fos-dse": {
+      "ges": "Bachelor of Science (Hons)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 75.4,
+      "medianPay": 4150,
+      "scope": "broad",
+      "note": "All BSc majors together"
+    },
+    "soc-bais": {
+      "ges": "Bachelor of Computing (Information Systems)",
+      "year": 2024,
+      "employed": 90.3,
+      "ftPerm": 87.5,
+      "medianPay": 6000,
+      "scope": "closest",
+      "note": "Closest: Information Systems. New degree, no graduates surveyed yet."
+    },
+    "soc-ai": {
+      "ges": "Bachelor of Computing (Computer Science)",
+      "year": 2024,
+      "employed": 89.1,
+      "ftPerm": 87.8,
+      "medianPay": 6500,
+      "scope": "closest",
+      "note": "Closest: Computer Science. New degree, no graduates surveyed yet."
+    },
+    "cde-infrastructure-project-management": {
+      "ges": "Bachelor of Science (Project and Facilities Management)",
+      "year": 2024,
+      "employed": 86.4,
+      "ftPerm": 80.7,
+      "medianPay": 4000,
+      "scope": "closest",
+      "note": "Closest: Project and Facilities Management. New degree, no graduates surveyed yet."
+    },
+    "cde-rmi": {
+      "ges": "Bachelor of Engineering (Mechanical Engineering)",
+      "year": 2024,
+      "employed": 85.3,
+      "ftPerm": 82.4,
+      "medianPay": 5000,
+      "scope": "closest",
+      "note": "Closest: Mechanical Engineering. New degree, no graduates surveyed yet."
+    },
+    "biz-applied-business-analytics": {
+      "ges": "Bachelor of Business Administration (Hons)",
+      "year": 2024,
+      "employed": 91.1,
+      "ftPerm": 84.9,
+      "medianPay": 4900,
+      "scope": "broad",
+      "note": "All BBA majors together"
+    },
+    "biz-business-economics": {
+      "ges": "Bachelor of Business Administration (Hons)",
+      "year": 2024,
+      "employed": 91.1,
+      "ftPerm": 84.9,
+      "medianPay": 4900,
+      "scope": "broad",
+      "note": "All BBA majors together"
+    },
+    "biz-finance": {
+      "ges": "Bachelor of Business Administration (Hons)",
+      "year": 2024,
+      "employed": 91.1,
+      "ftPerm": 84.9,
+      "medianPay": 4900,
+      "scope": "broad",
+      "note": "All BBA majors together"
+    },
+    "biz-innovation-entrepreneurship": {
+      "ges": "Bachelor of Business Administration (Hons)",
+      "year": 2024,
+      "employed": 91.1,
+      "ftPerm": 84.9,
+      "medianPay": 4900,
+      "scope": "broad",
+      "note": "All BBA majors together"
+    },
+    "biz-leadership-human-capital-management": {
+      "ges": "Bachelor of Business Administration (Hons)",
+      "year": 2024,
+      "employed": 91.1,
+      "ftPerm": 84.9,
+      "medianPay": 4900,
+      "scope": "broad",
+      "note": "All BBA majors together"
+    },
+    "biz-marketing": {
+      "ges": "Bachelor of Business Administration (Hons)",
+      "year": 2024,
+      "employed": 91.1,
+      "ftPerm": 84.9,
+      "medianPay": 4900,
+      "scope": "broad",
+      "note": "All BBA majors together"
+    },
+    "biz-operations-supply-chain-management": {
+      "ges": "Bachelor of Business Administration (Hons)",
+      "year": 2024,
+      "employed": 91.1,
+      "ftPerm": 84.9,
+      "medianPay": 4900,
+      "scope": "broad",
+      "note": "All BBA majors together"
+    },
+    "nursing-practice": {
+      "ges": null,
+      "year": null,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "none",
+      "note": "Not surveyed. The survey covers full-time fresh graduates."
+    },
+    "music-violin": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-viola": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-cello": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-double-bass": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-flute": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-oboe": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-clarinet": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-bassoon": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-french-horn": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-trumpet": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-trombone": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-tuba": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-percussion": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-harp": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-piano": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-voice": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-composition": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-audio": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-society": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "music-production": {
+      "ges": "Bachelor of Music",
+      "year": 2024,
+      "employed": 88.9,
+      "ftPerm": 27.8,
+      "medianPay": 3700,
+      "scope": "broad",
+      "note": "All BMus majors together"
+    },
+    "scale-bit": {
+      "ges": null,
+      "year": null,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "none",
+      "note": "Not surveyed. The survey covers full-time fresh graduates."
+    },
+    "scale-btech-chemical-engineering": {
+      "ges": null,
+      "year": null,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "none",
+      "note": "Not surveyed. The survey covers full-time fresh graduates."
+    },
+    "scale-btech-civil-engineering": {
+      "ges": null,
+      "year": null,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "none",
+      "note": "Not surveyed. The survey covers full-time fresh graduates."
+    },
+    "scale-btech-electronics-engineering": {
+      "ges": null,
+      "year": null,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "none",
+      "note": "Not surveyed. The survey covers full-time fresh graduates."
+    },
+    "scale-btech-industrial-management-engineering": {
+      "ges": null,
+      "year": null,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "none",
+      "note": "Not surveyed. The survey covers full-time fresh graduates."
+    },
+    "scale-btech-mechanical-engineering": {
+      "ges": null,
+      "year": null,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "none",
+      "note": "Not surveyed. The survey covers full-time fresh graduates."
+    },
+    "scale-btech-supply-chain-management": {
+      "ges": null,
+      "year": null,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "none",
+      "note": "Not surveyed. The survey covers full-time fresh graduates."
+    },
+    "scale-btech-business-analytics": {
+      "ges": null,
+      "year": null,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "none",
+      "note": "Not surveyed. The survey covers full-time fresh graduates."
+    },
+    "scale-btech-cybersecurity": {
+      "ges": null,
+      "year": null,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "none",
+      "note": "Not surveyed. The survey covers full-time fresh graduates."
+    },
+    "scale-btech-software-engineering": {
+      "ges": null,
+      "year": null,
+      "employed": null,
+      "ftPerm": null,
+      "medianPay": null,
+      "scope": "none",
+      "note": "Not surveyed. The survey covers full-time fresh graduates."
+    }
+  }
+}

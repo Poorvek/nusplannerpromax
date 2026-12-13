@@ -222,7 +222,14 @@ Internships have their own tab.
 
 - **What if** lets you try adding a minor, going on exchange, doing an internship or finishing early.
   Your real plan is not touched.
-- **Compare** puts two plans side by side.
+- **Compare** puts two or three plans side by side.
+  Rows that differ are highlighted.
+- **Cooked meter** rates each plan's heaviest semester: Newbie, Cooking or Cooked.
+  It uses NUSMods weekly hours, internships and exams that fall close together.
+  An animated toaster plays up to each plan's stage, then tucks into the table.
+- **Graduate outcomes** shows employment and median pay when the plans are different degrees.
+  The figures come from the Graduate Employment Survey on data.gov.sg.
+  Where the survey has no row for a degree, it is labelled as the whole degree or the closest one.
 
 ### Plans, sharing and backups
 

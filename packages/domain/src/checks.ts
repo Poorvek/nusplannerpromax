@@ -16,6 +16,8 @@ export interface CourseFacts {
   su?: boolean;
   /** Graded Completed Satisfactory / Unsatisfactory only, when NUSMods says. */
   csu?: boolean;
+  /** Estimated hours a week (NUSMods workload summed), when NUSMods gives numbers. */
+  weeklyHours?: number;
 }
 
 export type IssueKind = 'prereq' | 'prereq-unknown' | 'not-offered' | 'precluded' | 'exam-clash';
