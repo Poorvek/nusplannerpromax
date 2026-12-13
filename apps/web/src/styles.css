@@ -30,6 +30,43 @@
   /* Units that fit no semester yet. Fill only, never text. */
   --color-amber: #e3c13b;
   --radius-card: 14px;
+  /* Side sheet: slides up on phones, in from the right from sm up. */
+  --animate-sheet-up: sheet-up 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-sheet-down: sheet-down 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-sheet-left: sheet-left 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-sheet-right: sheet-right 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-fade-in: fade-in 300ms ease;
+  --animate-fade-out: fade-out 300ms ease;
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes sheet-down {
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes sheet-left {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes sheet-right {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 /*

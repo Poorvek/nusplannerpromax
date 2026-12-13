@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CourseRegPanel } from '@/features/coursereg/coursereg-panel';
+import { ExchangeSheet } from '@/features/exchange/exchange-sheet';
 import { useCourseFacts } from '@/lib/course-facts';
 import { db } from '@/lib/db';
 import { useMeta } from '@/lib/hooks';
@@ -36,6 +37,7 @@ export function PlanBoard() {
   /** Semesters whose folded elective spaces are shown one by one. */
   const [openSpaces, setOpenSpaces] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [exchangeSem, setExchangeSem] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   const issues = useMemo(() => checkPlan(plan, semesters, facts), [plan, semesters, facts]);
@@ -345,6 +347,15 @@ export function PlanBoard() {
                               + Add a course
                             </button>
                           }
+                          {exchange && (
+                            <button
+                              type="button"
+                              onClick={() => setExchangeSem(s.id)}
+                              className="min-h-11 rounded-[10px] px-2 py-2 text-[12.5px] font-medium text-accent md:min-h-0"
+                            >
+                              Map exchange courses
+                            </button>
+                          )}
                         </DropSemester>
                       );
                     })}
@@ -375,6 +386,7 @@ export function PlanBoard() {
         onClose={() => setOpenId(null)}
         onMessage={setMessage}
       />
+      <ExchangeSheet sem={exchangeSem} onClose={() => setExchangeSem(null)} />
     </div>
   );
 }

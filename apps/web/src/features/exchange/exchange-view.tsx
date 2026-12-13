@@ -1,4 +1,4 @@
-import { newModule, semesterExchangeSummary, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { semesterExchangeSummary, type PlanModule } from '@plannerpromax/domain';
 import { Check, Copy, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -10,31 +10,27 @@ import { UniversityInput } from '@/components/university-input';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { useCourseFacts } from '@/lib/course-facts';
 import { usePlan } from '@/lib/plan-context';
-import { plans } from '@/lib/plans';
-import { newId } from '@/lib/utils';
 import { CreditConversion } from './credit-conversion';
-import { creditFor, systemById } from './credit-systems';
-import { findSep, SEP_FACULTIES, SEP_SYSTEM, sepCredit, sepFacultyOf } from './sep';
+import { findSep, SEP_FACULTIES, SEP_SYSTEM, sepCredit } from './sep';
 import { InternshipsCard } from './internships-card';
-import { isUnlisted, MappedCourseRow, UNLISTED_PREFIX } from './mapped-course-row';
+import { isUnlisted, MappedCourseRow } from './mapped-course-row';
+import { useExchangeMapping } from './use-exchange-mapping';
 
 const fmt = (n: number) => String(Math.round(n * 100) / 100);
-/** Thrown to cancel a swap when the picker closed without a new course, so nothing is saved. */
-const NO_SWAP = new Error('no swap');
 
 export function ExchangeView() {
   const { plan, semesters } = usePlan();
   const facts = useCourseFacts(plan, semesters);
-  const [pick, setPick] = useState<Slot | null>(null);
+  const mapping = useExchangeMapping(plan, semesters);
+  const { pick, rateFor, label, faculty, update } = mapping;
   const [copied, setCopied] = useState<string | null>(null);
   // After a course is picked for a semester, its details open in a popup so the student sees it was added.
   const [details, setDetails] = useState<string | null>(null);
   const [awaiting, setAwaiting] = useState<Set<string> | null>(null);
   const openedWith = useRef<Set<string>>(new Set());
-  const openPick = (s: Slot) => {
+  const openPick = (s: Parameters<typeof mapping.openPick>[0]) => {
     openedWith.current = new Set(plan.modules.map((m) => m.id));
-    // Degree slots shown here are filled by host courses, so the pick is always an exchange course.
-    setPick({ ...s, kind: 'exchange' });
+    mapping.openPick(s);
   };
   useEffect(() => {
     if (!awaiting) return;
@@ -48,87 +44,11 @@ export function ExchangeView() {
     const t = setTimeout(() => setAwaiting(null), 3000);
     return () => clearTimeout(t);
   }, [plan, awaiting]);
-  // Changing a row's NUS course: the picker adds the new course, then the host details move over to it.
-  const [swap, setSwap] = useState<{ fromId: string; before: Set<string> } | null>(null);
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   const future = semesters.filter((s) => s.index >= currentIndex && s.type !== 3);
-  const label = (id: string) => semesters.find((s) => s.id === id)?.label ?? id;
-  const faculty = sepFacultyOf(plan);
-
-  const update = (reason: string, fn: Parameters<typeof plans.update>[2]) => void plans.update(plan.id, reason, fn);
-  const editModule = (id: string, reason: string, fn: (m: PlanModule) => void) =>
-    update(reason, (d) => {
-      const m = d.modules.find((x) => x.id === id);
-      if (m) fn(m);
-    });
-
-  // "Counts as": UE first, then the programme and GE categories this plan already uses.
-  const categories = ['UE', ...[...new Set([...plan.modules, ...plan.slots].map((x) => x.category))].filter((c) => c !== 'UE').sort()];
-
-  function changeCourse(m: PlanModule) {
-    // Exchange rows already in this semester: a course moved in from later in the plan is new here too.
-    setSwap({ fromId: m.id, before: new Set(plan.modules.filter((x) => x.exchange && x.sem === m.sem).map((x) => x.id)) });
-    setPick({
-      id: `swap-${m.id}`,
-      sem: m.sem,
-      units: m.units,
-      category: m.category,
-      label: `NUS course for ${m.hostCourse || m.mappedAs || m.code}`,
-      detail: '',
-      programme: '',
-      codes: [],
-      kind: 'exchange',
-    });
-  }
 
   function closePicker() {
-    setPick(null);
-    if (!swap) {
-      setAwaiting(openedWith.current);
-      return;
-    }
-    setSwap(null);
-    plans
-      .update(plan.id, 'Changed NUS course', (d) => {
-        const old = d.modules.find((x) => x.id === swap.fromId);
-        const added = old && d.modules.find((x) => x.exchange && x.sem === old.sem && !swap.before.has(x.id));
-        if (!old || !added) throw NO_SWAP;
-        // The new course keeps its own category: a core course mapped here still counts as core.
-        Object.assign(added, {
-          hostCourse: old.hostCourse,
-          hostCredits: old.hostCredits,
-          hostCreditSystem: old.hostCreditSystem,
-          hostFallback: old.hostFallback,
-          mappingStatus: old.mappingStatus,
-          note: old.note,
-        });
-        // A placeholder row now has a real course, so its "unlisted" label no longer applies.
-        if (old.mappedAs && !isUnlisted(old)) added.mappedAs = old.mappedAs;
-        d.modules = d.modules.filter((x) => x.id !== old.id);
-      })
-      .catch((e: unknown) => {
-        if ((e as Error).message !== NO_SWAP.message) throw e;
-      });
-  }
-
-  function addUnlisted(sem: string) {
-    update(`Mapped an unlisted course in ${label(sem)}`, (d) => {
-      let n = 1;
-      while (d.modules.some((m) => m.code === `${UNLISTED_PREFIX}${n}`)) n++;
-      d.modules.push(
-        newModule({
-          id: newId(),
-          code: `${UNLISTED_PREFIX}${n}`,
-          sem,
-          units: 4,
-          category: 'UE',
-          exchange: true,
-          grading: 'EXCH',
-          mappingStatus: 'draft',
-          mappedAs: 'Unlisted course',
-        }),
-      );
-    });
+    if (mapping.closePicker()) setAwaiting(openedWith.current);
   }
 
   function toggleExchange(sem: string) {
@@ -157,32 +77,20 @@ export function ExchangeView() {
     setTimeout(() => setCopied(null), 2000);
   }
 
-  function rateFor(sem: string) {
-    const credit = creditFor(plan, sem);
-    const system = systemById(credit.system);
-    const sep = findSep(plan.exchangeHosts[sem] ?? '', faculty);
-    const unitLabel = credit.system === SEP_SYSTEM && sep ? sep.unit : system.id === 'Other' ? 'credits' : system.label;
-    return { credit, system, sep, unitLabel };
-  }
-
   function mappedRow(m: PlanModule, focusHost = false) {
-    const { credit, system, sep } = rateFor(m.sem);
+    const props = mapping.rowProps(m);
     return (
       <MappedCourseRow
         key={m.id}
-        m={m}
-        rate={credit.hostCredits > 0 && credit.nusUnits > 0 ? credit : null}
-        systemLabel={credit.system === SEP_SYSTEM && sep ? sep.unit : system.id === 'Other' ? 'host' : system.label}
-        categories={categories}
+        {...props}
         focusHost={focusHost}
-        edit={(reason, fn) => editModule(m.id, reason, fn)}
         onRemove={() => {
           setDetails(null);
-          update(`Removed ${m.mappedAs || m.code}`, (d) => void (d.modules = d.modules.filter((x) => x.id !== m.id)));
+          props.onRemove();
         }}
         onChangeCourse={() => {
           setDetails(null);
-          changeCourse(m);
+          props.onChangeCourse();
         }}
       />
     );
@@ -331,13 +239,10 @@ export function ExchangeView() {
               ))}
             </ul>
             <div className="flex flex-wrap gap-1">
-              <Button
-                variant="ghost"
-                onClick={() => openPick({ id: `ex-${sem}`, sem, units: 4, category: 'UE', label: 'Exchange course', detail: '', programme: '', codes: [], kind: 'exchange' })}
-              >
+              <Button variant="ghost" onClick={() => openPick(mapping.anotherCourse(sem))}>
                 <Plus aria-hidden /> Map another course
               </Button>
-              <Button variant="ghost" onClick={() => addUnlisted(sem)}>
+              <Button variant="ghost" onClick={() => mapping.addUnlisted(sem)}>
                 <Plus aria-hidden /> No exact NUS course
               </Button>
             </div>
