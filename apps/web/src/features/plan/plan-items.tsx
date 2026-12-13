@@ -156,9 +156,6 @@ export function issueCounts(issues: Iterable<Issue>): { problems: number; checks
   return { problems, checks };
 }
 
-export const problemsText = (n: number) => `${n} problem${n === 1 ? '' : 's'}`;
-export const checksText = (n: number) => `${n} to check`;
-
 export interface FixItem {
   key: string;
   severity: Issue['severity'];
@@ -198,35 +195,8 @@ export function FixButton({ item, label = 'Fix' }: { item: Pick<FixItem, 'href' 
   );
 }
 
-/** Issues stated in full, each with a Fix button. Shows the first `limit`, then "+N more" expands the rest in place. */
-export function FixList({ items, limit = 1, className }: { items: FixItem[]; limit?: number; className?: string }) {
-  const [all, setAll] = useState(false);
-  const shown = all ? items : items.slice(0, limit);
-  const more = items.length - shown.length;
-  return (
-    <div className={cn('flex flex-col', className)}>
-      <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-        {shown.map((i) => (
-          <li key={i.key} className="flex items-center gap-2.5">
-            <IssueMark severity={i.severity} />
-            <span className="min-w-0 flex-1 py-1">{i.text}</span>
-            <FixButton item={i} />
-          </li>
-        ))}
-      </ul>
-      {(more > 0 || (all && items.length > limit)) && (
-        <button
-          type="button"
-          aria-expanded={all}
-          onClick={() => setAll(!all)}
-          className="mt-1 min-h-9 self-start rounded-lg px-1 text-[13px] font-medium text-muted hover:text-ink"
-        >
-          {all ? 'Show less' : `+${more} more`}
-        </button>
-      )}
-    </div>
-  );
-}
+const problemsText = (n: number) => `${n} problem${n === 1 ? '' : 's'}`;
+const checksText = (n: number) => `${n} to check`;
 
 export function IssueBadge({ issues }: { issues: Issue[] | undefined }) {
   if (!issues?.length) return null;

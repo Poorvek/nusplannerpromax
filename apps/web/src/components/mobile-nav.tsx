@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Search, Settings } from 'lucide-react';
 import type { Plan } from '@plannerpromax/domain';
@@ -5,7 +6,7 @@ import { PlanSwitcher } from './app-sidebar';
 import { destinations } from './navigation';
 
 /** Phone header: brand, plan switcher, search and settings. Hidden from md up. */
-export function MobileTopBar({ plan, onSearch }: { plan: Plan; onSearch: () => void }) {
+export function MobileTopBar({ plan, onSearch, bell }: { plan: Plan; onSearch: () => void; bell?: ReactNode }) {
   return (
     <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-sidebar/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
       <div aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-inverse max-[380px]:hidden">
@@ -13,6 +14,7 @@ export function MobileTopBar({ plan, onSearch }: { plan: Plan; onSearch: () => v
       </div>
       <PlanSwitcher plan={plan} compact />
       <span className="ml-auto flex shrink-0 items-center">
+        {bell}
         <button type="button" onClick={onSearch} aria-label="Search courses" className="flex size-11 items-center justify-center rounded-[9px] text-ink hover:bg-line/60">
           <Search className="size-5" aria-hidden />
         </button>

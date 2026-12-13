@@ -17,6 +17,7 @@ import { MobileTabBar, MobileTopBar } from './mobile-nav';
 import { ThemeMenu } from './theme-menu';
 import { Toaster } from './toaster';
 import { CategorySync } from './category-sync';
+import { PlanAlerts } from '@/features/alerts/plan-alerts';
 
 export function AppShell() {
   const state = useActivePlan();
@@ -67,23 +68,32 @@ export function AppShell() {
       </a>
       <div className="min-h-dvh md:flex">
         <AppSidebar plan={plan} onSearch={() => setSearchOpen(true)} collapsed={collapsed} onToggle={toggleSidebar} />
-        <MobileTopBar plan={plan} onSearch={() => setSearchOpen(true)} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          {/* Slim desktop bar so the theme control never sits on top of a page header. */}
-          <div className="hidden h-11 items-center justify-end px-4 md:flex">
-            <ThemeMenu />
-          </div>
-          <main
-            id="main"
-            className="mx-auto flex w-full min-w-0 max-w-[1240px] flex-col gap-5 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5 md:px-9 md:pb-7 md:pt-0"
-          >
-            <SetupReminder plan={plan} />
-            {/* Each page fades in when you switch tabs; the same page with new search params stays put. */}
-            <div key={pathname} className="flex min-w-0 animate-page-in flex-col gap-5">
-              <Outlet />
-            </div>
-          </main>
-        </div>
+        <PlanAlerts plan={plan} semesters={semesters}>
+          {(bell, stack) => (
+            <>
+              <MobileTopBar plan={plan} onSearch={() => setSearchOpen(true)} bell={bell} />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <div className="relative">
+                  {/* Slim desktop bar so the theme control never sits on top of a page header. */}
+                  <div className="hidden h-11 items-center justify-end px-4 md:flex">
+                    <ThemeMenu />
+                  </div>
+                  {stack}
+                </div>
+                <main
+                  id="main"
+                  className="mx-auto flex w-full min-w-0 max-w-[1240px] flex-col gap-5 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5 md:px-9 md:pb-7 md:pt-0"
+                >
+                  <SetupReminder plan={plan} />
+                  {/* Each page fades in when you switch tabs; the same page with new search params stays put. */}
+                  <div key={pathname} className="flex min-w-0 animate-page-in flex-col gap-5">
+                    <Outlet />
+                  </div>
+                </main>
+              </div>
+            </>
+          )}
+        </PlanAlerts>
         <MobileTabBar />
       </div>
       <GlobalPicker plan={plan} semesters={semesters} open={searchOpen} onOpenChange={setSearchOpen} />

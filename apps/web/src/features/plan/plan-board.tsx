@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { BoardDnd, Draggable, DropSemester, justDragged } from './board-dnd';
 import { CoursePicker } from './course-picker';
 import { ModuleSheet } from './module-sheet';
-import { checksText, FixList, type FixItem, IssueMark, issueCounts, countsTag, ModuleRow, problemsText, SlotRow, SpaceMenu, suggestionSpace, SuggestionTray } from './plan-items';
+import { countsTag, ModuleRow, SlotRow, SpaceMenu, suggestionSpace, SuggestionTray } from './plan-items';
 import { useUnneededSlots } from '@/lib/unneeded';
 
 import { PlanList } from './plan-list';
@@ -44,7 +44,6 @@ export function PlanBoard() {
   const [message, setMessage] = useState('');
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   const issues = useMemo(() => checkPlan(plan, semesters, facts), [plan, semesters, facts]);
-  const { problems, checks } = issueCounts([...issues.values()].flat());
   const open = plan.modules.find((m) => m.id === openId) ?? null;
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const semLabel = (id: string) => (id === BEFORE_NUS ? 'Before NUS' : (semesters.find((s) => s.id === id)?.label ?? id));
@@ -103,11 +102,6 @@ export function PlanBoard() {
     const t = setTimeout(() => setFlash(null), 2500);
     return () => clearTimeout(t);
   }, [flash]);
-
-  const fixItems: FixItem[] = [...issues.entries()]
-    .flatMap(([id, list]) => list.map((issue, n) => ({ id, issue, n })))
-    .sort((a, b) => Number(b.issue.severity === 'error') - Number(a.issue.severity === 'error'))
-    .map(({ id, issue, n }) => ({ key: `${id}:${n}`, severity: issue.severity, text: `${issue.code}: ${issue.message}`, onFix: () => setOpenId(id) }));
 
   const pickSlot = (id: string) => {
     const slot = plan.slots.find((x) => x.id === id);
@@ -173,23 +167,6 @@ export function PlanBoard() {
         </div>
       </header>
 
-      {problems + checks > 0 && (
-        <div role="status" className={cn('flex flex-col gap-2 rounded-xl px-3.5 py-2.5 text-[13px]', problems ? 'bg-bad-soft' : 'bg-warn-soft')}>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {problems > 0 && (
-              <b className="flex items-center gap-1.5 text-bad">
-                <IssueMark severity="error" /> {problemsText(problems)}
-              </b>
-            )}
-            {checks > 0 && (
-              <b className="flex items-center gap-1.5 text-warn">
-                <IssueMark severity="warning" /> {checksText(checks)}
-              </b>
-            )}
-          </div>
-          <FixList items={fixItems} limit={3} />
-        </div>
-      )}
       <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted empty:hidden">
         {message}
       </p>
