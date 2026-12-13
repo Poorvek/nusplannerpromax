@@ -201,6 +201,27 @@ export function resolveDegree(data: CurriculumData, id: string, year: number): R
   return c as ResolvedDegree;
 }
 
+/** How far the app's rules for a programme have been checked against NUS's published curriculum for this intake. */
+export interface CheckStatus {
+  checked: boolean;
+  /** What is not checked yet, one short line each. */
+  gaps: string[];
+}
+
+export function degreeCheck(d: ResolvedDegree): CheckStatus {
+  const gaps = [
+    d.cohortStatus !== 'published' && `Using AY${d.sourceCohort}/${String(d.sourceCohort + 1).slice(2)} rules`,
+    // Honours, approval and substitution rules are never fully coded: those go under "Check yourself", not here.
+    d.courseCoverage === 'unavailable' ? 'No course list on file' : !d.courseCohortVerified && 'Courses not checked for your intake',
+  ].filter((x): x is string => !!x);
+  return { checked: gaps.length === 0, gaps };
+}
+
+export function partCheck(p: Pick<ProgrammePart, 'coverage' | 'verified'>): CheckStatus {
+  const gaps = [p.coverage === 'unresearched' ? 'No course list on file' : !p.verified && 'Not checked for your intake'].filter((x): x is string => !!x);
+  return { checked: gaps.length === 0, gaps };
+}
+
 /* ----- Second degrees, second majors and minors ----- */
 
 export type AdditionalKind = 'major' | 'minor' | 'specialisation';

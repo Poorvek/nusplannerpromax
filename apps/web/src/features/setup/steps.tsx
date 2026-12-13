@@ -1,4 +1,14 @@
-import { additionalOptions, buildDraftPlan, courseInfo, degreeOptions, neededBy, pillarClearedElsewhere, resolveDegree, type CurriculumData } from '@plannerpromax/curriculum';
+import {
+  additionalOptions,
+  buildDraftPlan,
+  courseInfo,
+  degreeCheck,
+  degreeOptions,
+  neededBy,
+  pillarClearedElsewhere,
+  resolveDegree,
+  type CurriculumData,
+} from '@plannerpromax/curriculum';
 import { parseShareUrl } from '@plannerpromax/nusmods';
 import { buildSemesters } from '@plannerpromax/domain';
 import { Check, ChevronDown, Link2, Plus, Search, Trash2, X } from 'lucide-react';
@@ -82,20 +92,21 @@ export function StepDegree({ data, a, set }: StepProps) {
           />
         </ChoiceField>
       )}
-      {degree && (
-        <div
-          role="status"
-          className={cn(
-            'flex flex-col gap-0.5 whitespace-pre-line rounded-xl px-4 py-3 text-[13px]',
-            degree.cohortStatus === 'published' ? 'bg-good-soft text-good' : 'bg-warn-soft text-warn',
-          )}
-        >
-          <b>{degree.cohortStatus === 'published' ? `Published requirements for ${ay(a.matricYear)}.` : `No published requirements for ${ay(a.matricYear)} yet.`}</b>
-          {degree.cohortStatus === 'published'
-            ? `${degree.requiredCourses.length} compulsory course groups and ${degree.totalUnits ?? 'unknown'} units in total.`
-            : `Using the ${ay(degree.sourceCohort)} requirements as a starting point.\nCheck changes with your faculty.`}
-        </div>
-      )}
+      {degree &&
+        (() => {
+          const check = degreeCheck(degree);
+          return (
+            <div
+              role="status"
+              className={cn('flex flex-col gap-0.5 whitespace-pre-line rounded-xl px-4 py-3 text-[13px]', check.checked ? 'bg-good-soft text-good' : 'bg-warn-soft text-warn')}
+            >
+              <b>{check.checked ? `Checked against NUS for ${ay(a.matricYear)}.` : 'Partly checked against NUS.'}</b>
+              {check.checked
+                ? `${degree.requiredCourses.length} compulsory course groups and ${degree.totalUnits ?? 'unknown'} units in total.`
+                : [...check.gaps, 'Check changes with your faculty.'].join('\n')}
+            </div>
+          );
+        })()}
     </div>
   );
 }

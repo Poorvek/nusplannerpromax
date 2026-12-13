@@ -1,4 +1,4 @@
-import { requirementProgress, type BasketLine, type GroupLine, type ItemStatus, type ProgrammeProgress, type UnitLine } from '@plannerpromax/curriculum';
+import { degreeCheck, requirementProgress, type BasketLine, type GroupLine, type ItemStatus, type ProgrammeProgress, type UnitLine } from '@plannerpromax/curriculum';
 import { semesterUnits, unitBreakdown, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
 import { CheckCircle2, ChevronDown, Circle, CircleDashed, ExternalLink, Plus } from 'lucide-react';
@@ -14,6 +14,7 @@ import { useCurriculum } from '@/lib/curriculum';
 import { getModuleList } from '@/lib/nusmods';
 import { usePlan } from '@/lib/plan-context';
 import { cn } from '@/lib/utils';
+import { CheckBadge } from './check-badge';
 import { OpenRequirementRow, type OpenRequirement } from './open-requirement';
 
 const STATUS: Record<ItemStatus, { icon: typeof Circle; label: string; className: string }> = {
@@ -86,8 +87,16 @@ export function RequirementsView() {
       {progress && (
         <p className="m-0 mt-1 text-[13px] text-muted">
           {progress.degree.facultyName} · AY{plan.matricYear}/{String(plan.matricYear + 1).slice(2)} intake
-          {progress.degree.cohortStatus === 'baseline' && ` · using AY${progress.degree.sourceCohort} rules`}
         </p>
+      )}
+      {progress && (
+        <div className="mt-2">
+          <CheckBadge
+            status={degreeCheck(progress.degree)}
+            label={`AY${plan.matricYear}/${String(plan.matricYear + 1).slice(2)} intake`}
+            href={progress.degree.sources.find((s) => /nus\.edu\.sg/.test(s[1]))?.[1] ?? progress.degree.sources[0]?.[1]}
+          />
+        </div>
       )}
     </header>
   );
@@ -447,6 +456,7 @@ function ProgrammeCard({ p, onAdd }: { p: ProgrammeProgress; onAdd: (label: stri
           {covered}/{target}u
         </span>
       </div>
+      <CheckBadge status={p.check} label="your intake" href={p.sources[0]?.[1]} />
       <BreakdownBar target={target} values={{ done: p.doneUnits, planned: p.plannedUnits }} />
       {p.groups.length > 0 && <GroupList groups={p.groups} onAdd={(g) => onAdd(g.name, g.codes)} />}
       {p.baskets.length > 0 && (
@@ -469,11 +479,6 @@ function ProgrammeCard({ p, onAdd }: { p: ProgrammeProgress; onAdd: (label: stri
             <Plus className="size-4" aria-hidden /> Add a course
           </button>
         </div>
-      )}
-      {p.sources[0] && (
-        <a href={p.sources[0][1]} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 self-start text-[13px] text-accent">
-          Programme page <ExternalLink className="size-3" aria-hidden />
-        </a>
       )}
     </Card>
   );

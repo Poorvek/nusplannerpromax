@@ -1,5 +1,5 @@
 import { buildSemesters, FAILING_RESULTS, isDone, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
-import { additionalParts, industryCategory, resolveDegree, type ResolvedDegree } from './resolve';
+import { additionalParts, industryCategory, partCheck, resolveDegree, type CheckStatus, type ResolvedDegree } from './resolve';
 import { basketCount } from './slots';
 import { inCourseSet, listCategory, type CurriculumData, type MajorRules, type ManualCheck, type Requirement, type RequiredGroup, type Source } from './types';
 
@@ -100,6 +100,7 @@ export interface ProgrammeProgress {
   baskets: BasketLine[];
   notes: string[];
   sources: Source[];
+  check: CheckStatus;
 }
 
 export interface RequirementProgress {
@@ -276,7 +277,19 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
       });
       const mods = partMods(p);
       const doneUnits = sum(mods.filter(isPassed));
-      return { key: p.key, kind: p.kind, name: p.name, units: p.units, doneUnits, plannedUnits: sum(mods) - doneUnits, groups, baskets, notes: p.notes, sources: p.sources };
+      return {
+        key: p.key,
+        kind: p.kind,
+        name: p.name,
+        units: p.units,
+        doneUnits,
+        plannedUnits: sum(mods) - doneUnits,
+        groups,
+        baskets,
+        notes: p.notes,
+        sources: p.sources,
+        check: partCheck(p),
+      };
     }),
     manual: degree.manualChecks,
     unneeded: [...unneeded],

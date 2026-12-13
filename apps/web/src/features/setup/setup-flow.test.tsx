@@ -27,7 +27,7 @@ describe('setup history step', () => {
     fireEvent.click(screen.getByRole('button', { name: /^School of Computing/ }));
     fireEvent.change(await screen.findByRole('combobox', { name: 'Degree or major' }), { target: { value: 'artificial intelligence systems' } });
     fireEvent.click(screen.getByRole('button', { name: /Business Artificial Intelligence Systems/ }));
-    await screen.findByText(/Published requirements/);
+    await screen.findByText(/checked against NUS/i);
     next();
     await screen.findByLabelText('Search minors');
     next();
