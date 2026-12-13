@@ -112,7 +112,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
     if (!first) return;
     const section = document.getElementById(`history-${first.id}`);
     section?.scrollIntoView?.({ block: 'start', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    section?.querySelector<HTMLElement>('[data-looks-right]')?.focus({ preventScroll: true });
+    section?.querySelector<HTMLElement>('[data-looks-right] [role=radio]')?.focus({ preventScroll: true });
   }
 
   async function importFile(file: File | undefined) {
@@ -127,7 +127,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
   const current = STEPS[step]!;
   // The courses-taken step has long rows; it gets more room on wide screens.
   const wide = step === LAST;
-  const lead = step === 4 && a.assumedPool.length > 0 ? 'Tick what you took.' : '';
+  const lead = step === 4 && a.assumedPool.length > 0 ? 'Confirm what you took.' : '';
   return (
     <main className="flex min-h-dvh flex-col items-center gap-6 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-5 sm:pt-10">
       <div className={cn('flex w-full max-w-2xl items-center justify-between gap-3', wide && 'lg:max-w-4xl')}>

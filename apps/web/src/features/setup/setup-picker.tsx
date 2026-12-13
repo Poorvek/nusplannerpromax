@@ -45,17 +45,3 @@ export function SetupPicker({
   const facts = useMemo(() => (code: string) => catalogueFacts(data, code), [data]);
   return <CoursePicker plan={preview} semesters={semesters} facts={facts} open={open} onOpenChange={(o) => !o && onClose()} initialSem={sem} slot={slot} onAdd={onAdd} />;
 }
-
-/** A draft elective space as a plan slot the picker can fill. */
-export const slotFromDraft = (x: DraftPlan['slots'][number], key: string): Slot => ({
-  id: `setup-${key}`,
-  sem: x.sem!,
-  units: x.units,
-  category: x.category,
-  label: x.label,
-  detail: x.detail,
-  programme: x.programme,
-  codes: x.codes,
-  kind: x.kind,
-  ...(x.suggest ? { suggest: x.suggest } : {}),
-});
