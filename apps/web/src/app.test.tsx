@@ -1,5 +1,5 @@
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { routeTree } from './routeTree.gen';
 
@@ -28,21 +28,19 @@ describe('app', () => {
     fireEvent.click(await screen.findByRole('radio', { name: /^Y2 Sem 1/ }));
     next();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Y3 Sem 2' }));
+    fireEvent.click(within(await screen.findByRole('radiogroup', { name: 'Going on exchange?' })).getByRole('radio', { name: 'Yes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Y3 Sem 2' }));
     next();
 
     // Past semesters are suggested, not confirmed; one tap confirms them all.
-    expect((await screen.findAllByRole('button', { name: /^Took all usual courses in/ })).length).toBeGreaterThan(0);
-    // Elective spaces read the same before and after confirming.
-    const electives = () => screen.queryAllByRole('button', { name: /^Any electives here\?/ }).map((b) => b.textContent);
-    const before = electives();
-    expect(before.length).toBeGreaterThan(0);
+    // Each semester shows "Took these" highlighted until something is different.
+    const groups = await screen.findAllByRole('radiogroup', { name: /^Usual courses in/ });
+    expect(screen.getAllByRole('radio', { name: 'Took these', checked: true })).toHaveLength(groups.length);
     fireEvent.click(screen.getByRole('button', { name: 'Took them all' }));
-    expect(screen.queryAllByRole('button', { name: /^Took all usual courses in/ })).toHaveLength(0);
-    expect(electives()).toEqual(before);
-    // A confirmed semester lists its courses as chips; tapping one opens its row.
-    fireEvent.click(screen.getByRole('button', { name: 'Edit IS1108' }));
-    expect(screen.getByRole('checkbox', { name: 'Took IS1108' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByRole('button', { name: 'Took them all' })).toBeNull();
+    expect(screen.getAllByRole('radio', { name: 'Took these', checked: true })).toHaveLength(groups.length);
+    // A confirmed semester lists its courses as rows, each with an × to mark it not taken.
+    expect(screen.getByRole('button', { name: 'Didn’t take IS1108' })).toBeTruthy();
     // The last step creates the plan; picking electives waits for the board.
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 

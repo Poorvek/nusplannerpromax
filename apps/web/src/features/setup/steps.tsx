@@ -1,8 +1,8 @@
 import { additionalOptions, buildDraftPlan, courseInfo, degreeOptions, resolveDegree, type CurriculumData } from '@plannerpromax/curriculum';
 import { parseShareUrl } from '@plannerpromax/nusmods';
-import { buildSemesters, type ResultGrade, type Slot } from '@plannerpromax/domain';
-import { Check, ChevronDown, Link2, Plus, Trash2, Undo2, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { buildSemesters } from '@plannerpromax/domain';
+import { Check, ChevronDown, Link2, Plus, Search, Trash2, X } from 'lucide-react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker } from '@/components/ui/pickers';
@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 import { followDate, markReviewed, moveCurrentSem, moveHistory, swapUsual, tickAllUsual, type Update, type WizardState } from './answers';
 import { ProgrammeSearch } from './option-search';
 import { requirementLabel, RequirementTag } from './pillar-tag';
-import { SetupPicker, slotFromDraft } from './setup-picker';
+import { SetupPicker } from './setup-picker';
 
 interface StepProps {
   data: CurriculumData;
@@ -267,7 +267,7 @@ export function StepNow({ data, a, set }: StepProps) {
             <span>
               You’re in <b className="text-ink">{current.label}</b> ({current.academicLabel}).
             </span>
-            <span>{done > 0 ? `Next, tick what you took in the ${done} semester${done === 1 ? '' : 's'} before.` : 'Nothing to fill in from before.'}</span>
+            <span>{done > 0 ? `Next, confirm what you took in the ${done} semester${done === 1 ? '' : 's'} before.` : 'Nothing to fill in from before.'}</span>
             <span>Guessed from today’s date.</span>
           </p>
         )}
@@ -279,106 +279,192 @@ export function StepNow({ data, a, set }: StepProps) {
   );
 }
 
+type YesNo = 'no' | 'yes' | 'unsure';
+const YES_NO_UNSURE: { value: YesNo; label: string }[] = [
+  { value: 'no', label: 'No' },
+  { value: 'yes', label: 'Yes' },
+  { value: 'unsure', label: 'Not sure' },
+];
+
+/** A few options side by side in one pill, for short either-or answers. */
+function Segmented<T extends string>({ label, options, value, onChange }: { label: string; options: { value: T; label: string }[]; value: T | null; onChange: (v: T) => void }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full shrink-0 rounded-full border border-line bg-canvas p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={o.value === value}
+          onClick={() => onChange(o.value)}
+          className={cn(
+            'min-h-9 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors md:min-h-8',
+            // Chosen looks like a chosen chip: filled.
+            o.value === value ? 'bg-accent text-inverse shadow-sm dark:bg-ink dark:text-canvas' : 'text-muted hover:text-ink',
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Opens and closes its content with a height and fade animation. Closed content can't be reached. */
+function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <div
+      inert={!open}
+      aria-hidden={!open}
+      className={cn(
+        'grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none',
+        open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+      )}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  );
+}
+
 export function StepAway({ data, a, set }: StepProps) {
   const semesters = studySemesters(data, a);
   const now = semesters.findIndex((s) => s.id === a.currentSem);
   const ahead = semesters.filter((s) => s.index >= now && s.type !== 3);
   const label = (id: string) => semesters.find((s) => s.id === id)?.label;
+  const [exchange, setExchange] = useState<YesNo>(a.exchangeSems.length ? 'yes' : 'no');
+  const [internship, setInternship] = useState<YesNo>(a.internships.length ? 'yes' : 'no');
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby="exchange-title" className="flex flex-col gap-2">
-        <h3 id="exchange-title" className="m-0 text-sm font-semibold">
-          Exchange
-        </h3>
-        <p className="m-0 text-[13px] text-muted">
-          We start you with electives here.
-          <br />
-          Core courses can be mapped too, from the Exchange page.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {ahead.map((s) => {
-            const on = a.exchangeSems.includes(s.id);
-            return (
-              <button
-                key={s.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() =>
-                  set((d) => {
-                    d.exchangeSems = on ? d.exchangeSems.filter((x) => x !== s.id) : [...d.exchangeSems, s.id];
-                    if (!on) d.internships = d.internships.filter((i) => i.sem !== s.id);
-                  })
-                }
-                className={cn('min-h-10 rounded-full border px-3.5 text-[13px] font-medium', on ? 'border-accent bg-accent text-inverse' : 'border-line-strong bg-surface')}
-              >
-                {s.label}
-              </button>
-            );
-          })}
+      <section aria-labelledby="exchange-title" className="flex flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="exchange-title" className="m-0 text-sm font-semibold">
+            Going on exchange?
+          </h3>
+          <Segmented
+            label="Going on exchange?"
+            options={YES_NO_UNSURE}
+            value={exchange}
+            onChange={(v) => {
+              setExchange(v);
+              if (v !== 'yes') set((d) => void (d.exchangeSems = []));
+            }}
+          />
         </div>
+        <Reveal open={exchange === 'yes'}>
+          <div className="flex flex-col gap-2 pt-3">
+            <p className="m-0 text-[13px] text-muted">
+              We start you with electives here.
+              <br />
+              Core courses can be mapped too, from the Exchange page.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {ahead.map((s) => {
+                const on = a.exchangeSems.includes(s.id);
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() =>
+                      set((d) => {
+                        d.exchangeSems = on ? d.exchangeSems.filter((x) => x !== s.id) : [...d.exchangeSems, s.id];
+                        if (!on) d.internships = d.internships.filter((i) => i.sem !== s.id);
+                      })
+                    }
+                    className={cn('min-h-10 rounded-full border px-3.5 text-[13px] font-medium', on ? 'border-accent bg-accent text-inverse' : 'border-line-strong bg-surface')}
+                  >
+                    {s.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </Reveal>
       </section>
 
-      <section aria-labelledby="internship-title" className="flex flex-col gap-3">
-        <h3 id="internship-title" className="m-0 text-sm font-semibold">
-          Internships
-        </h3>
-        {a.internships.map((i, idx) => (
-          <div key={idx} className="grid gap-3 rounded-xl border border-line p-3 sm:grid-cols-[1fr_110px_auto] sm:items-end">
-            <Field label="Name">
-              <Input value={i.name} maxLength={200} onChange={(e) => set((d) => void (d.internships[idx]!.name = e.target.value))} placeholder="For example a summer internship" />
-            </Field>
-            <ChoiceField label="Semester" className="sm:col-span-3 sm:row-start-2">
-              <ChipGroup
-                label={`Semester for ${i.name || 'internship'}`}
-                size="sm"
-                options={ahead.filter((s) => !a.exchangeSems.includes(s.id)).map((s) => ({ value: s.id, label: s.label }))}
-                value={i.sem}
-                onChange={(id) => set((d) => void (d.internships[idx]!.sem = id))}
-              />
-            </ChoiceField>
-            <Field label="Units">
-              <Input
-                type="number"
-                min={0}
-                max={40}
-                inputMode="numeric"
-                placeholder="?"
-                value={i.units || ''}
-                onChange={(e) => set((d) => void (d.internships[idx]!.units = Math.max(0, Number(e.target.value) || 0)))}
-              />
-            </Field>
-            <Button variant="ghost" size="icon" aria-label={`Remove ${i.name || 'internship'}`} onClick={() => set((d) => void d.internships.splice(idx, 1))}>
-              <Trash2 aria-hidden />
-            </Button>
-          </div>
-        ))}
-        <div role="group" aria-label="Add an internship" className="flex flex-wrap items-center gap-2">
-          <span className="text-[13px] text-muted">Add:</span>
-          {internshipPresets(a.degreeId).map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              title={p.hint}
-              disabled={ahead.every((s) => a.exchangeSems.includes(s.id))}
-              onClick={() =>
-                set((d) => {
-                  // Default to the next free semester after this one: an internship rarely starts in the semester you are in.
-                  const sem =
-                    ahead.find((s) => s.index > now && !d.exchangeSems.includes(s.id) && !d.internships.some((i) => i.sem === s.id))?.id ??
-                    ahead.find((s) => !d.exchangeSems.includes(s.id))!.id;
-                  d.internships.push({ sem, name: p.name, units: p.units, code: p.code });
-                })
-              }
-              className="flex min-h-10 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3.5 text-[13px] font-medium hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Plus className="size-3.5" aria-hidden />
-              {p.label}
-              {p.units > 0 && <span className="text-muted">{p.units}u</span>}
-            </button>
-          ))}
+      <section aria-labelledby="internship-title" className="flex flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="internship-title" className="m-0 text-sm font-semibold">
+            Doing an internship for credit?
+          </h3>
+          <Segmented
+            label="Doing an internship for credit?"
+            options={YES_NO_UNSURE}
+            value={internship}
+            onChange={(v) => {
+              setInternship(v);
+              if (v !== 'yes') set((d) => void (d.internships = []));
+            }}
+          />
         </div>
-        {a.internships.some((i) => !i.units) && <p className="m-0 text-xs text-muted">SIP and NOC units vary: check with your faculty.</p>}
+        <Reveal open={internship === 'yes'}>
+          <div className="flex flex-col gap-3 pt-3">
+            {a.internships.map((i, idx) => (
+              <div key={idx} className="grid gap-3 rounded-xl border border-line p-3 sm:grid-cols-[1fr_110px_auto] sm:items-end">
+                <Field label="Name">
+                  <Input
+                    value={i.name}
+                    maxLength={200}
+                    onChange={(e) => set((d) => void (d.internships[idx]!.name = e.target.value))}
+                    placeholder="For example a summer internship"
+                  />
+                </Field>
+                <ChoiceField label="Semester" className="sm:col-span-3 sm:row-start-2">
+                  <ChipGroup
+                    label={`Semester for ${i.name || 'internship'}`}
+                    size="sm"
+                    options={ahead.filter((s) => !a.exchangeSems.includes(s.id)).map((s) => ({ value: s.id, label: s.label }))}
+                    value={i.sem}
+                    onChange={(id) => set((d) => void (d.internships[idx]!.sem = id))}
+                  />
+                </ChoiceField>
+                <Field label="Units">
+                  <Input
+                    type="number"
+                    min={0}
+                    max={40}
+                    inputMode="numeric"
+                    placeholder="?"
+                    value={i.units || ''}
+                    onChange={(e) => set((d) => void (d.internships[idx]!.units = Math.max(0, Number(e.target.value) || 0)))}
+                  />
+                </Field>
+                <Button variant="ghost" size="icon" aria-label={`Remove ${i.name || 'internship'}`} onClick={() => set((d) => void d.internships.splice(idx, 1))}>
+                  <Trash2 aria-hidden />
+                </Button>
+              </div>
+            ))}
+            <div role="group" aria-label="Add an internship" className="flex flex-wrap items-center gap-2">
+              <span className="text-[13px] text-muted">Add:</span>
+              {internshipPresets(a.degreeId).map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  title={p.hint}
+                  disabled={ahead.every((s) => a.exchangeSems.includes(s.id))}
+                  onClick={() =>
+                    set((d) => {
+                      // Default to the next free semester after this one: an internship rarely starts in the semester you are in.
+                      const sem =
+                        ahead.find((s) => s.index > now && !d.exchangeSems.includes(s.id) && !d.internships.some((i) => i.sem === s.id))?.id ??
+                        ahead.find((s) => !d.exchangeSems.includes(s.id))!.id;
+                      d.internships.push({ sem, name: p.name, units: p.units, code: p.code });
+                    })
+                  }
+                  className="flex min-h-10 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3.5 text-[13px] font-medium hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Plus className="size-3.5" aria-hidden />
+                  {p.label}
+                  {p.units > 0 && <span className="text-muted">{p.units}u</span>}
+                </button>
+              ))}
+            </div>
+            {a.internships.some((i) => !i.units) && <p className="m-0 text-xs text-muted">SIP and NOC units vary: check with your faculty.</p>}
+          </div>
+        </Reveal>
       </section>
+
+      <p className="m-0 text-[13px] text-muted">Not sure? Add these later, from the Exchange page.</p>
 
       {a.exchangeSems.length > 0 && (
         <section aria-labelledby="host-title" className="flex flex-col gap-3">
@@ -428,19 +514,9 @@ export function StepHistory({ data, a, set }: StepProps) {
   const semesters = studySemesters(data, a);
   const now = semesters.findIndex((s) => s.id === a.currentSem);
   const past = semesters.filter((s) => s.index < now);
-  // Elective spaces in past semesters, so courses already taken can fill them. Picking is optional.
   const draft = useMemo(() => buildDraftPlan(data, a), [data, a]);
-  const [picking, setPicking] = useState<{ sem: string; slot: Slot | null } | null>(null);
-  // Unconfirmed suggestions would otherwise count as empty room, so electives come from the plan as it would be after "Yes".
-  const confirmed = useMemo(() => {
-    const d = structuredClone(a);
-    tickAllUsual(
-      d,
-      d.assumedPool.map((p) => p.sem).filter((x) => !a.reviewedSems.includes(x) && !a.history.some((h) => h.sem === x)),
-    );
-    return buildDraftPlan(data, d);
-  }, [data, a]);
-  const pastSpaces = (sem: string) => (confirmed?.slots ?? []).filter((x) => x.sem === sem && (x.kind === 'elective' || x.kind === 'basket'));
+  // The semester the course search adds to, while it is open.
+  const [picking, setPicking] = useState('');
   const [link, setLink] = useState('');
   const [message, setMessage] = useState('');
   const [exemptCode, setExemptCode] = useState('');
@@ -448,23 +524,10 @@ export function StepHistory({ data, a, set }: StepProps) {
 
   const assumed = a.assumedPool;
   const degree = resolveDegree(data, a.degreeId, a.matricYear);
-  // Each past semester folds to one line; the first starts open.
-  // Each past semester is confirmed in one tap; only "Some are different" opens the editable list.
+  // "Some are different" stays chosen even when every usual course is still taken.
   const [editing, setEditing] = useState<string[]>([]);
-  // A course tapped in a confirmed semester: its row opens, scrolls into view and is briefly highlighted.
-  const [focusCode, setFocusCode] = useState('');
-  useEffect(() => {
-    if (!focusCode) return;
-    const el = document.querySelector<HTMLElement>(`[data-code="${focusCode}"]`);
-    el?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-    el?.querySelector<HTMLElement>('button, [role=checkbox], [role=radio]')?.focus({ preventScroll: true });
-    const t = setTimeout(() => setFocusCode(''), 1600);
-    return () => clearTimeout(t);
-  }, [focusCode]);
   const edit = (id: string, on = true) => setEditing((o) => (on ? (o.includes(id) ? o : [...o, id]) : o.filter((x) => x !== id)));
-  const [openSpaces, setOpenSpaces] = useState<string[]>([]);
   const [pasteSem, setPasteSem] = useState('');
-  const usual = new Map(assumed.map((h) => [h.code, h]));
   const yearOf = (sem: string) => a.matricYear + Math.floor(semesters.findIndex((x) => x.id === sem) / 3);
   const lookup = async (upper: string, s: string) => {
     const year = a.matricYear + Math.floor(semesters.findIndex((x) => x.id === s) / 3);
@@ -512,11 +575,23 @@ export function StepHistory({ data, a, set }: StepProps) {
   const isChoice = (h: { options?: string[] }) => (h.options?.length ?? 0) > 1;
   /** Past semesters with suggestions the student hasn't confirmed or changed yet. */
   const unanswered = past.filter((x) => !a.reviewedSems.includes(x.id) && assumed.some((h) => h.sem === x.id) && !a.history.some((h) => h.sem === x.id)).map((x) => x.id);
-  const toggleAssumed = (h: { code: string; title: string; units: number; sem: string }, on: boolean) =>
+  /** Marks a usual course taken again. */
+  const take = (h: { code: string; title: string; units: number; sem: string }) =>
     set((d) => {
+      d.skipped = (d.skipped ?? []).filter((x) => x !== h.code);
+      if (!d.history.some((x) => x.code === h.code)) d.history.push({ code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '' });
       markReviewed(d, h.sem);
-      d.history = on ? d.history.filter((x) => x.code !== h.code) : [...d.history, { code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '' }];
     });
+  /** Removes a course. A usual one is left for later; in a semester not answered yet, the rest count as taken. */
+  const drop = (code: string, sem: string, own: boolean, answered: boolean) => {
+    set((d) => {
+      if (!own) d.skipped = [...new Set([...(d.skipped ?? []), code])];
+      if (!answered) tickAllUsual(d, [sem]);
+      d.history = d.history.filter((x) => x.code !== code);
+      markReviewed(d, sem);
+    });
+    setMessage(own ? `Removed ${code}.` : `${code} left for later.`);
+  };
 
   // One card per requirement with options: the student taps the course they took, or None yet.
   const [allOptions, setAllOptions] = useState<string[]>([]);
@@ -530,14 +605,7 @@ export function StepHistory({ data, a, set }: StepProps) {
     const shown = expanded ? ordered : ordered.slice(0, SHOWN);
     const name = c.group ?? (degree && requirementLabel(data, degree, c.code)?.text) ?? 'Choose one';
     return (
-      <li
-        key={`choice-${c.group ?? c.code}`}
-        data-code={c.code}
-        className={cn(
-          'flex flex-col gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-3 py-2.5 text-[13px] transition-shadow',
-          focusCode === c.code && 'ring-2 ring-accent',
-        )}
-      >
+      <li key={`choice-${c.group ?? c.code}`} data-code={c.code} className="flex flex-col gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-2 text-[13px]">
         <p className="m-0">
           <b>{name}</b> <span className="text-muted">· tap the one you took</span>
         </p>
@@ -699,10 +767,7 @@ export function StepHistory({ data, a, set }: StepProps) {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-canvas px-4 py-3 text-[13px]">
               <span className="flex flex-col">
                 <b>These are the usual courses for your degree.</b>
-                <span className="text-muted">Confirm each semester you’ve done.</span>
-                <span className="text-muted">Took something different? Tap “Some are different”.</span>
-                <span className="text-muted">Add electives under each semester.</span>
-                <span className="text-muted">Grades come later, on your plan.</span>
+                <span className="text-muted">Confirm each semester, or tap Some are different.</span>
               </span>
               {unanswered.length > 0 && (
                 <Button size="sm" variant="soft" onClick={() => set((d) => tickAllUsual(d, unanswered))}>
@@ -713,329 +778,162 @@ export function StepHistory({ data, a, set }: StepProps) {
           )}
 
           {past.map((s) => {
-            // A requirement with options gets its own card; the rest are a checklist.
-            const skipped = assumed.filter((h) => h.sem === s.id && a.skipped?.includes(h.code));
-            const choices = assumed.filter((h) => h.sem === s.id && isChoice(h) && !skipped.includes(h));
-            const choiceCodes = new Set([...choices, ...skipped].map((h) => h.code));
-            const rows = a.history.filter((h) => h.sem === s.id && !choiceCodes.has(h.code));
-            const unticked = assumed.filter((h) => h.sem === s.id && !isChoice(h) && !skipped.includes(h) && !a.history.some((x) => x.code === h.code));
-            const picked = choices.filter((h) => a.history.some((x) => x.code === h.code)).length;
-            const done = rows.length + picked;
-            const total = done + unticked.length + choices.length - picked;
-            // Elective spaces sit behind one line, so ticking a course doesn't suddenly add a list.
-            const spaces = pastSpaces(s.id);
-            const spacesOpen = openSpaces.includes(s.id);
-            const units = a.history.filter((h) => h.sem === s.id).reduce((n, r) => n + r.units, 0);
-            const taken = a.history.filter((h) => h.sem === s.id);
             const suggested = assumed.filter((h) => h.sem === s.id);
+            const taken = a.history.filter((h) => h.sem === s.id);
             const answered = a.reviewedSems.includes(s.id) || taken.length > 0;
-            const mode = editing.includes(s.id) ? 'edit' : suggested.length === 0 ? (taken.length ? 'done' : 'empty') : answered ? 'done' : 'ask';
+            const has = (code: string) => a.history.some((x) => x.code === code);
+            // Once answered, a requirement with options gets a card to pick the one taken, unless it is left for later.
+            const choices = answered ? suggested.filter((h) => isChoice(h) && !a.skipped?.includes(h.code)) : [];
+            const choiceCodes = new Set(choices.map((h) => h.code));
+            // Before answering, the usual courses are listed as if taken; after, those not taken turn grey.
+            const shown = answered ? taken.filter((h) => !choiceCodes.has(h.code)) : suggested.filter((h) => !a.skipped?.includes(h.code));
+            const notTaken = answered ? suggested.filter((h) => !has(h.code) && !choiceCodes.has(h.code)) : [];
+            const different = editing.includes(s.id) || notTaken.length > 0 || choices.some((c) => !has(c.code));
+            const units = taken.reduce((n, r) => n + r.units, 0);
             const pasting = pasteSem === s.id;
-            // Elective spaces are offered the same way whether the semester is confirmed, unanswered or being edited.
-            // No count: students may take more electives than the usual load. Spaces are suggestions, plus any course.
-            const electives = (addAny: boolean) =>
-              (spaces.length > 0 || (addAny && mode === 'done')) && (
-                <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-                  <li>
-                    <button
-                      type="button"
-                      aria-expanded={spacesOpen}
-                      onClick={() => setOpenSpaces((o) => (spacesOpen ? o.filter((x) => x !== s.id) : [...o, s.id]))}
-                      className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="font-medium text-ink">Any electives here?</span>
-                      </span>
-                      <ChevronDown className={cn('size-4 shrink-0 transition-transform', spacesOpen && 'rotate-180')} aria-hidden />
-                    </button>
-                  </li>
-                  {(spacesOpen ? spaces : []).map((x, i) => (
-                    <li key={`${x.label}-${i}`}>
-                      <button
-                        type="button"
-                        onClick={() => setPicking({ sem: s.id, slot: slotFromDraft(x, `${s.id}-${i}`) })}
-                        className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
-                      >
-                        <Plus className="size-4 shrink-0" aria-hidden />
-                        <span className="min-w-0 flex-1">
-                          <span className="font-medium">Pick:</span> {x.label}
-                        </span>
-                        <span>{x.units}u</span>
-                      </button>
-                    </li>
-                  ))}
-                  {spacesOpen && addAny && (
-                    <li>
-                      <button
-                        type="button"
-                        onClick={() => setPicking({ sem: s.id, slot: null })}
-                        className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
-                      >
-                        <Plus className="size-4 shrink-0" aria-hidden />
-                        <span className="min-w-0 flex-1 font-medium">Add any course</span>
-                      </button>
-                    </li>
-                  )}
-                </ul>
-              );
-            const pasteForm = pasting && (
-              <form
-                className="flex gap-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  addLink(s.id);
-                }}
-              >
-                <Input
-                  autoFocus
-                  aria-label={`NUSMods share link for ${s.label}`}
-                  value={link}
-                  onChange={(e) => setLink(e.target.value)}
-                  placeholder="https://nusmods.com/timetable/sem-1/share?..."
-                  inputMode="url"
-                  autoComplete="off"
-                />
-                <Button type="submit" disabled={!link.trim()}>
-                  <Link2 aria-hidden /> Add
-                </Button>
-              </form>
-            );
-
-            if (mode !== 'edit')
-              return (
-                <section key={s.id} id={`history-${s.id}`} aria-label={s.label} className="flex scroll-mt-4 flex-col gap-2 rounded-xl border border-line p-3 text-[13px]">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="m-0 flex items-center gap-1.5 text-[13px]">
-                      {mode === 'done' && taken.length > 0 && <Check className="size-4 text-good" aria-hidden />}
-                      <b>{s.label}</b>
-                      <span className="font-normal text-muted">
-                        {mode === 'done'
-                          ? taken.length
-                            ? `· ${taken.length} course${taken.length === 1 ? '' : 's'}${units ? ` · ${units}u` : ''}`
-                            : '· none taken'
-                          : mode === 'empty'
-                            ? '· nothing yet'
-                            : ''}
-                      </span>
-                    </h3>
-                    {mode !== 'ask' && (
-                      <Button size="sm" variant="ghost" onClick={() => edit(s.id)}>
-                        {mode === 'done' ? 'Edit' : 'Add courses'}
-                      </Button>
-                    )}
-                  </div>
-                  {mode === 'done' &&
-                    (taken.length ? (
-                      <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-                        {taken.map((h) => (
-                          <li key={h.code}>
-                            <button
-                              type="button"
-                              title={h.title}
-                              aria-label={`Edit ${h.code}`}
-                              onClick={() => {
-                                edit(s.id);
-                                setFocusCode(h.code);
-                              }}
-                              className="min-h-8 rounded-full border border-line bg-surface px-3 font-medium text-ink hover:border-accent hover:text-accent"
-                            >
-                              {h.code}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="m-0 text-muted">Its usual courses are planned for later.</p>
-                    ))}
-                  {mode === 'ask' && (
-                    <>
-                      <p className="m-0 text-muted">Did you take these?</p>
-                      <ul className="m-0 flex list-none flex-col gap-1 p-0">
-                        {suggested
-                          .filter((h) => !a.skipped?.includes(h.code))
-                          .map((h) => (
-                            <li key={h.code}>
-                              <b>{h.code}</b> <span className="text-muted">{h.title}</span>
-                              {isChoice(h) && <span className="text-muted"> · or another {h.group ?? 'option'} course</span>}
-                            </li>
-                          ))}
-                      </ul>
-                      <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="soft" data-looks-right aria-label={`Took all usual courses in ${s.label}`} onClick={() => set((d) => tickAllUsual(d, [s.id]))}>
-                          <Check aria-hidden /> Yes, all of these
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            set((d) => markReviewed(d, s.id));
-                            edit(s.id);
-                          }}
-                        >
-                          Some are different
-                        </Button>
-                        <Button size="sm" variant="ghost" aria-expanded={pasting} onClick={() => setPasteSem(pasting ? '' : s.id)}>
-                          <Link2 aria-hidden /> Paste NUSMods link
-                        </Button>
-                      </div>
-                    </>
-                  )}
-                  {pasteForm}
-                  {electives(true)}
-                </section>
-              );
+            const pool = new Map(suggested.map((h) => [h.code, h]));
+            const items = [...shown.map((h) => ({ h, off: false })), ...notTaken.map((h) => ({ h, off: true }))].sort((x, y) => x.h.code.localeCompare(y.h.code));
 
             return (
-              <section key={s.id} id={`history-${s.id}`} aria-label={s.label} className="flex scroll-mt-4 flex-col gap-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px]">
-                  <h3 className="m-0 flex min-h-10 min-w-0 flex-1 items-center text-[13px]">
-                    <span>
-                      <b>{s.label}</b>{' '}
+              <section key={s.id} id={`history-${s.id}`} aria-label={s.label} className="flex scroll-mt-4 flex-col gap-2 rounded-xl border border-line p-3 text-[13px]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="m-0 flex min-h-9 items-center gap-1.5 text-[13px]">
+                    {answered && taken.length > 0 && <Check className="size-4 text-good" aria-hidden />}
+                    <b>{s.label}</b>
+                    {answered && (
                       <span className="font-normal text-muted">
-                        · {total > done ? `${done} of ${total} ticked` : `${done} course${done === 1 ? '' : 's'}`}
+                        · {taken.length} course{taken.length === 1 ? '' : 's'}
                         {units > 0 && ` · ${units}u`}
                       </span>
-                    </span>
+                    )}
                   </h3>
-                  <Button
-                    size="sm"
-                    variant="soft"
-                    onClick={() => {
-                      set((d) => markReviewed(d, s.id));
-                      edit(s.id, false);
-                    }}
+                  {suggested.length > 0 && (
+                    <div data-looks-right={answered ? undefined : true}>
+                      <Segmented
+                        label={`Usual courses in ${s.label}`}
+                        options={[
+                          { value: 'took', label: 'Took these' },
+                          { value: 'different', label: 'Some are different' },
+                        ]}
+                        // Took these until the student taps Some are different or marks a usual course not taken.
+                        value={different ? 'different' : 'took'}
+                        onChange={(v) => {
+                          if (v === 'took') {
+                            set((d) => {
+                              d.skipped = (d.skipped ?? []).filter((x) => !pool.has(x));
+                              tickAllUsual(d, [s.id]);
+                            });
+                            edit(s.id, false);
+                          } else {
+                            set((d) => markReviewed(d, s.id));
+                            edit(s.id);
+                          }
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+                {(items.length > 0 || choices.length > 0) && (
+                  <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                    {items.map(({ h, off }) => {
+                      const usual = pool.get(h.code);
+                      // Your own additions have nothing to fall back to, so × removes them.
+                      const own = !assumed.some((x) => x.code === h.code);
+                      return (
+                        <li
+                          key={h.code}
+                          data-code={h.code}
+                          className={cn(
+                            'flex items-center gap-2 rounded-[10px] border border-line bg-surface py-1.5 pl-2.5 pr-1.5',
+                            off && 'border-dashed border-line-strong bg-transparent text-muted',
+                          )}
+                        >
+                          {/* On narrow screens the tag and units wrap under the name; the action stays on the right. */}
+                          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className="min-w-0 flex-1 basis-48">
+                              <b className={cn(off ? 'text-muted' : 'text-ink')}>{h.code}</b> <span className="text-muted">{h.title}</span>
+                              {!answered && usual && isChoice(usual) && <span className="text-muted"> · or another {usual.group ?? 'option'} course</span>}
+                            </span>
+                            <span className="ml-auto flex flex-wrap items-center gap-2">
+                              {degree && <RequirementTag data={data} degree={degree} code={h.code} on={!off} />}
+                              <span className="text-muted">{h.units}u</span>
+                              {answered && !off && past.length > 1 && (
+                                <PopoverPicker
+                                  label={`Move ${h.code}`}
+                                  placeholder="Move"
+                                  columns={3}
+                                  options={past.filter((x) => x.id !== h.sem).map((x) => ({ value: x.id, label: semShortId(x.id) }))}
+                                  value=""
+                                  onChange={(id) => {
+                                    if (id === h.sem) return;
+                                    set((d) => moveHistory(d, h.code, id));
+                                    setMessage(`Moved ${h.code} to ${semesters.find((x) => x.id === id)?.label}.`);
+                                  }}
+                                  className="shrink-0 whitespace-nowrap px-2"
+                                />
+                              )}
+                            </span>
+                          </span>
+                          {off ? (
+                            <button
+                              type="button"
+                              aria-label={`Add ${h.code}`}
+                              onClick={() => take(h)}
+                              className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg bg-good-soft px-2.5 font-semibold text-good hover:bg-good/15 md:min-h-8"
+                            >
+                              <Plus className="size-3.5" aria-hidden /> Add
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              aria-label={own ? `Remove ${h.code}` : `Didn’t take ${h.code}`}
+                              onClick={() => drop(h.code, s.id, own, answered)}
+                              className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink"
+                            >
+                              <X className="size-4" aria-hidden />
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
+                    {choices.map((c) => choiceCard(c, s.id))}
+                  </ul>
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={`Search to add a course to ${s.label}`}
+                    onClick={() => setPicking(s.id)}
+                    className="flex min-h-11 min-w-0 flex-1 basis-56 items-center gap-2 rounded-[9px] border border-line-strong bg-surface px-3 text-left text-sm text-muted hover:border-accent sm:min-h-10"
                   >
-                    <Check aria-hidden /> Done
+                    <Search className="size-4 shrink-0" aria-hidden /> Search to add a course
+                  </button>
+                  <Button size="sm" variant="ghost" aria-expanded={pasting} onClick={() => setPasteSem(pasting ? '' : s.id)}>
+                    <Link2 aria-hidden /> NUSMods link
                   </Button>
                 </div>
-                {
-                  <>
-                    <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-                      {[...rows, ...unticked.map((h) => ({ ...h, grade: '' as ResultGrade, assumed: true, off: true }))]
-                        .sort((x, y) => x.code.localeCompare(y.code))
-                        .map((h) => {
-                          const off = 'off' in h;
-                          // Your own additions have nothing to fall back to, so they get a remove button instead of a tick.
-                          const own = !usual.has(h.code);
-                          return (
-                            <li
-                              key={h.code}
-                              data-code={h.code}
-                              className={cn(
-                                'relative flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface py-1.5 pl-2.5 pr-2.5 text-[13px] transition-shadow sm:pr-11',
-                                off && 'border-dashed bg-transparent',
-                                focusCode === h.code && 'ring-2 ring-accent',
-                              )}
-                            >
-                              {!own && (
-                                <button
-                                  type="button"
-                                  role="checkbox"
-                                  aria-checked={!off}
-                                  aria-label={`Took ${h.code}`}
-                                  onClick={() => {
-                                    if (h.assumed) return toggleAssumed(h, !off);
-                                    // A course you added has nothing to fall back to, so unticking removes it.
-                                    set((d) => {
-                                      d.history = d.history.filter((x) => x.code !== h.code);
-                                      markReviewed(d, s.id);
-                                    });
-                                    setMessage(`Removed ${h.code}.`);
-                                  }}
-                                  className={cn(
-                                    'flex size-6 shrink-0 items-center justify-center rounded-md border',
-                                    off ? 'border-line-strong bg-surface' : 'border-accent bg-accent text-inverse',
-                                  )}
-                                >
-                                  {!off && <Check className="size-4" aria-hidden />}
-                                </button>
-                              )}
-                              <span className={cn('min-w-0 flex-1 max-sm:pr-8', off && 'text-muted')}>
-                                <b>{h.code}</b> <span className="text-muted">{h.title}</span>
-                              </span>
-                              {/* On phones the controls get a line of their own, lined up under the name. */}
-                              <span className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:pl-8">
-                                {degree && <RequirementTag data={data} degree={degree} code={h.code} on={!off} />}
-                                <span className="text-muted">{h.units}u</span>
-
-                                {!off && past.length > 1 && (
-                                  <PopoverPicker
-                                    label={`Move ${h.code}`}
-                                    placeholder="Move"
-                                    columns={3}
-                                    options={past.filter((x) => x.id !== h.sem).map((x) => ({ value: x.id, label: semShortId(x.id) }))}
-                                    value=""
-                                    onChange={(id) => {
-                                      if (id === h.sem) return;
-                                      set((d) => moveHistory(d, h.code, id));
-                                      setMessage(`Moved ${h.code} to ${semesters.find((x) => x.id === id)?.label}.`);
-                                    }}
-                                    className="shrink-0 whitespace-nowrap px-2"
-                                  />
-                                )}
-                                {/* Suggestions are only suggestions: any course can be removed. A suggested one is left for later. */}
-                                {
-                                  <button
-                                    type="button"
-                                    aria-label={`Remove ${h.code}`}
-                                    onClick={() => {
-                                      set((d) => {
-                                        d.history = d.history.filter((x) => x.code !== h.code);
-                                        if (!own) d.skipped = [...new Set([...(d.skipped ?? []), h.code])];
-                                        markReviewed(d, s.id);
-                                      });
-                                      setMessage(own ? `Removed ${h.code}.` : `${h.code} left for later.`);
-                                    }}
-                                    className="absolute right-1 top-1 grid size-9 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink"
-                                  >
-                                    <X className="size-4" aria-hidden />
-                                  </button>
-                                }
-                              </span>
-                            </li>
-                          );
-                        })}
-                      {choices.map((c) => choiceCard(c, s.id))}
-                      {skipped.length > 0 && (
-                        <li className="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-1 text-[13px] text-muted">
-                          <span>Left for later:</span>
-                          {skipped.map((c) => {
-                            const name = isChoice(c) ? (c.group ?? c.code) : c.code;
-                            return (
-                              <button
-                                key={c.code}
-                                type="button"
-                                aria-label={`Bring back ${name}`}
-                                title="Bring it back"
-                                onClick={() => set((d) => void (d.skipped = (d.skipped ?? []).filter((x) => x !== c.code)))}
-                                className="inline-flex min-h-8 items-center gap-1 rounded-full border border-dashed border-line-strong px-2.5 font-medium text-ink hover:border-accent hover:text-accent"
-                              >
-                                <Undo2 className="size-3.5" aria-hidden /> {name}
-                              </button>
-                            );
-                          })}
-                        </li>
-                      )}
-                    </ul>
-                    {electives(false)}
-                    <button
-                      type="button"
-                      onClick={() => setPicking({ sem: s.id, slot: null })}
-                      className="flex min-h-9 items-center gap-1 self-start text-[13px] font-medium text-accent hover:underline"
-                    >
-                      <Plus className="size-4" aria-hidden /> Add a course to {s.label}
-                    </button>
-                    <button
-                      type="button"
-                      aria-expanded={pasting}
-                      onClick={() => setPasteSem(pasting ? '' : s.id)}
-                      className="flex min-h-9 items-center gap-1 self-start text-[13px] font-medium text-accent hover:underline"
-                    >
-                      <Link2 className="size-4" aria-hidden /> Paste a NUSMods link for {s.label}
-                    </button>
-                    {pasteForm}
-                  </>
-                }
+                {pasting && (
+                  <form
+                    className="flex gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      addLink(s.id);
+                    }}
+                  >
+                    <Input
+                      autoFocus
+                      aria-label={`NUSMods share link for ${s.label}`}
+                      value={link}
+                      onChange={(e) => setLink(e.target.value)}
+                      placeholder="https://nusmods.com/timetable/sem-1/share?..."
+                      inputMode="url"
+                      autoComplete="off"
+                    />
+                    <Button type="submit" disabled={!link.trim()}>
+                      <Link2 aria-hidden /> Add
+                    </Button>
+                  </form>
+                )}
               </section>
             );
           })}
@@ -1046,15 +944,14 @@ export function StepHistory({ data, a, set }: StepProps) {
               a={a}
               draft={draft}
               semesters={draft.semesters}
-              open={picking !== null}
-              sem={picking?.sem}
-              slot={picking?.slot ?? null}
-              onClose={() => setPicking(null)}
+              open={picking !== ''}
+              sem={picking || undefined}
+              slot={null}
+              onClose={() => setPicking('')}
               onAdd={(p) => {
-                const forSpace = picking?.slot != null;
                 set((d) => {
                   d.history = d.history.filter((h) => h.code !== p.code);
-                  d.history.push({ code: p.code, title: p.title, units: p.units, sem: p.sem, grade: '', ...(forSpace ? { category: p.category } : {}) });
+                  d.history.push({ code: p.code, title: p.title, units: p.units, sem: p.sem, grade: '' });
                   markReviewed(d, p.sem);
                 });
                 setMessage(`Added ${p.code} to ${semesters.find((x) => x.id === p.sem)?.label}.`);
