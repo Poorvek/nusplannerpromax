@@ -1,6 +1,6 @@
 import { categoryInElectiveSpace } from '@plannerpromax/curriculum';
 import type { Plan, Semester } from '@plannerpromax/domain';
-import { abbreviate, findClashes, lessonGroups, parseShareUrl, resolveSharedChoice, shareUrl, type ClassChoice } from '@plannerpromax/nusmods';
+import { abbreviate, clashingClasses, findClashes, lessonGroups, parseShareUrl, resolveSharedChoice, shareUrl, type ClassChoice } from '@plannerpromax/nusmods';
 import { activeInSemester, fillOpenSpace, newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Link2, Plus, Rows3, Share2, Upload } from 'lucide-react';
@@ -77,6 +77,15 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
   const chosen = placed.filter((p) => p.selected);
   const clashes = findClashes(chosen);
   const clashing = new Set(clashes.flat());
+  // While switching, the other classes that would clash with the rest of the week.
+  const ghostClash = picking
+    ? clashingClasses(
+        picking.code,
+        picking.type,
+        placed.filter((p) => !p.selected),
+        chosen,
+      )
+    : new Set<string>();
   const clashPairs = [...new Set(clashes.map(([a, b]) => `${a.code} ${abbreviate(a.lessonType)} and ${b.code} ${abbreviate(b.lessonType)}`))];
 
   const exams = codes
@@ -360,7 +369,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
               {pickingInfo ? (
                 <>
                   <span role="status" aria-live="polite" className="min-w-0 truncate font-semibold">
-                    Switching {pickingInfo.code} {pickingInfo.lessonType} · {pickingInfo.options} options
+                    Switching {pickingInfo.code} {pickingInfo.lessonType} · {pickingInfo.options} options{ghostClash.size > 0 && ` · ${ghostClash.size} clash`}
                   </span>
                   <Button size="sm" variant="primary" onClick={() => setPicking(null)}>
                     Done
@@ -384,6 +393,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
                       firstHour={firstHour}
                       hours={hours}
                       clashing={clashing}
+                      ghostClash={ghostClash}
                       picking={picking}
                       settled={settled}
                       onLesson={(p) =>

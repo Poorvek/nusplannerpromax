@@ -12,6 +12,8 @@ export interface GridProps {
   firstHour: number;
   hours: number[];
   clashing: Set<unknown>;
+  /** Class numbers of the lesson being switched that would clash if swapped in. */
+  ghostClash: Set<string>;
   picking: { code: string; type: string } | null;
   /** The class just swapped in, so its block can settle and take focus. */
   settled: { code: string; type: string; classNo: string } | null;
@@ -31,6 +33,7 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
   const { picking, settled } = grid;
   const inPick = !!picking && picking.code === p.code && picking.type === p.lessonType;
   const state = !picking ? 'normal' : !inPick ? 'other' : p.selected ? 'current' : 'ghost';
+  const wouldClash = state === 'ghost' && grid.ghostClash.has(p.classNo);
   const justSwapped = p.selected && !!settled && settled.code === p.code && settled.type === p.lessonType && settled.classNo === p.classNo;
   const ref = useRef<HTMLButtonElement>(null);
   // The block is new after a swap, so focus lands on it as it mounts.
@@ -39,7 +42,12 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
   }, [justSwapped]);
   const weeks = formatWeeks(p.weeks);
   const name = `${p.code} ${p.lessonType} ${p.classNo}, ${p.day} ${spoken(p.startTime)} to ${spoken(p.endTime)}`;
-  const action = state === 'ghost' ? ', swap to this class' : state === 'current' ? ', selected. Tap to finish' : `${p.venue ? `, ${p.venue}` : ''}. Switch class`;
+  const action =
+    state === 'ghost'
+      ? `, swap to this class${wouldClash ? '. Clashes with another class' : ''}`
+      : state === 'current'
+        ? ', selected. Tap to finish'
+        : `${p.venue ? `, ${p.venue}` : ''}. Switch class`;
   return (
     <button
       ref={ref}
@@ -47,6 +55,7 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
       onClick={() => grid.onLesson(p)}
       data-state={state}
       data-settle={justSwapped ? '' : undefined}
+      data-clash={wouldClash ? '' : undefined}
       aria-label={`${name}${action}${isClash ? '. Clashes' : ''}`}
       className={cn('lesson absolute overflow-hidden text-left', isClash && 'ring-2 ring-bad ring-offset-1 ring-offset-surface')}
       style={{ ...style, '--c': p.colour } as CSSProperties}
@@ -60,7 +69,7 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
       {weeks && <span className="l-weeks truncate">{weeks}</span>}
       {state === 'ghost' && (
         <span className="l-swap" aria-hidden>
-          Swap
+          {wouldClash ? 'Clash' : 'Swap'}
         </span>
       )}
     </button>

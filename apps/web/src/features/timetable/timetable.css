@@ -99,6 +99,16 @@
   opacity: 1;
   transform: none;
 }
+/* A class that would clash: red dashed edge and a Clash tag that is always shown. */
+.lesson[data-state='ghost'][data-clash] {
+  border: 1px dashed var(--color-bad);
+}
+.lesson[data-state='ghost'][data-clash] .l-swap {
+  background: var(--color-bad);
+  color: var(--color-surface);
+  opacity: 1;
+  transform: none;
+}
 /* No hover on touch screens: the tag is always there. */
 @media (hover: none) {
   .lesson[data-state='ghost'] .l-swap {

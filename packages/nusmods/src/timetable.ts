@@ -84,6 +84,17 @@ export function findClashes(lessons: readonly PlacedLesson[]): [PlacedLesson, Pl
   return out;
 }
 
+/**
+ * Classes of one lesson type that would clash with the rest of the timetable if swapped in.
+ * `others` are the chosen lessons; the class being replaced (same code and lesson type) is ignored.
+ */
+export function clashingClasses(code: string, lessonType: string, candidates: readonly PlacedLesson[], others: readonly PlacedLesson[]): Set<string> {
+  const rest = others.filter((o) => !(o.code === code && o.lessonType === lessonType));
+  const out = new Set<string>();
+  for (const c of candidates) if (c.code === code && c.lessonType === lessonType && rest.some((o) => clashes(c, o))) out.add(c.classNo);
+  return out;
+}
+
 interface Slot {
   code: string;
   type: string;

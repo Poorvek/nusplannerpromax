@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatWeeks, completeChoice, defaultChoice, findClashes, parseShareUrl, solveChoices, resolveSharedChoice, shareUrl, type PlacedLesson } from '../src';
+import { formatWeeks, completeChoice, defaultChoice, findClashes, clashingClasses, parseShareUrl, solveChoices, resolveSharedChoice, shareUrl, type PlacedLesson } from '../src';
 import type { Lesson } from '../src';
 
 const lesson = (lessonType: string, classNo: string, day: string, startTime: string, endTime: string, weeks: number[] = [1, 2, 3]): Lesson => ({
@@ -107,5 +107,20 @@ describe('formatWeeks', () => {
     expect(formatWeeks([])).toBe('');
     expect(formatWeeks({ start: '2026-01-01', end: '2026-02-01' })).toBe('');
     expect(formatWeeks({ start: '2026-01-01', end: '2026-02-01', weeks: [1, 2, 3] })).toBe('Weeks 1–3');
+  });
+});
+
+describe('clashingClasses', () => {
+  const at = (code: string, lessonType: string, classNo: string, day: string, startTime: string, endTime: string) =>
+    ({ code, lessonType, classNo, day, startTime, endTime, weeks: [1, 2, 3], venue: '' }) as unknown as PlacedLesson;
+
+  it('flags the classes that overlap another course, ignoring the class being replaced', () => {
+    const chosen = [at('IS3103', 'Recitation', 'G02', 'Monday', '1200', '1500'), at('IS1128', 'Lecture', '1', 'Monday', '1000', '1200')];
+    const candidates = [
+      at('IS3103', 'Recitation', 'G01', 'Monday', '0900', '1200'), // overlaps IS1128
+      at('IS3103', 'Recitation', 'G03', 'Monday', '1500', '1800'), // free
+      at('IS3103', 'Recitation', 'G04', 'Monday', '1300', '1400'), // only overlaps the class it replaces
+    ];
+    expect([...clashingClasses('IS3103', 'Recitation', candidates, chosen)]).toEqual(['G01']);
   });
 });
