@@ -13,7 +13,7 @@ import {
   type Slot,
 } from '@plannerpromax/domain';
 import { categoriesInOrder } from './allocation';
-import { draftToPlanContent, type DraftPlan, type SetupAnswers } from './draft';
+import { asTaken, draftToPlanContent, splitChoices, type DraftPlan, type SetupAnswers } from './draft';
 import { generatePlan, loadBand } from './generate';
 import { additionalName, additionalParts, emptyCombination, requiredCategory, resolveDegree } from './resolve';
 import { requirementProgress } from './requirements';
@@ -140,6 +140,7 @@ function scenarioDraft(data: CurriculumData, a: SetupAnswers, fixed: readonly Fi
   });
   const historyCategories = categoriesInOrder(data, degree, a.history);
   const history = a.history.map((h, i) => ({ code: h.code, units: h.units, sem: h.sem, category: historyCategories[i]! }));
+  const { planned, choices } = splitChoices(a, modules);
   const slots = generateSlots({
     degree,
     parts,
@@ -147,9 +148,9 @@ function scenarioDraft(data: CurriculumData, a: SetupAnswers, fixed: readonly Fi
     currentSem: a.currentSem,
     exchangeSems: a.exchangeSems,
     internships: a.internships,
-    taken: [...history, ...fixed, ...modules.map((m) => ({ code: m.code, units: m.units, sem: m.sem, category: m.category }))],
+    taken: [...history, ...fixed, ...planned.map((m) => ({ code: m.code, units: m.units, sem: m.sem, category: m.category })), ...asTaken(choices)],
   });
-  return { degree, parts, semesters, modules, slots };
+  return { degree, parts, semesters, modules: planned, slots: [...choices, ...slots] };
 }
 
 /** Course facts from the bundled catalogue, newest year first: enough to count problems offline. */

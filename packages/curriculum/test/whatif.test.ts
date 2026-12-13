@@ -46,7 +46,9 @@ describe('whatIf', () => {
     expect(planSchema.safeParse(r.plan).success).toBe(true);
     expect(r.plan.combination?.minors).toEqual(['minor-economics']);
     expect(r.label).toBe('Minor in Economics');
-    expect(r.summary.added).toEqual(expect.arrayContaining(['EC1101E', 'EC2101']));
+    expect(r.summary.added).toEqual(['EC1101E']);
+    // a choice of courses is a space to fill, as in setup
+    expect(r.plan.slots.find((s) => s.label === 'EC2101 / EC2102')).toMatchObject({ programme: 'Minor: Economics', suggest: { code: 'EC2101' } });
     // the minor takes up unrestricted electives rather than adding semesters
     expect(r.summary.after.freeElectives).toBeLessThan(r.summary.before.freeElectives);
     expect(r.summary.after.graduation).toBe('Y4S2');
@@ -106,7 +108,8 @@ describe('whatIf', () => {
     const withMinor = whatIf(data, plan, { kind: 'addMinor', id: 'minor-economics' }).plan;
     const r = whatIf(data, withMinor, { kind: 'dropMinor', id: 'minor-economics' });
     expect(r.plan.combination?.minors).toEqual([]);
-    expect(r.summary.removed).toEqual(expect.arrayContaining(['EC1101E', 'EC2101']));
+    expect(r.summary.removed).toEqual(['EC1101E']);
+    expect(r.plan.slots.some((s) => s.programme === 'Minor: Economics')).toBe(false);
     expect(semOf(r.plan)).toEqual(semOf(plan));
     expect(r.plan.modules.some((m) => m.programmes.every((p) => p.startsWith('Minor:')) && m.programmes.length > 0)).toBe(false);
   });

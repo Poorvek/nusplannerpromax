@@ -1,5 +1,5 @@
-import { suggestedCategoryForDegree } from './allocation';
-import { type PrereqTree, type Semester } from '@plannerpromax/domain';
+import { requirementHasRoom, suggestedCategoryForDegree } from './allocation';
+import { inCohort, type PrereqTree, type Semester } from '@plannerpromax/domain';
 import { courseInfo, officialTiming, requiredCategory, type ProgrammePart, type ResolvedDegree } from './resolve';
 import type { CurriculumData, RequiredGroup } from './types';
 
@@ -78,7 +78,10 @@ interface Pick {
 
 function pickCodes(groups: { group: RequiredGroup; programme: string }[], existing: Set<string>, prefer: readonly string[] = []): Pick[] {
   const chosen = new Map<string, Pick & { programmes: string[] }>();
-  for (const { group, programme } of groups) {
+  // Courses with no alternative go first, so a choice group one of them belongs to counts it instead of picking another.
+  const isChoice = (g: RequiredGroup) => g.codes.length > (g.choose ?? 1);
+  const fixedFirst = [...groups].sort((a, b) => Number(isChoice(a.group)) - Number(isChoice(b.group)));
+  for (const { group, programme } of fixedFirst) {
     const need = group.choose ?? 1;
     const have = group.codes.filter((c) => existing.has(c) || chosen.has(c));
     for (const c of have) chosen.get(c)?.programmes.push(programme);
@@ -95,7 +98,7 @@ function pickCodes(groups: { group: RequiredGroup; programme: string }[], existi
 }
 
 /** Courses in `tree` that must come first, limited to those this draft is placing. */
-function prerequisitesWithin(tree: PrereqTree | undefined, inDraft: Set<string>, existing: Set<string>): string[] {
+function prerequisitesWithin(tree: PrereqTree | undefined, inDraft: Set<string>, existing: Set<string>, cohort: number): string[] {
   if (!tree) return [];
   if (typeof tree === 'string') {
     const code = tree.split(':')[0] ?? '';
@@ -108,13 +111,20 @@ function prerequisitesWithin(tree: PrereqTree | undefined, inDraft: Set<string>,
     return inDraft.has(code) ? [code] : [];
   }
   if (typeof tree !== 'object') return [];
-  if ('and' in tree) return tree.and.flatMap((t) => prerequisitesWithin(t, inDraft, existing));
+  // A rule for some cohorts applies when the student is in one of them.
+  if ('cohort' in tree) return tree.then && tree.cohort.rule === 'IF_IN' && inCohort(tree.cohort.years, cohort) ? prerequisitesWithin(tree.then, inDraft, existing, cohort) : [];
+  if ('and' in tree) return tree.and.flatMap((t) => prerequisitesWithin(t, inDraft, existing, cohort));
   const options = 'or' in tree ? tree.or : 'nOf' in tree ? tree.nOf[1] : [];
+  const need = 'nOf' in tree ? tree.nOf[0] : 1;
   // An option already satisfied by history, or one that needs nothing from the draft, frees the course.
-  const perOption = options.map((t) => prerequisitesWithin(t, inDraft, existing));
-  const satisfied = options.some((t, i) => perOption[i]!.length === 0 && mentionsKnown(t, inDraft, existing));
-  if (satisfied) return [];
-  return perOption.find((x) => x.length > 0) ?? [];
+  const perOption = options.map((t) => prerequisitesWithin(t, inDraft, existing, cohort));
+  const satisfied = options.filter((t, i) => perOption[i]!.length === 0 && mentionsKnown(t, inDraft, existing)).length;
+  if (satisfied >= need) return [];
+  // "2 of" needs two options from the draft, not one.
+  return perOption
+    .filter((x) => x.length > 0)
+    .slice(0, need - satisfied)
+    .flat();
 }
 
 function mentionsKnown(tree: PrereqTree, inDraft: Set<string>, existing: Set<string>): boolean {
@@ -147,21 +157,32 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
 
   const drafts = new Map<string, DraftModule>();
   const lookupYear = matricYear + Math.floor(current.index / 3);
+  // A specialisation on top of the major fills unrestricted electives, even with courses in the major's subject.
+  const ueParts = new Set(parts.filter((x) => x.countsIn === 'ue').map((x) => `${x.kind}: ${x.name}`));
   for (const p of picks) {
     const info = courseInfo(data, p.code, lookupYear);
-    const { category } = requiredCategory(data, degree, p.code, p.group);
+    const required = requiredCategory(data, degree, p.code, p.group).category;
+    const category = required && required !== 'UE' ? required : ueParts.has(p.programme) ? 'UE' : suggestedCategoryForDegree(data, degree, p.code);
     drafts.set(p.code, {
       code: p.code,
       title: info?.t ?? p.group.name,
       units: info?.u ?? (p.group.codes.length === 1 && p.group.units != null ? p.group.units : 4),
       sem: null,
-      category: category && category !== 'UE' ? category : suggestedCategoryForDegree(data, degree, p.code),
+      category,
       placement: 'unplaced',
       reason: '',
       source: p.group.source ?? null,
       programmes: (p as Pick & { programmes?: string[] }).programmes ?? [p.programme],
       choice: p.group.codes.length > (p.group.choose ?? 1) ? { group: p.group.name, options: p.group.codes, choose: p.group.choose ?? 1 } : null,
     });
+  }
+
+  // Another programme's course counts towards a degree requirement only while that has room; past that it is an unrestricted elective.
+  const counted = [...drafts.values()].filter((d) => d.programmes.includes('Primary degree'));
+  for (const d of drafts.values()) {
+    if (d.programmes.includes('Primary degree')) continue;
+    if (!requirementHasRoom(degree, counted, d.category)) d.category = 'UE';
+    counted.push(d);
   }
 
   const place = (d: DraftModule, sem: Semester, placement: Placement, reason: string, source: string | null) => {
@@ -178,25 +199,36 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
   // otherwise it gets a suggested semester.
   const prereqsOf = (code: string) => {
     const tree = courseInfo(data, code, lookupYear)?.prereqTree as PrereqTree | undefined;
-    return prerequisitesWithin(tree, inDraft, existing).filter((c) => c !== code);
-  };
-  const depth = new Map<string, number>();
-  const depthOf = (code: string, stack = new Set<string>()): number => {
-    if (depth.has(code)) return depth.get(code)!;
-    if (stack.has(code)) return 0;
-    stack.add(code);
-    const d = Math.max(0, ...prereqsOf(code).map((c) => depthOf(c, stack) + 1));
-    depth.set(code, d);
-    return d;
+    return prerequisitesWithin(tree, inDraft, existing, matricYear).filter((c) => c !== code);
   };
   const timing = new Map([...drafts.keys()].map((code) => [code, officialTiming(data, degree.programmeId, matricYear, code)]));
   const officialIndex = (code: string) => {
     const t = timing.get(code);
     return t?.sem ? (semesters.find((s) => s.id === t.sem)?.index ?? 99) : 99;
   };
-  const order = [...drafts.values()].sort(
-    (a, b) => depthOf(a.code) - depthOf(b.code) || officialIndex(a.code) - officialIndex(b.code) || earliestYear(a.code) - earliestYear(b.code) || a.code.localeCompare(b.code),
-  );
+  // How many courses in a row wait on this one. Of the courses whose prerequisites are placed, the start of the
+  // longest chain goes next, so a major's chain is not pushed past the last year by courses that need nothing.
+  const dependents = new Map<string, string[]>();
+  for (const code of drafts.keys()) for (const pre of prereqsOf(code)) dependents.set(pre, [...(dependents.get(pre) ?? []), code]);
+  const height = new Map<string, number>();
+  const heightOf = (code: string, stack = new Set<string>()): number => {
+    if (height.has(code)) return height.get(code)!;
+    if (stack.has(code)) return 0;
+    stack.add(code);
+    const h = Math.max(0, ...(dependents.get(code) ?? []).map((c) => heightOf(c, stack) + 1));
+    height.set(code, h);
+    return h;
+  };
+  const rank = (a: DraftModule, b: DraftModule) =>
+    heightOf(b.code) - heightOf(a.code) || officialIndex(a.code) - officialIndex(b.code) || earliestYear(a.code) - earliestYear(b.code) || a.code.localeCompare(b.code);
+  const order: DraftModule[] = [];
+  const pending = [...drafts.values()];
+  while (pending.length) {
+    pending.sort(rank);
+    const ready = pending.findIndex((d) => prereqsOf(d.code).every((c) => order.some((o) => o.code === c)));
+    // A prerequisite cycle: take the best-ranked course anyway.
+    order.push(pending.splice(Math.max(0, ready), 1)[0]!);
+  }
 
   // Student choices first, so the rest is planned around them.
   for (const d of order) {
@@ -210,6 +242,12 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
     const info = courseInfo(data, d.code, lookupYear);
     const offered: number[] = (info?.s ?? []).filter((x) => x === 1 || x === 2);
     const prereqs = prereqsOf(d.code);
+    // A course whose prerequisite could not be placed cannot be placed either: it would land before it.
+    const stuck = prereqs.find((c) => drafts.get(c)?.placement === 'unplaced');
+    if (stuck) {
+      d.reason = `Needs ${stuck} first, which could not be placed.`;
+      continue;
+    }
     const after = Math.max(-1, ...prereqs.map((c) => placedAt.get(c) ?? -1));
     const t = timing.get(d.code)!;
     const official = t.sem && t.kind !== 'none' ? open.find((s) => s.id === t.sem) : undefined;
