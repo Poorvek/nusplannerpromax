@@ -1,59 +1,585 @@
 {
-  "_about": "Application windows for exchange (SEP) and SoC internships (ATAP/DTLP via NUS TalentConnect). Checked Dec 2026 against comp.nus.edu.sg. 'exact' is keyed by the start year of the target academic year, e.g. 2027 for AY2027/28. 'rule' is the fallback for other years: [years after the target AY's start year, 'MM-DD']. rough marks estimates.",
-  "exchange-round1": {
-    "title": "Exchange applications (Round 1)",
-    "exact": { "2027": { "range": ["2026-09-10", "2026-10-11"], "rough": false } },
-    "rule": {
-      "range": [
-        [-1, "09-10"],
-        [-1, "10-15"]
-      ],
-      "rough": true
+  "_about": "Application windows for exchange (SEP) and internships, by faculty profile. Checked Dec 2026 against the faculty pages in _sources. 'exact' is keyed by the start year of the target academic year, e.g. 2027 for AY2027/28 (an internship semester or a special term counts under the AY it belongs to). 'rule' is the fallback for other years: [years after that start year, 'MM-DD']. rough marks estimates, shown as 'about'. A window with deadline true is one date: apply by, or closes. A profile with no window for a kind of semester falls back to 'default'. 'none' means the faculty has no such window; the planner shows its note as a reminder instead.",
+  "_sources": [
+    "https://comp.nus.edu.sg/industry/intern/student/atap",
+    "https://comp.nus.edu.sg/industry/intern/student/dtlp",
+    "https://comp.nus.edu.sg/industry/intern/student/sip",
+    "https://science.nus.edu.sg/undergraduates/study-abroad-programmes/outgoing/student-exchange-programme-sep",
+    "https://fass.nus.edu.sg/career-preparation/internship/fass-internship/plan-apply-for-internships",
+    "https://ceg.nus.edu.sg/ia",
+    "https://bba.nus.edu.sg/wp-content/uploads/sites/51/2026/03/Internship-Guidelines-for-Students-20260329.pdf",
+    "https://bba.nus.edu.sg/sep-application-details/",
+    "https://law.nus.edu.sg/global-programmes/outgoing/eligibility-application",
+    "https://nusx.edu.sg"
+  ],
+  "map": {
+    "_about": "Degree id prefix to profile; the longest matching prefix wins. A leading 'chs-' is ignored. When the degree is not listed, the plan's SEP faculty is used, then 'default'. NUS College students follow their home degree.",
+    "degree": {
+      "soc-": "soc",
+      "cde-architecture": "architecture",
+      "cde-landscape-architecture": "landscape",
+      "cde-": "cde",
+      "fos-bes": "cde",
+      "fos-": "science",
+      "fass-": "fass",
+      "biz-": "business",
+      "law-": "law",
+      "medicine-": "medicine",
+      "dentistry-": "dentistry",
+      "nursing-practice": "scale",
+      "nursing-": "nursing",
+      "music-": "music",
+      "scale-": "scale"
+    },
+    "sepFaculty": {
+      "SoC": "soc",
+      "CDE": "cde",
+      "FoS": "science",
+      "FASS": "fass",
+      "BIZ": "business"
     }
   },
-  "exchange-round2": {
-    "title": "Exchange applications (Round 2)",
-    "exact": { "2027": { "range": ["2027-03-08", "2027-04-11"], "rough": true } },
-    "rule": {
-      "range": [
-        [0, "03-08"],
-        [0, "04-11"]
-      ],
-      "rough": true
-    }
-  },
-  "intern-sem1": {
-    "exact": {
-      "2027": {
-        "range": ["2027-02-04", "2027-05-14"],
-        "selfSourced": "2027-05-28",
-        "rough": false
+  "default": {
+    "exchange": {
+      "round1": {
+        "rule": {
+          "range": [
+            [-1, "09-01"],
+            [-1, "10-10"]
+          ],
+          "rough": true
+        }
+      },
+      "round2": {
+        "sem": 2,
+        "rule": {
+          "range": [
+            [0, "03-01"],
+            [0, "04-15"]
+          ],
+          "rough": true
+        }
       }
     },
-    "rule": {
-      "range": [
-        [0, "02-04"],
-        [0, "05-14"]
-      ],
-      "selfSourced": [0, "05-28"],
-      "rough": true
+    "internship": {
+      "sem1": {
+        "rule": {
+          "range": [
+            [0, "04-10"],
+            [0, "05-15"]
+          ],
+          "rough": true
+        }
+      },
+      "sem2": {
+        "rule": {
+          "range": [
+            [0, "09-10"],
+            [0, "10-15"]
+          ],
+          "rough": true
+        }
+      },
+      "special": {
+        "rule": {
+          "range": [
+            [1, "01-10"],
+            [1, "02-15"]
+          ],
+          "rough": true
+        }
+      }
     }
   },
-  "intern-sem2": {
-    "exact": {
-      "2026": {
-        "range": ["2026-09-17", "2026-11-13"],
-        "selfSourced": "2026-11-27",
-        "rough": false
+  "soc": {
+    "exchange": {
+      "round1": {
+        "exact": {
+          "2027": {
+            "range": ["2026-09-10", "2026-10-11"],
+            "rough": false
+          }
+        },
+        "rule": {
+          "range": [
+            [-1, "09-10"],
+            [-1, "10-15"]
+          ],
+          "rough": true
+        }
+      },
+      "round2": {
+        "sem": 2,
+        "exact": {
+          "2027": {
+            "range": ["2027-03-08", "2027-04-11"],
+            "rough": true
+          }
+        },
+        "rule": {
+          "range": [
+            [0, "03-08"],
+            [0, "04-11"]
+          ],
+          "rough": true
+        }
       }
     },
-    "rule": {
-      "range": [
-        [0, "09-17"],
-        [0, "11-13"]
-      ],
-      "selfSourced": [0, "11-27"],
-      "rough": true
+    "internship": {
+      "sem1": {
+        "name": "ATAP",
+        "exact": {
+          "2027": {
+            "range": ["2027-02-04", "2027-05-14"],
+            "selfSourced": "2027-05-28",
+            "rough": false
+          }
+        },
+        "rule": {
+          "range": [
+            [0, "02-04"],
+            [0, "05-14"]
+          ],
+          "selfSourced": [0, "05-28"],
+          "rough": true
+        }
+      },
+      "sem2": {
+        "name": "ATAP",
+        "exact": {
+          "2026": {
+            "range": ["2026-09-17", "2026-11-13"],
+            "selfSourced": "2026-11-27",
+            "rough": false
+          }
+        },
+        "rule": {
+          "range": [
+            [0, "09-17"],
+            [0, "11-13"]
+          ],
+          "selfSourced": [0, "11-27"],
+          "rough": true
+        }
+      },
+      "special": {
+        "name": "SIP",
+        "exact": {
+          "2026": {
+            "range": ["2027-02-04", "2027-04-16"],
+            "selfSourced": "2027-04-30",
+            "rough": true
+          }
+        },
+        "rule": {
+          "range": [
+            [1, "02-04"],
+            [1, "04-16"]
+          ],
+          "selfSourced": [1, "04-30"],
+          "rough": true
+        }
+      },
+      "programmes": [
+        {
+          "match": "IS4010|DTLP",
+          "name": "DTLP"
+        }
+      ]
+    }
+  },
+  "science": {
+    "exchange": {
+      "round1": {
+        "exact": {
+          "2027": {
+            "range": ["2026-09-02", "2026-09-30"],
+            "rough": false
+          }
+        },
+        "rule": {
+          "range": [
+            [-1, "09-02"],
+            [-1, "09-30"]
+          ],
+          "rough": true
+        }
+      },
+      "round2": {
+        "sem": 2,
+        "exact": {
+          "2026": {
+            "range": ["2026-03-20", "2026-04-06"],
+            "rough": true
+          }
+        },
+        "rule": {
+          "range": [
+            [0, "03-01"],
+            [0, "04-06"]
+          ],
+          "rough": true
+        }
+      }
+    },
+    "internship": {
+      "sem2": {
+        "name": "UPIP",
+        "rule": {
+          "range": [
+            [0, "09-01"],
+            [0, "10-31"]
+          ],
+          "rough": true
+        }
+      },
+      "special": {
+        "name": "UPIP",
+        "rule": {
+          "range": [
+            [1, "02-01"],
+            [1, "04-30"]
+          ],
+          "rough": true
+        }
+      }
+    }
+  },
+  "fass": {
+    "exchange": {
+      "round1": {
+        "rule": {
+          "range": [
+            [-1, "09-05"],
+            [-1, "09-19"]
+          ],
+          "rough": true
+        }
+      },
+      "round2": {
+        "sem": 2,
+        "rule": {
+          "range": [
+            [0, "02-15"],
+            [0, "03-31"]
+          ],
+          "rough": true
+        }
+      }
+    },
+    "internship": {
+      "sem1": {
+        "name": "FASSIP",
+        "title": "FASSIP applications close",
+        "deadline": true,
+        "exact": {
+          "2026": {
+            "range": ["2026-06-10", "2026-06-10"],
+            "rough": false
+          }
+        },
+        "rule": {
+          "range": [
+            [0, "06-10"],
+            [0, "06-10"]
+          ],
+          "rough": true
+        }
+      },
+      "sem2": {
+        "name": "FASSIP",
+        "title": "FASSIP applications close",
+        "deadline": true,
+        "exact": {
+          "2025": {
+            "range": ["2025-11-28", "2025-11-28"],
+            "rough": false
+          }
+        },
+        "rule": {
+          "range": [
+            [0, "11-28"],
+            [0, "11-28"]
+          ],
+          "rough": true
+        }
+      }
+    }
+  },
+  "cde": {
+    "exchange": {
+      "round1": {
+        "rule": {
+          "range": [
+            [-1, "10-01"],
+            [-1, "10-31"]
+          ],
+          "rough": true
+        }
+      },
+      "round2": {
+        "sem": 2,
+        "rule": {
+          "range": [
+            [0, "01-20"],
+            [0, "02-28"]
+          ],
+          "rough": true
+        }
+      }
+    },
+    "internship": {
+      "sem1": {
+        "title": "Industrial Attachment applications",
+        "rule": {
+          "range": [
+            [0, "01-15"],
+            [0, "04-15"]
+          ],
+          "rough": true
+        }
+      },
+      "sem2": {
+        "title": "Industrial Attachment applications",
+        "rule": {
+          "range": [
+            [0, "08-17"],
+            [0, "11-13"]
+          ],
+          "rough": true
+        }
+      },
+      "special": {
+        "title": "Vacation IA applications",
+        "rule": {
+          "range": [
+            [1, "01-15"],
+            [1, "04-17"]
+          ],
+          "rough": true
+        }
+      }
+    }
+  },
+  "architecture": {
+    "exchange": {
+      "round1": {
+        "rule": {
+          "range": [
+            [-1, "09-01"],
+            [-1, "09-30"]
+          ],
+          "rough": true
+        }
+      },
+      "round2": {
+        "sem": 2,
+        "rule": {
+          "range": [
+            [-1, "12-01"],
+            [0, "01-31"]
+          ],
+          "rough": true
+        }
+      }
+    }
+  },
+  "landscape": {
+    "exchange": {
+      "round1": {
+        "rule": {
+          "range": [
+            [-1, "08-15"],
+            [-1, "09-30"]
+          ],
+          "rough": true
+        }
+      },
+      "round2": {
+        "sem": 2,
+        "rule": {
+          "range": [
+            [-1, "12-01"],
+            [-1, "12-31"]
+          ],
+          "rough": true
+        }
+      }
+    }
+  },
+  "business": {
+    "exchange": {
+      "round1": {
+        "rule": {
+          "range": [
+            [-1, "10-01"],
+            [-1, "11-30"]
+          ],
+          "rough": true
+        }
+      },
+      "round2": {
+        "title": "Exchange applications (Sem 2 round)",
+        "sem": 2,
+        "rule": {
+          "range": [
+            [0, "05-01"],
+            [0, "06-15"]
+          ],
+          "rough": true
+        }
+      }
+    },
+    "internship": {
+      "sem1": {
+        "title": "Internship (BI) applications close",
+        "deadline": true,
+        "exact": {
+          "2026": {
+            "range": ["2026-05-22", "2026-05-22"],
+            "rough": false
+          }
+        },
+        "rule": {
+          "range": [
+            [0, "05-22"],
+            [0, "05-22"]
+          ],
+          "rough": true
+        }
+      },
+      "sem2": {
+        "title": "Internship (BI) applications close",
+        "deadline": true,
+        "exact": {
+          "2025": {
+            "range": ["2026-01-02", "2026-01-02"],
+            "rough": false
+          }
+        },
+        "rule": {
+          "range": [
+            [1, "01-02"],
+            [1, "01-02"]
+          ],
+          "rough": true
+        }
+      },
+      "special": {
+        "title": "Internship (BI) applications close",
+        "deadline": true,
+        "exact": {
+          "2025": {
+            "range": ["2026-04-24", "2026-04-24"],
+            "rough": false
+          }
+        },
+        "rule": {
+          "range": [
+            [1, "04-24"],
+            [1, "04-24"]
+          ],
+          "rough": true
+        }
+      }
+    }
+  },
+  "law": {
+    "exchange": {
+      "round1": {
+        "title": "Exchange applications",
+        "exact": {
+          "2027": {
+            "range": ["2026-10-16", "2026-12-07"],
+            "rough": false
+          }
+        },
+        "rule": {
+          "range": [
+            [-1, "10-16"],
+            [-1, "12-07"]
+          ],
+          "rough": true
+        }
+      }
+    }
+  },
+  "music": {
+    "exchange": {
+      "round1": {
+        "rule": {
+          "range": [
+            [-1, "09-01"],
+            [-1, "09-30"]
+          ],
+          "rough": true
+        }
+      },
+      "round2": {
+        "rule": {
+          "range": [
+            [-1, "11-01"],
+            [-1, "11-30"]
+          ],
+          "rough": true
+        }
+      }
+    }
+  },
+  "nursing": {
+    "internship": {
+      "none": true
+    }
+  },
+  "medicine": {
+    "exchange": {
+      "none": "Check with your faculty"
+    },
+    "internship": {
+      "none": true
+    }
+  },
+  "dentistry": {
+    "exchange": {
+      "none": "Check with your faculty"
+    },
+    "internship": {
+      "none": true
+    }
+  },
+  "scale": {
+    "exchange": {
+      "none": "Exchange is for full-time students"
+    }
+  },
+  "noc": {
+    "_about": "NUS Overseas Colleges, for every faculty except SCALE. Only used when an internship's name or code mentions NOC.",
+    "match": "\\bNOC\\b|Overseas Colleges",
+    "sem1": {
+      "name": "NOC",
+      "exact": {
+        "2027": {
+          "range": ["2026-09-09", "2026-09-23"],
+          "rough": false
+        }
+      },
+      "rule": {
+        "range": [
+          [-1, "09-09"],
+          [-1, "09-23"]
+        ],
+        "rough": true
+      }
+    },
+    "sem2": {
+      "name": "NOC",
+      "rule": {
+        "range": [
+          [0, "03-01"],
+          [0, "04-30"]
+        ],
+        "rough": true
+      }
     }
   }
 }

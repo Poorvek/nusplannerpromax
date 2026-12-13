@@ -55,10 +55,24 @@ const examLocal = (instant: string) => new Date(Date.parse(instant) + SGT_OFFSET
 type RuleDate = [number, string];
 interface WindowSpec {
   title?: string;
+  /** Programme name, e.g. ATAP, used for the title when there is none. */
+  name?: string;
+  /** One date (apply by, closes) rather than a range. */
+  deadline?: boolean;
+  /** Exchange only: the round is for this semester type alone. */
+  sem?: number;
   exact?: Record<string, { range: [string, string]; selfSourced?: string; rough: boolean }>;
   rule: { range: [RuleDate, RuleDate]; selfSourced?: RuleDate; rough: boolean };
 }
-const windowSpecs = windows as unknown as Record<string, WindowSpec>;
+interface Profile {
+  exchange?: { none?: string; round1?: WindowSpec; round2?: WindowSpec };
+  internship?: { none?: boolean; sem1?: WindowSpec; sem2?: WindowSpec; special?: WindowSpec; programmes?: { match: string; name: string }[] };
+}
+const config = windows as unknown as {
+  map: { degree: Record<string, string>; sepFaculty: Record<string, string> };
+  noc: { match: string; sem1: WindowSpec; sem2: WindowSpec };
+  default: Required<Pick<Profile, 'exchange' | 'internship'>>;
+} & Record<string, Profile>;
 
 interface AppWindow {
   range: [string, string];
@@ -66,47 +80,76 @@ interface AppWindow {
   rough: boolean;
 }
 
+/** The profile for a plan's faculty, from its degree id, else its SEP faculty. One place maps both. */
+export function windowProfileOf(plan: Pick<Plan, 'degreeId' | 'sepFaculty'>): string {
+  const id = (plan.degreeId ?? '').replace(/^chs-/, '');
+  const prefix = Object.keys(config.map.degree)
+    .filter((p) => id.startsWith(p))
+    .sort((a, b) => b.length - a.length)[0];
+  return (prefix && config.map.degree[prefix]) || config.map.sepFaculty[sepFacultyOf(plan)] || 'default';
+}
+
 /** The application window for a semester: exact dates for that academic year when known, else the usual rule. */
-function windowFor(key: string, ayStart: number): AppWindow {
-  const spec = windowSpecs[key]!;
+function windowFor(spec: WindowSpec, ayStart: number): AppWindow {
   const exact = spec.exact?.[ayStart];
   if (exact) return exact;
   const at = ([years, md]: RuleDate) => `${ayStart + years}-${md}`;
   return { range: [at(spec.rule.range[0]), at(spec.rule.range[1])], selfSourced: spec.rule.selfSourced && at(spec.rule.selfSourced), rough: spec.rule.rough };
 }
 
-/** Which SoC internship cycle an internship follows, or null when it has no dated window here. */
-function internshipCycle(plan: Plan, i: Plan['internships'][number], sem: Semester | undefined) {
-  if (!sem || sem.type === 3) return null;
-  const text = `${i.code} ${i.name}`;
-  const dtlp = /\bIS4010\b|DTLP/i.test(text);
-  const atap = /\bCP3880\b|ATAP/i.test(text);
-  if (!dtlp && !atap && sepFacultyOf(plan) !== 'SoC') return null;
-  return { title: dtlp ? 'DTLP applications' : atap ? 'ATAP applications' : 'Internship applications (ATAP/DTLP cycle)' };
+type Intern = Plan['internships'][number];
+const internText = (i: Intern) => `${i.code} ${i.name}`;
+
+/** The internship window for an internship's semester, or null when its faculty has none. NOC applications run on their own dates. */
+function internshipWindow(plan: Plan, i: Intern, s: Semester | undefined) {
+  if (!s) return null;
+  const profile = windowProfileOf(plan);
+  const prof = config[profile] ?? {};
+  if (prof.internship?.none) return null;
+  const key = s.type === 1 ? 'sem1' : s.type === 2 ? 'sem2' : 'special';
+  const noc = profile !== 'scale' && key !== 'special' && new RegExp(config.noc.match, 'i').test(internText(i));
+  const spec = noc ? config.noc[key] : (prof.internship?.[key] ?? config.default.internship[key]!);
+  const named = prof.internship?.programmes?.find((p) => new RegExp(p.match, 'i').test(internText(i)))?.name;
+  const name = named ?? spec.name;
+  const title = named || !spec.title ? `${name ?? 'Internship'} applications` : spec.title;
+  return { window: windowFor(spec, Number(s.nusmodsYear.slice(0, 4))), title, selfTitle: `${name ?? 'Internship'}: self-sourced request due`, deadline: !!spec.deadline };
+}
+
+/** The exchange windows for a semester, or the faculty's note when it has no exchange. */
+function exchangeWindows(plan: Plan, s: Semester): { none?: string; rounds?: { id: number; title: string; window: AppWindow }[] } {
+  const prof = config[windowProfileOf(plan)] ?? {};
+  if (prof.exchange?.none) return { none: prof.exchange.none };
+  const ex = prof.exchange ?? config.default.exchange;
+  const ay = Number(s.nusmodsYear.slice(0, 4));
+  const rounds = [
+    { id: 1, spec: ex.round1, title: 'Exchange applications (Round 1)' },
+    { id: 2, spec: ex.round2, title: 'Exchange applications (Round 2)' },
+  ];
+  return {
+    rounds: rounds.flatMap((r) => (r.spec && (!r.spec.sem || r.spec.sem === s.type) ? [{ id: r.id, title: r.spec.title ?? r.title, window: windowFor(r.spec, ay) }] : [])),
+  };
 }
 
 /** Dated application windows for the plan's exchange and internship semesters. */
 function applicationDates(plan: Plan, semesters: readonly Semester[]): KeyDate[] {
   const out: KeyDate[] = [];
   const note = (s: Semester, rough: boolean) => `For ${s.label}${rough ? ' · about' : ''}`;
-  const push = (id: string, title: string, s: Semester, w: AppWindow, selfSourced = false) => {
+  const push = (id: string, title: string, s: Semester, w: AppWindow, mode: 'range' | 'single' | 'self' = 'range') => {
     const [a, b] = w.range;
-    out.push({ id, date: selfSourced ? w.selfSourced! : a, ...(selfSourced ? {} : { end: b }), title, kind: 'deadline', semId: s.id, note: note(s, w.rough) });
+    const date = mode === 'self' ? w.selfSourced! : a;
+    out.push({ id, date, ...(mode === 'range' ? { end: b } : {}), title, kind: 'deadline', semId: s.id, note: note(s, w.rough) });
   };
   for (const sem of plan.exchangeSems) {
     const s = semesters.find((x) => x.id === sem);
     if (!s || s.type === 3) continue;
-    const ay = Number(s.nusmodsYear.slice(0, 4));
-    push(`apply:exchange1:${sem}`, windows['exchange-round1'].title, s, windowFor('exchange-round1', ay));
-    if (s.type === 2) push(`apply:exchange2:${sem}`, windows['exchange-round2'].title, s, windowFor('exchange-round2', ay));
+    for (const r of exchangeWindows(plan, s).rounds ?? []) push(`apply:exchange${r.id}:${sem}`, r.title, s, r.window);
   }
   for (const i of plan.internships) {
     const s = semesters.find((x) => x.id === i.sem);
-    const cycle = internshipCycle(plan, i, s);
-    if (!s || !cycle) continue;
-    const w = windowFor(s.type === 1 ? 'intern-sem1' : 'intern-sem2', Number(s.nusmodsYear.slice(0, 4)));
-    push(`apply:intern:${i.id}`, cycle.title, s, w);
-    if (w.selfSourced) push(`apply:intern-self:${i.id}`, `${cycle.title.replace(' applications', '')}: self-sourced request due`, s, w, true);
+    const w = internshipWindow(plan, i, s);
+    if (!s || !w) continue;
+    push(`apply:intern:${i.id}`, w.title, s, w.window, w.deadline ? 'single' : 'range');
+    if (w.window.selfSourced) push(`apply:intern-self:${i.id}`, w.selfTitle, s, w.window, 'self');
   }
   return out;
 }
@@ -187,11 +230,14 @@ export function lookOutFor(plan: Plan, semesters: readonly Semester[], calendar:
     out.push({ id: `coursereg:${next.id}`, semId: next.id, title: `CourseReg for ${next.label}`, hint: `NUS posts the dates by ${next.type === 1 ? 'end May' : 'end November'}` });
   }
   for (const sem of plan.exchangeSems.filter(later)) {
-    out.push({ id: `mapping:${sem}`, semId: sem, title: `Course mapping for ${label(sem)}`, hint: 'Usually a few months before you go' });
+    const s = semesters.find((x) => x.id === sem);
+    const none = s && exchangeWindows(plan, s).none;
+    if (none) out.push({ id: `exchange:${sem}`, semId: sem, title: `Exchange for ${label(sem)}`, hint: none });
+    else out.push({ id: `mapping:${sem}`, semId: sem, title: `Course mapping for ${label(sem)}`, hint: 'Usually a few months before you go' });
   }
   for (const i of plan.internships.filter((x) => later(x.sem))) {
     if (
-      internshipCycle(
+      internshipWindow(
         plan,
         i,
         semesters.find((s) => s.id === i.sem),

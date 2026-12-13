@@ -1,81 +1,287 @@
 # NUS PlannerProMax
 
-**An all-in-one degree planner for NUS students.**
+**A degree planner for NUS undergraduates.**
 
-Plan every semester, track degree requirements, build your timetable, project your GPA, and map exchange courses, all in one place.
+Plan every semester, track degree requirements, check courses, build a timetable, project your GPA and map exchange courses.
+All in one place, and all in your browser.
 
-Your plan stays in your browser.
-Nothing is uploaded.
+Live app: https://nusplannerpromax.vercel.app
 
-![Home: what to sort out, the next key date and this week's timetable](docs/screenshots/home.png)
+![Home: the top pill showing the next class and plan health, above this week's timetable](docs/screenshots/home.png)
+
+## Contents
+
+- [Overview](#overview)
+- [Coverage](#coverage)
+- [Features](#features)
+  - [Setup wizard](#setup-wizard)
+  - [Home](#home)
+  - [Semester board](#semester-board)
+  - [Course checks](#course-checks)
+  - [Degree requirements](#degree-requirements)
+  - [Alerts and plan health](#alerts-and-plan-health)
+  - [Key dates](#key-dates)
+  - [CourseReg preparation](#coursereg-preparation)
+  - [Timetable](#timetable)
+  - [Exchange and internships](#exchange-and-internships)
+  - [What if and compare](#what-if-and-compare)
+  - [Plans, sharing and backups](#plans-sharing-and-backups)
+  - [Appearance, phones and install](#appearance-phones-and-install)
+- [How it works](#how-it-works)
+- [Data sources](#data-sources)
+- [Getting started](#getting-started)
+- [Testing](#testing)
+- [Deploy](#deploy)
+- [Privacy](#privacy)
+- [Disclaimer](#disclaimer)
+
+## Overview
+
+NUS PlannerProMax turns your degree rules into a plan you can see and edit.
+You answer a few questions once.
+The app drafts a semester-by-semester plan, then keeps it honest as you change it.
+
+- Requirements, prerequisites, offerings and clashes are checked as you plan.
+- Problems are surfaced early, each with a way to fix it.
+- Dates that matter (classes, exams, CourseReg, applications) sit next to your plan.
+- Nothing is uploaded.
+  Your plan lives in your browser.
+
+## Coverage
+
+The app aims to support every NUS undergraduate faculty and school.
+
+- Degree catalogue in `config/catalogue.json`: **142 degrees** across 12 faculty and school groups.
+  The groups are CHS (36), FASS (24), Science (13), Computing (7), CDE (15), Business (10), Dentistry, Law, Medicine, Nursing (3), Music (21) and SCALE (10).
+- Requirement frameworks in `config/faculties/`: **27 faculty and programme families**, each with versions by matriculation year.
+  They include CHS, Computing, CDE, Business (including Accountancy and Real Estate), Law, Medicine, Dentistry, Nursing, Pharmacy, Music, SCALE and more.
+- Add-ons in `config/additional-programmes.json`: **65 second majors, 112 minors and 85 specialisations**.
+- Intakes from AY2023/24 onwards.
+  Later intakes carry forward the latest framework.
+- Graduate-only schools are not offered as undergraduate degrees.
+  NUS College students pick their home degree.
+
+How closely each programme is checked is shown in the app.
+See [Degree requirements](#degree-requirements).
 
 ## Features
 
+### Setup wizard
+
+A short guided setup builds your first plan.
+
+- Pick your matriculation year.
+- Search your faculty and degree.
+  Arrow keys and Enter select an option.
+- Add minors, second majors and specialisations, or a second degree.
+- Your current semester is guessed from the NUS academic calendar.
+  Once exams end, setup defaults to the next semester.
+- Say whether you are going on exchange or doing an internship for credit.
+  Host universities are suggested as you type.
+- Confirm your past semesters.
+  The courses you usually take are filled in for you.
+  Tap one to remove it, and it is struck through.
+  Courses that clear a requirement carry a **Needed for X** badge.
+  Once a course clears a requirement, redundant suggestions for it drop away.
+- Already have a backup?
+  Import it from the setup screen instead.
+
+### Home
+
+- One reminder at a time, so Home stays calm.
+- A timetable for the current week.
+- Progress and GPA, folded away until you want them.
+- A guided tour of Home, Plan, Degree, search and backups.
+
 ### Semester board
 
-![Semester board with grades, targets, empty spaces to fill and an internship](docs/screenshots/plan.png)
+![Semester board with past years folded, empty spaces to fill and the current semester](docs/screenshots/plan.png)
 
 - Drag courses between semesters, or switch to a list.
-- Every course is checked for prerequisites, semester offerings, preclusions and exam clashes.
-- Problems show at the top, each with a **Fix** button that takes you straight to it.
 - Add a grade with one tap on any finished course.
-- Internships with a course code (for example ATAP, CP3880) count towards your units, and towards GPA if letter graded.
+- Set a target grade on a planned course.
+  Current and projected GPA update as you go.
+- Mark a course S/U.
+  The option appears only for courses that allow it, and your S/U allowance is tracked.
+- Courses graded CS/CU follow NUSMods.
+- Empty elective spaces show where a course is still needed.
+  Add a course directly and it fills its programme's space.
+- A suggestion tray holds unplaced courses until you put them in a semester.
+- Tap a past course to edit it.
+- Plan tags show what each course counts towards.
+
+### Course checks
+
+Every course is checked against NUSMods data and your degree rules.
+
+- Prerequisites.
+- Semester offerings.
+- Preclusions.
+- Exam clashes.
+- Major level rules, exclusions and caps.
+- Retired courses.
+- Semester workload against the 18-unit minimum.
+  It is relaxed for the final semester, internships, final year projects and exchange.
+
+Problems show at the top, each with a **Fix** button that takes you straight to it.
+
+The course picker helps you choose.
+
+- Browse lists appear before you type.
+- Search by code or title.
+- Progress rings show how far each requirement has come.
+- A course shows which requirements it counts for.
+- Courses already in your plan are marked.
 
 ### Degree requirements
 
-![Degree page with unit targets by category](docs/screenshots/degree.png)
+![Degree page: unit targets by category and a specialisation list with N of 5 picked](docs/screenshots/degree.png)
 
 - Unit targets by category: General Education, core, electives and unrestricted electives.
-- Compulsory courses, second majors and minors.
-- **Find a course** fills the next empty space with a course that fits.
+- General Education pillars, with a named pillar course dropping out once another clears the pillar.
+- Compulsory courses and choice groups.
+- Specialisation, minor and second-major lists with an "N of M picked" count.
+- Units beyond a requirement count as electives.
+- Taken GE, ID/CD and elective courses count towards their requirements.
 - School of Computing Interdisciplinary (ID) and Cross-disciplinary (CD) rules are checked against the [official lists](https://www.comp.nus.edu.sg/cug/soc-22-23).
   You need at least 2 ID courses, and at most 1 CD course counts.
+- **Find a course** fills the next empty space with a course that fits.
 
-### Key dates and what ifs
+Each programme shows a badge for how well it is verified.
 
-![Key dates calendar with CourseReg rounds and exam weeks highlighted](docs/screenshots/explore.png)
+- **Checked against NUS for your intake** means the rules were checked against the official source.
+- **Partly checked against NUS** means some rules are baseline assumptions.
+- Both link to the official NUS page, so you can confirm.
 
-- Official NUS dates: term start, recess, reading and exam weeks, holidays and every CourseReg round.
-- See them as a list or a month calendar, and add them to your own calendar (`.ics`).
-- **What if** lets you try adding a minor, going on exchange, doing an internship or finishing early, without touching your plan.
+### Alerts and plan health
+
+- Alerts fold into one slim pill at the top of every page.
+  Nothing on the page moves.
+- Hover or tap the pill to drop the full list over the page.
+- Alerts are coloured by severity: errors and warnings.
+- On wide screens, two or three alerts sit side by side.
+- A new alert pops open briefly, then folds away.
+- Dismiss an alert with the cross.
+  It stays hidden until it changes or a new term starts.
+- On Home the pill is a dynamic island.
+  It also cycles through your next class, the next key date and the next exam.
+- On phones the pill becomes a bell in the top bar.
+- A plan health score starts at 100.
+  It loses points for each kind of problem, with a cap per kind, and lists what to fix.
+
+### Key dates
+
+![Key dates list with internship and exchange application windows](docs/screenshots/explore.png)
+
+- Official NUS dates: term start, recess, reading and exam weeks, and holidays.
+- CourseReg rounds.
+- Your own exam dates.
+- Application windows for exchange and internships, for every faculty.
+  Exact dates are shown where NUS publishes them.
+  Otherwise they are approximate and marked "about".
+- A list or a month calendar.
+- Export to your own calendar as `.ics`.
+
+### CourseReg preparation
+
+- Before CourseReg opens for the next semester, a short list checks each planned course.
+- It confirms the course is offered.
+- It suggests backups from the same requirement that are offered and not already planned.
+- It appears only for the next semester.
+  It is hidden for exchange and internship semesters.
+
+### Timetable
+
+- Weekly timetable built from NUSMods lesson data.
+- Vertical or horizontal layout, with 24-hour times.
+- A two-row header on phones.
+- **Up next** on Home shows your next class.
 
 ### Exchange and internships
 
 ![Exchange and internships page](docs/screenshots/exchange.png)
 
+The exchange workspace has a shortlist, in-place mappings and a live check.
+
 - Pick exchange semesters and map each host course to an NUS course.
+- Core courses can be mapped, and exchange courses can count for a minor.
 - Credits convert the way the NUS SEP Credit Transfer Calculator does.
-  Each partner university has its own semester workload, and NUS units = credits × 20 ÷ that workload, rounded up per course.
+  Each partner university has its own semester workload.
+  NUS units = credits × 20 ÷ that workload, rounded up per course.
 - Partner universities are limited to U-wide ones plus your own faculty's.
 - You can still set a different rate or edit the NUS side yourself.
+- Map courses from a side sheet on the plan.
+
+Internships have their own tab.
+
 - Add ATAP, SIP, NOC or any internship with one tap.
+- Internships with a course code (for example ATAP, CP3880) count towards your units.
+  They count towards GPA if letter graded.
 
-### Also
+### What if and compare
 
-- Weekly timetable from NUSMods, in vertical or horizontal layout, with 24-hour times.
-- Current and projected GPA, a target calculator and S/U allowance.
+- **What if** lets you try adding a minor, going on exchange, doing an internship or finishing early.
+  Your real plan is not touched.
+- **Compare** puts two plans side by side.
+
+### Plans, sharing and backups
+
+- Keep several plans.
+- Share a read-only link to a plan.
+- Export a backup file and import it later, in Settings or at setup.
+- A backup reminder appears once a term, when classes start or exams end.
+- Import courses from a spreadsheet (CSV).
+- The app asks the browser to keep your data safe, and says plainly when it cannot.
+
+### Appearance, phones and install
+
+![Degree page on a phone](docs/screenshots/mobile.png)
+
 - Light, dark and system themes.
-- Works on phones, with a bottom tab bar.
-  Installable as an app.
-- Several plans side by side, with compare and a read-only share link.
-- Import from a spreadsheet, and export or import backups.
+- A phone layout with a bottom tab bar.
+- Installable as an app on supported browsers.
+  iOS and Safari get install instructions.
+- Basic offline support through a service worker.
 
-<p align="center">
-  <img src="docs/screenshots/mobile.png" alt="Degree page on a phone" width="300">
-  &nbsp;
-  <img src="docs/screenshots/plan-dark.png" alt="Semester board in dark mode" width="520">
-</p>
+![Semester board in dark mode with an alert in the top pill](docs/screenshots/plan-dark.png)
+
+## How it works
+
+PlannerProMax is a static single-page app.
+There is no server and no account.
+
+```
+apps/web               React app (Vite, TanStack Router, Tailwind v4, Dexie)
+packages/domain        Plan schema, GPA, S/U, units, prerequisite and clash checks, plan health, CSV parsing
+packages/nusmods       NUSMods API client, course search, timetable helpers
+packages/curriculum    Degree data, plan generation, requirement progress, what-ifs
+config/                Degree, programme, calendar and credit-conversion data
+docs/data-sources      Research notes behind the degree data
+```
+
+Data flow:
+
+1. The wizard answers resolve to a degree through `packages/curriculum`.
+   It merges the faculty framework for your intake with your add-ons.
+2. The same package drafts the plan and allocates courses to requirements.
+3. The plan is stored in IndexedDB through Dexie.
+4. `packages/nusmods` fetches course, timetable and exam data from the NUSMods API.
+5. `packages/domain` checks the plan against that data.
+   It produces issues, GPA, S/U use and the health score.
+6. The web app renders the plan, the checks and the alerts.
+
+Degree rules, calendars and application windows are plain JSON in `config/`.
+Updating them needs no code change.
 
 ## Data sources
 
 - Courses, timetables and exam dates: [NUSMods API](https://api.nusmods.com/v2).
 - Academic calendar: NUS Registrar's Office ([AY2026/27](https://nus.edu.sg/registrar/docs/default-source/calendar/ay2026-2027.pdf), [AY2027/28](https://nus.edu.sg/registrar/docs/default-source/calendar/ay2027-2028.pdf)).
 - CourseReg rounds: [CourseReg schedule](https://www.nus.edu.sg/coursereg/docs/UGCPE_CourseRegSchedule.pdf).
-- Degree requirements: faculty and NUS Bulletin pages, listed in [`docs/data-sources`](docs/data-sources).
+- Degree requirements, minors and second majors: faculty pages and the NUS Bulletin.
+  Notes are in [`docs/data-sources`](docs/data-sources).
+- Exchange and internship application windows: faculty and department pages, for example the School of Computing for ATAP and DTLP.
 - Exchange credit transfer: NUS Global Relations Office SEP Credit Transfer Calculator ([FAQ](https://myportal.nus.edu.sg/studentportal/academics/all/docs/SEP-Credit-Transfer-Calculator-FAQ.pdf)).
-
-NUS PlannerProMax is unofficial and not affiliated with NUS.
-Always confirm your requirements on EduRec and with your faculty.
 
 ## Getting started
 
@@ -91,20 +297,43 @@ Then open the URL Vite prints (usually http://localhost:5173).
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the dev server |
-| `npm test` | Run the tests (Vitest) |
+| `npm run build` | Type-check and build to `apps/web/dist` |
+| `npm run preview` | Serve the production build locally |
+| `npm test` | Run the tests once (Vitest) |
+| `npm run test:watch` | Run the tests in watch mode |
 | `npm run typecheck` | Type-check every package |
-| `npm run build` | Build to `apps/web/dist` |
 
-## Project structure
+## Testing
 
-```
-apps/web               React app (Vite, TanStack Router, Tailwind, Dexie)
-packages/domain        Plan schema, GPA, S/U, units, prerequisite and clash checks, CSV parsing
-packages/nusmods       NUSMods API client, course search, timetable helpers
-packages/curriculum    Degree data, plan generation, requirement progress, what-ifs
-config/                Degree, programme, calendar and credit-conversion data
+- Tests use [Vitest](https://vitest.dev) with jsdom and Testing Library.
+- IndexedDB is faked with `fake-indexeddb`.
+- Domain and curriculum packages have unit tests for checks, GPA, requirements and plan generation.
+- The web app has component and flow tests for setup, the board, exchange, key dates and alerts.
+
+```bash
+npm test
+npm run typecheck
 ```
 
 ## Deploy
 
-`vercel.json` is set up for [Vercel](https://vercel.com): import the repository and deploy with the defaults.
+`vercel.json` is set up for [Vercel](https://vercel.com).
+Import the repository and deploy with the defaults.
+
+## Privacy
+
+- Your plan is stored in your browser (IndexedDB).
+- There are no accounts.
+- Nothing about your plan is uploaded.
+- The app only requests public course data from the NUSMods API.
+- A share link carries the plan in the link itself, after the `#`, so it is never sent to a server.
+  It leaves out grades.
+  Anyone with the link can read it, so share it with care.
+- Clearing site data deletes your plan.
+  Export a backup first.
+
+## Disclaimer
+
+NUS PlannerProMax is unofficial and not affiliated with NUS.
+Rules change, and programme details vary by intake.
+Always confirm your requirements on EduRec and with your faculty.
