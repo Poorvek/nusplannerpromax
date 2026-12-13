@@ -18,7 +18,7 @@ describe('app', () => {
     fireEvent.click(screen.getByRole('button', { name: /^School of Computing/ }));
     fireEvent.change(await screen.findByRole('combobox', { name: 'Degree or major' }), { target: { value: 'artificial intelligence systems' } });
     fireEvent.click(screen.getByRole('button', { name: /Business Artificial Intelligence Systems/ }));
-    expect(await screen.findByText(/Published requirements for AY2025\/26/)).toBeTruthy();
+    expect(await screen.findByText(/Checked against NUS for AY2025\/26/)).toBeTruthy();
     next();
 
     fireEvent.change(await screen.findByLabelText('Search minors'), { target: { value: 'entrepreneurship' } });
