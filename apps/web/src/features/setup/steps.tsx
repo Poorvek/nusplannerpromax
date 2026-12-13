@@ -1,4 +1,4 @@
-import { additionalOptions, buildDraftPlan, courseInfo, degreeOptions, resolveDegree, type CurriculumData } from '@plannerpromax/curriculum';
+import { additionalOptions, buildDraftPlan, courseInfo, degreeOptions, neededBy, pillarClearedElsewhere, resolveDegree, type CurriculumData } from '@plannerpromax/curriculum';
 import { parseShareUrl } from '@plannerpromax/nusmods';
 import { buildSemesters } from '@plannerpromax/domain';
 import { Check, ChevronDown, Link2, Plus, Search, Trash2, X } from 'lucide-react';
@@ -13,6 +13,7 @@ import { internshipPresets } from '@/features/exchange/internships';
 import { cn } from '@/lib/utils';
 import { followDate, markReviewed, moveCurrentSem, swapUsual, tickAllUsual, type Update, type WizardState } from './answers';
 import { ProgrammeSearch } from './option-search';
+import { Badge } from '@/components/ui/badge';
 import { requirementLabel, RequirementTag } from './pillar-tag';
 import { SetupPicker } from './setup-picker';
 
@@ -511,13 +512,26 @@ export function StepHistory({ data, a, set }: StepProps) {
   const [exemptCode, setExemptCode] = useState('');
   const [exemptMsg, setExemptMsg] = useState('');
 
-  const assumed = a.assumedPool;
   const degree = resolveDegree(data, a.degreeId, a.matricYear);
+  const yearOf = (sem: string) => a.matricYear + Math.floor(semesters.findIndex((x) => x.id === sem) / 3);
+  // A usual course whose pillar another course already clears (GEX1000 for ES2660) drops out,
+  // unless a required course needs it first: then it stays, saying which.
+  const have = new Set(a.history.map((h) => h.code));
+  const neededFor = new Map<string, string>();
+  const gone = new Set<string>();
+  if (degree)
+    for (const p of a.assumedPool) {
+      const group = degree.requiredCourses.find((g) => g.codes.includes(p.code));
+      if (have.has(p.code) || !group || !pillarClearedElsewhere(data, degree, group, have)) continue;
+      const by = neededBy(data, degree, group, yearOf(p.sem));
+      if (by) neededFor.set(p.code, by);
+      else gone.add(p.code);
+    }
+  const assumed = a.assumedPool.filter((p) => !gone.has(p.code));
   // "Some are different" stays chosen even when every usual course is still taken.
   const [editing, setEditing] = useState<string[]>([]);
   const edit = (id: string, on = true) => setEditing((o) => (on ? (o.includes(id) ? o : [...o, id]) : o.filter((x) => x !== id)));
   const [pasteSem, setPasteSem] = useState('');
-  const yearOf = (sem: string) => a.matricYear + Math.floor(semesters.findIndex((x) => x.id === sem) / 3);
   const lookup = async (upper: string, s: string) => {
     const year = a.matricYear + Math.floor(semesters.findIndex((x) => x.id === s) / 3);
     const info = courseInfo(data, upper, year);
@@ -575,7 +589,7 @@ export function StepHistory({ data, a, set }: StepProps) {
   const drop = (code: string, sem: string, own: boolean, answered: boolean) => {
     set((d) => {
       if (!own) d.skipped = [...new Set([...(d.skipped ?? []), code])];
-      if (!answered) tickAllUsual(d, [sem]);
+      if (!answered) tickAllUsual(d, [sem], gone);
       d.history = d.history.filter((x) => x.code !== code);
       markReviewed(d, sem);
     });
@@ -759,7 +773,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                 <span className="text-muted">Confirm each semester, or tap Some are different.</span>
               </span>
               {unanswered.length > 0 && (
-                <Button size="sm" variant="soft" onClick={() => set((d) => tickAllUsual(d, unanswered))}>
+                <Button size="sm" variant="soft" onClick={() => set((d) => tickAllUsual(d, unanswered, gone))}>
                   <Check aria-hidden /> Took them all
                 </Button>
               )}
@@ -810,7 +824,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                         // Tapping Took these outside editing confirms a semester not answered yet.
                         onChange={(v) => {
                           if (v === 'different') return edit(s.id);
-                          if (!editing.includes(s.id) && !answered) set((d) => tickAllUsual(d, [s.id]));
+                          if (!editing.includes(s.id) && !answered) set((d) => tickAllUsual(d, [s.id], gone));
                           edit(s.id, false);
                         }}
                       />
@@ -839,7 +853,11 @@ export function StepHistory({ data, a, set }: StepProps) {
                               {!answered && usual && isChoice(usual) && <span className="text-muted"> · or another {usual.group ?? 'option'} course</span>}
                             </span>
                             <span className="ml-auto flex flex-wrap items-center gap-2">
-                              {degree && <RequirementTag data={data} degree={degree} code={h.code} on={!off} />}
+                              {neededFor.has(h.code) ? (
+                                <Badge>Needed for {neededFor.get(h.code)}</Badge>
+                              ) : (
+                                degree && <RequirementTag data={data} degree={degree} code={h.code} on={!off} />
+                              )}
                               <span className="text-muted">{h.units}u</span>
                             </span>
                           </span>

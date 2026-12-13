@@ -376,6 +376,30 @@ export function pillarFor(data: CurriculumData, degree: ResolvedDegree, code: st
   return pillar && hasPillar(degree, pillar) ? pillar : null;
 }
 
+/** The pillar a common-curriculum course the degree names (ES2660 for Critique & Expression) stands for, once another course the student has clears it (GEX1000). */
+export function pillarClearedElsewhere(data: CurriculumData, degree: ResolvedDegree, group: RequiredGroup, have: ReadonlySet<string>): string | null {
+  if (group.category !== 'COMMON' || group.codes.some((c) => have.has(c))) return null;
+  const pillars = new Set(group.codes.map((c) => pillarFor(data, degree, c)));
+  const [pillar] = pillars;
+  if (pillars.size !== 1 || !pillar) return null;
+  return [...have].some((c) => pillarFor(data, degree, c) === pillar) ? pillar : null;
+}
+
+/** A required course that needs one of this group's courses first (CS2040 needs a CS1010 course), or null. */
+export function neededBy(data: CurriculumData, degree: ResolvedDegree, group: RequiredGroup, year: number): string | null {
+  for (const g of degree.requiredCourses) {
+    if (g === group) continue;
+    const by = g.codes.find((c) => group.codes.some((x) => JSON.stringify(courseInfo(data, c, year)?.prereqTree ?? '').includes(`"${x}`)));
+    if (by) return by;
+  }
+  return null;
+}
+
+/** Whether a named pillar course is no longer needed: another course clears the pillar and no required course needs it first. */
+export function pillarCoveredElsewhere(data: CurriculumData, degree: ResolvedDegree, group: RequiredGroup, have: ReadonlySet<string>, year: number): boolean {
+  return pillarClearedElsewhere(data, degree, group, have) !== null && neededBy(data, degree, group, year) === null;
+}
+
 /** Whether the degree asks for this GE pillar, as its own category or a named compulsory group. */
 function hasPillar(degree: ResolvedDegree, pillar: string): boolean {
   return Object.values(degree.categories).some((c) => c.includes(pillar)) || degree.requiredCourses.some((r) => r.name.includes(pillar));

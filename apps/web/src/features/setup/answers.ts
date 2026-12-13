@@ -107,11 +107,12 @@ export function unreviewedSems(a: WizardState, semesters: readonly Semester[]): 
   return semesters.filter((s) => !a.reviewedSems.includes(s.id) && a.assumedPool.some((h) => h.sem === s.id) && !a.history.some((h) => h.sem === s.id));
 }
 
-/** Ticks every usual course in these semesters that is not already listed. */
-export function tickAllUsual(d: WizardState, sems: readonly string[]) {
+/** Ticks every usual course in these semesters that is not already listed, except those in `skip` (no longer needed). */
+export function tickAllUsual(d: WizardState, sems: readonly string[], skip: ReadonlySet<string> = new Set()) {
   const listed = new Set(d.history.map((h) => h.code));
   for (const h of d.assumedPool)
-    if (sems.includes(h.sem) && !listed.has(h.code) && !d.skipped?.includes(h.code)) d.history.push({ code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '' });
+    if (sems.includes(h.sem) && !listed.has(h.code) && !skip.has(h.code) && !d.skipped?.includes(h.code))
+      d.history.push({ code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '' });
   markReviewed(d, ...sems);
 }
 

@@ -1,6 +1,6 @@
 import { suggestedCategoryForDegree } from './allocation';
 import { type PrereqTree, type Semester } from '@plannerpromax/domain';
-import { courseInfo, officialTiming, requiredCategory, type ProgrammePart, type ResolvedDegree } from './resolve';
+import { courseInfo, officialTiming, pillarCoveredElsewhere, requiredCategory, type ProgrammePart, type ResolvedDegree } from './resolve';
 import type { CurriculumData, RequiredGroup } from './types';
 
 /**
@@ -135,8 +135,10 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
   const current = semesters.find((s) => s.id === currentSem);
   if (!current) throw new Error(`Unknown current semester ${currentSem}`);
 
+  const lookupYear = input.matricYear + Math.floor(current.index / 3);
   const groups = [
-    ...degree.requiredCourses.map((group) => ({ group, programme: 'Primary degree' })),
+    // A pillar course the degree names drops out once another course clears that pillar.
+    ...degree.requiredCourses.filter((group) => !pillarCoveredElsewhere(data, degree, group, existing, lookupYear)).map((group) => ({ group, programme: 'Primary degree' })),
     ...parts.flatMap((p) => p.required.map((group) => ({ group, programme: `${p.kind}: ${p.name}` }))),
   ];
   const picks = pickCodes(groups, existing, input.prefer);
@@ -146,7 +148,6 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
   const placedAt = new Map<string, number>();
 
   const drafts = new Map<string, DraftModule>();
-  const lookupYear = matricYear + Math.floor(current.index / 3);
   for (const p of picks) {
     const info = courseInfo(data, p.code, lookupYear);
     const { category } = requiredCategory(data, degree, p.code, p.group);

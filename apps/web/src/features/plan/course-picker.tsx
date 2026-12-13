@@ -27,7 +27,7 @@ import { useCurriculum } from '@/lib/curriculum';
 import { getModule, getModuleList } from '@/lib/nusmods';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
-import { filterModules, type CategoryFilter } from './course-filter';
+import { browseModules, filterModules, type CategoryFilter } from './course-filter';
 import { ProgressRings, ringTakes, useRings } from './progress-rings';
 
 interface Candidate {
@@ -226,9 +226,11 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
         })
         .filter((c) => !q || `${c.code} ${c.title}`.toLowerCase().includes(q));
     if (list && chosenFilter && !showAll) return filterModules(list, chosenFilter, query, inPlan).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
+    if (list && !q && !space) return browseModules(list, data, plan, category, inPlan).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     if (list) return searchModules(list, query, { limit: 30 }).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     return [];
-  }, [limited, space, inPlan, data, startYear, list, query, chosenFilter, showAll, looked, ring]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- plan only matters through its slots and degree
+  }, [limited, space, inPlan, data, startYear, list, query, chosenFilter, showAll, looked, ring, category, plan.slots, plan.degreeId]);
 
   const issuesFor = (code: string) => checkCourse(plan, semesters, code, target.id, facts, { exchange: slot?.kind === 'exchange' });
   const ranked = useMemo(() => {
@@ -567,6 +569,9 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                   <button type="button" onClick={() => setSpaceFor(spaceFor === 'any' ? '' : 'any')} className="min-h-9 self-start text-[13px] font-medium text-accent">
                     {spaceFor === 'any' ? `Only ${slot.label} courses` : 'Search all courses'}
                   </button>
+                )}
+                {!query.trim() && !space && !chosenFilter && !ring && ranked.length > 0 && (
+                  <p className="m-0 text-[13px] text-muted">{category ? `${categories[category] ?? category} courses` : 'Still needed in your plan'}</p>
                 )}
                 <ul className="m-0 max-h-[50dvh] list-none overflow-y-auto p-0 sm:max-h-[45vh]" aria-label="Results">
                   {ranked.map(({ c, issues }) => {

@@ -104,3 +104,28 @@ export function filterModules(list: readonly ModuleSummary[], filter: CategoryFi
   if (filter?.browse) return [...base].sort((a, b) => a.moduleCode.localeCompare(b.moduleCode)).slice(0, limit);
   return [];
 }
+
+/**
+ * Courses to show before the student types, so they can pick one they don't know by name.
+ * A requirement with its own course list (a GE pillar, the ID list, major electives) shows that list.
+ * Otherwise: the courses still open in the plan's requirements and the degree's compulsory courses not yet taken,
+ * for the chosen requirement, or all of them under "Suggest for me". Any course (UE) has nothing to suggest.
+ */
+export function browseModules(list: readonly ModuleSummary[], data: CurriculumData | null, plan: Plan, category: string, inPlan: ReadonlySet<string>, limit = 80): ModuleSummary[] {
+  if (!data || category === 'UE') return [];
+  if (category) {
+    const f = categoryFilter(category, category, filterContext(data, plan));
+    if (f.browse) return filterModules(list, f, '', inPlan, limit);
+  }
+  const degree = plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear) : null;
+  const codes = new Set([
+    ...plan.slots.filter((s) => s.codes.length && (!category || s.category === category)).flatMap((s) => s.codes),
+    ...(degree?.requiredCourses ?? []).filter((g) => (!category || g.category === category) && !g.codes.some((c) => inPlan.has(c))).flatMap((g) => g.codes),
+  ]);
+  const byCode = new Map(list.map((m) => [m.moduleCode, m]));
+  return [...codes]
+    .filter((c) => !inPlan.has(c))
+    .flatMap((c) => byCode.get(c) ?? [])
+    .sort((a, b) => a.moduleCode.localeCompare(b.moduleCode))
+    .slice(0, limit);
+}
