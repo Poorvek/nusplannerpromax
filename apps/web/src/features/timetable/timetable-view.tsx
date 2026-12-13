@@ -3,8 +3,8 @@ import type { Plan, Semester } from '@plannerpromax/domain';
 import { abbreviate, findClashes, lessonGroups, parseShareUrl, resolveSharedChoice, shareUrl, type ClassChoice } from '@plannerpromax/nusmods';
 import { activeInSemester, fillOpenSpace, newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { AlertCircle, Columns3, Link2, Plus, Rows3, Share2, Upload } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Link2, Plus, Rows3, Share2, Upload } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/field';
@@ -36,13 +36,12 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
   // A shorter plan or a newly selected exchange semester can invalidate the old choice.
   const sem = choosable.find((s) => s.id === selectedSem) ?? fallback;
   const semId = sem.id;
-  // On phones the semester chips scroll sideways: bring the selected one into view.
-  const chipRow = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    chipRow.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
-  }, [semId]);
   const { codes, loaded, choices, startYear } = useSemesterLessons(plan, sem);
   const [picking, setPicking] = useState<{ code: string; type: string } | null>(null);
+  const pickSem = (id: string) => {
+    setSemId(id);
+    setPicking(null);
+  };
   const [message, setMessage] = useState('');
   const [importText, setImportText] = useState('');
   const [shareOpen, setShareOpen] = useState(false);
@@ -174,19 +173,49 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
   return (
     <div className="flex flex-col gap-4">
       <Card className="flex flex-col gap-2 p-3 sm:p-4">
-        <div ref={chipRow} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+        <div className="flex items-center gap-2">
+          {/* Phones step through semesters, so the header stays one row; wider screens show them all. */}
+          <div className="flex min-w-0 flex-1 items-center gap-1 sm:hidden">
+            {(
+              [
+                [-1, 'Previous semester', ChevronLeft],
+                [1, 'Next semester', ChevronRight],
+              ] as const
+            ).map(([step, label, Icon], i) => {
+              const to = choosable[choosable.findIndex((s) => s.id === semId) + step];
+              const button = (
+                <button
+                  key={label}
+                  type="button"
+                  aria-label={label}
+                  disabled={!to}
+                  onClick={() => to && pickSem(to.id)}
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted hover:text-ink disabled:opacity-30"
+                >
+                  <Icon className="size-4" aria-hidden />
+                </button>
+              );
+              return i === 0 ? (
+                <Fragment key={label}>
+                  {button}
+                  <span aria-live="polite" className="min-w-0 truncate text-center text-sm font-semibold">
+                    {sem.label}
+                  </span>
+                </Fragment>
+              ) : (
+                button
+              );
+            })}
+          </div>
           <ChipGroup
             label="Timetable semester"
             size="sm"
-            className="-mx-3 min-w-0 flex-1 basis-full flex-nowrap overflow-x-auto px-3 pb-1 sm:mx-0 sm:basis-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap"
+            className="hidden min-w-0 flex-1 sm:flex"
             options={choosable.map((s) => ({ value: s.id, label: s.label, hint: s.academicLabel }))}
             value={semId}
-            onChange={(id) => {
-              setSemId(id);
-              setPicking(null);
-            }}
+            onChange={pickSem}
           />
-          <div role="radiogroup" aria-label="Timetable layout" className="flex shrink-0 overflow-hidden max-sm:ml-auto rounded-lg border border-line-strong">
+          <div role="radiogroup" aria-label="Timetable layout" className="flex shrink-0 overflow-hidden rounded-lg border border-line-strong">
             {(
               [
                 ['vertical', 'Vertical timetable', Columns3],
@@ -239,24 +268,19 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
             </PopoverPrimitive.Portal>
           </PopoverPrimitive.Root>
         </div>
-        {codes.length > 0 && (
-          <div className="flex items-center justify-between gap-2">
-            <p className="m-0 text-[13px] text-muted">Tap a lesson to switch classes.</p>
-            {!horizontal && (
-              <button type="button" onClick={() => setOneDay((v) => !v)} className="min-h-9 shrink-0 rounded-lg px-2 text-[13px] font-medium text-accent sm:hidden">
-                {oneDay ? 'Show full week' : 'Show one day'}
-              </button>
-            )}
-          </div>
-        )}
-        {codes.length > 0 && oneDay && !horizontal && (
+        {codes.length > 0 && <p className="m-0 hidden text-[13px] text-muted sm:block">Tap a lesson to switch classes.</p>}
+        {/* On phones: one day at a time, or the whole week as the last chip. */}
+        {codes.length > 0 && !horizontal && (
           <ChipGroup
             label="Day"
             size="sm"
-            className="sm:hidden"
-            options={DAYS.slice(0, 5).map((d) => ({ value: d, label: d.slice(0, 3), hint: d }))}
-            value={day}
-            onChange={setDay}
+            className="flex-nowrap sm:hidden [&>button]:flex-1 [&>button]:px-0"
+            options={[...DAYS.slice(0, 5).map((d) => ({ value: d, label: d.slice(0, 3), hint: d })), { value: 'week', label: 'Week', hint: 'Whole week' }]}
+            value={oneDay ? day : 'week'}
+            onChange={(v) => {
+              setOneDay(v !== 'week');
+              if (v !== 'week') setDay(v as typeof day);
+            }}
           />
         )}
         <p role="status" aria-live="polite" className="m-0 text-[13px] text-muted empty:hidden">
