@@ -15,8 +15,8 @@ export interface GridProps {
   onLesson: (p: GridLesson) => void;
 }
 
-const HOUR_H = 52; // vertical: pixels per hour
-const HOUR_W = 84; // horizontal: pixels per hour
+export const HOUR_H = 52; // vertical: pixels per hour
+export const HOUR_W = 84; // horizontal: pixels per hour
 const LANE_H = 58; // horizontal: pixels per lane, room for three lines
 const LABEL_W = 52; // horizontal: day label column
 
@@ -81,7 +81,7 @@ export function VerticalGrid(grid: GridProps) {
       {days.map((day) => {
         const { placed, lanes } = assignLanes(lessons.filter((p) => p.day === day));
         return (
-          <div key={day} className="relative border-l border-line" style={{ height }}>
+          <div key={day} data-whack-day={day} className="relative border-l border-line" style={{ height }}>
             {hours.map((h, i) => (
               <div key={h} className="absolute inset-x-0 border-t border-line/70" style={{ top: i * HOUR_H }} />
             ))}
@@ -128,7 +128,7 @@ export function HorizontalGrid(grid: GridProps) {
             <div className="sticky left-0 z-20 flex shrink-0 items-center bg-surface pr-1 text-xs font-semibold text-muted" style={{ width: LABEL_W }}>
               {day.slice(0, 3)}
             </div>
-            <div className="relative shrink-0" style={{ width, height }}>
+            <div data-whack-day={day} className="relative shrink-0" style={{ width, height }}>
               {hours.map((h, i) => (
                 <div key={h} className="absolute inset-y-0 border-l border-line/70" style={{ left: i * HOUR_W }} />
               ))}

@@ -16,6 +16,7 @@ import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
 import { COLOURS, DAYS, hourRange, readLayout, saveLayout, type Layout } from './layout';
 import { HorizontalGrid, VerticalGrid, type GridLesson } from './timetable-grid';
+import { useWhack } from '../whack/use-whack';
 
 /** Today if it is a weekday, else Monday (weekends look ahead to the coming week). */
 const todayName = () => DAYS[(new Date().getDay() + 6) % 7 < 5 ? (new Date().getDay() + 6) % 7 : 0]!;
@@ -92,6 +93,21 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
 
   const days = oneDay && !horizontal ? [day] : DAYS.filter((d, i) => i < 5 || placed.some((p) => p.day === d));
   const { firstHour, hours } = hourRange(placed);
+
+  const whack = useWhack({
+    plan,
+    semesters,
+    sem,
+    codes,
+    chosen,
+    exams,
+    days,
+    hours,
+    layout,
+    colourOf: (code) => (codes.includes(code) ? COLOURS[codes.indexOf(code) % COLOURS.length] : undefined),
+    fallbackColours: COLOURS,
+    onStart: () => setPicking(null),
+  });
 
   async function choose(code: string, type: string, cls: string) {
     await plans.update(plan.id, `Changed ${code} ${type.toLowerCase()} to ${cls}`, (draft) => {
@@ -172,7 +188,8 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
 
   return (
     <div className="flex flex-col gap-4">
-      <Card className="flex flex-col gap-2 p-3 sm:p-4">
+      <Card className={cn('flex flex-col gap-2 p-3 sm:p-4', whack.raised)}>
+        {whack.backdrop}
         <div className="flex items-center gap-2">
           {/* Phones step through semesters, so the header stays one row; wider screens show them all. */}
           <div className="flex min-w-0 flex-1 items-center gap-1 sm:hidden">
@@ -215,6 +232,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
             value={semId}
             onChange={pickSem}
           />
+          {whack.chip}
           <div role="radiogroup" aria-label="Timetable layout" className="flex shrink-0 overflow-hidden rounded-lg border border-line-strong">
             {(
               [
@@ -283,6 +301,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
             }}
           />
         )}
+        {whack.hud}
         <p role="status" aria-live="polite" className="m-0 text-[13px] text-muted empty:hidden">
           {message}
         </p>
@@ -319,27 +338,31 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
       ) : (
         <>
           {/* Scroll inside the padding: with the padding inside the scroll area, Safari let lessons show beside the pinned day names. */}
-          <Card className="p-2 sm:p-3" data-layout={layout}>
+          <Card className={cn('p-2 sm:p-3', whack.playing && 'relative', whack.cardClass)} data-layout={layout}>
             <div className="overflow-x-auto">
-              {(() => {
-                const Grid = horizontal ? HorizontalGrid : VerticalGrid;
-                return (
-                  <Grid
-                    days={days}
-                    lessons={placed}
-                    firstHour={firstHour}
-                    hours={hours}
-                    clashing={clashing}
-                    picking={picking}
-                    onLesson={(p) =>
-                      p.selected
-                        ? setPicking(picking?.code === p.code && picking.type === p.lessonType ? null : p.options > 1 ? { code: p.code, type: p.lessonType } : null)
-                        : void choose(p.code, p.lessonType, p.classNo)
-                    }
-                  />
-                );
-              })()}
+              <div ref={whack.gridRef} tabIndex={-1} className={cn('relative outline-none', horizontal && 'w-max min-w-full')}>
+                {(() => {
+                  const Grid = horizontal ? HorizontalGrid : VerticalGrid;
+                  return (
+                    <Grid
+                      days={days}
+                      lessons={placed}
+                      firstHour={firstHour}
+                      hours={hours}
+                      clashing={clashing}
+                      picking={picking}
+                      onLesson={(p) =>
+                        p.selected
+                          ? setPicking(picking?.code === p.code && picking.type === p.lessonType ? null : p.options > 1 ? { code: p.code, type: p.lessonType } : null)
+                          : void choose(p.code, p.lessonType, p.classNo)
+                      }
+                    />
+                  );
+                })()}
+                {whack.layer}
+              </div>
             </div>
+            {whack.screen}
           </Card>
 
           <div className="grid gap-4 md:grid-cols-2">
