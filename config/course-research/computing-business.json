@@ -1495,7 +1495,8 @@
         "notes": [
           "Standard single-degree curriculum. Approved exemptions, residential-college substitutions and double-degree rules may replace listed defaults.",
           "Verified against the official AY2023/24 cohort page, including its currently documented approved substitutions. Elective, qualification, honours and industry conditions remain manual.",
-          "MA1311 is no longer offered; the cohort page directs students to MA1521/MA1522. If ST2131/MA2216/MA2116T/MA2116 and ST2132 are completed, check the published ST2334 replacement condition."
+          "MA1311 is no longer offered; the cohort page directs students to MA1521/MA1522. If ST2131/MA2216/MA2116T/MA2116 and ST2132 are completed, check the published ST2334 replacement condition.",
+          "Programme electives: the cohort page lists 35 courses in three groups; every specialisation course (Financial Analytics, Machine Learning-based Analytics, Marketing Analytics) is on that list."
         ],
         "includes": ["soc-common"],
         "manual": [
@@ -1510,7 +1511,91 @@
             "source": "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-23-24/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "IE3120",
+              "IS3150",
+              "IS3240",
+              "BT4013",
+              "BT4016",
+              "BT4211",
+              "BT4212",
+              "DBA4811",
+              "IS4241",
+              "IS4250",
+              "IS4262",
+              "BT3017",
+              "BT3102",
+              "BT3104",
+              "CP3100",
+              "CS3243",
+              "CS3244",
+              "CS4248",
+              "BT4012",
+              "BT4015",
+              "BT4221",
+              "BT4222",
+              "BT4240",
+              "BT4241",
+              "ST4245",
+              "IS3107",
+              "IS3221",
+              "BT4014",
+              "BT4301",
+              "IS4226",
+              "IS4228",
+              "IS4234",
+              "IS4246",
+              "IS4302",
+              "IS4303"
+            ],
+            "rule": "List-based: 5 programme electives (20u) from Business Applications, Analytics Methods and Technology Implementation; ≥3 at Level 4000 and ≥3 BT-coded",
+            "source": "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-23-24/"
+          }
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "Level-4000 programme electives",
+              "codes": [
+                "BT4013",
+                "BT4016",
+                "BT4211",
+                "BT4212",
+                "DBA4811",
+                "IS4241",
+                "IS4250",
+                "IS4262",
+                "CS4248",
+                "BT4012",
+                "BT4015",
+                "BT4221",
+                "BT4222",
+                "BT4240",
+                "BT4241",
+                "ST4245",
+                "BT4014",
+                "BT4301",
+                "IS4226",
+                "IS4228",
+                "IS4234",
+                "IS4246",
+                "IS4302",
+                "IS4303"
+              ],
+              "prefixes": [],
+              "minUnits": 12
+            },
+            {
+              "name": "BT-coded programme electives",
+              "codes": ["BT4013", "BT4016", "BT4211", "BT4212", "BT3017", "BT3102", "BT3104", "BT4012", "BT4015", "BT4221", "BT4222", "BT4240", "BT4241", "BT4014", "BT4301"],
+              "prefixes": [],
+              "minUnits": 12
+            }
+          ]
+        }
       },
       {
         "fromYear": 2024,
@@ -1624,7 +1709,10 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Standard single-degree curriculum. Approved exemptions, residential-college substitutions and double-degree rules may replace listed defaults."],
+        "notes": [
+          "Standard single-degree curriculum. Approved exemptions, residential-college substitutions and double-degree rules may replace listed defaults.",
+          "Programme electives: the cohort page lists 35 courses in three groups; every specialisation course (Financial Analytics, Machine Learning-based Analytics, Marketing Analytics) is on that list."
+        ],
         "includes": ["soc-common"],
         "manual": [
           {
@@ -1638,7 +1726,91 @@
             "source": "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-24-25/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "IE3120",
+              "IS3150",
+              "IS3240",
+              "BT4013",
+              "BT4016",
+              "BT4211",
+              "BT4212",
+              "DBA4811",
+              "IS4241",
+              "IS4250",
+              "IS4262",
+              "BT3017",
+              "BT3102",
+              "BT3104",
+              "CP3100",
+              "CS3243",
+              "CS3244",
+              "CS4248",
+              "BT4012",
+              "BT4015",
+              "BT4221",
+              "BT4222",
+              "BT4240",
+              "BT4241",
+              "ST4245",
+              "IS3107",
+              "IS3221",
+              "BT4014",
+              "BT4301",
+              "IS4226",
+              "IS4228",
+              "IS4234",
+              "IS4246",
+              "IS4302",
+              "IS4303"
+            ],
+            "rule": "List-based: 5 programme electives (20u) from Business Applications, Analytics Methods and Technology Implementation; ≥3 at Level 4000 and ≥3 BT-coded",
+            "source": "https://www.comp.nus.edu.sg/cug/per-cohort/ba/ba-24-25/"
+          }
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "Level-4000 programme electives",
+              "codes": [
+                "BT4013",
+                "BT4016",
+                "BT4211",
+                "BT4212",
+                "DBA4811",
+                "IS4241",
+                "IS4250",
+                "IS4262",
+                "CS4248",
+                "BT4012",
+                "BT4015",
+                "BT4221",
+                "BT4222",
+                "BT4240",
+                "BT4241",
+                "ST4245",
+                "BT4014",
+                "BT4301",
+                "IS4226",
+                "IS4228",
+                "IS4234",
+                "IS4246",
+                "IS4302",
+                "IS4303"
+              ],
+              "prefixes": [],
+              "minUnits": 12
+            },
+            {
+              "name": "BT-coded programme electives",
+              "codes": ["BT4013", "BT4016", "BT4211", "BT4212", "BT3017", "BT3102", "BT3104", "BT4012", "BT4015", "BT4221", "BT4222", "BT4240", "BT4241", "BT4014", "BT4301"],
+              "prefixes": [],
+              "minUnits": 12
+            }
+          ]
+        }
       },
       {
         "fromYear": 2025,
@@ -2452,7 +2624,8 @@
         "prerequisites": {},
         "notes": [
           "Standard single-degree curriculum. Approved exemptions, residential-college substitutions and double-degree rules may replace listed defaults.",
-          "For opt-in BAIS students from cohort 2024; IS2102 is an elective, not BAIS compulsory core."
+          "For opt-in BAIS students from cohort 2024; IS2102 is an elective, not BAIS compulsory core.",
+          "Programme electives: 5 courses (20u) from the cohort list, at least 3 at Level 4000; BT4014 is under AI Solutioning. Opt-in students who already took IS2102 may count it, with at most 2 courses at Level 3000 and below."
         ],
         "includes": ["soc-common"],
         "manual": [
@@ -2467,7 +2640,94 @@
             "source": "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-24-25/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "IS3150",
+              "IS3240",
+              "IS4262",
+              "IS4226",
+              "IS4228",
+              "IS4302",
+              "IS4303",
+              "CS2105",
+              "IS2102",
+              "IS3108",
+              "IS3221",
+              "IS4100",
+              "IS4234",
+              "IS4236",
+              "IS4243",
+              "IS4248",
+              "IS4250",
+              "IS4301",
+              "BT3017",
+              "BT4014",
+              "BT4221",
+              "BT4301",
+              "IS3107",
+              "IS3109",
+              "IS4151",
+              "IS4246",
+              "IS4400",
+              "IS4401",
+              "IS4402",
+              "IS4403",
+              "CP3100",
+              "IS3251",
+              "IS4152",
+              "IS4241",
+              "IS4261",
+              "CS2107",
+              "IFS4101",
+              "IS4231",
+              "IS4233",
+              "IS4238"
+            ],
+            "rule": "List-based: 5 programme electives (20u) from the listed courses, ≥3 at Level 4000",
+            "source": "https://www.comp.nus.edu.sg/cug/per-cohort/bais/bais-24-25/"
+          }
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "Level-4000 programme electives",
+              "codes": [
+                "IS4262",
+                "IS4226",
+                "IS4228",
+                "IS4302",
+                "IS4303",
+                "IS4100",
+                "IS4234",
+                "IS4236",
+                "IS4243",
+                "IS4248",
+                "IS4250",
+                "IS4301",
+                "BT4014",
+                "BT4221",
+                "BT4301",
+                "IS4151",
+                "IS4246",
+                "IS4400",
+                "IS4401",
+                "IS4402",
+                "IS4403",
+                "IS4152",
+                "IS4241",
+                "IS4261",
+                "IFS4101",
+                "IS4231",
+                "IS4233",
+                "IS4238"
+              ],
+              "prefixes": [],
+              "minUnits": 12
+            }
+          ]
+        }
       },
       {
         "fromYear": 2025,
@@ -4891,7 +5151,10 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses."],
+        "notes": [
+          "Add shared biz-common exact courses. Major elective baskets have additional level/unit requirements and are not all compulsory individual courses.",
+          "Major electives: the linked page covers the AY2024/25 and AY2025/26 cohorts with one curriculum, so the elective lists and level rules are the same as the 2025 entry: two Level-3000 (including ACC3717 and RE3905) and two Level-4000."
+        ],
         "includes": ["biz-common"],
         "manual": [
           {
@@ -4900,7 +5163,133 @@
             "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
           }
         ],
-        "coverage": "partial"
+        "coverage": "partial",
+        "electives": [
+          {
+            "codes": [
+              "ACC3717",
+              "FIN3711",
+              "FIN3712",
+              "FIN3713",
+              "FIN3714",
+              "FIN3715",
+              "FIN3716",
+              "FIN3717",
+              "FIN3718",
+              "FIN3719",
+              "FIN3720",
+              "FIN3721",
+              "FIN3722",
+              "FIN3723",
+              "FIN3751",
+              "FIN3761",
+              "FIN3761A",
+              "FIN3761B",
+              "FIN3761C",
+              "FIN3761D",
+              "RE3905"
+            ],
+            "rule": "Any 2 Level-3000 major electives from the list",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          },
+          {
+            "codes": [
+              "FIN4711",
+              "FIN4713",
+              "FIN4714",
+              "FIN4715",
+              "FIN4716",
+              "FIN4717",
+              "FIN4718",
+              "FIN4719",
+              "FIN4720",
+              "FIN4721",
+              "FIN4722",
+              "FIN4723",
+              "FIN4724",
+              "FIN4725",
+              "FIN4751",
+              "FIN4761",
+              "FIN4761A",
+              "FIN4761B",
+              "FIN4761C",
+              "FIN4761D",
+              "RE4803",
+              "RE4810"
+            ],
+            "rule": "Any 2 Level-4000 major electives from the list (BHD4002 Dissertation, 8 Units, may also be used)",
+            "source": "https://bba.nus.edu.sg/curriculum-ay2023-2024-for-students-who-switched-ay2024-2025-and-ay2025-2026/"
+          }
+        ],
+        "majorRules": {
+          "atLeast": [
+            {
+              "name": "Level-3000 major electives",
+              "codes": [
+                "ACC3717",
+                "FIN3711",
+                "FIN3712",
+                "FIN3713",
+                "FIN3714",
+                "FIN3715",
+                "FIN3716",
+                "FIN3717",
+                "FIN3718",
+                "FIN3719",
+                "FIN3720",
+                "FIN3721",
+                "FIN3722",
+                "FIN3723",
+                "FIN3751",
+                "FIN3761",
+                "FIN3761A",
+                "FIN3761B",
+                "FIN3761C",
+                "FIN3761D",
+                "RE3905"
+              ],
+              "prefixes": [],
+              "minUnits": 8
+            },
+            {
+              "name": "Level-4000 major electives",
+              "codes": [
+                "FIN4711",
+                "FIN4713",
+                "FIN4714",
+                "FIN4715",
+                "FIN4716",
+                "FIN4717",
+                "FIN4718",
+                "FIN4719",
+                "FIN4720",
+                "FIN4721",
+                "FIN4722",
+                "FIN4723",
+                "FIN4724",
+                "FIN4725",
+                "FIN4751",
+                "FIN4761",
+                "FIN4761A",
+                "FIN4761B",
+                "FIN4761C",
+                "FIN4761D",
+                "RE4803",
+                "RE4810"
+              ],
+              "prefixes": [],
+              "minUnits": 8
+            }
+          ],
+          "atMost": [
+            {
+              "name": "Independent study (x751)",
+              "codes": ["FIN3751", "FIN4751"],
+              "prefixes": [],
+              "maxUnits": 4
+            }
+          ]
+        }
       },
       {
         "fromYear": 2025,

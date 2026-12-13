@@ -4382,7 +4382,7 @@
             "codes": ["MUT1101"],
             "units": 4,
             "choose": 1,
-            "category": "CORE",
+            "category": "COMMON",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           },
           {
@@ -4391,7 +4391,7 @@
             "codes": ["MUT1102"],
             "units": 4,
             "choose": 1,
-            "category": "CORE",
+            "category": "COMMON",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           },
           {
@@ -4400,7 +4400,7 @@
             "codes": ["MUT2101"],
             "units": 4,
             "choose": 1,
-            "category": "CORE",
+            "category": "COMMON",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           },
           {
@@ -4409,7 +4409,7 @@
             "codes": ["MUT2102"],
             "units": 4,
             "choose": 1,
-            "category": "CORE",
+            "category": "COMMON",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           },
           {
@@ -4418,7 +4418,7 @@
             "codes": ["MUA1163"],
             "units": 2,
             "choose": 1,
-            "category": "CORE",
+            "category": "COMMON",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           },
           {
@@ -4427,7 +4427,7 @@
             "codes": ["MUA1167"],
             "units": 2,
             "choose": 1,
-            "category": "CORE",
+            "category": "COMMON",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           },
           {
@@ -4436,7 +4436,7 @@
             "codes": ["MUA3163"],
             "units": 4,
             "choose": 1,
-            "category": "CORE",
+            "category": "COMMON",
             "source": "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           },
           {
@@ -4481,7 +4481,9 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202324/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "MUT1101, MUT1102, MUT2101, MUT2102, MUA1163, MUA1167 and MUA3163 sit under the Bulletin's Faculty Requirements (Music Studies, 28 units) with a Level-2000+ MUH Contextual Studies course, not under the 68-unit major, so they count as common curriculum."
+        ],
         "coverage": "partial"
       },
       {
@@ -4494,7 +4496,7 @@
             "codes": ["MUT1101"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mut1102",
@@ -4502,7 +4504,7 @@
             "codes": ["MUT1102"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mut2101",
@@ -4510,7 +4512,7 @@
             "codes": ["MUT2101"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mut2102",
@@ -4518,7 +4520,7 @@
             "codes": ["MUT2102"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mua1163",
@@ -4526,7 +4528,7 @@
             "codes": ["MUA1163"],
             "units": 2,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mua1167",
@@ -4534,7 +4536,7 @@
             "codes": ["MUA1167"],
             "units": 2,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mua3163",
@@ -4542,7 +4544,7 @@
             "codes": ["MUA3163"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "muh1101",
@@ -4583,7 +4585,9 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202425/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "MUT1101, MUT1102, MUT2101, MUT2102, MUA1163, MUA1167 and MUA3163 sit under the Bulletin's Faculty Requirements (Music Studies, 28 units) with a Level-2000+ MUH Contextual Studies course, not under the 68-unit major, so they count as common curriculum."
+        ],
         "coverage": "partial"
       },
       {
@@ -4596,7 +4600,7 @@
             "codes": ["MUT1101"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mut1102",
@@ -4604,7 +4608,7 @@
             "codes": ["MUT1102"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mut2101",
@@ -4612,7 +4616,7 @@
             "codes": ["MUT2101"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mut2102",
@@ -4620,7 +4624,7 @@
             "codes": ["MUT2102"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mua1163",
@@ -4628,7 +4632,7 @@
             "codes": ["MUA1163"],
             "units": 2,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mua1167",
@@ -4636,7 +4640,7 @@
             "codes": ["MUA1167"],
             "units": 2,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mua3163",
@@ -4644,7 +4648,7 @@
             "codes": ["MUA3163"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "muh1101",
@@ -4685,7 +4689,9 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202526/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "MUT1101, MUT1102, MUT2101, MUT2102, MUA1163, MUA1167 and MUA3163 sit under the Bulletin's Faculty Requirements (Music Studies, 28 units) with a Level-2000+ MUH Contextual Studies course, not under the 68-unit major, so they count as common curriculum."
+        ],
         "coverage": "partial"
       },
       {
@@ -4698,7 +4704,7 @@
             "codes": ["MUT1101"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mut1102",
@@ -4706,7 +4712,7 @@
             "codes": ["MUT1102"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mut2101",
@@ -4714,7 +4720,7 @@
             "codes": ["MUT2101"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mut2102",
@@ -4722,7 +4728,7 @@
             "codes": ["MUT2102"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mua1163",
@@ -4730,7 +4736,7 @@
             "codes": ["MUA1163"],
             "units": 2,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mua1167",
@@ -4738,7 +4744,7 @@
             "codes": ["MUA1167"],
             "units": 2,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "mua3163",
@@ -4746,7 +4752,7 @@
             "codes": ["MUA3163"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "COMMON"
           },
           {
             "id": "muh1101",
@@ -4787,7 +4793,9 @@
             "source": "https://www.nus.edu.sg/nusbulletin/ay202627/programmes/yong-siew-toh-conservatory-of-music/undergraduate-education/"
           }
         ],
-        "notes": [],
+        "notes": [
+          "MUT1101, MUT1102, MUT2101, MUT2102, MUA1163, MUA1167 and MUA3163 sit under the Bulletin's Faculty Requirements (Music Studies, 28 units) with a Level-2000+ MUH Contextual Studies course, not under the 68-unit major, so they count as common curriculum."
+        ],
         "coverage": "partial"
       }
     ]

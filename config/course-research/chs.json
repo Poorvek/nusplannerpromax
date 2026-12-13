@@ -3320,7 +3320,8 @@
         "prerequisites": {},
         "notes": [
           "60 major units; at least36atL3000+,including20atL4000+. Field practice8units belongs separate CHS project requirement;52otherCHSunits;40UE.",
-          "AY2023/24 cohort rules checked against the linked official curriculum. This remains a partial coded checklist; electives, approvals and all stated conditions require review."
+          "AY2023/24 cohort rules checked against the linked official curriculum. This remains a partial coded checklist; electives, approvals and all stated conditions require review.",
+          "The app counts the 8-unit Project requirement (SW3103C, SW3104B) in the common block: 52 CHS common (48 + GE-CN 4) plus 8 project units make the 56 + 4 common target, with 40 UE."
         ],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
@@ -3420,7 +3421,10 @@
           }
         ],
         "prerequisites": {},
-        "notes": ["60 major units; at least36atL3000+,including20atL4000+. Field practice8units belongs separate CHS project requirement;52otherCHSunits;40UE."],
+        "notes": [
+          "60 major units; at least36atL3000+,including20atL4000+. Field practice8units belongs separate CHS project requirement;52otherCHSunits;40UE.",
+          "The app counts the 8-unit Project requirement (SW3103C, SW3104B) in the common block: 52 CHS common (48 + GE-CN 4) plus 8 project units make the 56 + 4 common target, with 40 UE."
+        ],
         "coverage": "complete",
         "includes": ["chs-fass-common"]
       },
@@ -3524,7 +3528,8 @@
           "Section 'For Students Admitted From AY2021/22'.",
           "Core (excluded): SW1101E, SW2101, SW2104, SW2105, SW2106, SW3101 (or PL2131 / SC2101), SW3105, SW4102, SW4103. Field practice SW3103C and SW3104B (8u) sit in the CHS project requirement, not the 60u.",
           "So about 24u are electives, of which at least 20u must be level 3000+ and at least 12u level 4000+.",
-          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): PL3254"
+          "Codes kept as listed officially but not in the NUSMods 2025-26 or 2026-27 module lists (they may not be offered now, or may be renamed): PL3254",
+          "The app counts the 8-unit Project requirement (SW3103C, SW3104B) in the common block: 52 CHS common (48 + GE-CN 4) plus 8 project units make the 56 + 4 common target, with 40 UE."
         ],
         "coverage": "complete",
         "includes": ["chs-fass-common"],
