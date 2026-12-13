@@ -1,7 +1,7 @@
 import { requirementProgress } from '@plannerpromax/curriculum';
 import { cumulativeGpa, gpaTrend, GRADE_POINTS, LETTER_GRADES, requiredAverage, suAllowed, suggestSu, suUsage, unitBreakdown } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, Minus, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
@@ -12,6 +12,7 @@ import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
 import { formatGpa } from '@/lib/utils';
 import { GpaChart } from './gpa-chart';
+import { CountUp, useRevealOnce } from './gpa-motion';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { SafetyCard } from '@/features/install/safety-card';
 import { FinishSetup } from './finish-setup';
@@ -19,6 +20,7 @@ import { TimetableView } from '@/features/timetable/timetable-view';
 import { UpNext } from './up-next';
 import { breakdownHeadline, UnitBreakdownView } from './unit-breakdown';
 
+const stepBtn = 'grid size-10 place-items-center rounded-[9px] border border-line-strong bg-surface text-ink hover:bg-canvas sm:size-9';
 const MORE_KEY = 'plannerpromax:home-more-open';
 
 /** The lowest letter grade whose grade point reaches `value`. */
@@ -62,6 +64,11 @@ export function Overview() {
   const needed = requiredAverage(gpaNow, plan.targetGpa, ungradedLeft);
 
   const trend = gpaTrend(plan, semesters);
+  const [gpaRef, gpaSeen] = useRevealOnce();
+  const setTarget = (raw: number) => {
+    const v = Math.max(0, Math.min(5, Number(raw.toFixed(2)) || 0));
+    if (v !== plan.targetGpa) void plans.update(plan.id, 'Set target GPA', (d) => void (d.targetGpa = v));
+  };
   // The same projection the graph ends on: results so far, then target grades to graduation.
   const projected = trend.at(-1)?.projected ? trend.at(-1)!.cumulative : null;
 
@@ -120,38 +127,47 @@ export function Overview() {
 
           <div className="grid gap-5 md:grid-cols-2">
             {!plan.hideGpa && (
-              <Card aria-labelledby="gpa-title" className="flex flex-col gap-4">
+              <Card ref={gpaRef} aria-labelledby="gpa-title" className="flex flex-col gap-4">
                 <CardTitle id="gpa-title">GPA</CardTitle>
                 <div className="flex flex-wrap items-end gap-x-7 gap-y-3">
                   <div>
                     <div className="text-[13px] text-muted">Current</div>
-                    <b className="text-[34px] tracking-tight">{formatGpa(gpaNow.gpa)}</b>
+                    <b className="text-[34px] tracking-tight">
+                      <CountUp value={gpaNow.gpa} play={gpaSeen} />
+                    </b>
                   </div>
                   <div>
                     <div className="text-[13px] text-muted">With target grades</div>
-                    <b className="text-[34px] tracking-tight text-accent">{formatGpa(projected)}</b>
+                    <b className="text-[34px] tracking-tight text-accent">
+                      <CountUp value={projected} play={gpaSeen} />
+                    </b>
                   </div>
                 </div>
 
-                {trend.length > 0 && <GpaChart points={trend} target={plan.targetGpa} />}
+                {trend.length > 0 && <GpaChart points={trend} target={plan.targetGpa} play={gpaSeen} />}
 
                 <div className="flex flex-col gap-2 rounded-xl bg-canvas p-3">
                   <label className="flex items-center justify-between gap-3 text-[13px] font-medium">
                     Target GPA
-                    <Input
-                      type="number"
-                      min={0}
-                      max={5}
-                      step={0.05}
-                      inputMode="decimal"
-                      className="w-24"
-                      defaultValue={plan.targetGpa || ''}
-                      key={`${plan.id}:${plan.targetGpa}`}
-                      onBlur={(e) => {
-                        const v = Math.max(0, Math.min(5, Number(e.target.value) || 0));
-                        if (v !== plan.targetGpa) void plans.update(plan.id, 'Set target GPA', (d) => void (d.targetGpa = v));
-                      }}
-                    />
+                    <span className="flex items-center gap-1">
+                      <button type="button" aria-label="Lower target GPA" className={stepBtn} onClick={() => setTarget(Math.round((plan.targetGpa || 4) * 10 - 1) / 10)}>
+                        <Minus size={14} aria-hidden />
+                      </button>
+                      <Input
+                        type="text"
+                        inputMode="decimal"
+                        aria-label="Target GPA"
+                        placeholder="None"
+                        className="w-16 text-center tabular-nums"
+                        defaultValue={plan.targetGpa || ''}
+                        key={`${plan.id}:${plan.targetGpa}`}
+                        onBlur={(e) => setTarget(Number(e.target.value))}
+                        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                      />
+                      <button type="button" aria-label="Raise target GPA" className={stepBtn} onClick={() => setTarget(Math.round((plan.targetGpa || 4) * 10 + 1) / 10)}>
+                        <Plus size={14} aria-hidden />
+                      </button>
+                    </span>
                   </label>
                   {plan.targetGpa > 0 && (
                     <p className="m-0 text-[13px]">
