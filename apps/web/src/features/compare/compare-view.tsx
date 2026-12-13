@@ -7,12 +7,13 @@ import { Select } from '@/components/ui/field';
 import { issueCounts } from '@/features/plan/plan-items';
 import { useCourseFacts } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
+import { useExtras } from '@/lib/extras';
 import { useAllPlans } from '@/lib/hooks';
 import { setNewPlanOpen } from '@/lib/new-plan';
 import { cn, formatGpa } from '@/lib/utils';
 import { cookedMeter, type Cooked } from './cooked';
-import { ONE_LINER, HeroCollapse, stageOf, useCookedHero } from './cooked-hero';
-import { CookedMeter, STAGES } from './cooked-meter';
+import { CookedPopup, useCookedPopup } from './cooked-hero';
+import { CookedMeter } from './cooked-meter';
 import { degreeOutcome, outcomeLines, OUTCOMES_SOURCE } from './graduate-outcomes';
 
 const PLACEHOLDER = emptyPlan({ id: 'none', name: '', matricYear: 2025 });
@@ -82,7 +83,7 @@ interface Row {
   label: string;
   /** Plain text, also used to tell whether plans differ. */
   show: (m: Metrics) => string;
-  render?: (m: Metrics, ctx: { toasterIn: boolean }) => ReactNode;
+  render?: (m: Metrics, ctx: { popupOpen: boolean }) => ReactNode;
 }
 
 const COOKED_ROW: Row = {
@@ -91,8 +92,8 @@ const COOKED_ROW: Row = {
   render: (m, ctx) =>
     m.cooked ? (
       <span className="flex flex-col gap-2">
-        <span data-cm-slot={m.planId} className={cn('size-12 shrink-0 rounded-full', !ctx.toasterIn && 'border border-dashed border-line-dashed')}>
-          {ctx.toasterIn && <CookedMeter stage={m.cooked.stage} score={m.cooked.score} hours={m.cooked.hours} size="sm" />}
+        <span data-cm-slot={m.planId} className={cn('size-12 shrink-0', ctx.popupOpen && 'invisible')}>
+          <CookedMeter stage={m.cooked.stage} score={m.cooked.score} hours={m.cooked.hours} size="sm" />
         </span>
         <Lines lines={[`${m.cooked.semLabel} · ${m.cooked.hours} hrs a week`, ...m.cooked.reasons.slice(1)]} />
       </span>
@@ -136,7 +137,8 @@ const ROWS: Row[] = [
 
 export function CompareView() {
   const all = useAllPlans();
-  const hero = useCookedHero();
+  const popup = useCookedPopup();
+  const [{ cookedMeter: cookedOn, graduateOutcomes: outcomesOn }] = useExtras();
   const [picked, setPicked] = useState<string[]>([]);
   const chosen = [0, 1, 2].map((i) => picked[i] ?? (i < 2 ? all?.[i]?.id : undefined) ?? '');
   const planAt = (i: number) => all?.find((p) => p.id === chosen[i]);
@@ -152,8 +154,9 @@ export function CompareView() {
         <p className="m-0 mb-1 hidden text-xs font-semibold uppercase tracking-wider text-muted md:block">Plans</p>
         <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Compare plans</h1>
       </div>
-      {!hero.open && !hero.flying && all && all.length > 1 && (
-        <Button size="sm" onClick={hero.replay}>
+      {/* Kept in place while the popup is up, so focus can come back to it. */}
+      {cookedOn && all && all.length > 1 && (
+        <Button size="sm" onClick={popup.replay} className={cn(popup.open && 'invisible')}>
           Replay
         </Button>
       )}
@@ -186,7 +189,10 @@ export function CompareView() {
   // Only call one plan the most cooked when it stands out.
   const mostCooked = top >= 0 && scores.filter((s) => s === top).length === 1 ? scores.indexOf(top) : -1;
   const degreesDiffer = new Set(columns.map((c) => c.plan.degreeId ?? '')).size > 1;
-  const rows = [...ROWS.filter((r) => r.label !== 'Projected GPA' || columns.some((c) => !c.plan.hideGpa)), ...(degreesDiffer ? [OUTCOMES_ROW] : [])];
+  const rows = [
+    ...ROWS.filter((r) => (r.label !== 'Projected GPA' || columns.some((c) => !c.plan.hideGpa)) && (cookedOn || r !== COOKED_ROW)),
+    ...(degreesDiffer && outcomesOn ? [OUTCOMES_ROW] : []),
+  ];
   const grid = { gridTemplateColumns: `minmax(7rem,0.8fr) repeat(${cols}, minmax(0,1fr))` };
 
   return (
@@ -209,53 +215,7 @@ export function CompareView() {
           </label>
         ))}
       </div>
-      <HeroCollapse open={hero.open} instant={hero.instant}>
-        <section aria-label="Cooked meter" className="flex flex-col gap-3">
-          <div className="flex justify-end">
-            <Button size="sm" variant="primary" onClick={hero.dismiss}>
-              Got it
-            </Button>
-          </div>
-          <div className={cn('grid gap-3', cols === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
-            {columns.map((c, i) => {
-              const k = c.m.cooked;
-              const end = k ? STAGES.indexOf(k.stage) : 0;
-              const at = Math.min(hero.step, end);
-              const done = at === end;
-              return (
-                <Card key={c.plan.id} className={cn('flex min-w-0 flex-col gap-3', i === mostCooked && 'ring-2 ring-bad')}>
-                  <p className="m-0 min-w-0 break-words text-[13px] font-semibold text-muted">{c.plan.name}</p>
-                  {k ? (
-                    <>
-                      <div data-cm-fig={c.plan.id}>
-                        <CookedMeter stage={k.stage} score={k.score} hours={k.hours} shown={stageOf(at)} size="lg" />
-                      </div>
-                      <p key={at} className={cn('cm-swap m-0 text-center text-3xl font-semibold tracking-tight', at === 0 ? 'text-good' : at === 1 ? 'text-warn' : 'text-bad')}>
-                        {STAGES[at]}
-                      </p>
-                      <p key={`l${at}`} className="cm-swap m-0 text-center text-[15px]">
-                        {ONE_LINER[at]}
-                      </p>
-                      <div className={cn('flex flex-col gap-0.5 text-center text-[13px] transition-opacity duration-500', !done && 'opacity-0')}>
-                        <span className="font-semibold">
-                          {k.semLabel} · {k.hours} hrs a week
-                        </span>
-                        {k.reasons.slice(1).map((r) => (
-                          <span key={r} className="text-muted">
-                            {r}
-                          </span>
-                        ))}
-                      </div>
-                    </>
-                  ) : (
-                    <p className="m-0 text-[13px] text-muted">Nothing planned yet.</p>
-                  )}
-                </Card>
-              );
-            })}
-          </div>
-        </section>
-      </HeroCollapse>
+      {cookedOn && popup.open && <CookedPopup key={popup.run} plans={columns.map((c) => ({ id: c.plan.id, name: c.plan.name, cooked: c.m.cooked }))} onClosed={popup.close} />}
       <Card className="overflow-x-auto p-0">
         <div className={cn(cols === 3 ? 'min-w-[34rem]' : 'min-w-[20rem]')}>
           <div className="grid gap-3 border-b border-line px-4 py-3 text-[13px] font-semibold" style={grid}>
@@ -278,7 +238,7 @@ export function CompareView() {
                   const hot = row === COOKED_ROW && i === mostCooked;
                   return (
                     <span key={c.plan.id} className={cn('min-w-0 break-words', diff && 'font-semibold', hot && '-m-1.5 rounded-lg bg-bad-soft p-1.5')}>
-                      {row.render ? row.render(c.m, { toasterIn: !hero.open && !hero.flying }) : row.show(c.m) || 'Hidden'}
+                      {row.render ? row.render(c.m, { popupOpen: popup.open }) : row.show(c.m) || 'Hidden'}
                       {hot && <span className="sr-only"> (most cooked)</span>}
                     </span>
                   );
@@ -289,7 +249,7 @@ export function CompareView() {
         </div>
       </Card>
       <p className="m-0 text-xs text-muted">Highlighted rows differ between plans.</p>
-      {degreesDiffer && (
+      {degreesDiffer && outcomesOn && (
         <p className="m-0 text-xs text-muted">
           {OUTCOMES_SOURCE ? (
             <a href={OUTCOMES_SOURCE} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">

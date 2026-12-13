@@ -2,6 +2,7 @@ import type { Plan, Semester } from '@plannerpromax/domain';
 import { Bell } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useUpNext } from '@/features/overview/up-next';
+import { useExtras } from '@/lib/extras';
 import { AlertStack } from './alert-stack';
 import { alertId, useAlerts, useDismissed } from './use-alerts';
 
@@ -15,6 +16,7 @@ const PEEK_MS = 4000;
  * On Home it is a dynamic island: it also cycles through the next class, key date and exam.
  */
 export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; semesters: Semester[]; home: boolean; children: (bell: ReactNode, stack: ReactNode) => ReactNode }) {
+  const [{ homeHighlights }] = useExtras();
   const { items, health } = useAlerts(plan, semesters);
   const upNext = useUpNext(plan, semesters.find((s) => s.id === plan.currentSem) ?? semesters[0]!, semesters);
   const { dismissed, dismiss, restore } = useDismissed(plan.id);
@@ -66,7 +68,7 @@ export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; se
   const stack = (
     <AlertStack
       items={shown}
-      info={home ? upNext : []}
+      info={home && homeHighlights ? upNext : []}
       health={health}
       dismissedCount={hidden}
       open={open}

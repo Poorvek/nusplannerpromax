@@ -226,7 +226,7 @@ Internships have their own tab.
   Rows that differ are highlighted.
 - **Cooked meter** rates each plan's heaviest semester: Newbie, Cooking or Cooked.
   It uses NUSMods weekly hours, internships and exams that fall close together.
-  An animated toaster plays up to each plan's stage, then tucks into the table.
+  The first time you open Compare in a session, an animated toaster pops up for each plan, plays up to its stage, then shrinks into the table.
 - **Graduate outcomes** shows employment and median pay when the plans are different degrees.
   The figures come from the Graduate Employment Survey on data.gov.sg.
   Where the survey has no row for a degree, it is labelled as the whole degree or the closest one.
@@ -245,6 +245,7 @@ Internships have their own tab.
 ![Degree page on a phone](docs/screenshots/mobile.png)
 
 - Light, dark and system themes.
+- **Extras** in Settings switch off the fun add-ons one by one: Cooked meter, Graduate outcomes, Home highlights and Whack-a-Mod.
 - A phone layout with a bottom tab bar.
 - Installable as an app on supported browsers.
   iOS and Safari get install instructions.

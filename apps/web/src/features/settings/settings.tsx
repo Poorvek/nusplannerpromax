@@ -15,6 +15,8 @@ import { requestPersistentStorage, type PersistenceState } from '@/lib/persisten
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
 import { ThemeMenu } from '@/components/theme-menu';
+import { Switch } from '@/components/ui/switch';
+import { useExtras } from '@/lib/extras';
 import { SpreadsheetImport } from './spreadsheet-import';
 
 const persistenceText: Record<PersistenceState, string> = {
@@ -34,6 +36,7 @@ export function SettingsPage() {
   const lastExport = useMeta('lastExportAt');
   const [persistence, setPersistence] = useState<PersistenceState | null>(null);
   const [message, setMessage] = useState('');
+  const [extras, setExtra] = useExtras();
 
   useEffect(() => {
     void requestPersistentStorage().then(setPersistence);
@@ -131,7 +134,14 @@ export function SettingsPage() {
                 : 'Your degree has no S/U by default. Check your own entitlement.'
             }
           >
-            <Input type="number" min={0} max={200} key={plan.suTotal} defaultValue={plan.suTotal} onBlur={(e) => void save('Changed S/U total', (d) => void (d.suTotal = Number(e.target.value)))} />
+            <Input
+              type="number"
+              min={0}
+              max={200}
+              key={plan.suTotal}
+              defaultValue={plan.suTotal}
+              onBlur={(e) => void save('Changed S/U total', (d) => void (d.suTotal = Number(e.target.value)))}
+            />
           </Field>
           <Field label="Flexible S/U units" hint={`Usable in any year. Your degree's default is ${suFlex}.`}>
             <Input
@@ -182,6 +192,14 @@ export function SettingsPage() {
         <ChoiceField label="Theme" hint="System follows your device.">
           <ThemeMenu labels />
         </ChoiceField>
+      </Card>
+
+      <Card aria-labelledby="extras-settings" className="flex flex-col gap-1">
+        <CardTitle id="extras-settings">Extras</CardTitle>
+        <Switch label="Cooked meter" hint="Workload toaster in Compare." checked={extras.cookedMeter} onChange={(on) => setExtra('cookedMeter', on)} />
+        <Switch label="Graduate outcomes" hint="Survey figures in Compare." checked={extras.graduateOutcomes} onChange={(on) => setExtra('graduateOutcomes', on)} />
+        <Switch label="Home highlights" hint="Next class and dates in the top pill on Home." checked={extras.homeHighlights} onChange={(on) => setExtra('homeHighlights', on)} />
+        <Switch label="Whack-a-Mod" hint="Mini game on Home, desktop only." checked={extras.whackAMod} onChange={(on) => setExtra('whackAMod', on)} />
       </Card>
 
       <Card aria-labelledby="help-settings" className="flex flex-col gap-3">
