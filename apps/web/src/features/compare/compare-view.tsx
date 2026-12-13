@@ -1,14 +1,14 @@
-import { requirementProgress } from '@plannerpromax/curriculum';
+import { programmeById, requirementProgress } from '@plannerpromax/curriculum';
 import { buildSemesters, checkPlan, cumulativeGpa, emptyPlan, gpaTrend, suUsage, unitBreakdown, type Plan } from '@plannerpromax/domain';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Select } from '@/components/ui/field';
+import { ChipToggles } from '@/components/ui/pickers';
 import { issueCounts } from '@/features/plan/plan-items';
 import { useCourseFacts } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
 import { useExtras } from '@/lib/extras';
-import { useAllPlans } from '@/lib/hooks';
+import { useActivePlan, useAllPlans } from '@/lib/hooks';
 import { setNewPlanOpen } from '@/lib/new-plan';
 import { cn, formatGpa } from '@/lib/utils';
 import { cookedMeter, type Cooked } from './cooked';
@@ -28,6 +28,7 @@ interface Metrics {
   problems: number;
   cooked: Cooked | null;
   degreeId: string | null;
+  degreeName: string;
   planId: string;
 }
 
@@ -67,6 +68,7 @@ function useMetrics(plan: Plan | undefined): Metrics | null {
     problems: issueCounts([...issues.values()].flat()).problems,
     cooked: cookedMeter(plan, semesters, facts),
     degreeId: plan.degreeId,
+    degreeName: (curriculum.status === 'ready' && plan.degreeId ? programmeById(curriculum.data, plan.degreeId)?.name : undefined) ?? '',
     planId: plan.id,
   };
 }
@@ -135,18 +137,25 @@ const ROWS: Row[] = [
   COOKED_ROW,
 ];
 
+const MAX_PLANS = 3;
+
 export function CompareView() {
   const all = useAllPlans();
+  const active = useActivePlan();
   const popup = useCookedPopup();
   const [{ cookedMeter: cookedOn, graduateOutcomes: outcomesOn }] = useExtras();
-  const [picked, setPicked] = useState<string[]>([]);
-  const chosen = [0, 1, 2].map((i) => picked[i] ?? (i < 2 ? all?.[i]?.id : undefined) ?? '');
-  const planAt = (i: number) => all?.find((p) => p.id === chosen[i]);
-  const plans3 = [planAt(0), planAt(1), planAt(2)];
-  const m0 = useMetrics(plans3[0]);
-  const m1 = useMetrics(plans3[1]);
-  const m2 = useMetrics(plans3[2]);
-  const columns = [m0, m1, m2].map((m, i) => ({ plan: plans3[i], m })).filter((c): c is { plan: Plan; m: Metrics } => !!c.plan && !!c.m);
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const activeId = active.status === 'ready' ? active.plan.id : '';
+  // `all` is newest first. With more than three plans, start from the current one plus the latest others.
+  const ids = new Set(all?.map((p) => p.id));
+  const fallback = [...(all?.filter((p) => p.id === activeId) ?? []), ...(all?.filter((p) => p.id !== activeId) ?? [])].slice(0, MAX_PLANS).map((p) => p.id);
+  const kept = picked?.filter((id) => ids.has(id)) ?? [];
+  const chosen = new Set(kept.length >= 2 ? kept : fallback);
+  const shown = (all ?? []).filter((p) => chosen.has(p.id));
+  const m0 = useMetrics(shown[0]);
+  const m1 = useMetrics(shown[1]);
+  const m2 = useMetrics(shown[2]);
+  const columns = [m0, m1, m2].map((m, i) => ({ plan: shown[i], m })).filter((c): c is { plan: Plan; m: Metrics } => !!c.plan && !!c.m);
 
   const header = (
     <header className="flex items-end justify-between gap-3">
@@ -177,13 +186,21 @@ export function CompareView() {
       </div>
     );
 
-  const set = (i: number, id: string) => {
-    const next = [...chosen];
-    next[i] = id;
-    setPicked(next.filter((x, n) => x || n < 2));
+  // Past the limit, the oldest pick makes room for a new one.
+  const toggle = (next: string[]) => {
+    if (next.length < 2) return;
+    setPicked(next.slice(-MAX_PLANS));
   };
   const cols = columns.length;
-  const differs = (row: Row) => new Set(columns.map((c) => row.show(c.m))).size > 1;
+  // With three plans, mark the one value that stands out from the other two. Two plans differ on most rows, so marking them all would only add noise.
+  const oddOne = (row: Row) => {
+    if (cols !== 3) return -1;
+    const v = columns.map((c) => row.show(c.m));
+    if (v[0] === v[1] && v[1] !== v[2]) return 2;
+    if (v[0] === v[2] && v[0] !== v[1]) return 1;
+    if (v[1] === v[2] && v[0] !== v[1]) return 0;
+    return -1;
+  };
   const scores = columns.map((c) => c.m.cooked?.score ?? -1);
   const top = Math.max(...scores);
   // Only call one plan the most cooked when it stands out.
@@ -193,62 +210,55 @@ export function CompareView() {
     ...ROWS.filter((r) => (r.label !== 'Projected GPA' || columns.some((c) => !c.plan.hideGpa)) && (cookedOn || r !== COOKED_ROW)),
     ...(degreesDiffer && outcomesOn ? [OUTCOMES_ROW] : []),
   ];
-  const grid = { gridTemplateColumns: `minmax(7rem,0.8fr) repeat(${cols}, minmax(0,1fr))` };
+  const odd = rows.map(oddOne);
+  const anyOdd = odd.some((o) => o >= 0);
+  // Header plus one grid row per metric, so each metric lines up across the cards.
+  const span = rows.length + 1;
 
   return (
     <div className="flex flex-col gap-5">
       {header}
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <label key={i} className="flex flex-col gap-1.5 text-[13px] font-medium">
-            {i < 2 ? `Plan ${i + 1}` : 'Plan 3 (optional)'}
-            <Select value={chosen[i]} onChange={(e) => set(i, e.target.value)}>
-              {i === 2 && <option value="">None</option>}
-              {all
-                .filter((p) => p.id === chosen[i] || !chosen.includes(p.id))
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-            </Select>
-          </label>
+      {all.length > MAX_PLANS && (
+        <div className="flex flex-col gap-2">
+          <p className="m-0 text-xs text-muted">Pick up to 3 plans.</p>
+          <ChipToggles label="Plans to compare" options={all.map((p) => ({ value: p.id, label: p.name }))} value={columns.map((c) => c.plan.id)} onChange={toggle} />
+        </div>
+      )}
+      {cookedOn && popup.open && <CookedPopup key={popup.run} plans={columns.map((c) => ({ id: c.plan.id, name: c.plan.name, cooked: c.m.cooked }))} onClosed={popup.close} />}
+      <div className={cn('grid gap-4 md:gap-x-4 md:gap-y-0', cols === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
+        {columns.map((c, i) => (
+          <section
+            key={c.plan.id}
+            aria-label={c.plan.name}
+            style={{ '--span': span } as CSSProperties}
+            className="grid min-w-0 grid-rows-[auto] overflow-hidden rounded-2xl border border-line/70 bg-surface/60 shadow-sm backdrop-blur-md md:[grid-row:span_var(--span)] md:grid-rows-subgrid"
+          >
+            <div className="flex flex-col gap-0.5 px-5 py-4">
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="m-0 min-w-0 break-words text-base font-semibold leading-snug tracking-tight">{c.plan.name}</h2>
+                {c.plan.id === activeId && <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">Current</span>}
+              </div>
+              <p className="m-0 min-h-4 text-xs leading-snug text-muted">{c.m.degreeName}</p>
+            </div>
+            {rows.map((row, r) => {
+              const diff = odd[r] === i;
+              const hot = row === COOKED_ROW && i === mostCooked;
+              return (
+                <div key={row.label} className="flex min-w-0 flex-col gap-1 border-t border-line/60 px-5 py-3 text-[13px]">
+                  <span className="text-xs text-muted">{row.label}</span>
+                  <span className={cn('min-w-0 break-words font-semibold text-ink', hot && 'text-bad')}>
+                    {diff && <span aria-hidden className="mr-1.5 inline-block size-1.5 rounded-full bg-accent align-middle" />}
+                    {diff && <span className="sr-only">Stands out: </span>}
+                    {row.render ? row.render(c.m, { popupOpen: popup.open }) : row.show(c.m) || 'Hidden'}
+                    {hot && <span className="sr-only"> (most cooked)</span>}
+                  </span>
+                </div>
+              );
+            })}
+          </section>
         ))}
       </div>
-      {cookedOn && popup.open && <CookedPopup key={popup.run} plans={columns.map((c) => ({ id: c.plan.id, name: c.plan.name, cooked: c.m.cooked }))} onClosed={popup.close} />}
-      <Card className="overflow-x-auto p-0">
-        <div className={cn(cols === 3 ? 'min-w-[34rem]' : 'min-w-[20rem]')}>
-          <div className="grid gap-3 border-b border-line px-4 py-3 text-[13px] font-semibold" style={grid}>
-            <span />
-            {columns.map((c) => (
-              <span key={c.plan.id} className="min-w-0 break-words">
-                {c.plan.name}
-              </span>
-            ))}
-          </div>
-          {rows.map((row) => {
-            const diff = differs(row);
-            return (
-              <div key={row.label} className={cn('grid items-start gap-3 border-b border-line px-4 py-3 text-[13px] last:border-b-0', diff && 'bg-accent-soft/50')} style={grid}>
-                <span className="text-muted">
-                  {row.label}
-                  {diff && <span className="sr-only"> (differs)</span>}
-                </span>
-                {columns.map((c, i) => {
-                  const hot = row === COOKED_ROW && i === mostCooked;
-                  return (
-                    <span key={c.plan.id} className={cn('min-w-0 break-words', diff && 'font-semibold', hot && '-m-1.5 rounded-lg bg-bad-soft p-1.5')}>
-                      {row.render ? row.render(c.m, { popupOpen: popup.open }) : row.show(c.m) || 'Hidden'}
-                      {hot && <span className="sr-only"> (most cooked)</span>}
-                    </span>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </div>
-      </Card>
-      <p className="m-0 text-xs text-muted">Highlighted rows differ between plans.</p>
+      {anyOdd && <p className="m-0 text-xs text-muted">A dot marks the plan that stands out.</p>}
       {degreesDiffer && outcomesOn && (
         <p className="m-0 text-xs text-muted">
           {OUTCOMES_SOURCE ? (
