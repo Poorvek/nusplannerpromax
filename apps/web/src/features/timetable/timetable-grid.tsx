@@ -1,7 +1,8 @@
-import { abbreviate, type PlacedLesson } from '@plannerpromax/nusmods';
-import type { CSSProperties } from 'react';
+import { abbreviate, formatWeeks, type PlacedLesson } from '@plannerpromax/nusmods';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
-import { assignLanes, timeSpan } from './layout';
+import { assignLanes, spoken, timeSpan } from './layout';
+import './timetable.css';
 
 export type GridLesson = PlacedLesson & { colour: string; selected: boolean; options: number };
 
@@ -12,51 +13,61 @@ export interface GridProps {
   hours: number[];
   clashing: Set<unknown>;
   picking: { code: string; type: string } | null;
+  /** The class just swapped in, so its block can settle and take focus. */
+  settled: { code: string; type: string; classNo: string } | null;
   onLesson: (p: GridLesson) => void;
 }
 
 export const HOUR_H = 52; // vertical: pixels per hour
 export const HOUR_W = 84; // horizontal: pixels per hour
-const LANE_H = 58; // horizontal: pixels per lane, room for three lines
+const LANE_H = 72; // horizontal: pixels per lane, room for four lines
 const LABEL_W = 52; // horizontal: day label column
 
 const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
 
-/** One tappable lesson. Filled when it is the chosen class, dashed outline when it is an alternative. */
+/** One tappable lesson. In switching mode: the current class is raised, alternatives are ghost cards, other courses fade. */
 function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSSProperties }) {
   const isClash = p.selected && grid.clashing.has(p);
-  const dimmed = grid.picking && p.selected && !(grid.picking.code === p.code && grid.picking.type === p.lessonType);
+  const { picking, settled } = grid;
+  const inPick = !!picking && picking.code === p.code && picking.type === p.lessonType;
+  const state = !picking ? 'normal' : !inPick ? 'other' : p.selected ? 'current' : 'ghost';
+  const justSwapped = p.selected && !!settled && settled.code === p.code && settled.type === p.lessonType && settled.classNo === p.classNo;
+  const ref = useRef<HTMLButtonElement>(null);
+  // The block is new after a swap, so focus lands on it as it mounts.
+  useEffect(() => {
+    if (justSwapped) ref.current?.focus({ preventScroll: true });
+  }, [justSwapped]);
+  const weeks = formatWeeks(p.weeks);
+  const name = `${p.code} ${p.lessonType} ${p.classNo}, ${p.day} ${spoken(p.startTime)} to ${spoken(p.endTime)}`;
+  const action = state === 'ghost' ? ', swap to this class' : state === 'current' ? ', selected. Tap to finish' : `${p.venue ? `, ${p.venue}` : ''}. Switch class`;
   return (
     <button
+      ref={ref}
       type="button"
       onClick={() => grid.onLesson(p)}
-      title={`${p.code} ${abbreviate(p.lessonType)} [${p.classNo}]${p.venue ? ` · ${p.venue}` : ''}`}
-      aria-label={`${p.code} ${p.lessonType} class ${p.classNo}, ${p.day} ${p.startTime} to ${p.endTime}${p.venue ? `, ${p.venue}` : ''}${p.selected ? '' : '. Choose this class'}${isClash ? '. Clashes' : ''}`}
-      className={cn(
-        'absolute overflow-hidden rounded-md px-1 py-0.5 text-left text-[10px] leading-tight sm:text-[11px]',
-        p.selected ? 'text-white' : 'border-2 border-dashed bg-surface/90',
-        isClash && 'ring-2 ring-bad ring-offset-1 ring-offset-surface',
-        dimmed && 'opacity-40',
-      )}
-      style={{
-        ...style,
-        background: p.selected ? p.colour : undefined,
-        borderColor: p.selected ? undefined : p.colour,
-        // Mixing with ink keeps outline-style text readable on light and dark surfaces.
-        color: p.selected ? undefined : `color-mix(in srgb, ${p.colour} 65%, var(--color-ink))`,
-      }}
+      data-state={state}
+      data-settle={justSwapped ? '' : undefined}
+      aria-label={`${name}${action}${isClash ? '. Clashes' : ''}`}
+      className={cn('lesson absolute overflow-hidden text-left', isClash && 'ring-2 ring-bad ring-offset-1 ring-offset-surface')}
+      style={{ ...style, '--c': p.colour } as CSSProperties}
     >
-      {/* One line each, cut with an ellipsis rather than wrapping out of the block. The label above has it all. */}
-      <b className="block truncate">{p.code}</b>
-      <span className="block truncate">
+      {/* One line each, cut with an ellipsis rather than wrapping out of the block. Smaller blocks drop venue and weeks. */}
+      <b className="l-code truncate">{p.code}</b>
+      <span className="l-type truncate">
         {abbreviate(p.lessonType)} [{p.classNo}]
       </span>
-      {p.venue && <span className="hidden truncate sm:block">{p.venue}</span>}
+      {p.venue && <span className="l-venue truncate">{p.venue}</span>}
+      {weeks && <span className="l-weeks truncate">{weeks}</span>}
+      {state === 'ghost' && (
+        <span className="l-swap" aria-hidden>
+          Swap
+        </span>
+      )}
     </button>
   );
 }
 
-const keyOf = (p: GridLesson, i: number) => `${p.code}-${p.lessonType}-${p.classNo}-${i}`;
+const keyOf = (p: GridLesson) => `${p.code}-${p.lessonType}-${p.classNo}-${p.day}-${p.startTime}-${p.endTime}`;
 
 /** Days across the top, time going down. */
 export function VerticalGrid(grid: GridProps) {
@@ -85,11 +96,11 @@ export function VerticalGrid(grid: GridProps) {
             {hours.map((h, i) => (
               <div key={h} className="absolute inset-x-0 border-t border-line/70" style={{ top: i * HOUR_H }} />
             ))}
-            {placed.map(({ item, lane }, i) => {
+            {placed.map(({ item, lane }) => {
               const { from, length } = timeSpan(item, firstHour);
               return (
                 <Lesson
-                  key={keyOf(item, i)}
+                  key={keyOf(item)}
                   p={item}
                   grid={grid}
                   style={{ top: from * HOUR_H + 1, height: length * HOUR_H - 2, left: `calc(${(lane * 100) / lanes}% + 2px)`, width: `calc(${100 / lanes}% - 4px)` }}
@@ -132,10 +143,10 @@ export function HorizontalGrid(grid: GridProps) {
               {hours.map((h, i) => (
                 <div key={h} className="absolute inset-y-0 border-l border-line/70" style={{ left: i * HOUR_W }} />
               ))}
-              {placed.map(({ item, lane }, i) => {
+              {placed.map(({ item, lane }) => {
                 const { from, length } = timeSpan(item, firstHour);
                 return (
-                  <Lesson key={keyOf(item, i)} p={item} grid={grid} style={{ left: from * HOUR_W + 1, width: length * HOUR_W - 2, top: lane * LANE_H + 2, height: LANE_H - 4 }} />
+                  <Lesson key={keyOf(item)} p={item} grid={grid} style={{ left: from * HOUR_W + 1, width: length * HOUR_W - 2, top: lane * LANE_H + 2, height: LANE_H - 4 }} />
                 );
               })}
             </div>

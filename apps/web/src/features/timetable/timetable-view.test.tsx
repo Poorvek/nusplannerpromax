@@ -38,13 +38,13 @@ describe('TimetableView layout', () => {
   it('switches between vertical and horizontal and remembers the choice', async () => {
     const { container, unmount } = render(<TimetableView plan={plan} semesters={semesters} />);
     const grid = () => container.querySelector('[data-layout]')!;
-    await screen.findByRole('button', { name: /CS1010 Lecture class 1/ });
+    await screen.findByRole('button', { name: /CS1010 Lecture 1, Monday 10 to 12/ });
     expect(grid().getAttribute('data-layout')).toBe('vertical');
 
     fireEvent.click(screen.getByRole('radio', { name: 'Horizontal timetable' }));
     expect(grid().getAttribute('data-layout')).toBe('horizontal');
     expect(localStorage.getItem(LAYOUT_KEY)).toBe('horizontal');
-    expect(screen.getByRole('button', { name: /CS1010 Lecture class 1/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /CS1010 Lecture 1, Monday 10 to 12/ })).toBeTruthy();
 
     unmount();
     const again = render(<TimetableView plan={plan} semesters={semesters} />);
@@ -68,7 +68,7 @@ describe('TimetableView layout', () => {
   });
 
   it('shows a useful empty state when every regular semester is on exchange', () => {
-    render(<TimetableView plan={{ ...plan, exchangeSems: semesters.filter(s => s.type !== 3).map(s => s.id) }} semesters={semesters} />);
+    render(<TimetableView plan={{ ...plan, exchangeSems: semesters.filter((s) => s.type !== 3).map((s) => s.id) }} semesters={semesters} />);
     expect(screen.getByText(/No NUS semesters available/)).toBeTruthy();
   });
 
@@ -87,8 +87,8 @@ describe('TimetableView layout', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Import$/ }));
     await screen.findByText(/Imported 1 course/);
     const saved = await db.plans.get(stored.id);
-    expect(saved?.modules.find(m => m.code === 'CS1010')).toMatchObject({ title: 'Test course', units: 6, sem: 'Y1S1' });
-    expect(saved?.modules.find(m => m.code === 'CS2030')?.sem).toBe('Y2S1');
+    expect(saved?.modules.find((m) => m.code === 'CS1010')).toMatchObject({ title: 'Test course', units: 6, sem: 'Y1S1' });
+    expect(saved?.modules.find((m) => m.code === 'CS2030')?.sem).toBe('Y2S1');
     expect(saved?.timetable.Y1S1?.modules.CS2030).toBeUndefined();
   });
 });

@@ -18,6 +18,16 @@ export const LESSON_ABBR: Record<string, string> = {
 };
 const ABBR_LESSON = Object.fromEntries(Object.entries(LESSON_ABBR).map(([k, v]) => [v, k]));
 
+/** Weeks for a block, short: "Weeks 2–13", "Week 7", "Weeks 3, 5, 7…". Empty when the data has no week list. */
+export function formatWeeks(weeks: Lesson['weeks']): string {
+  const list = Array.isArray(weeks) ? weeks : (weeks.weeks ?? []);
+  const w = [...new Set(list)].sort((a, b) => a - b);
+  if (w.length === 0) return '';
+  if (w.length === 1) return `Week ${w[0]}`;
+  if (w.length > 2 && w.every((n, i) => i === 0 || n === w[i - 1]! + 1)) return `Weeks ${w[0]}–${w[w.length - 1]}`;
+  return w.length <= 3 ? `Weeks ${w.join(', ')}` : `Weeks ${w.slice(0, 3).join(', ')}…`;
+}
+
 export const abbreviate = (lessonType: string) => LESSON_ABBR[lessonType] ?? lessonType;
 
 /** Chosen class number per lesson type, e.g. { Lecture: '1', Tutorial: '08' }. */

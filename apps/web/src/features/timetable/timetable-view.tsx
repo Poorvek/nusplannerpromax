@@ -43,6 +43,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
     setSemId(id);
     setPicking(null);
   };
+  const [settled, setSettled] = useState<{ code: string; type: string; classNo: string } | null>(null);
   const [message, setMessage] = useState('');
   const [importText, setImportText] = useState('');
   const [shareOpen, setShareOpen] = useState(false);
@@ -72,6 +73,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
       }
     }
   });
+  const pickingInfo = picking ? placed.find((p) => p.code === picking.code && p.lessonType === picking.type) : undefined;
   const chosen = placed.filter((p) => p.selected);
   const clashes = findClashes(chosen);
   const clashing = new Set(clashes.flat());
@@ -114,8 +116,23 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
       const entry = (draft.timetable[semId] ??= { modules: {} });
       entry.modules[code] = { ...entry.modules[code], [type]: cls };
     });
+    setSettled({ code, type, classNo: cls });
     setPicking(null);
   }
+
+  // The settle animation and the focus run once, as the swapped block mounts.
+  useEffect(() => {
+    if (!settled) return;
+    const t = setTimeout(() => setSettled(null), 700);
+    return () => clearTimeout(t);
+  }, [settled]);
+
+  useEffect(() => {
+    if (!picking) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPicking(null);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [picking]);
 
   async function importLink() {
     const parsed = parseShareUrl(importText);
@@ -286,7 +303,6 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
             </PopoverPrimitive.Portal>
           </PopoverPrimitive.Root>
         </div>
-        {codes.length > 0 && <p className="m-0 hidden text-[13px] text-muted sm:block">Tap a lesson to switch classes.</p>}
         {/* On phones: one day at a time, or the whole week as the last chip. */}
         {codes.length > 0 && !horizontal && (
           <ChipGroup
@@ -339,7 +355,25 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
         <>
           {/* Scroll inside the padding: with the padding inside the scroll area, Safari let lessons show beside the pinned day names. */}
           <Card className={cn('p-2 sm:p-3', whack.playing && 'relative', whack.cardClass)} data-layout={layout}>
-            <div className="overflow-x-auto">
+            {/* One row for both states, so the grid does not jump when switching starts. */}
+            <div className="mb-2 flex h-10 items-center justify-between gap-2 rounded-lg px-2 text-[13px]">
+              {pickingInfo ? (
+                <>
+                  <span role="status" aria-live="polite" className="min-w-0 truncate font-semibold">
+                    Switching {pickingInfo.code} {pickingInfo.lessonType} · {pickingInfo.options} options
+                  </span>
+                  <Button size="sm" variant="primary" onClick={() => setPicking(null)}>
+                    Done
+                  </Button>
+                </>
+              ) : (
+                <span role="status" aria-live="polite" className="text-muted">
+                  Tap a lesson to switch classes.
+                </span>
+              )}
+            </div>
+            {/* Clicking empty grid space leaves switching mode. */}
+            <div className="overflow-x-auto" onClick={(e) => picking && !(e.target as HTMLElement).closest('button') && setPicking(null)}>
               <div ref={whack.gridRef} tabIndex={-1} className={cn('relative outline-none', horizontal && 'w-max min-w-full')}>
                 {(() => {
                   const Grid = horizontal ? HorizontalGrid : VerticalGrid;
@@ -351,6 +385,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
                       hours={hours}
                       clashing={clashing}
                       picking={picking}
+                      settled={settled}
                       onLesson={(p) =>
                         p.selected
                           ? setPicking(picking?.code === p.code && picking.type === p.lessonType ? null : p.options > 1 ? { code: p.code, type: p.lessonType } : null)

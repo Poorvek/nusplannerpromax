@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeChoice, defaultChoice, findClashes, parseShareUrl, solveChoices, resolveSharedChoice, shareUrl, type PlacedLesson } from '../src';
+import { formatWeeks, completeChoice, defaultChoice, findClashes, parseShareUrl, solveChoices, resolveSharedChoice, shareUrl, type PlacedLesson } from '../src';
 import type { Lesson } from '../src';
 
 const lesson = (lessonType: string, classNo: string, day: string, startTime: string, endTime: string, weeks: number[] = [1, 2, 3]): Lesson => ({
@@ -92,5 +92,20 @@ describe('timetable', () => {
       const mods = [{ code: 'A', lessons: [tut('01', 'Monday', '0900', '1000'), tut('02', 'Tuesday', '0900', '1000')] }];
       expect(solveChoices(mods, {}, 0)).toEqual({ A: { Tutorial: '01' } });
     });
+  });
+});
+
+describe('formatWeeks', () => {
+  it('writes ranges, single weeks and short lists compactly', () => {
+    expect(formatWeeks([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])).toBe('Weeks 2–13');
+    expect(formatWeeks([7])).toBe('Week 7');
+    expect(formatWeeks([4, 5])).toBe('Weeks 4, 5');
+    expect(formatWeeks([13, 3, 5])).toBe('Weeks 3, 5, 13');
+  });
+  it('cuts long gapped lists and handles missing weeks', () => {
+    expect(formatWeeks([3, 5, 7, 9, 11, 13])).toBe('Weeks 3, 5, 7…');
+    expect(formatWeeks([])).toBe('');
+    expect(formatWeeks({ start: '2026-01-01', end: '2026-02-01' })).toBe('');
+    expect(formatWeeks({ start: '2026-01-01', end: '2026-02-01', weeks: [1, 2, 3] })).toBe('Weeks 1–3');
   });
 });

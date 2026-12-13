@@ -48,3 +48,10 @@ export function assignLanes<T extends PlacedLesson>(day: T[]) {
 export function timeSpan(p: PlacedLesson, firstHour: number) {
   return { from: (minutes(p.startTime) - firstHour * 60) / 60, length: (minutes(p.endTime) - minutes(p.startTime)) / 60 };
 }
+
+/** "0900" as "9", "1430" as "14:30", for screen readers. */
+export const spoken = (hhmm: string) => {
+  const h = Number(hhmm.slice(0, 2));
+  const m = hhmm.slice(2, 4);
+  return m === '00' ? `${h}` : `${h}:${m}`;
+};
