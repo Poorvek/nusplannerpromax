@@ -17,7 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/field';
-import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
+import { categoryChoice, ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { useCurriculum } from '@/lib/curriculum';
 import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
@@ -65,12 +65,13 @@ export function ModuleSheet({
   const semAt = semesterIndex(semesters, m.sem);
   const nowAt = semesterIndex(semesters, plan.currentSem);
   const credited = m.exchange || m.grading === 'CSU' || csu === true;
-  // Past semesters take a result; future ones a target. Only the current semester can switch, as its results come out.
-  const thisSem = semAt === nowAt;
-  const resultsDue = m.final || semAt < nowAt || (thisSem && plan.gradesOut);
-  // CS/CU courses have no GPA, so no target: only a result once it can be out.
-  const showFinal = credited || plan.hideGpa || resultsDue || (thisSem && gradeMode === 'final');
-  const canSwitch = thisSem && !m.final && !credited && !plan.hideGpa && !plan.gradesOut;
+  // A graded course keeps a target until its result is recorded, as results come out after the semester ends.
+  // Started semesters can switch; past ones open on Result, future ones only take a target.
+  // CS/CU courses have no GPA, so no target: only a result.
+  const resultsLikely = semAt < nowAt || (semAt === nowAt && plan.gradesOut);
+  const canSwitch = semAt <= nowAt && !m.final && !credited && !plan.hideGpa;
+  const mode = gradeMode ?? (resultsLikely ? 'final' : 'target');
+  const showFinal = credited || plan.hideGpa || m.final || (canSwitch && mode === 'final');
   const fitted: ResultGrade[] = credited ? ['', 'CS', 'CU'] : ['', ...LETTER_GRADES];
   const current = m.final ? m.grade : '';
   const expanded = allGrades || !fitted.includes(current);
@@ -170,6 +171,18 @@ export function ModuleSheet({
           )}
 
           <div className="flex flex-col gap-4">
+            {canSwitch && (
+              <ChipGroup
+                label={`Grade to set for ${m.code}`}
+                size="sm"
+                options={[
+                  { value: 'target', label: 'Target' },
+                  { value: 'final', label: 'Result' },
+                ]}
+                value={mode}
+                onChange={setGradeMode}
+              />
+            )}
             {credited && semAt > nowAt && !m.final ? (
               <p className="m-0 text-[13px] text-muted">Graded CS/CU, so it doesn’t affect your GPA.</p>
             ) : showFinal ? (
@@ -206,11 +219,6 @@ export function ModuleSheet({
                   </label>
                 )}
                 {letterFinal && m.su && !suOk && <span className="text-xs text-warn">NUSMods doesn’t allow S/U for {m.code}.</span>}
-                {canSwitch && (
-                  <button type="button" className="self-start text-[13px] text-accent" onClick={() => setGradeMode('target')}>
-                    Not out yet? Set a target
-                  </button>
-                )}
               </ChoiceField>
             ) : (
               <ChoiceField label="Target grade">
@@ -221,11 +229,6 @@ export function ModuleSheet({
                   value={m.predicted}
                   onChange={(g) => void change(`Set target for ${m.code}`, (x) => void (x.predicted = g))}
                 />
-                {canSwitch && (
-                  <button type="button" className="self-start text-[13px] text-accent" onClick={() => setGradeMode('final')}>
-                    Results out? Record the result
-                  </button>
-                )}
               </ChoiceField>
             )}
 
@@ -243,10 +246,10 @@ export function ModuleSheet({
               <ChipGroup
                 label="Count towards"
                 size="sm"
-                options={categoryChoices.map((id) => ({
-                  value: id,
-                  label: id === suggested && id !== m.category ? `${categories[id] ?? id} (suggested)` : (categories[id] ?? id),
-                }))}
+                options={categoryChoices.map((id) => {
+                  const c = categoryChoice(id, categories[id] ?? id);
+                  return id === suggested && id !== m.category ? { ...c, label: `${c.label} (suggested)` } : c;
+                })}
                 value={m.category}
                 onChange={(next) =>
                   void change(`Changed category for ${m.code}`, (x) => {

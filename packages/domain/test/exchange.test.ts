@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertCredits, newModule, placeCourse, semesterExchangeSummary } from '../src';
+import { buildSemesters, convertCredits, fillOpenSpace, newModule, placeCourse, semesterExchangeSummary, type Slot } from '../src';
 import { mod, plan } from './fixtures';
 
 const ects = { hostCredits: 30, nusUnits: 20 };
@@ -64,5 +64,35 @@ describe('placing a course in or out of an exchange semester', () => {
     m.hostCourse = 'COMP2100';
     placeCourse(m, 'Y3S2', ['Y3S1']);
     expect(m).toMatchObject({ sem: 'Y3S2', exchange: false, grading: 'G', hostCourse: '', mappingStatus: '' });
+  });
+});
+
+describe('a course added on its own', () => {
+  const sems = buildSemesters(2025, 4);
+  const space = (id: string, sem: string | null, codes: string[], category = 'UE'): Slot => ({
+    id,
+    sem,
+    units: 4,
+    category,
+    label: id,
+    detail: '',
+    programme: 'Specialisation: DPPM',
+    codes,
+    kind: 'basket',
+  });
+
+  it('fills the nearest space that lists it, and takes its programme', () => {
+    const p = { slots: [space('far', 'Y4S1', ['IS4262']), space('near', 'Y2S2', ['IS4262']), space('other', 'Y2S2', ['IS4233'])] };
+    const m = newModule({ id: 'm', code: 'IS4262', sem: 'Y2S2', category: 'UE' });
+    expect(fillOpenSpace(p, m, sems)?.id).toBe('near');
+    expect(p.slots.map((s) => s.id)).toEqual(['far', 'other']);
+    expect(m.programmes).toEqual(['Specialisation: DPPM']);
+  });
+
+  it('leaves unrestricted elective spaces and exchange courses alone', () => {
+    const p = { slots: [space('ue', 'Y2S2', [])] };
+    expect(fillOpenSpace(p, newModule({ id: 'a', code: 'XX1000', sem: 'Y2S2', category: 'UE' }), sems)).toBeNull();
+    const q = { slots: [space('x', 'Y2S2', ['IS4262'])] };
+    expect(fillOpenSpace(q, newModule({ id: 'b', code: 'IS4262', sem: 'Y2S2', exchange: true, grading: 'EXCH' }), sems)).toBeNull();
   });
 });

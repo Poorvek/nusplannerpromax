@@ -14,10 +14,9 @@ import { cn } from '@/lib/utils';
 import { BoardDnd, Draggable, DropSemester, justDragged } from './board-dnd';
 import { CoursePicker } from './course-picker';
 import { ModuleSheet } from './module-sheet';
-import { checksText, FixList, type FixItem, IssueMark, issueCounts, ModuleRow, plainSpace, problemsText, SlotRow, SpaceGroup } from './plan-items';
+import { checksText, FixList, type FixItem, IssueMark, issueCounts, ModuleRow, problemsText, SlotRow, SpaceMenu, suggestionSpace, SuggestionTray } from './plan-items';
 import { useUnneededSlots } from '@/lib/unneeded';
 
-const folds = (slots: readonly Slot[]) => slots.filter(plainSpace).length >= 2;
 import { PlanList } from './plan-list';
 import { UnplacedTray } from './unplaced-tray';
 
@@ -241,7 +240,13 @@ export function PlanBoard() {
                       const mods = plan.modules.filter((m) => m.sem === s.id || Object.hasOwn(m.split ?? {}, s.id));
                       const slots = plan.slots.filter((x) => x.sem === s.id && !unneeded.has(x.id));
                       const stale = plan.slots.filter((x) => x.sem === s.id && unneeded.has(x.id));
+                      // Empty spaces are suggestions: they show apart and don't count in the semester's units.
+                      const suggested = slots.filter(suggestionSpace);
+                      const fixed = slots.filter((x) => !suggestionSpace(x));
+                      const suggestedUnits = suggested.reduce((n, x) => n + x.units, 0);
                       const units = unitsIn(s.id);
+                      const shownUnits = units - suggestedUnits;
+                      const later = semesters.find((x) => x.index > s.index && x.index >= currentIndex && x.type !== 3 && !plan.exchangeSems.includes(x.id));
                       const isCurrent = s.id === plan.currentSem;
                       const isPast = s.index < currentIndex;
                       // Grades are due for finished semesters, and for this one once results are out.
@@ -286,7 +291,8 @@ export function PlanBoard() {
                               {internship && ` · ${internship.name}`}
                             </b>
                             <span className={cn('text-[13px]', loadFlag ? 'font-semibold text-warn' : 'text-muted')}>
-                              {units}u{loadFlag && (heavy ? ` · above the usual ${LOAD_MAX}u` : ' · light')}
+                              {shownUnits}u{loadFlag && (heavy ? ` · above the usual ${LOAD_MAX}u` : ' · light')}
+                              {suggestedUnits > 0 && <span className="font-normal text-muted"> + {suggestedUnits}u suggested</span>}
                             </span>
                           </div>
                           <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
@@ -305,35 +311,45 @@ export function PlanBoard() {
                                 </Draggable>
                               </li>
                             ))}
-                            {/* Plain elective spaces fold into one line, so a new plan doesn't look like a wall of blanks. */}
-                            {folds(slots) && (
-                              <li>
-                                <SpaceGroup
-                                  spaces={slots.filter(plainSpace)}
-                                  open={openSpaces.includes(s.id)}
-                                  onToggle={() => setOpenSpaces((o) => (o.includes(s.id) ? o.filter((x) => x !== s.id) : [...o, s.id]))}
-                                />
-                              </li>
-                            )}
-                            {slots
-                              .filter((x) => !folds(slots) || !plainSpace(x) || openSpaces.includes(s.id))
-                              .map((x) => (
-                                <li key={x.id}>
-                                  <Draggable id={`slot:${x.id}`}>
-                                    <SlotRow
-                                      slot={x}
-                                      onPick={() => !justDragged() && setPicker({ slot: x })}
-                                      internship={x.kind === 'internship' ? plan.internships.find((i) => i.sem === x.sem) : undefined}
-                                      gradeDue={gradeDue}
-                                    />
-                                  </Draggable>
-                                </li>
-                              ))}
-                            {stale.map((x) => (
+                            {fixed.map((x) => (
                               <li key={x.id}>
-                                <SlotRow slot={x} onPick={() => setPicker({ slot: x })} />
+                                <Draggable id={`slot:${x.id}`}>
+                                  <SlotRow
+                                    slot={x}
+                                    onPick={() => !justDragged() && setPicker({ slot: x })}
+                                    internship={x.kind === 'internship' ? plan.internships.find((i) => i.sem === x.sem) : undefined}
+                                    gradeDue={gradeDue}
+                                  />
+                                </Draggable>
                               </li>
                             ))}
+                            {(suggested.length > 0 || stale.length > 0) && (
+                              <li>
+                                <SuggestionTray
+                                  spaces={suggested}
+                                  open={!openSpaces.includes(s.id)}
+                                  onToggle={() => setOpenSpaces((o) => (o.includes(s.id) ? o.filter((x) => x !== s.id) : [...o, s.id]))}
+                                >
+                                  <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                                    {suggested.map((x) => (
+                                      <li key={x.id} className="flex items-center gap-1">
+                                        <div className="min-w-0 flex-1">
+                                          <Draggable id={`slot:${x.id}`}>
+                                            <SlotRow slot={x} onPick={() => !justDragged() && setPicker({ slot: x })} />
+                                          </Draggable>
+                                        </div>
+                                        <SpaceMenu slot={x} laterSem={later ?? null} onPick={() => setPicker({ slot: x })} />
+                                      </li>
+                                    ))}
+                                    {stale.map((x) => (
+                                      <li key={x.id}>
+                                        <SlotRow slot={x} onPick={() => setPicker({ slot: x })} />
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </SuggestionTray>
+                              </li>
+                            )}
                           </ul>
                           {
                             <button

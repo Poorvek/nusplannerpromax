@@ -457,6 +457,19 @@ function ProgrammeCard({ p, onAdd }: { p: ProgrammeProgress; onAdd: (label: stri
         </ul>
       )}
       {p.groups.length === 0 && p.baskets.length === 0 && <p className="m-0 text-[13px] text-muted">No course list on file yet.</p>}
+      {/* Lists can be met while units are still short: always offer a way to add the rest. */}
+      {covered < target && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-3 py-1.5 text-[13px] text-muted">
+          <span>{target - covered}u to go</span>
+          <button
+            type="button"
+            onClick={() => onAdd(p.name, [...new Set([...p.groups, ...p.baskets].flatMap((x) => x.codes))])}
+            className="flex min-h-9 items-center gap-1 rounded-lg px-2 font-medium text-accent hover:bg-accent-soft"
+          >
+            <Plus className="size-4" aria-hidden /> Add a course
+          </button>
+        </div>
+      )}
       {p.sources[0] && (
         <a href={p.sources[0][1]} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 self-start text-[13px] text-accent">
           Programme page <ExternalLink className="size-3" aria-hidden />

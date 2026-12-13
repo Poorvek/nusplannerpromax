@@ -1,6 +1,6 @@
 import type { Plan, Semester } from '@plannerpromax/domain';
 import { abbreviate, findClashes, lessonGroups, parseShareUrl, resolveSharedChoice, shareUrl, type ClassChoice } from '@plannerpromax/nusmods';
-import { activeInSemester, newModule } from '@plannerpromax/domain';
+import { activeInSemester, fillOpenSpace, newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { AlertCircle, Columns3, Link2, Plus, Rows3, Share2, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -129,7 +129,9 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
         const existing = draft.modules.find((m) => m.code === code);
         if (existing && (!activeInSemester(existing, semId) || existing.exchange)) continue;
         if (!existing) {
-          draft.modules.push(newModule({ id: newId(), code, sem: semId, title, units }));
+          const m = newModule({ id: newId(), code, sem: semId, title, units });
+          draft.modules.push(m);
+          fillOpenSpace(draft, m, semesters);
           added.push(code);
         }
         imported++;

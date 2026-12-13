@@ -1,5 +1,17 @@
 import { allocationCategories, categoryInElectiveSpace, suggestedCategory, courseInfo } from '@plannerpromax/curriculum';
-import { checkCourse, newModule, placeCourse, semesterIndex, type CourseFacts, type Issue, type Plan, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
+import {
+  checkCourse,
+  fillOpenSpace,
+  newModule,
+  placeCourse,
+  semesterIndex,
+  type CourseFacts,
+  type Issue,
+  type Plan,
+  type PlanModule,
+  type Semester,
+  type Slot,
+} from '@plannerpromax/domain';
 import { searchModules, type ModuleSummary } from '@plannerpromax/nusmods';
 import { AlertCircle, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -7,7 +19,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/field';
-import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
+import { categoryChoice, ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
+import { toast } from '@/components/toaster';
 import { factsFromDetail } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
 import { getModule, getModuleList } from '@/lib/nusmods';
@@ -259,21 +272,26 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
       return;
     }
     setBusy(true);
+    let filled: Slot | null = null;
     try {
       await plans.update(plan.id, slot ? `Picked ${code} for ${space?.label ?? slot.label}` : `Added ${code} to ${target.label}`, (draft) => {
-        draft.modules.push(
-          newModule({
-            id: newId(),
-            code,
-            title,
-            units,
-            sem: target.id,
-            category: categoryFor(code),
-            programmes: space?.programme ? [space.programme] : [],
-            exchange: slot?.kind === 'exchange',
-            grading: slot?.kind === 'exchange' ? 'EXCH' : csu ? 'CSU' : 'G',
-          }),
-        );
+        const added = newModule({
+          id: newId(),
+          code,
+          title,
+          units,
+          sem: target.id,
+          category: categoryFor(code),
+          programmes: space?.programme ? [space.programme] : [],
+          exchange: slot?.kind === 'exchange',
+          grading: slot?.kind === 'exchange' ? 'EXCH' : csu ? 'CSU' : 'G',
+        });
+        draft.modules.push(added);
+        // Added on its own (or from a requirement, not a saved space): it fills the open space it fits, so the same requirement isn't planned twice.
+        if (!slot || !draft.slots.some((x) => x.id === slot.id)) {
+          filled = fillOpenSpace(draft, added, semesters);
+          if (category) added.category = category;
+        }
         if (slot) {
           const own = draft.slots.find((x) => x.id === slot.id);
           const fill = spaceFor === 'any' ? null : other ? draft.slots.find((x) => x.id === other.id) : own;
@@ -284,11 +302,9 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
         }
       });
       setPending(null);
-      if (slot) onOpenChange(false);
-      else {
-        setStatus(`Added ${code} to ${target.label}.`);
-        setQuery('');
-      }
+      onOpenChange(false);
+      const took = filled as Slot | null;
+      toast(`Added ${code} to ${target.label}${took ? `, for ${took.label}` : ''}.`);
     } catch (e) {
       setStatus((e as Error).message);
     } finally {
@@ -416,7 +432,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                     <ChipGroup
                       label="Count towards"
                       size="sm"
-                      options={[{ value: '', label: 'Suggest for me' }, ...Object.entries(categories).map(([id, label]) => ({ value: id, label }))]}
+                      options={[{ value: '', label: 'Suggest for me' }, ...Object.entries(categories).map(([id, label]) => categoryChoice(id, label))]}
                       value={category}
                       onChange={setCategory}
                     />
@@ -475,7 +491,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
             </p>
             {/* Any saved space can go: the student may not need it, or plans to cover it some other way. Undo brings it back. */}
             {slot && !onAdd && slot.kind !== 'internship' && (
-              <div className="flex justify-start border-t border-line pt-4">
+              // Stays in view at the bottom of the picker however long the list is.
+              <div className="sticky -bottom-4 -mx-4 -mb-4 flex justify-start border-t border-line bg-surface px-4 py-3 sm:-bottom-5 sm:-mx-5 sm:-mb-5 sm:px-5">
                 <Button
                   variant="danger"
                   disabled={busy}

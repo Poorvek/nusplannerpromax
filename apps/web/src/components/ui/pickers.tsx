@@ -1,7 +1,7 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import type { Semester } from '@plannerpromax/domain';
-import { Check, ChevronDown, Search } from 'lucide-react';
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { Check, ChevronDown, ChevronRight, Search } from 'lucide-react';
+import { Fragment, useId, useMemo, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { abbreviations } from '@/lib/abbreviations';
 
@@ -15,6 +15,14 @@ export interface Choice<T extends string | number> {
   label: ReactNode;
   hint?: string;
   disabled?: boolean;
+  /** Options sharing a group fold into one chip that unfolds on hover or tap, e.g. the GE pillars. */
+  group?: string;
+}
+
+/** A requirement category as a chip. GE pillars ("GE · Critique & Expression") fold into one GE chip. */
+export function categoryChoice(id: string, label: string): Choice<string> {
+  const ge = /^GE · (.+)$/.exec(label);
+  return ge ? { value: id, label: ge[1]!, group: 'GE' } : { value: id, label };
 }
 
 /** A labelled group of controls. Use instead of Field when the control is not a single input. */
@@ -57,22 +65,52 @@ export function ChipGroup<T extends string | number>({
   /** A last chip that reveals the rest of the options. */
   more?: { label: string; onClick: () => void };
 }) {
+  const [unfolded, setUnfolded] = useState<string | null>(null);
+  const radio = (o: Choice<T>, i = 0) => (
+    <button
+      key={String(o.value)}
+      type="button"
+      role="radio"
+      aria-checked={o.value === value}
+      disabled={o.disabled}
+      title={o.hint}
+      onClick={() => onChange(o.value)}
+      className={cn(chip(o.value === value, size), o.group && 'chip-in')}
+      style={o.group ? { animationDelay: `${i * 30}ms` } : undefined}
+    >
+      {o.label}
+    </button>
+  );
   return (
-    <div role="radiogroup" aria-label={label} className={cn('flex flex-wrap gap-1.5', className)}>
-      {options.map((o) => (
-        <button
-          key={String(o.value)}
-          type="button"
-          role="radio"
-          aria-checked={o.value === value}
-          disabled={o.disabled}
-          title={o.hint}
-          onClick={() => onChange(o.value)}
-          className={chip(o.value === value, size)}
-        >
-          {o.label}
-        </button>
-      ))}
+    <div role="radiogroup" aria-label={label} className={cn('flex flex-wrap gap-1.5', className)} onMouseLeave={() => setUnfolded(null)}>
+      {options.map((o) => {
+        if (!o.group) return radio(o);
+        const members = options.filter((x) => x.group === o.group);
+        if (members[0] !== o) return null;
+        const chosen = members.find((x) => x.value === value);
+        const open = unfolded === o.group;
+        return (
+          <Fragment key={`group-${o.group}`}>
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={() => setUnfolded(open ? null : o.group!)}
+              onMouseEnter={() => setUnfolded(o.group!)}
+              className={chip(Boolean(chosen) && !open, size)}
+            >
+              {chosen && !open ? (
+                <>
+                  {o.group} · {chosen.label}
+                </>
+              ) : (
+                o.group
+              )}
+              <ChevronRight className={cn('size-3.5 transition-transform', open && 'rotate-180')} aria-hidden />
+            </button>
+            {open && members.map((x, i) => radio(x, i))}
+          </Fragment>
+        );
+      })}
       {more && (
         <button type="button" onClick={more.onClick} className={cn(chip(false, size), 'border-dashed text-muted')}>
           {more.label}

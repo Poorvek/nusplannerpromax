@@ -1,5 +1,5 @@
 import { courseInfo, requiredCategory, resolveDegree } from '@plannerpromax/curriculum';
-import { newModule, parseModuleCsv, type CsvParseResult, type PlanModule } from '@plannerpromax/domain';
+import { fillOpenSpace, newModule, parseModuleCsv, type CsvParseResult, type PlanModule } from '@plannerpromax/domain';
 import { FileSpreadsheet } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -60,6 +60,7 @@ export function SpreadsheetImport({ onMessage }: { onMessage: (m: string) => voi
             category: (data && degree && requiredCategory(data, degree, r.code).category) || 'UE',
           });
           d.modules.push(m);
+          fillOpenSpace(d, m, semesters);
         } else {
           m.sem = r.sem;
           m.split = null;

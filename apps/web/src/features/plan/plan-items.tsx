@@ -1,7 +1,8 @@
 import { gradePoint, newModule, RESULT_GRADES, type Internship, type Issue, type PlanModule, type ResultGrade, type Slot } from '@plannerpromax/domain';
-import { AlertCircle, AlertTriangle, ChevronDown, Plus } from 'lucide-react';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
+import { AlertCircle, AlertTriangle, ChevronDown, MoreHorizontal, Plus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlanContext } from '@/lib/plan-context';
@@ -293,25 +294,74 @@ export function ModuleRow({
   );
 }
 
-/** An empty elective or basket space with no suggested course. Several in a semester fold into one line. */
-export const plainSpace = (x: Slot) => (x.kind === 'elective' || x.kind === 'basket') && !x.suggest;
+/** Empty elective and programme spaces: suggestions for a semester, not courses it must have. */
+export const suggestionSpace = (x: Slot) => x.kind === 'elective' || x.kind === 'basket';
 
-/** Folded elective spaces of one semester. Tapping shows them one by one. */
-export function SpaceGroup({ spaces, open, onToggle }: { spaces: readonly Slot[]; open: boolean; onToggle: () => void }) {
-  const units = spaces.reduce((n, x) => n + x.units, 0);
+/** What a space is for, when it isn't the primary degree, e.g. "Minor". */
+const spaceFor = (x: Slot) => (x.programme && x.programme !== 'Primary degree' ? x.programme.split(':')[0] : '');
+
+/** A semester's suggested spaces in one tray. They never count in its units, and can move to any later semester. */
+export function SuggestionTray({ spaces, open, onToggle, children }: { spaces: readonly Slot[]; open: boolean; onToggle: () => void; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      aria-expanded={open}
-      onClick={onToggle}
-      className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="font-medium text-ink">{spaces.length} elective spaces</span> · {open ? 'Hide' : 'Pick'}
-      </span>
-      <span className="shrink-0">{units}u</span>
-      <ChevronDown className={cn('size-4 shrink-0 transition-transform', open && 'rotate-180')} aria-hidden />
-    </button>
+    <div className="flex flex-col gap-1.5 rounded-[10px] border-[1.5px] border-dashed border-line-dashed p-1.5 text-[13px] text-muted">
+      <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-9 w-full items-center gap-2 rounded-lg px-1.5 text-left hover:text-accent">
+        <span className="min-w-0 flex-1">
+          <span className="font-medium text-ink">Suggested this semester</span> · {spaces.length} optional
+        </span>
+        <ChevronDown className={cn('size-4 shrink-0 transition-transform', open && 'rotate-180')} aria-hidden />
+      </button>
+      <div className={cn('grid transition-[grid-template-rows,opacity] duration-300 ease-out', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
+        <div className="flex min-h-0 flex-col gap-1.5 overflow-hidden">
+          <span className="px-1.5">Take them now or in any later semester.</span>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The ⋯ menu on a suggested space: choose, move later, set aside or remove. */
+export function SpaceMenu({ slot, laterSem, onPick }: { slot: Slot; laterSem: { id: string; label: string } | null; onPick: () => void }) {
+  const planId = useContext(PlanContext)?.plan.id;
+  const [open, setOpen] = useState(false);
+  if (!planId) return null;
+  const act = (reason: string, fn: (x: Slot, slots: Slot[]) => Slot[] | void) => {
+    setOpen(false);
+    void plans.update(planId, reason, (d) => {
+      const x = d.slots.find((y) => y.id === slot.id);
+      if (!x) return;
+      const next = fn(x, d.slots);
+      if (next) d.slots = next;
+    });
+  };
+  const item = 'flex min-h-10 w-full items-center rounded-lg px-3 text-left text-[13px] hover:bg-canvas sm:min-h-9';
+  return (
+    <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+      <PopoverPrimitive.Trigger
+        aria-label={`Options for ${slot.label}`}
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-canvas hover:text-ink"
+      >
+        <MoreHorizontal className="size-4" aria-hidden />
+      </PopoverPrimitive.Trigger>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content align="end" sideOffset={4} collisionPadding={12} className="z-[60] flex w-56 flex-col rounded-xl border border-line bg-surface p-1 shadow-lg">
+          <button type="button" className={item} onClick={() => (setOpen(false), onPick())}>
+            Choose a course
+          </button>
+          {laterSem && (
+            <button type="button" className={item} onClick={() => act(`Moved ${slot.label} to ${laterSem.label}`, (x) => void (x.sem = laterSem.id))}>
+              Move to {laterSem.label}
+            </button>
+          )}
+          <button type="button" className={item} onClick={() => act(`Set aside ${slot.label}`, (x) => void (x.sem = null))}>
+            Not this semester
+          </button>
+          <button type="button" className={cn(item, 'text-bad')} onClick={() => act(`Removed a space for ${slot.label}`, (x, all) => all.filter((y) => y !== x))}>
+            Remove
+          </button>
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
   );
 }
 
@@ -369,10 +419,7 @@ export function SlotRow({ slot, onPick, internship, gradeDue }: { slot: Slot; on
     return (
       <div className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-1.5 text-[13px] text-muted hover:border-accent">
         <button type="button" onClick={onPick} className="flex min-h-9 min-w-0 flex-1 flex-col text-left hover:text-accent">
-          <span>
-            <span className="font-medium text-ink">Pick: </span>
-            {slot.label}
-          </span>
+          <span>{slot.label}</span>
           <span className="text-xs">Suggested: {suggest.code}</span>
         </button>
         <Button
@@ -408,11 +455,12 @@ export function SlotRow({ slot, onPick, internship, gradeDue }: { slot: Slot; on
       onClick={onPick}
       className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
     >
+      <Plus className="size-4 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1">
-        <span className="font-medium text-ink">Pick: </span>
         {slot.label}
         {slot.kind === 'exchange' && ' (exchange)'}
       </span>
+      {spaceFor(slot) && <Badge>{spaceFor(slot)}</Badge>}
       <span className="shrink-0">{slot.units}u</span>
     </button>
   );

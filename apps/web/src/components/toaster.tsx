@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react';
+import { plans } from '@/lib/plans';
+import { cn } from '@/lib/utils';
+
+type Toast = { id: number; text: string };
+let listener: ((t: Toast) => void) | null = null;
+let next = 0;
+
+/** Shows a short note at the bottom of the screen, with Undo for the last plan change. */
+export function toast(text: string): void {
+  listener?.({ id: ++next, text });
+}
+
+export function Toaster({ planId }: { planId: string }) {
+  const [current, setCurrent] = useState<Toast | null>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    listener = (t) => {
+      setCurrent(t);
+      setShown(true);
+    };
+    return () => {
+      listener = null;
+    };
+  }, []);
+  useEffect(() => {
+    if (!shown) return;
+    const t = setTimeout(() => setShown(false), 5000);
+    return () => clearTimeout(t);
+  }, [shown, current]);
+
+  async function undo() {
+    const reason = await plans.undo(planId);
+    setCurrent({ id: ++next, text: reason ? `Undid: ${reason}.` : 'Nothing to undo.' });
+  }
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        'fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-6 z-[70] mx-auto flex max-w-md items-center gap-3 rounded-xl bg-ink px-4 py-3 text-[13px] text-canvas shadow-lg transition-[transform,opacity] duration-300 ease-out',
+        shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[150%] opacity-0',
+      )}
+    >
+      <span className="min-w-0 flex-1">{current?.text}</span>
+      {current && !current.text.startsWith('Undid') && current.text !== 'Nothing to undo.' && (
+        <button type="button" onClick={() => void undo()} className="min-h-9 shrink-0 font-semibold text-accent-soft hover:underline">
+          Undo
+        </button>
+      )}
+    </div>
+  );
+}

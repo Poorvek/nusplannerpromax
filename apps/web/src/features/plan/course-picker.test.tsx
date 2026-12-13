@@ -82,11 +82,13 @@ describe('course category controls', () => {
     expect(m.category).toBe('UE');
     const counts = () => within(screen.getByRole('radiogroup', { name: 'Count towards' }));
     // Only the likely choices show at first; the rest sit behind More.
-    expect(counts().queryByRole('radio', { name: 'GE · Communities & Engagement' })).toBeNull();
+    expect(counts().queryByRole('radio', { name: 'Communities & Engagement' })).toBeNull();
     fireEvent.click(counts().getByRole('radio', { name: /suggested/ }));
     await waitFor(() => expect(m.category).toBe('CD'));
     fireEvent.click(counts().getByRole('button', { name: 'More' }));
-    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Count towards' })).getByRole('radio', { name: 'GE · Communities & Engagement' }));
+    // GE pillars fold into one GE chip that unfolds.
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Count towards' })).getByRole('button', { name: 'GE' }));
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Count towards' })).getByRole('radio', { name: 'Communities & Engagement' }));
     await waitFor(() => expect(m.category).toBe('GE-CN'));
   });
 });
@@ -105,6 +107,22 @@ describe('removing a space', () => {
   it('is not offered while setting up', () => {
     picker(makePlan(), () => {}, { id: 's', sem: 'Y2S2', units: 4, category: 'UE', programme: 'Primary degree', label: 'Pick', detail: '', kind: 'elective', codes: [] });
     expect(screen.queryByRole('button', { name: /Remove this space/ })).toBeNull();
+  });
+});
+
+describe('adding a course on its own', () => {
+  it('fills the space it fits and closes', async () => {
+    const p = makePlan();
+    const space: Slot = { id: 's', sem: 'Y2S2', units: 4, category: 'UE', programme: 'Minor: Ageing', label: 'Ageing course', detail: '', kind: 'basket', codes: ['GEN2062X'] };
+    p.slots = [space];
+    saved.plan = p;
+    const close = vi.fn();
+    render(<CoursePicker plan={p} semesters={buildSemesters(2025, 4)} facts={() => undefined} open onOpenChange={close} initialSem="Y2S1" />);
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Search courses' }), { target: { value: 'GEN2062X' } });
+    fireEvent.click(await screen.findByText('GEN2062X'));
+    await waitFor(() => expect(close).toHaveBeenCalledWith(false));
+    expect(p.slots).toEqual([]);
+    expect(p.modules[0]).toMatchObject({ code: 'GEN2062X', sem: 'Y2S1', programmes: ['Minor: Ageing'] });
   });
 });
 
@@ -152,14 +170,21 @@ describe('grade field in the course sheet', () => {
     expect(screen.queryByText(/target/i)).toBeNull();
   });
 
-  it('takes a result for a past semester and a target for a future one', () => {
+  it('opens a past semester on Result, still lets a target be set, and gives a future one a target only', () => {
     sheet(newModule({ id: 'p', code: 'BT2102', sem: 'Y2S1' }));
-    expect(screen.getByText('Result')).toBeTruthy();
-    expect(screen.queryByText(/Set a target/)).toBeNull();
+    expect(screen.getByRole('radiogroup', { name: 'Final result for BT2102' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: 'Target' }));
+    expect(screen.getByRole('radiogroup', { name: 'Target grade for BT2102' })).toBeTruthy();
     cleanup();
     sheet(newModule({ id: 'f', code: 'IS3221', sem: 'Y3S1' }));
     expect(screen.getByText('Target grade')).toBeTruthy();
-    expect(screen.queryByText(/Results out/)).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'Result' })).toBeNull();
+  });
+
+  it('shows only the result once it is recorded', () => {
+    sheet(newModule({ id: 'p', code: 'BT2102', sem: 'Y2S1', grade: 'A', final: true }));
+    expect(screen.getByRole('radiogroup', { name: 'Final result for BT2102' })).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'Target' })).toBeNull();
   });
 });
 

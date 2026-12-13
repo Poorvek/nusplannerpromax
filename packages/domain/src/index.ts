@@ -11,3 +11,4 @@ export * from './csv';
 export * from './health';
 export * from './share';
 export * from './exchange';
+export * from './spaces';
