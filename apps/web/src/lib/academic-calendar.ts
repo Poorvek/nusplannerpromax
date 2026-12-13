@@ -41,3 +41,14 @@ export interface AcademicCalendar {
 
 /** Official NUS dates, copied into config/academic-calendar.json. Years that are missing are simply not shown. */
 export const academicCalendar = data as unknown as AcademicCalendar;
+
+/** The latest start of classes or end of exams on or before `today` (yyyy-mm-dd): when a plan usually changes. */
+export function lastTermMilestone(today: string, calendar: AcademicCalendar = academicCalendar): string | null {
+  const dates = Object.values(calendar.years).flatMap((y) => [y.sem1, y.sem2].flatMap((s) => (s ? [s.classesStart, s.exams[1]] : [])));
+  return (
+    dates
+      .filter((d) => d <= today)
+      .sort()
+      .at(-1) ?? null
+  );
+}

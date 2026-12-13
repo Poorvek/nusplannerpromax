@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { DownloadCloud, ShieldCheck, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { lastTermMilestone } from '@/lib/academic-calendar';
 import { exportPlanFile } from '@/lib/backup';
 import { db, type MetaEntry } from '@/lib/db';
 import { INSTALL_TEXT, promptInstall, useInstallKind } from './install';
@@ -23,7 +24,12 @@ export function SafetyCard({ plan }: { plan: Plan }) {
   if (!meta) return null;
   const now = Date.now();
   const showInstall = kind !== null && older(meta.install, RESHOW_AFTER_DAYS, now);
-  const showBackup = plan.modules.length > 0 && older(meta.lastExportAt, BACKUP_AFTER_DAYS, now) && older(meta.backup, RESHOW_AFTER_DAYS, now);
+  // Once a semester: a new term starting or exams ending since the last backup asks again, as does a month without one.
+  const milestone = lastTermMilestone(new Date(now).toISOString().slice(0, 10));
+  const before = (iso: string | undefined) => !iso || (milestone !== null && iso.slice(0, 10) < milestone);
+  const newTerm = Boolean(meta.lastExportAt) && before(meta.lastExportAt);
+  const showBackup =
+    plan.modules.length > 0 && (older(meta.lastExportAt, BACKUP_AFTER_DAYS, now) || newTerm) && (older(meta.backup, RESHOW_AFTER_DAYS, now) || before(meta.backup));
   if (!showInstall && !showBackup) return null;
 
   const dismiss = () => {
@@ -50,7 +56,7 @@ export function SafetyCard({ plan }: { plan: Plan }) {
           <b className="text-sm">Keep your plan safe</b>
           <span>Your plan is only stored in this browser.</span>
           {showInstall && <span>{kind === 'prompt' ? 'Install the app so the browser keeps it.' : INSTALL_TEXT[kind as 'ios' | 'mac-safari']}</span>}
-          {showBackup && <span>{meta.lastExportAt ? 'Last backup was over a month ago.' : 'You have no backup yet.'}</span>}
+          {showBackup && <span>{!meta.lastExportAt ? 'You have no backup yet.' : newTerm ? 'New term since your last backup.' : 'Last backup was over a month ago.'}</span>}
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
