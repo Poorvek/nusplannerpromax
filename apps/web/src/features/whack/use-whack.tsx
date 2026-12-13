@@ -68,7 +68,7 @@ export interface WhackArgs {
   layout: 'vertical' | 'horizontal';
   /** The timetable colour of a course in the shown semester. */
   colourOf: (code: string) => string | undefined;
-  fallbackColours: string[];
+  fallbackColours: readonly string[];
   /** Called as a round starts, so the timetable can close what it has open. */
   onStart?: () => void;
 }

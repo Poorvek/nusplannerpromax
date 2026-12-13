@@ -19,8 +19,6 @@ export function saveLayout(layout: Layout) {
   }
 }
 
-/** Saturated fills that keep white text readable on both light and dark pages. */
-export const COLOURS = ['#c2410c', '#2563eb', '#047857', '#9333ea', '#dc2626', '#0369a1', '#a16207', '#db2777', '#0f766e', '#4f46e5', '#4d7c0f', '#be123c'];
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 /** The hours the grid covers: 08:00 to 18:00 at least, wider if a lesson falls outside. */

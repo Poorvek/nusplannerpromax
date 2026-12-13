@@ -14,7 +14,8 @@ import { useCurriculum } from '@/lib/curriculum';
 import { nusmodsSem, useSemesterLessons } from './use-semester-lessons';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
-import { COLOURS, DAYS, hourRange, readLayout, saveLayout, type Layout } from './layout';
+import { DAYS, hourRange, readLayout, saveLayout, type Layout } from './layout';
+import { useTimetableColours } from './palettes';
 import { HorizontalGrid, VerticalGrid, type GridLesson } from './timetable-grid';
 import { useWhack } from '../whack/use-whack';
 
@@ -31,6 +32,7 @@ export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; se
 
 function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: Plan; semesters: Semester[]; choosable: Semester[]; onAddCourse?: (sem: string) => void }) {
   const curriculum = useCurriculum();
+  const COLOURS = useTimetableColours();
   const now = semesters.find((s) => s.id === plan.currentSem);
   const fallback = choosable.find((s) => s.index >= (now?.index ?? 0)) ?? choosable[0]!;
   const [selectedSem, setSemId] = useState(fallback.id);

@@ -17,7 +17,18 @@ import { plans } from '@/lib/plans';
 import { ThemeMenu } from '@/components/theme-menu';
 import { Switch } from '@/components/ui/switch';
 import { useExtras } from '@/lib/extras';
+import { cn } from '@/lib/utils';
+import { PALETTES, usePalette, type PaletteId } from '@/features/timetable/palettes';
 import { SpreadsheetImport } from './spreadsheet-import';
+
+const TABS = [
+  { id: 'plan', label: 'Plan' },
+  { id: 'appearance', label: 'Appearance' },
+  { id: 'data', label: 'Data' },
+  { id: 'extras', label: 'Extras' },
+] as const;
+type Tab = (typeof TABS)[number]['id'];
+const tabFromHash = (): Tab => TABS.find((t) => `#${t.id}` === window.location.hash)?.id ?? 'plan';
 
 const persistenceText: Record<PersistenceState, string> = {
   persistent: 'Your browser has agreed to keep this data.\nIt stays when you close and reopen the browser.',
@@ -37,6 +48,13 @@ export function SettingsPage() {
   const [persistence, setPersistence] = useState<PersistenceState | null>(null);
   const [message, setMessage] = useState('');
   const [extras, setExtra] = useExtras();
+  const [palette, setPalette] = usePalette();
+  // The tab lives in the URL hash, so a link or reload lands on it.
+  const [tab, setTab] = useState<Tab>(tabFromHash);
+  const pick = (t: Tab) => {
+    setTab(t);
+    history.replaceState(history.state, '', `#${t}`);
+  };
 
   useEffect(() => {
     void requestPersistentStorage().then(setPersistence);
@@ -74,141 +92,243 @@ export function SettingsPage() {
         {message}
       </p>
 
-      <Card aria-labelledby="plan-settings" className="flex flex-col gap-4">
-        <CardTitle id="plan-settings">This plan</CardTitle>
-        <Field label="Plan name">
-          <Input
-            key={plan.name}
-            defaultValue={plan.name}
-            maxLength={120}
-            onBlur={(e) => e.target.value.trim() && e.target.value !== plan.name && void save('Renamed plan', (d) => void (d.name = e.target.value.trim()))}
-          />
-        </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <ChoiceField label="Matriculation year" hint="Changes the calendar labels; your courses stay where they are." className="sm:col-span-2">
-            <ChipGroup
-              label="Matriculation year"
-              size="sm"
-              options={Array.from({ length: 10 }, (_, i) => 2021 + i).map((y) => ({ value: y, label: `AY${y}/${String(y + 1).slice(2)}` }))}
-              value={plan.matricYear}
-              onChange={(y) => void save('Changed matriculation year', (d) => void (d.matricYear = y))}
-            />
-          </ChoiceField>
-          <ChoiceField label="Current semester" className="sm:col-span-2">
-            <SemesterPicker
-              label="Current semester"
-              semesters={buildSemesters(plan.matricYear, plan.durationYears)}
-              value={plan.currentSem}
-              onChange={(id) => void save('Changed current semester', (d) => void (d.currentSem = id))}
-            />
-          </ChoiceField>
-          <ChoiceField label="A-level H2 Math or equivalent?" hint="If yes, warnings about bridging courses are hidden." className="sm:col-span-2">
-            <ChipGroup
-              label="A-level H2 Math or equivalent"
-              size="sm"
-              options={[
-                { value: 'yes', label: 'Yes' },
-                { value: 'no', label: 'No' },
-              ]}
-              value={plan.entryQualified === false ? 'no' : 'yes'}
-              onChange={(v) => void save('Changed entry qualification', (d) => void (d.entryQualified = v === 'yes'))}
-            />
-          </ChoiceField>
-          <ChoiceField label="Show GPA and grades?" hint="Hide them if you'd rather plan without the numbers. Your grades stay saved." className="sm:col-span-2">
-            <ChipGroup
-              label="Show GPA and grades"
-              size="sm"
-              options={[
-                { value: 'show', label: 'Show' },
-                { value: 'hide', label: 'Hide' },
-              ]}
-              value={plan.hideGpa ? 'hide' : 'show'}
-              onChange={(v) => void save(v === 'hide' ? 'Hid GPA' : 'Showed GPA', (d) => void (d.hideGpa = v === 'hide'))}
-            />
-          </ChoiceField>
-          <Field
-            label="Total S/U units"
-            hint={
-              suTotal
-                ? `Your degree's default is ${suTotal}, including ${suFlex} flexible units. Check your own entitlement.`
-                : 'Your degree has no S/U by default. Check your own entitlement.'
-            }
+      <div
+        role="tablist"
+        aria-label="Settings"
+        className="-mt-3 flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)]"
+        onKeyDown={(e) => {
+          const i = TABS.findIndex((t) => t.id === tab);
+          const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : null;
+          if (next === null) return;
+          e.preventDefault();
+          const t = TABS[(next + TABS.length) % TABS.length]!;
+          pick(t.id);
+          document.getElementById(`tab-${t.id}`)?.focus();
+        }}
+      >
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            id={`tab-${t.id}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            aria-controls={`panel-${t.id}`}
+            tabIndex={tab === t.id ? 0 : -1}
+            onClick={() => pick(t.id)}
+            className={cn(
+              'shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+              tab === t.id ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink',
+            )}
           >
-            <Input
-              type="number"
-              min={0}
-              max={200}
-              key={plan.suTotal}
-              defaultValue={plan.suTotal}
-              onBlur={(e) => void save('Changed S/U total', (d) => void (d.suTotal = Number(e.target.value)))}
-            />
-          </Field>
-          <Field label="Flexible S/U units" hint={`Usable in any year. Your degree's default is ${suFlex}.`}>
-            <Input
-              type="number"
-              min={0}
-              max={200}
-              key={plan.suCarryCap}
-              defaultValue={plan.suCarryCap}
-              onBlur={(e) => void save('Changed flexible S/U', (d) => void (d.suCarryCap = Number(e.target.value)))}
-            />
-          </Field>
-        </div>
-        <div className="flex flex-col gap-0.5 text-xs text-muted">
-          <p className="m-0">{semesters.length / 3}-year programme.</p>
-          <p className="m-0">Confirm requirements on EduRec and with your faculty.</p>
-        </div>
-      </Card>
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-      <SpreadsheetImport onMessage={setMessage} />
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="flex flex-col gap-5">
+        {tab === 'plan' && (
+          <Card aria-labelledby="plan-settings" className="flex flex-col gap-4">
+            <CardTitle id="plan-settings">This plan</CardTitle>
+            <Field label="Plan name">
+              <Input
+                key={plan.name}
+                defaultValue={plan.name}
+                maxLength={120}
+                onBlur={(e) => e.target.value.trim() && e.target.value !== plan.name && void save('Renamed plan', (d) => void (d.name = e.target.value.trim()))}
+              />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <ChoiceField label="Matriculation year" hint="Changes the calendar labels; your courses stay where they are." className="sm:col-span-2">
+                <ChipGroup
+                  label="Matriculation year"
+                  size="sm"
+                  options={Array.from({ length: 10 }, (_, i) => 2021 + i).map((y) => ({ value: y, label: `AY${y}/${String(y + 1).slice(2)}` }))}
+                  value={plan.matricYear}
+                  onChange={(y) => void save('Changed matriculation year', (d) => void (d.matricYear = y))}
+                />
+              </ChoiceField>
+              <ChoiceField label="Current semester" className="sm:col-span-2">
+                <SemesterPicker
+                  label="Current semester"
+                  semesters={buildSemesters(plan.matricYear, plan.durationYears)}
+                  value={plan.currentSem}
+                  onChange={(id) => void save('Changed current semester', (d) => void (d.currentSem = id))}
+                />
+              </ChoiceField>
+              <ChoiceField label="A-level H2 Math or equivalent?" hint="If yes, warnings about bridging courses are hidden." className="sm:col-span-2">
+                <ChipGroup
+                  label="A-level H2 Math or equivalent"
+                  size="sm"
+                  options={[
+                    { value: 'yes', label: 'Yes' },
+                    { value: 'no', label: 'No' },
+                  ]}
+                  value={plan.entryQualified === false ? 'no' : 'yes'}
+                  onChange={(v) => void save('Changed entry qualification', (d) => void (d.entryQualified = v === 'yes'))}
+                />
+              </ChoiceField>
+              <ChoiceField label="Show GPA and grades?" hint="Hide them if you'd rather plan without the numbers. Your grades stay saved." className="sm:col-span-2">
+                <ChipGroup
+                  label="Show GPA and grades"
+                  size="sm"
+                  options={[
+                    { value: 'show', label: 'Show' },
+                    { value: 'hide', label: 'Hide' },
+                  ]}
+                  value={plan.hideGpa ? 'hide' : 'show'}
+                  onChange={(v) => void save(v === 'hide' ? 'Hid GPA' : 'Showed GPA', (d) => void (d.hideGpa = v === 'hide'))}
+                />
+              </ChoiceField>
+              <Field
+                label="Total S/U units"
+                hint={
+                  suTotal
+                    ? `Your degree's default is ${suTotal}, including ${suFlex} flexible units. Check your own entitlement.`
+                    : 'Your degree has no S/U by default. Check your own entitlement.'
+                }
+              >
+                <Input
+                  type="number"
+                  min={0}
+                  max={200}
+                  key={plan.suTotal}
+                  defaultValue={plan.suTotal}
+                  onBlur={(e) => void save('Changed S/U total', (d) => void (d.suTotal = Number(e.target.value)))}
+                />
+              </Field>
+              <Field label="Flexible S/U units" hint={`Usable in any year. Your degree's default is ${suFlex}.`}>
+                <Input
+                  type="number"
+                  min={0}
+                  max={200}
+                  key={plan.suCarryCap}
+                  defaultValue={plan.suCarryCap}
+                  onBlur={(e) => void save('Changed flexible S/U', (d) => void (d.suCarryCap = Number(e.target.value)))}
+                />
+              </Field>
+            </div>
+            <div className="flex flex-col gap-0.5 text-xs text-muted">
+              <p className="m-0">{semesters.length / 3}-year programme.</p>
+              <p className="m-0">Confirm requirements on EduRec and with your faculty.</p>
+            </div>
+          </Card>
+        )}
 
-      <Card aria-labelledby="data-settings" className="flex flex-col gap-4">
-        <CardTitle id="data-settings">Your data</CardTitle>
-        <div>
-          <p className="m-0">Plans are stored in this browser on this device.</p>
-          <p className="m-0">Nothing is uploaded.</p>
-        </div>
-        {persistence && <p className="m-0 whitespace-pre-line text-[13px] text-muted">{persistenceText[persistence]}</p>}
-        <p className="m-0 text-[13px] text-muted">{lastExport ? `Last backup: ${new Date(lastExport).toLocaleString()}.` : 'No backup exported yet.'}</p>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="primary" onClick={() => void exportPlanFile(plan).then(() => setMessage('Backup downloaded.'))}>
-            <Download aria-hidden /> Export backup
-          </Button>
-          <Button asChild>
-            <label className="cursor-pointer">
-              <Upload aria-hidden /> Import a backup
-              <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => void importFile(e.target.files?.[0])} />
-            </label>
-          </Button>
-          <Button variant="danger" onClick={() => void removePlan()}>
-            Delete this plan
-          </Button>
-        </div>
-        <p className="m-0 text-xs text-muted">An import is added as a new plan.</p>
-      </Card>
+        {tab === 'data' && (
+          <>
+            <SpreadsheetImport onMessage={setMessage} />
 
-      <Card aria-labelledby="appearance-settings" className="flex flex-col gap-3">
-        <CardTitle id="appearance-settings">Appearance</CardTitle>
-        <ChoiceField label="Theme" hint="System follows your device.">
-          <ThemeMenu labels />
-        </ChoiceField>
-      </Card>
+            <Card aria-labelledby="data-settings" className="flex flex-col gap-4">
+              <CardTitle id="data-settings">Your data</CardTitle>
+              <div>
+                <p className="m-0">Plans are stored in this browser on this device.</p>
+                <p className="m-0">Nothing is uploaded.</p>
+              </div>
+              {persistence && <p className="m-0 whitespace-pre-line text-[13px] text-muted">{persistenceText[persistence]}</p>}
+              <p className="m-0 text-[13px] text-muted">{lastExport ? `Last backup: ${new Date(lastExport).toLocaleString()}.` : 'No backup exported yet.'}</p>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="primary" onClick={() => void exportPlanFile(plan).then(() => setMessage('Backup downloaded.'))}>
+                  <Download aria-hidden /> Export backup
+                </Button>
+                <Button asChild>
+                  <label className="cursor-pointer">
+                    <Upload aria-hidden /> Import a backup
+                    <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => void importFile(e.target.files?.[0])} />
+                  </label>
+                </Button>
+                <Button variant="danger" onClick={() => void removePlan()}>
+                  Delete this plan
+                </Button>
+              </div>
+              <p className="m-0 text-xs text-muted">An import is added as a new plan.</p>
+            </Card>
+          </>
+        )}
 
-      <Card aria-labelledby="extras-settings" className="flex flex-col gap-1">
-        <CardTitle id="extras-settings">Extras</CardTitle>
-        <Switch label="Cooked meter" hint="Workload toaster in Compare." checked={extras.cookedMeter} onChange={(on) => setExtra('cookedMeter', on)} />
-        <Switch label="Graduate outcomes" hint="Survey figures in Compare." checked={extras.graduateOutcomes} onChange={(on) => setExtra('graduateOutcomes', on)} />
-        <Switch label="Home highlights" hint="Next class and dates in the top pill on Home." checked={extras.homeHighlights} onChange={(on) => setExtra('homeHighlights', on)} />
-        <Switch label="Whack-a-Mod" hint="Mini game on Home, desktop only." checked={extras.whackAMod} onChange={(on) => setExtra('whackAMod', on)} />
-      </Card>
+        {tab === 'appearance' && (
+          <Card aria-labelledby="appearance-settings" className="flex flex-col gap-5">
+            <CardTitle id="appearance-settings">Appearance</CardTitle>
+            <ChoiceField label="Theme" hint="System follows your device.">
+              <ThemeMenu labels />
+            </ChoiceField>
+            <ChoiceField label="Timetable colours" hint="Each course gets a colour from the set.">
+              <PalettePicker value={palette} onChange={setPalette} />
+            </ChoiceField>
+          </Card>
+        )}
 
-      <Card aria-labelledby="help-settings" className="flex flex-col gap-3">
-        <CardTitle id="help-settings">Getting around</CardTitle>
-        <p className="m-0 text-[13px] text-muted">A quick look at Home, Plan, Degree, search and backups.</p>
-        <Button className="self-start" onClick={openTour}>
-          <Compass aria-hidden /> Replay tour
-        </Button>
-      </Card>
+        {tab === 'extras' && (
+          <>
+            <Card aria-labelledby="extras-settings" className="flex flex-col gap-1">
+              <CardTitle id="extras-settings">Extras</CardTitle>
+              <Switch label="Cooked meter" hint="Workload toaster in Compare." checked={extras.cookedMeter} onChange={(on) => setExtra('cookedMeter', on)} />
+              <Switch label="Graduate outcomes" hint="Survey figures in Compare." checked={extras.graduateOutcomes} onChange={(on) => setExtra('graduateOutcomes', on)} />
+              <Switch
+                label="Home highlights"
+                hint="Next class and dates in the top pill on Home."
+                checked={extras.homeHighlights}
+                onChange={(on) => setExtra('homeHighlights', on)}
+              />
+              <Switch label="Whack-a-Mod" hint="Mini game on Home, desktop only." checked={extras.whackAMod} onChange={(on) => setExtra('whackAMod', on)} />
+            </Card>
+
+            <Card aria-labelledby="help-settings" className="flex flex-col gap-3">
+              <CardTitle id="help-settings">Getting around</CardTitle>
+              <p className="m-0 text-[13px] text-muted">A quick look at Home, Plan, Degree, search and backups.</p>
+              <Button className="self-start" onClick={openTour}>
+                <Compass aria-hidden /> Replay tour
+              </Button>
+            </Card>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Colour sets as cards with a strip of their first colours, picked like chips. */
+function PalettePicker({ value, onChange }: { value: PaletteId; onChange: (id: PaletteId) => void }) {
+  const ids = Object.keys(PALETTES) as PaletteId[];
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Timetable colours"
+      className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+      onKeyDown={(e) => {
+        const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const next = ids[(ids.indexOf(value) + step + ids.length) % ids.length]!;
+        onChange(next);
+        document.getElementById(`palette-${next}`)?.focus();
+      }}
+    >
+      {ids.map((id) => {
+        const on = id === value;
+        return (
+          <button
+            key={id}
+            id={`palette-${id}`}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            tabIndex={on ? 0 : -1}
+            onClick={() => onChange(id)}
+            className={cn(
+              'flex flex-col gap-2 rounded-xl border bg-surface p-2.5 text-left text-[13px] font-medium transition-colors',
+              on ? 'border-accent ring-2 ring-accent/25' : 'border-line hover:border-line-strong',
+            )}
+          >
+            <span aria-hidden className="flex h-5 overflow-hidden rounded-md">
+              {PALETTES[id].colours.slice(0, 6).map((c) => (
+                <span key={c} className="flex-1" style={{ background: c }} />
+              ))}
+            </span>
+            {PALETTES[id].label}
+          </button>
+        );
+      })}
     </div>
   );
 }
