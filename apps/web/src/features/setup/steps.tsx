@@ -5,13 +5,13 @@ import { Check, ChevronDown, Link2, Plus, Search, Trash2, X } from 'lucide-react
 import { useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
-import { ChipGroup, ChoiceField, PopoverPicker, SearchPicker } from '@/components/ui/pickers';
+import { ChipGroup, ChoiceField, SearchPicker } from '@/components/ui/pickers';
 import { UniversityInput } from '@/components/university-input';
 import { guessSepFaculty } from '@/features/exchange/sep';
 import { getModule } from '@/lib/nusmods';
 import { internshipPresets } from '@/features/exchange/internships';
 import { cn } from '@/lib/utils';
-import { followDate, markReviewed, moveCurrentSem, moveHistory, swapUsual, tickAllUsual, type Update, type WizardState } from './answers';
+import { followDate, markReviewed, moveCurrentSem, swapUsual, tickAllUsual, type Update, type WizardState } from './answers';
 import { ProgrammeSearch } from './option-search';
 import { requirementLabel, RequirementTag } from './pillar-tag';
 import { SetupPicker } from './setup-picker';
@@ -378,6 +378,18 @@ export function StepAway({ data, a, set }: StepProps) {
                 );
               })}
             </div>
+            {semesters
+              .filter((s) => a.exchangeSems.includes(s.id))
+              .map((s) => (
+                <ChoiceField key={s.id} label={`Host university for ${label(s.id)}`} hint="Optional." className="pt-1">
+                  <UniversityInput
+                    faculty={guessSepFaculty(a.degreeId)}
+                    label={`Host university for ${label(s.id)}`}
+                    value={a.exchangeHosts[s.id] ?? ''}
+                    onCommit={(v) => set((d) => void (d.exchangeHosts[s.id] = v))}
+                  />
+                </ChoiceField>
+              ))}
           </div>
         </Reveal>
       </section>
@@ -465,32 +477,9 @@ export function StepAway({ data, a, set }: StepProps) {
       </section>
 
       <p className="m-0 text-[13px] text-muted">Not sure? Add these later, from the Exchange page.</p>
-
-      {a.exchangeSems.length > 0 && (
-        <section aria-labelledby="host-title" className="flex flex-col gap-3">
-          <h3 id="host-title" className="m-0 text-sm font-semibold">
-            Host universities <span className="font-normal text-muted">(optional)</span>
-          </h3>
-          {semesters
-            .filter((s) => a.exchangeSems.includes(s.id))
-            .map((s) => (
-              <ChoiceField key={s.id} label={`Host university for ${label(s.id)}`}>
-                <UniversityInput
-                  faculty={guessSepFaculty(a.degreeId)}
-                  label={`Host university for ${label(s.id)}`}
-                  value={a.exchangeHosts[s.id] ?? ''}
-                  onCommit={(v) => set((d) => void (d.exchangeHosts[s.id] = v))}
-                />
-              </ChoiceField>
-            ))}
-        </section>
-      )}
     </div>
   );
 }
-
-/** "Y1S2" to "Y1 S2", as on the preview's Move picker. */
-const semShortId = (id: string) => id.replace(/^Y(\d+)S(\d)$/, 'Y$1 S$2').replace(/^Y(\d+)ST$/, 'Y$1 ST');
 
 const ENTRY_PATHS: { value: WizardState['entryPath'] & string; label: string }[] = [
   { value: 'alevel', label: 'A-level' },
@@ -817,17 +806,12 @@ export function StepHistory({ data, a, set }: StepProps) {
                         ]}
                         // Took these until the student taps Some are different or marks a usual course not taken.
                         value={different ? 'different' : 'took'}
+                        // Switching only shows or hides editing; answers change through × and Add.
+                        // Tapping Took these outside editing confirms a semester not answered yet.
                         onChange={(v) => {
-                          if (v === 'took') {
-                            set((d) => {
-                              d.skipped = (d.skipped ?? []).filter((x) => !pool.has(x));
-                              tickAllUsual(d, [s.id]);
-                            });
-                            edit(s.id, false);
-                          } else {
-                            set((d) => markReviewed(d, s.id));
-                            edit(s.id);
-                          }
+                          if (v === 'different') return edit(s.id);
+                          if (!editing.includes(s.id) && !answered) set((d) => tickAllUsual(d, [s.id]));
+                          edit(s.id, false);
                         }}
                       />
                     </div>
@@ -857,21 +841,6 @@ export function StepHistory({ data, a, set }: StepProps) {
                             <span className="ml-auto flex flex-wrap items-center gap-2">
                               {degree && <RequirementTag data={data} degree={degree} code={h.code} on={!off} />}
                               <span className="text-muted">{h.units}u</span>
-                              {answered && !off && past.length > 1 && (
-                                <PopoverPicker
-                                  label={`Move ${h.code}`}
-                                  placeholder="Move"
-                                  columns={3}
-                                  options={past.filter((x) => x.id !== h.sem).map((x) => ({ value: x.id, label: semShortId(x.id) }))}
-                                  value=""
-                                  onChange={(id) => {
-                                    if (id === h.sem) return;
-                                    set((d) => moveHistory(d, h.code, id));
-                                    setMessage(`Moved ${h.code} to ${semesters.find((x) => x.id === id)?.label}.`);
-                                  }}
-                                  className="shrink-0 whitespace-nowrap px-2"
-                                />
-                              )}
                             </span>
                           </span>
                           {off ? (

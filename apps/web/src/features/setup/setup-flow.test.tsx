@@ -15,7 +15,7 @@ afterEach(async () => {
 });
 
 describe('setup history step', () => {
-  it('asks about exchange and internships, then confirms, edits and moves past courses', async () => {
+  it('asks about exchange and internships, then confirms and edits past courses', async () => {
     render(
       <>
         <SetupWizard />
@@ -41,9 +41,11 @@ describe('setup history step', () => {
     expect(screen.queryByRole('button', { name: 'Y3 Sem 2' })).toBeNull();
     fireEvent.click(within(exchange).getByRole('radio', { name: 'Yes' }));
     fireEvent.click(screen.getByRole('button', { name: 'Y3 Sem 2' }));
-    expect(screen.getByRole('heading', { name: /Host universities/ })).toBeTruthy();
+    // The host university sits with the exchange answers, before the internship question.
+    const host = screen.getByRole('group', { name: 'Host university for Y3 Sem 2' });
+    expect(host.compareDocumentPosition(screen.getByRole('radiogroup', { name: 'Doing an internship for credit?' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(within(exchange).getByRole('radio', { name: 'Not sure' }));
-    expect(screen.queryByRole('heading', { name: /Host universities/ })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Host university for Y3 Sem 2' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Y3 Sem 2' })).toBeNull();
 
     const internship = screen.getByRole('radiogroup', { name: 'Doing an internship for credit?' });
@@ -55,23 +57,36 @@ describe('setup history step', () => {
     expect(screen.queryAllByRole('textbox', { name: 'Name' })).toHaveLength(0);
     next();
 
-    // Each past semester asks once. "Some are different" greys out its usual courses: add IS1108 back, then move it to the special term.
+    // Each past semester asks once.
     const from = (await screen.findByText('IS1108')).closest('section')!.id.replace('history-', '');
     const usual = (id: string) => within(section(id)!).getByRole('radiogroup', { name: /^Usual courses in/ });
     const checked = (id: string, name: string) => within(usual(id)).getByRole('radio', { name }).getAttribute('aria-checked');
+    const snapshot = (id: string) => section(id)!.textContent;
     // "Took these" is highlighted until something is different.
     expect(checked(from, 'Took these')).toBe('true');
     expect(checked(from, 'Some are different')).toBe('false');
-    expect(screen.queryByRole('button', { name: 'Add IS1108' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Move / })).toBeNull();
+
+    // Some are different and straight back changes nothing: still unanswered, so still a guess.
+    const before = snapshot(from);
     fireEvent.click(within(usual(from)).getByRole('radio', { name: 'Some are different' }));
     expect(checked(from, 'Took these')).toBe('false');
     expect(checked(from, 'Some are different')).toBe('true');
+    expect(screen.queryByRole('button', { name: 'Add IS1108' })).toBeNull();
+    fireEvent.click(within(usual(from)).getByRole('radio', { name: 'Took these' }));
+    expect(checked(from, 'Took these')).toBe('true');
+    expect(snapshot(from)).toBe(before);
+    expect(section(from)!.querySelector('[data-looks-right]')).toBeTruthy();
+
+    // × then Took these keeps the course removed.
+    fireEvent.click(within(usual(from)).getByRole('radio', { name: 'Some are different' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Didn’t take IS1108' }));
+    fireEvent.click(within(usual(from)).getByRole('radio', { name: 'Took these' }));
+    expect(screen.getByRole('button', { name: 'Add IS1108' })).toBeTruthy();
+    expect(checked(from, 'Some are different')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Add IS1108' }));
     expect(screen.getByRole('button', { name: 'Didn’t take IS1108' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /^Move IS1108/ }));
-    fireEvent.click(await screen.findByRole('radio', { name: 'Y1 ST' }));
-    await waitFor(() => expect(within(section('Y1ST')!).getByText('IS1108')).toBeTruthy());
-    expect(screen.getByRole('status').textContent).toMatch(/Moved IS1108 to Y1 Special term/);
+    expect(checked(from, 'Took these')).toBe('true');
 
     // Other semesters have nothing confirmed: creating the plan asks first, and one tap confirms a whole semester.
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
@@ -102,10 +117,9 @@ describe('setup history step', () => {
     // Only what the student ticked counts as taken; nothing is a guess.
     await waitFor(async () => expect(await db.plans.count()).toBe(1), { timeout: 10_000 });
     const plan = (await db.plans.toArray())[0]!;
-    expect(plan.modules.find((m) => m.code === 'IS1108')!.sem).toBe('Y1ST');
+    expect(plan.modules.find((m) => m.code === 'IS1108')!.sem).toBe(from);
     expect(plan.modules.some((m) => m.assumed)).toBe(false);
     expect(plan.modules.some((m) => m.sem === ticked && m.final === false)).toBe(true);
-    expect(from).not.toBe('Y1ST');
 
     // The tour opens once, right after setup.
     expect(await screen.findByRole('dialog', { name: 'Home' })).toBeTruthy();

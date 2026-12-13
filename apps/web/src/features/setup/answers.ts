@@ -125,16 +125,4 @@ export function swapUsual(d: WizardState, from: string, to: { code: string; titl
   markReviewed(d, p.sem);
 }
 
-/**
- * Moves a past course to another past semester. An assumed course stays ticked and becomes the student's own entry.
- * Both semesters count as checked.
- */
-export function moveHistory(d: WizardState, code: string, sem: string) {
-  const h = d.history.find((x) => x.code === code);
-  if (!h || h.sem === sem) return;
-  markReviewed(d, h.sem, sem);
-  h.sem = sem;
-  delete h.assumed;
-}
-
 export type Update = (change: (draft: WizardState) => void) => void;
