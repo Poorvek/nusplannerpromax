@@ -329,6 +329,7 @@ export function PlanBoard() {
                               <li>
                                 <SuggestionTray
                                   spaces={suggested}
+                                  past={isPast}
                                   open={!openSpaces.includes(s.id)}
                                   onToggle={() => setOpenSpaces((o) => (o.includes(s.id) ? o.filter((x) => x !== s.id) : [...o, s.id]))}
                                 >

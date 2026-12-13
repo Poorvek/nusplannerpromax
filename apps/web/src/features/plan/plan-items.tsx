@@ -301,18 +301,32 @@ export const suggestionSpace = (x: Slot) => x.kind === 'elective' || x.kind === 
 const spaceFor = (x: Slot) => (x.programme && x.programme !== 'Primary degree' ? x.programme.split(':')[0] : '');
 
 /** A semester's suggested spaces in one tray. They never count in its units, and can move to any later semester. */
-export function SuggestionTray({ spaces, open, onToggle, children }: { spaces: readonly Slot[]; open: boolean; onToggle: () => void; children: ReactNode }) {
+export function SuggestionTray({
+  spaces,
+  past,
+  open,
+  onToggle,
+  children,
+}: {
+  spaces: readonly Slot[];
+  /** A finished semester: its spaces are courses not filled in yet, not suggestions. */
+  past?: boolean;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-1.5 rounded-[10px] border-[1.5px] border-dashed border-line-dashed p-1.5 text-[13px] text-muted">
       <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-9 w-full items-center gap-2 rounded-lg px-1.5 text-left hover:text-accent">
         <span className="min-w-0 flex-1">
-          <span className="font-medium text-ink">Suggested this semester</span> · {spaces.length} optional
+          <span className="font-medium text-ink">{past ? 'Not filled in' : 'Suggested this semester'}</span> · {spaces.length}
+          {past ? '' : ' optional'}
         </span>
         <ChevronDown className={cn('size-4 shrink-0 transition-transform', open && 'rotate-180')} aria-hidden />
       </button>
       <div className={cn('grid transition-[grid-template-rows,opacity] duration-300 ease-out', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
         <div className="flex min-h-0 flex-col gap-1.5 overflow-hidden">
-          <span className="px-1.5">Take them now or in any later semester.</span>
+          <span className="px-1.5">{past ? 'Add what you took, or move it later.' : 'Take them now or in any later semester.'}</span>
           {children}
         </div>
       </div>
