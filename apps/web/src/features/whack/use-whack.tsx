@@ -274,6 +274,8 @@ export function useWhack(a: WhackArgs) {
     sound.current?.close();
     sound.current = createSound(L.muted);
     L.a.onStart?.();
+    // Bring the board to the middle of the screen; the cells are measured against the grid, so scrolling doesn't move them.
+    gridRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     const found = measure();
     if (!found.length) return exit();
     cellsRef.current = found;
