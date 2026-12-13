@@ -32,6 +32,7 @@ export function MappedCourseRow({
   onRemove,
   onChangeCourse,
   focusHost,
+  inline,
 }: {
   m: PlanModule;
   /** The semester's conversion rate, or null when none is entered yet. */
@@ -39,6 +40,8 @@ export function MappedCourseRow({
   systemLabel: string;
   /** Put the cursor in the host course field, e.g. right after the course was added. */
   focusHost?: boolean;
+  /** Inside a row that already names the course: no border and no title. */
+  inline?: boolean;
   /** "Counts as" choices: UE and the categories in this plan. */
   categories: string[];
   /** Full names for categories, where the degree gives them. */
@@ -57,16 +60,20 @@ export function MappedCourseRow({
   const other = otherPicked || !unitValues.includes(m.units);
   const setUnits = (u: number) => u !== m.units && edit(`Set NUS units for ${name}`, (x) => void (x.units = u));
 
+  const Wrap = inline ? 'div' : 'li';
+
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line p-3">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 text-[13px]">
-          <b className="block">{name}</b>
-          <span className="text-muted">
-            {m.mappedAs && !isUnlisted(m) ? `${m.code} · ` : ''}
-            {m.units}u · {names?.[m.category] ?? categoryLabel(m.category)}
-          </span>
-        </div>
+    <Wrap className={inline ? 'flex flex-col gap-3' : 'flex flex-col gap-3 rounded-xl border border-line p-3'}>
+      <div className={inline ? 'flex justify-end' : 'flex items-start justify-between gap-2'}>
+        {!inline && (
+          <div className="min-w-0 text-[13px]">
+            <b className="block">{name}</b>
+            <span className="text-muted">
+              {m.mappedAs && !isUnlisted(m) ? `${m.code} · ` : ''}
+              {m.units}u · {names?.[m.category] ?? categoryLabel(m.category)}
+            </span>
+          </div>
+        )}
         <div className="flex shrink-0 items-center">
           <Button variant="ghost" onClick={onChangeCourse} aria-label={`Change NUS course for ${name}`}>
             <Replace aria-hidden /> <span className="max-sm:sr-only">Change</span>
@@ -202,6 +209,6 @@ export function MappedCourseRow({
           </Field>
         </div>
       </details>
-    </li>
+    </Wrap>
   );
 }

@@ -140,5 +140,5 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
     };
   }
 
-  return { pick, openPick, anotherCourse, closePicker, addUnlisted, rateFor, rowProps, label, faculty, update };
+  return { pick, openPick, anotherCourse, closePicker, addUnlisted, rateFor, rowProps, label, faculty, update, names, programmes };
 }

@@ -128,6 +128,8 @@ export const planSchema = z
     exchangeSems: z.array(semesterIdSchema),
     /** Host university per exchange semester, when known. */
     exchangeHosts: z.record(semesterIdSchema, z.string().max(200)).default({}),
+    /** Universities the student is choosing between per exchange semester, the chosen host among them. Missing means just the host. */
+    exchangeShortlist: z.record(semesterIdSchema, z.array(z.string().max(200)).max(10)).optional(),
     /** Host credit system and conversion rate per exchange semester, as the student's faculty gives it. */
     exchangeCredit: z.record(semesterIdSchema, exchangeCreditSchema).default({}),
     /** Home faculty for SEP (BIZ, CDE, FASS, FoS, NUSC, SoC), or empty to guess from the degree. Decides which partner universities show. */

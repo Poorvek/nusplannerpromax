@@ -31,6 +31,12 @@ describe('exchange sheet on the plan', () => {
     expect(within(sheet).getByText('ETH Zurich')).toBeTruthy();
     expect(within(sheet).getByText('CS3230')).toBeTruthy();
     expect(within(sheet).getByDisplayValue('ETH 252-0026')).toBeTruthy();
+    // Links to the Exchange page with this semester selected.
+    expect(
+      within(sheet)
+        .getByRole('link', { name: /Open Exchange page/ })
+        .getAttribute('href'),
+    ).toBe('/exchange?sem=Y3S1');
     // Still on the plan: the sheet sits over it.
     expect(router.state.location.pathname).toBe('/plan');
 

@@ -26,6 +26,13 @@ describe('plan schema', () => {
     expect(planSchema.parse({ ...old, exchangeCredit: { Y3S1: { system: 'ECTS', hostCredits: 30, nusUnits: 20 } } }).exchangeCredit.Y3S1?.nusUnits).toBe(20);
   });
 
+  it('keeps the exchange shortlist optional so older saved plans still load', () => {
+    const parsed = planSchema.parse(plan({}));
+    expect(parsed.exchangeShortlist).toBeUndefined();
+    expect(planSchema.parse({ ...plan({}), exchangeShortlist: { Y3S1: ['KU Leuven', 'TU Delft'] } }).exchangeShortlist?.Y3S1).toEqual(['KU Leuven', 'TU Delft']);
+    expect(planSchema.safeParse({ ...plan({}), exchangeShortlist: { Y3S1: Array.from({ length: 11 }, (_, i) => `U${i}`) } }).success).toBe(false);
+  });
+
   it.each([
     ['duplicate codes', [mod({ code: 'IS3150', sem: 'Y2S2' }), mod({ code: 'IS3150', sem: 'Y3S1' })], /Duplicate/],
     ['final without grade', [mod({ code: 'IS3150', sem: 'Y1S1', final: true })], /needs a grade/],

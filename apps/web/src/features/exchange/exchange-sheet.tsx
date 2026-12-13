@@ -73,6 +73,7 @@ export function ExchangeSheet({ sem, onClose }: { sem: string | null; onClose: (
 
             <Link
               to="/exchange"
+              search={{ sem }}
               onClick={close}
               className="mt-4 inline-flex min-h-10 items-center gap-1.5 self-start text-[13px] font-medium text-accent underline-offset-2 hover:underline"
             >
