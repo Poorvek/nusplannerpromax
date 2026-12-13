@@ -1,24 +1,49 @@
 import type { Plan, Semester } from '@plannerpromax/domain';
 import { Bell } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertStack } from './alert-stack';
 import { alertId, useAlerts, useDismissed } from './use-alerts';
 
+/** How long a new alert stays open on its own before folding back into the pill. */
+const PEEK_MS = 4000;
+
 /**
  * The plan's alerts, worked out once for the whole app. Gives the shell a bell for the phone top bar
- * and the pill stack: centred at the top on desktop, at the top of the page on phones, so it covers no controls.
+ * and the slim pill centred in the empty strip at the top on desktop, so neither covers or moves anything.
+ * A new alert opens the list for a moment, like a phone notification; ones already seen stay folded.
  */
 export function PlanAlerts({ plan, semesters, children }: { plan: Plan; semesters: Semester[]; children: (bell: ReactNode, stack: ReactNode) => ReactNode }) {
   const { items, health } = useAlerts(plan, semesters);
   const { dismissed, dismiss, restore } = useDismissed(plan.id);
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
   const shown = items.filter((i) => !dismissed.has(alertId(i)));
   const hidden = items.length - shown.length;
+
+  const peek = useRef<number | undefined>(undefined);
+  // Any open or close by the student cancels a pending auto-fold.
+  const setOpen = useCallback((next: boolean | ((o: boolean) => boolean)) => {
+    window.clearTimeout(peek.current);
+    setOpenState(next);
+  }, []);
+  const ids = shown.map(alertId).join('\n');
+  useEffect(() => {
+    const key = `plannerpromax:seen-alerts:${plan.id}`;
+    const seen = new Set((localStorage.getItem(key) ?? '').split('\n'));
+    const now = ids ? ids.split('\n') : [];
+    const fresh = now.filter((id) => !seen.has(id));
+    if (fresh.length === 0) return;
+    // Kept as a running list: alerts fill in over a moment while the plan loads, and none should pop twice.
+    localStorage.setItem(key, [...seen, ...fresh].filter(Boolean).slice(-200).join('\n'));
+    setOpenState(true);
+    peek.current = window.setTimeout(() => setOpenState(false), PEEK_MS);
+  }, [ids, plan.id]);
+  useEffect(() => () => window.clearTimeout(peek.current), []);
 
   const bell =
     items.length > 0 ? (
       <button
         type="button"
+        data-alerts-toggle
         onClick={() => setOpen((o) => !o)}
         aria-label={`${shown.length} to sort out`}
         aria-expanded={open}
@@ -44,7 +69,7 @@ export function PlanAlerts({ plan, semesters, children }: { plan: Plan; semester
       onOpenChange={setOpen}
       onDismiss={(i) => dismiss(alertId(i))}
       onRestore={restore}
-      className="mx-4 mt-3 sm:mx-5 md:mx-auto md:-mt-9 md:mb-3 md:w-[340px]"
+      className="md:absolute md:left-1/2 md:top-1.5 md:-translate-x-1/2"
     />
   );
   return <>{children(bell, stack)}</>;

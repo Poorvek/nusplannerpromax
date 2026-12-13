@@ -1,5 +1,5 @@
 import { AlertCircle, AlertTriangle, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { FixButton, type FixItem } from '@/features/plan/plan-items';
 import { cn } from '@/lib/utils';
 
@@ -11,7 +11,7 @@ function split(text: string): [string, string] {
   return at > 0 && at < 24 ? [text.slice(0, at), text.slice(at + 2)] : [text, ''];
 }
 
-function Pill({ item, onDismiss, onFix, hidden, clamp }: { item: FixItem; onDismiss: () => void; onFix: () => void; hidden?: boolean; clamp?: boolean }) {
+function Pill({ item, onDismiss, onFix }: { item: FixItem; onDismiss: () => void; onFix: () => void }) {
   const [title, detail] = split(item.text);
   const bad = item.severity === 'error';
   const Icon = bad ? AlertCircle : AlertTriangle;
@@ -22,22 +22,21 @@ function Pill({ item, onDismiss, onFix, hidden, clamp }: { item: FixItem; onDism
         bad ? 'border-bad/25 bg-bad-soft' : 'border-warn/25 bg-warn-soft',
       )}
     >
-      <span className={cn('grid size-7 shrink-0 place-items-center rounded-[9px] text-white', bad ? 'bg-bad' : 'bg-warn', hidden && 'invisible')}>
+      <span className={cn('grid size-7 shrink-0 place-items-center rounded-[9px] text-white', bad ? 'bg-bad' : 'bg-warn')}>
         <Icon className="size-4" aria-hidden />
       </span>
-      <span className={cn('min-w-0 flex-1 leading-snug', hidden && 'invisible')}>
-        <b className={cn('block', clamp && 'truncate')}>{title}</b>
-        {detail && <span className={cn('block text-muted', clamp && 'truncate')}>{detail}</span>}
+      <span className="min-w-0 flex-1 leading-snug">
+        <b className="block">{title}</b>
+        {detail && <span className="block text-muted">{detail}</span>}
       </span>
-      <span className={cn('flex shrink-0 items-center', hidden && 'invisible')} onClick={onFix}>
+      <span className="flex shrink-0 items-center" onClick={onFix}>
         <FixButton item={item} />
       </span>
       <button
         type="button"
         onClick={onDismiss}
         aria-label={`Dismiss: ${item.text}`}
-        tabIndex={hidden ? -1 : undefined}
-        className={cn('grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-ink/5 hover:text-ink md:size-8', hidden && 'invisible')}
+        className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-ink/5 hover:text-ink md:size-8"
       >
         <X className="size-4" aria-hidden />
       </button>
@@ -46,8 +45,9 @@ function Pill({ item, onDismiss, onFix, hidden, clamp }: { item: FixItem; onDism
 }
 
 /**
- * What needs sorting out, as a pile of pills like iOS notifications: the worst on top, the rest peeking behind.
- * Hover (or tap) fans them out. × hides one until it changes or a new term starts.
+ * What needs sorting out, folded into one slim pill in the empty strip at the top of the page, so it covers nothing.
+ * Hover (or tap) drops the alerts down over the page. × hides one until it changes or a new term starts.
+ * On phones the pill is replaced by the bell in the top bar.
  */
 export function AlertStack({
   items,
@@ -69,63 +69,97 @@ export function AlertStack({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  // A tap outside folds the pile back up.
+  // A tap outside or Escape folds it away. The phone bell toggles it itself.
   useEffect(() => {
     if (!open) return;
-    const close = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && onOpenChange(false);
+    const close = (e: PointerEvent) => {
+      const t = e.target as HTMLElement;
+      if (!ref.current?.contains(t) && !t.closest('[data-alerts-toggle]')) onOpenChange(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onOpenChange(false);
     document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', esc);
+    };
   }, [open, onOpenChange]);
 
-  if (items.length === 0 && !(open && dismissedCount > 0)) return null;
-  const behind = Math.min(items.length - 1, 2);
+  if (items.length === 0 && dismissedCount === 0 && !open) return null;
+  const top = items[0];
+  const bad = top?.severity === 'error';
+  const [title, detail] = top ? split(top.text) : ['', ''];
   return (
     <div
       ref={ref}
       role="region"
       aria-label="To sort out"
-      // Holds the folded pile's space so it covers nothing; opened, the pills float over the page.
-      className={cn('relative z-30', className)}
-      style={{ height: behind > 0 ? 118 : 60 }}
+      className={cn('z-30', className)}
       onMouseEnter={() => canHover() && onOpenChange(true)}
       onMouseLeave={() => canHover() && onOpenChange(false)}
-      onClick={(e) => !(e.target as HTMLElement).closest('button,a') && onOpenChange(!open)}
     >
-      <div className="absolute inset-x-0 top-0">
-        <div
+      {top ? (
+        <button
+          type="button"
+          onClick={() => onOpenChange(!open)}
+          aria-expanded={open}
           className={cn(
-            'mb-1.5 flex items-center justify-between gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-1 text-xs text-muted transition-opacity duration-200',
-            open ? 'opacity-100' : 'pointer-events-none h-0 overflow-hidden border-0 p-0 opacity-0',
+            'hidden h-8 max-w-[440px] items-center gap-2 rounded-full border px-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/.06)] md:flex',
+            bad ? 'border-bad/30 bg-bad-soft' : 'border-warn/30 bg-warn-soft',
           )}
         >
-          <span>{items.length} to sort out</span>
-          <span>
-            Plan health <b className={health >= 80 ? 'text-good' : health >= 50 ? 'text-warn' : 'text-bad'}>{health}</b>/100
+          <span aria-hidden className={cn('size-2 shrink-0 rounded-full', bad ? 'bg-bad' : 'bg-warn')} />
+          <span className="min-w-0 truncate">
+            <b>{title}</b>
+            {detail && <span className="text-muted"> · {detail}</span>}
           </span>
+          {items.length > 1 && <span className="shrink-0 font-medium text-muted">+{items.length - 1}</span>}
+          <span className="shrink-0 border-l border-ink/10 pl-2 text-muted">
+            Health <b className={healthTone(health)}>{health}</b>
+          </span>
+        </button>
+      ) : (
+        // Everything dismissed: a quiet way back to them.
+        <button
+          type="button"
+          onClick={() => onOpenChange(!open)}
+          aria-expanded={open}
+          className="hidden h-8 items-center rounded-full border border-line bg-surface px-3 text-[13px] text-muted hover:text-ink md:flex"
+        >
+          {dismissedCount} dismissed
+        </button>
+      )}
+      {open && (
+        // Padding, not margin, bridges the gap under the pill so moving the mouse down keeps it open.
+        <div className="fixed inset-x-3 top-[calc(3.25rem+env(safe-area-inset-top))] md:absolute md:inset-x-auto md:left-1/2 md:top-full md:w-[360px] md:-translate-x-1/2 md:pt-2">
+          <div className="flex animate-pop-in flex-col gap-2">
+            <div className="flex items-center justify-between gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-1 text-xs text-muted shadow-sm">
+              <span>{items.length > 0 ? `${items.length} to sort out` : 'Nothing new to sort out'}</span>
+              <span>
+                Plan health <b className={healthTone(health)}>{health}</b>/100
+              </span>
+            </div>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {items.map((item) => (
+                <li key={item.key} className="rounded-2xl bg-surface">
+                  <Pill item={item} onDismiss={() => onDismiss(item)} onFix={() => onOpenChange(false)} />
+                </li>
+              ))}
+            </ul>
+            {dismissedCount > 0 && (
+              <button
+                type="button"
+                onClick={onRestore}
+                className="min-h-9 self-center rounded-full border border-line bg-surface px-3 text-xs font-medium text-muted shadow-sm hover:text-ink"
+              >
+                Show {dismissedCount} dismissed
+              </button>
+            )}
+          </div>
         </div>
-        <ul className="relative m-0 flex list-none flex-col p-0">
-          {items.map((item, i) => (
-            <li
-              key={item.key}
-              style={open || i === 0 ? undefined : { transform: `translateY(${Math.min(i, 2) * 12}px) scale(${1 - Math.min(i, 3) * 0.06})`, zIndex: -i, opacity: i > 2 ? 0 : 1 }}
-              className={cn(
-                'rounded-2xl bg-surface transition-[transform,opacity,margin] duration-300 ease-[cubic-bezier(.2,.8,.2,1)]',
-                i > 0 && (open ? 'mt-2' : '-mt-[54px]'),
-                !open && i > 2 && 'pointer-events-none',
-              )}
-              aria-hidden={!open && i > 0 ? true : undefined}
-            >
-              <Pill item={item} clamp={!open} hidden={!open && i > 0} onDismiss={() => onDismiss(item)} onFix={() => onOpenChange(false)} />
-            </li>
-          ))}
-        </ul>
-        {!open && behind > 0 && <p className="m-0 mt-7 text-center text-[11px] text-muted">+{items.length - 1} more</p>}
-        {open && dismissedCount > 0 && (
-          <button type="button" onClick={onRestore} className="mt-1 min-h-9 w-full rounded-lg text-center text-xs font-medium text-muted hover:text-ink">
-            Show {dismissedCount} dismissed
-          </button>
-        )}
-      </div>
+      )}
     </div>
   );
 }
+
+const healthTone = (n: number) => (n >= 80 ? 'text-good' : n >= 50 ? 'text-warn' : 'text-bad');
