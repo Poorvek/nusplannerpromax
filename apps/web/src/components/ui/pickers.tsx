@@ -214,7 +214,13 @@ export function PopoverPicker<T extends string>({
         <ChevronDown className="size-3.5 text-muted" aria-hidden />
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Content align="end" sideOffset={6} collisionPadding={12} className="z-[60] rounded-xl border border-line bg-surface p-2 shadow-lg" aria-label={label}>
+        <PopoverPrimitive.Content
+          align="end"
+          sideOffset={6}
+          collisionPadding={12}
+          className="z-[60] rounded-xl border border-line bg-surface p-2 shadow-lg data-[state=open]:animate-pop-in"
+          aria-label={label}
+        >
           <div role="radiogroup" aria-label={label} className="grid gap-1" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
             {options.map((o) => (
               <button

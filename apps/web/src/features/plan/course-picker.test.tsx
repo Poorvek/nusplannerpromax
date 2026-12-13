@@ -40,11 +40,21 @@ async function choose(code: string) {
   fireEvent.click(await screen.findByRole('button', { name: new RegExp(code) }));
 }
 
+/** "Suggest for me" shows what the course will count towards before adding it. */
+async function confirmCountsTowards(code: string, expected: string) {
+  const group = await screen.findByRole('radiogroup', { name: 'Counts towards' });
+  // A chosen GE pillar shows on its folded group chip, "GE · Communities & Engagement".
+  const picked = within(group).queryByRole('radio', { checked: true })?.textContent ?? within(group).getByRole('button', { name: /·/ }).textContent;
+  expect(picked).toContain(expected);
+  fireEvent.click(screen.getByRole('button', { name: `Add ${code}` }));
+}
+
 describe('course category controls', () => {
   it('saves GEN2062X in Y2S2 under Communities & Engagement', async () => {
     const p = makePlan();
     picker(p);
     await choose('GEN2062X');
+    await confirmCountsTowards('GEN2062X', 'Communities & Engagement');
     await waitFor(() => expect(p.modules[0]).toMatchObject({ code: 'GEN2062X', sem: 'Y2S2', category: 'GE-CN' }));
   });
 
@@ -68,6 +78,7 @@ describe('course category controls', () => {
     const p = makePlan();
     picker(p);
     await choose('MNO1706X');
+    await confirmCountsTowards('MNO1706X', 'Cross-disciplinary courses');
     await waitFor(() => expect(p.modules[0]?.category).toBe('CD'));
   });
 
@@ -120,9 +131,26 @@ describe('adding a course on its own', () => {
     render(<CoursePicker plan={p} semesters={buildSemesters(2025, 4)} facts={() => undefined} open onOpenChange={close} initialSem="Y2S1" />);
     fireEvent.change(await screen.findByRole('textbox', { name: 'Search courses' }), { target: { value: 'GEN2062X' } });
     fireEvent.click(await screen.findByText('GEN2062X'));
+    await confirmCountsTowards('GEN2062X', 'Unrestricted electives');
     await waitFor(() => expect(close).toHaveBeenCalledWith(false));
     expect(p.slots).toEqual([]);
     expect(p.modules[0]).toMatchObject({ code: 'GEN2062X', sem: 'Y2S1', programmes: ['Minor: Ageing'] });
+  });
+});
+
+describe('a course already in the plan', () => {
+  it('says which semester it is in and offers to show it', async () => {
+    const p = makePlan();
+    p.modules = [newModule({ id: 'have', code: 'MNO1706X', sem: 'Y1S2', category: 'CD', title: 'Organisational Behaviour' })];
+    const show = vi.fn();
+    const close = vi.fn();
+    render(<CoursePicker plan={p} semesters={buildSemesters(2025, 4)} facts={() => undefined} open onOpenChange={close} onShowInPlan={show} />);
+    await choose('MNO1706X');
+    await screen.findByText('Already in your plan, in Y1 Sem 2.');
+    fireEvent.click(screen.getByRole('button', { name: 'Show in plan' }));
+    expect(close).toHaveBeenCalledWith(false);
+    expect(show).toHaveBeenCalledWith('have');
+    expect(p.modules).toHaveLength(1);
   });
 });
 

@@ -1,6 +1,7 @@
 import { emptyPlan, newModule } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
-import { allocationCategories, categoryInElectiveSpace, requirementProgress, suggestedCategory } from '../src';
+import { allocationCategories, categoriesInOrder, categoryInElectiveSpace, requirementProgress, suggestedCategory } from '../src';
+import { resolveDegree } from '../src/resolve';
 import { loadConfig } from './load';
 
 const data = loadConfig();
@@ -71,5 +72,15 @@ describe('course allocation and shared fulfilment', () => {
     const done = requirementProgress(data, p)!;
     expect(done.total.done).toBe(4);
     expect(done.parts[0]!.doneUnits).toBe(4);
+  });
+});
+
+describe('courses already taken', () => {
+  it('count towards their GE pillar, ID/CD and major electives, and only as far as each needs', () => {
+    const degree = resolveDegree(data, 'soc-bais', 2025)!;
+    const taken = ['GEC1051', 'GEX1012', 'IS2218', 'GEC1015', 'MNO1706X', 'ZZ9999'].map((code) => ({ code, units: 4 }));
+    expect(categoriesInOrder(data, degree, taken)).toEqual(['GE-CC', 'GE-CE', 'ID', 'UE', 'CD', 'UE']);
+    // A category the student chose stays.
+    expect(categoriesInOrder(data, degree, [{ code: 'GEC1051', units: 4, category: 'UE' }])).toEqual(['UE']);
   });
 });

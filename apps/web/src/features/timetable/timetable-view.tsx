@@ -218,7 +218,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
                 align="end"
                 sideOffset={6}
                 collisionPadding={12}
-                className="z-[60] flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-xl border border-line bg-surface p-3 shadow-lg"
+                className="z-[60] flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-xl border border-line bg-surface p-3 shadow-lg data-[state=open]:animate-pop-in"
               >
                 <Button onClick={() => void copyLink()} disabled={Object.keys(choices).length === 0}>
                   <Link2 aria-hidden /> Copy NUSMods link

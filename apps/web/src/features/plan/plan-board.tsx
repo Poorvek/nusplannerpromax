@@ -2,6 +2,8 @@ import { BEFORE_NUS, checkPlan, semesterUnits, suAllowed, underloadAllowed, type
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { allocationCategories } from '@plannerpromax/curriculum';
+import { useCurriculum } from '@/lib/curriculum';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CourseRegPanel } from '@/features/coursereg/coursereg-panel';
@@ -15,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { BoardDnd, Draggable, DropSemester, justDragged } from './board-dnd';
 import { CoursePicker } from './course-picker';
 import { ModuleSheet } from './module-sheet';
-import { checksText, FixList, type FixItem, IssueMark, issueCounts, ModuleRow, problemsText, SlotRow, SpaceMenu, suggestionSpace, SuggestionTray } from './plan-items';
+import { checksText, FixList, type FixItem, IssueMark, issueCounts, countsTag, ModuleRow, problemsText, SlotRow, SpaceMenu, suggestionSpace, SuggestionTray } from './plan-items';
 import { useUnneededSlots } from '@/lib/unneeded';
 
 import { PlanList } from './plan-list';
@@ -30,6 +32,8 @@ export type PlanView = 'blocks' | 'list';
 export function PlanBoard() {
   const { plan, semesters } = usePlan();
   const facts = useCourseFacts(plan, semesters);
+  const curriculum = useCurriculum();
+  const categoryNames = useMemo(() => allocationCategories(curriculum.status === 'ready' ? curriculum.data : null, plan), [curriculum, plan]);
   const stored = useMeta('planView');
   const view: PlanView = stored === 'list' ? 'list' : 'blocks';
   const [picker, setPicker] = useState<{ sem?: string; slot?: Slot } | null>(null);
@@ -48,12 +52,27 @@ export function PlanBoard() {
   const beforeNus = plan.modules.filter((m) => m.sem === BEFORE_NUS);
   const [flash, setFlash] = useState<string | null>(null);
   const [scrollTo, setScrollTo] = useState<{ sem?: string; tray?: boolean } | null>(null);
-  const search = useSearch({ strict: false }) as { open?: string; sem?: string; tray?: number };
+  const search = useSearch({ strict: false }) as { open?: string; sem?: string; tray?: number; show?: string };
+  // A course pointed at from elsewhere ("already in your plan"): its year opens, it scrolls into view and glows briefly.
+  const [glow, setGlow] = useState<string | null>(null);
+  function showCourse(id: string) {
+    const m = plan.modules.find((x) => x.id === id);
+    if (!m) return;
+    const year = semesters.find((s) => s.id === m.sem)?.year;
+    if (year) setExpanded((e) => new Set([...e, year]));
+    setGlow(id);
+    setTimeout(() => setGlow((g) => (g === id ? null : g)), 2600);
+    requestAnimationFrame(() => setTimeout(() => document.querySelector(`[data-module="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120));
+  }
   const navigate = useNavigate();
 
   // Deep links (/plan?open=, ?sem=, ?tray=) from Home: act once, then clear the params so back and refresh behave.
   useEffect(() => {
-    if (!search.open && !search.sem && !search.tray) return;
+    if (search.show) showCourse(search.show);
+    if (!search.open && !search.sem && !search.tray) {
+      if (search.show) void navigate({ to: '/plan', search: {}, replace: true });
+      return;
+    }
     const yearOf = (id: string) => semesters.find((s) => s.id === id)?.year;
     const years: number[] = [];
     const m = search.open ? plan.modules.find((x) => x.id === search.open) : undefined;
@@ -68,7 +87,8 @@ export function PlanBoard() {
     } else if (search.tray) setScrollTo({ tray: true });
     if (years.length) setExpanded((e) => new Set([...e, ...years]));
     void navigate({ to: '/plan', search: {}, replace: true });
-  }, [search.open, search.sem, search.tray, plan.modules, semesters, navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search.open, search.sem, search.tray, search.show, plan.modules, semesters, navigate]);
 
   useEffect(() => {
     if (!scrollTo) return;
@@ -299,11 +319,16 @@ export function PlanBoard() {
                           </div>
                           <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                             {mods.map((m) => (
-                              <li key={m.id}>
+                              <li
+                                key={m.id}
+                                data-module={m.id}
+                                className={cn('rounded-[10px] transition-shadow duration-500', glow === m.id && 'ring-2 ring-accent ring-offset-2')}
+                              >
                                 <Draggable id={`module:${m.id}`} disabled={!!m.split}>
                                   <ModuleRow
                                     m={m}
                                     units={unitsFor(m, s.id)}
+                                    tag={m.exchange ? undefined : countsTag(m.category, categoryNames)}
                                     issues={issues.get(m.id)}
                                     onOpen={() => !justDragged() && setOpenId(m.id)}
                                     needsGrade={gradeDue}
@@ -391,6 +416,7 @@ export function PlanBoard() {
         onOpenChange={(o) => !o && setPicker(null)}
         initialSem={picker?.sem}
         slot={picker?.slot ?? null}
+        onShowInPlan={showCourse}
       />
       <ModuleSheet
         key={open?.id}

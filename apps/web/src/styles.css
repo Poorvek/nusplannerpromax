@@ -37,6 +37,21 @@
   --animate-sheet-right: sheet-right 300ms cubic-bezier(0.32, 0.72, 0, 1);
   --animate-fade-in: fade-in 300ms ease;
   --animate-fade-out: fade-out 300ms ease;
+  --animate-dialog-in: dialog-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-dialog-out: dialog-out 160ms ease-in;
+  --animate-pop-in: dialog-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
+  }
   @keyframes sheet-up {
     from {
       transform: translateY(100%);

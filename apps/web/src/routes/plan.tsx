@@ -8,6 +8,8 @@ export interface PlanSearch {
   sem?: string;
   /** Scroll to the "Not placed yet" tray. */
   tray?: 1;
+  /** Module id to scroll to and highlight. */
+  show?: string;
 }
 
 export const Route = createFileRoute('/plan')({
@@ -15,6 +17,7 @@ export const Route = createFileRoute('/plan')({
     open: typeof s.open === 'string' && s.open ? s.open : undefined,
     sem: typeof s.sem === 'string' && s.sem ? s.sem : undefined,
     tray: s.tray === 1 || s.tray === true || s.tray === '1' ? 1 : undefined,
+    show: typeof s.show === 'string' && s.show ? s.show : undefined,
   }),
   component: PlanBoard,
 });

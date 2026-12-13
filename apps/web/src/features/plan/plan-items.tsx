@@ -252,9 +252,16 @@ export function IssueBadge({ issues }: { issues: Issue[] | undefined }) {
 }
 
 /** One course as a tappable row. Opens its sheet for details, moves and swaps. */
+/** Short names for what a course counts towards, for a tag on its row. */
+const SHORT_TAG: Record<string, string> = { CORE: 'Major core', PE: 'Major elective', UE: 'UE', ID: 'ID', CD: 'CD', COMMON: 'Common core' };
+export function countsTag(category: string, names: Record<string, string>): string {
+  return SHORT_TAG[category] ?? (names[category] ?? category).replace(/^GE · /, '');
+}
+
 export function ModuleRow({
   m,
   units,
+  tag,
   issues,
   onOpen,
   needsGrade,
@@ -263,6 +270,8 @@ export function ModuleRow({
 }: {
   m: PlanModule;
   units: number;
+  /** What the course counts towards, e.g. "Major core" or a GE pillar. */
+  tag?: string;
   issues?: Issue[];
   onOpen: () => void;
   needsGrade?: boolean;
@@ -283,6 +292,11 @@ export function ModuleRow({
         <span className="min-w-0 flex-1">
           <b>{m.mappedAs || m.code}</b> <span className="text-muted">{m.title}</span>
         </span>
+        {tag && (
+          <Badge className="max-w-[11rem] shrink truncate" title={`Counts towards ${tag}`}>
+            {tag}
+          </Badge>
+        )}
         <IssueBadge issues={issues} />
         <PlacementBadge m={m} card />
         <GuessBadge m={m} />
@@ -358,7 +372,12 @@ export function SpaceMenu({ slot, laterSem, onPick }: { slot: Slot; laterSem: { 
         <MoreHorizontal className="size-4" aria-hidden />
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Content align="end" sideOffset={4} collisionPadding={12} className="z-[60] flex w-56 flex-col rounded-xl border border-line bg-surface p-1 shadow-lg">
+        <PopoverPrimitive.Content
+          align="end"
+          sideOffset={4}
+          collisionPadding={12}
+          className="z-[60] flex w-56 flex-col rounded-xl border border-line bg-surface p-1 shadow-lg data-[state=open]:animate-pop-in"
+        >
           <button type="button" className={item} onClick={() => (setOpen(false), onPick())}>
             Choose a course
           </button>

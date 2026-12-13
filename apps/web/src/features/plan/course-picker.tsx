@@ -13,8 +13,9 @@ import {
   type Slot,
 } from '@plannerpromax/domain';
 import { searchModules, type ModuleSummary } from '@plannerpromax/nusmods';
+import { useRouter } from '@tanstack/react-router';
 import { AlertCircle, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -48,6 +49,8 @@ interface CoursePickerProps {
   filters?: CategoryFilter[];
   /** Takes the pick instead of saving it to the plan, e.g. during setup before the plan exists. */
   onAdd?: (pick: { code: string; title: string; units: number; sem: string; category: string; programmes: string[] }) => void;
+  /** Takes the student to a course already in the plan, highlighted. */
+  onShowInPlan?: (moduleId: string) => void;
 }
 
 /**
@@ -55,7 +58,7 @@ interface CoursePickerProps {
  * prerequisites, offering in that semester, preclusions and exam clashes. Problems are shown, never hidden,
  * and the student can still add with one more tap when they know better (for example a waiver).
  */
-export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initialSem, slot, filters, onAdd }: CoursePickerProps) {
+export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initialSem, slot, filters, onAdd, onShowInPlan }: CoursePickerProps) {
   const curriculum = useCurriculum();
   const data = curriculum.status === 'ready' ? curriculum.data : null;
   const [sem, setSem] = useState(initialSem ?? plan.currentSem);
@@ -67,6 +70,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   const [filterIndex, setFilterIndex] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const [category, setCategory] = useState('');
+  // A course picked that the plan already has: say where, and offer to go there.
+  const [already, setAlready] = useState<PlanModule | null>(null);
   // What this semester's space is used for: '' keeps its own requirement, a slot id takes that requirement instead, 'any' takes any course.
   const [spaceFor, setSpaceFor] = useState('');
   const categories = allocationCategories(data, plan);
@@ -105,7 +110,23 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   const defaultCategory =
     chosenFilter?.category ?? (space && (space.programme === 'Primary degree' || space.kind === 'exchange' || space.category !== 'UE') ? space.category : null);
   // An unrestricted elective space takes any course, but a GE course there still clears its pillar.
-  const categoryFor = (code: string) => category || (defaultCategory === 'UE' ? categoryInElectiveSpace(data, plan, code) : defaultCategory) || suggestedCategory(data, plan, code);
+  const categoryFor = (code: string) =>
+    countRef.current || category || (defaultCategory === 'UE' || !space ? categoryInElectiveSpace(data, plan, code) : defaultCategory) || suggestedCategory(data, plan, code);
+  // What a course added on its own will count towards: a listed open space it fills decides, else the usual rules.
+  const likelyCategory = (code: string, units: number | null) => {
+    const filled = fillOpenSpace(
+      structuredClone({ slots: plan.slots }),
+      { ...newModule({ id: '', code, sem: target.id, units: units ?? 4 }), category: categoryFor(code) },
+      semesters,
+    );
+    return filled?.codes.length ? filled.category : categoryFor(code);
+  };
+  // "Suggest for me": the course is chosen first, then the student sees what it will count towards and can change it.
+  // Outside the Plan page, "Show in plan" goes there. Optional, so the picker also works without a router.
+  const router = useRouter({ warn: false }) as ReturnType<typeof useRouter> | undefined;
+  const showInPlan = onShowInPlan ?? (router && !onAdd ? (id: string) => void router.navigate({ to: '/plan', search: { show: id } }) : undefined);
+  const [countAs, setCountAs] = useState<{ c: Candidate; category: string } | null>(null);
+  const countRef = useRef('');
   // A course that doesn't count for this space: ask where it counts after it is chosen, with the best fit picked.
   const [confirm, setConfirm] = useState<Candidate | null>(null);
   const [semOpen, setSemOpen] = useState(false);
@@ -118,6 +139,9 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     return { best: [...match, ...ue][0], all: [...match, ...ue] };
   };
   function pick(c: Candidate) {
+    const existing = !movable(c.code) && plan.modules.find((m) => m.code === c.code);
+    if (existing) return setAlready(existing);
+    if (!slot && !space && !category) return setCountAs({ c, category: likelyCategory(c.code, c.units) });
     if (!slot || !swappable || others.length === 0 || fits(slot, c.code, suggestedCategory(data, plan, c.code))) {
       setSpaceFor('');
       return void choose(c);
@@ -139,6 +163,9 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     setSpaceFor('');
     setConfirm(null);
     setSemOpen(false);
+    setAlready(null);
+    setCountAs(null);
+    countRef.current = '';
   }, [open, initialSem, slot, plan.currentSem]);
 
   // Also loaded for a space's own list, to spot listed courses NUSMods no longer offers.
@@ -241,7 +268,11 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   async function choose(candidate: Candidate) {
     const planned = movable(candidate.code);
     if (planned) return moveToExchange(planned);
-    if (inPlan.has(candidate.code)) return setStatus(`${candidate.code} is already in your plan.`);
+    const existing = plan.modules.find((m) => m.code === candidate.code);
+    if (existing) {
+      setStatus('');
+      return setAlready(existing);
+    }
     setBusy(true);
     setStatus(`Checking ${candidate.code}...`);
     let title = candidate.title;
@@ -290,7 +321,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
         // Added on its own (or from a requirement, not a saved space): it fills the open space it fits, so the same requirement isn't planned twice.
         if (!slot || !draft.slots.some((x) => x.id === slot.id)) {
           filled = fillOpenSpace(draft, added, semesters);
-          if (category) added.category = category;
+          if (countRef.current || category) added.category = countRef.current || category;
         }
         if (slot) {
           const own = draft.slots.find((x) => x.id === slot.id);
@@ -320,7 +351,64 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
           {space?.detail || (limited ? 'Choose from this programme’s courses.' : 'Search NUSMods by code or title.')} Each option is checked against your plan.
         </DialogDescription>
 
-        {pending ? (
+        {already ? (
+          <div className="mt-4 flex flex-col gap-3">
+            <div className="rounded-xl border border-line px-4 py-3 text-[13px]">
+              <p className="m-0">
+                <b>{already.code}</b> <span className="text-muted">{already.title}</span>
+              </p>
+              <p className="m-0 mt-1 text-muted">{already.sem ? `Already in your plan, in ${semLabel(already.sem)}.` : 'Already in your plan, not placed yet.'}</p>
+            </div>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button onClick={() => setAlready(null)}>Choose something else</Button>
+              {showInPlan && (already.sem || onShowInPlan) && (
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    const id = already.id;
+                    onOpenChange(false);
+                    showInPlan(id);
+                  }}
+                >
+                  Show in plan
+                </Button>
+              )}
+            </div>
+          </div>
+        ) : countAs ? (
+          <div className="mt-4 flex flex-col gap-3">
+            <p className="m-0 text-[13px]">
+              <b>{countAs.c.code}</b> <span className="text-muted">{countAs.c.title}</span>
+            </p>
+            <ChoiceField label="Counts towards" hint="Change it if it should count for something else.">
+              <ChipGroup
+                label="Counts towards"
+                size="sm"
+                options={[
+                  ...(categories[countAs.category] ? [] : [{ value: countAs.category, label: countAs.category }]),
+                  ...Object.entries(categories).map(([id, label]) => categoryChoice(id, label)),
+                ]}
+                value={countAs.category}
+                onChange={(v) => setCountAs({ ...countAs, category: v })}
+              />
+            </ChoiceField>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button onClick={() => setCountAs(null)}>Back</Button>
+              <Button
+                variant="primary"
+                disabled={busy}
+                onClick={() => {
+                  countRef.current = countAs.category;
+                  const c = countAs.c;
+                  setCountAs(null);
+                  void choose(c);
+                }}
+              >
+                Add {countAs.c.code}
+              </Button>
+            </div>
+          </div>
+        ) : pending ? (
           <div className="mt-4 flex flex-col gap-3">
             <div role="alert" className="flex flex-col gap-1.5 rounded-xl bg-bad-soft px-4 py-3 text-[13px] text-bad">
               <b className="flex items-center gap-1.5">
