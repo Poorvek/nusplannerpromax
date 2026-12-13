@@ -101,7 +101,7 @@ export function AlertStack({
       {top ? (
         <button
           type="button"
-          onClick={() => onOpenChange(!open)}
+          onClick={() => onOpenChange(canHover() || !open)}
           aria-expanded={open}
           className={cn(
             'hidden h-8 max-w-[440px] items-center gap-2 rounded-full border px-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/.06)] md:flex',
@@ -122,7 +122,7 @@ export function AlertStack({
         // Everything dismissed: a quiet way back to them.
         <button
           type="button"
-          onClick={() => onOpenChange(!open)}
+          onClick={() => onOpenChange(canHover() || !open)}
           aria-expanded={open}
           className="hidden h-8 items-center rounded-full border border-line bg-surface px-3 text-[13px] text-muted hover:text-ink md:flex"
         >
@@ -131,7 +131,14 @@ export function AlertStack({
       )}
       {open && (
         // Padding, not margin, bridges the gap under the pill so moving the mouse down keeps it open.
-        <div className="fixed inset-x-3 top-[calc(3.25rem+env(safe-area-inset-top))] md:absolute md:inset-x-auto md:left-1/2 md:top-full md:w-[360px] md:-translate-x-1/2 md:pt-2">
+        <div
+          className={cn(
+            'fixed inset-x-3 top-[calc(3.25rem+env(safe-area-inset-top))] md:absolute md:inset-x-auto md:left-1/2 md:top-full md:w-[360px] md:-translate-x-1/2 md:pt-2',
+            // Two or three alerts sit side by side where the screen is wide enough.
+            items.length >= 2 && 'lg:w-[600px]',
+            items.length >= 3 && 'xl:w-[900px]',
+          )}
+        >
           <div className="flex animate-pop-in flex-col gap-2">
             <div className="flex items-center justify-between gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-1 text-xs text-muted shadow-sm">
               <span>{items.length > 0 ? `${items.length} to sort out` : 'Nothing new to sort out'}</span>
@@ -139,9 +146,9 @@ export function AlertStack({
                 Plan health <b className={healthTone(health)}>{health}</b>/100
               </span>
             </div>
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            <ul className={cn('m-0 grid list-none gap-2 p-0', items.length >= 2 && 'lg:grid-cols-2', items.length >= 3 && 'xl:grid-cols-3')}>
               {items.map((item) => (
-                <li key={item.key} className="rounded-2xl bg-surface">
+                <li key={item.key} className="flex rounded-2xl bg-surface [&>*]:flex-1">
                   <Pill item={item} onDismiss={() => onDismiss(item)} onFix={() => onOpenChange(false)} />
                 </li>
               ))}

@@ -12,7 +12,7 @@ import {
 import { parseShareUrl } from '@plannerpromax/nusmods';
 import { buildSemesters } from '@plannerpromax/domain';
 import { Check, ChevronDown, Link2, Plus, Search, Trash2, X } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SearchPicker } from '@/components/ui/pickers';
@@ -322,8 +322,18 @@ function Segmented<T extends string>({ label, options, value, onChange }: { labe
   );
 }
 
-/** Opens and closes its content with a height and fade animation. Closed content can't be reached. */
+/**
+ * Opens and closes its content with a height and fade animation. Closed content can't be reached.
+ * Once fully open, nothing is clipped, so drop-down suggestions and focus rings can spill out.
+ */
 function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
+  const [settled, setSettled] = useState(open);
+  // A timer rather than transitionend, which never fires when reduced motion turns the transition off.
+  useEffect(() => {
+    if (!open) return setSettled(false);
+    const t = window.setTimeout(() => setSettled(true), 320);
+    return () => window.clearTimeout(t);
+  }, [open]);
   return (
     <div
       inert={!open}
@@ -333,7 +343,7 @@ function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
         open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
       )}
     >
-      <div className="min-h-0 overflow-hidden">{children}</div>
+      <div className={cn('min-h-0', settled ? 'overflow-visible' : 'overflow-hidden')}>{children}</div>
     </div>
   );
 }
@@ -859,7 +869,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                         >
                           {/* On narrow screens the tag and units wrap under the name; the action stays on the right. */}
                           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-                            <span className="min-w-0 flex-1 basis-48">
+                            <span className={cn('min-w-0 flex-1 basis-48', off && 'line-through decoration-muted')}>
                               <b className={cn(off ? 'text-muted' : 'text-ink')}>{h.code}</b> <span className="text-muted">{h.title}</span>
                               {!answered && usual && isChoice(usual) && <span className="text-muted"> · or another {usual.group ?? 'option'} course</span>}
                             </span>
