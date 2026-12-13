@@ -318,7 +318,7 @@ export function PlanBoard() {
                                 <Draggable id={`slot:${x.id}`}>
                                   <SlotRow
                                     slot={x}
-                                    onPick={() => !justDragged() && setPicker({ slot: x })}
+                                    onPick={() => !justDragged() && (x.kind === 'exchange' ? setExchangeSem(s.id) : setPicker({ slot: x }))}
                                     internship={x.kind === 'internship' ? plan.internships.find((i) => i.sem === x.sem) : undefined}
                                     gradeDue={gradeDue}
                                   />
