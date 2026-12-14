@@ -1,3 +1,4 @@
+import { curriculumWarnings } from './planning-warnings';
 import type {
   AdditionalProgramme,
   Basket,
@@ -210,6 +211,7 @@ export interface CheckStatus {
 
 export function degreeCheck(d: ResolvedDegree): CheckStatus {
   const gaps = [
+    ...curriculumWarnings(d.programmeId, d.requestedCohort).map(() => 'Course-unit discrepancy needs faculty confirmation'),
     d.cohortStatus !== 'published' && `Using AY${d.sourceCohort}/${String(d.sourceCohort + 1).slice(2)} rules`,
     // Honours, approval and substitution rules are never fully coded: those go under "Check yourself", not here.
     d.courseCoverage === 'unavailable' ? 'No course list on file' : !d.courseCohortVerified && 'Courses not checked for your intake',
