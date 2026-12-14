@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { useUnneededSlots } from '@/lib/unneeded';
 import { GuessBadge, IssueBadge, PlacementBadge, resultLabel } from './plan-items';
 
 type Filter = 'all' | 'problems' | 'to-pick' | 'done';
@@ -24,6 +25,9 @@ export function PlanList({
 }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<SortKey>('sem');
+  // Spaces the plan's courses already cover: never "to pick", shown as not needed under All (as on the board).
+  const unneeded = useUnneededSlots();
+  const pickable = (s: Slot) => s.kind !== 'internship' && !unneeded.has(s.id);
   const semIndex = (id: string | null) => (id ? semesters.findIndex((s) => s.id === id) : 999);
   const label = (id: string | null) => (id === BEFORE_NUS ? 'Before NUS' : id ? (semesters.find((s) => s.id === id)?.label ?? id) : 'No semester');
   const now = semIndex(plan.currentSem);
@@ -36,7 +40,7 @@ export function PlanList({
     const slots =
       filter === 'all' || filter === 'to-pick'
         ? plan.slots
-            .filter((s) => filter === 'all' || s.kind !== 'internship')
+            .filter((s) => filter === 'all' || pickable(s))
             .map((s) => ({ kind: 'slot' as const, id: s.id, code: '', title: s.label, sem: s.sem, units: s.units, category: s.category, s }))
         : [];
     const all = [...mods, ...slots];
@@ -48,12 +52,12 @@ export function PlanList({
           : semIndex(a.sem) - semIndex(b.sem) || a.code.localeCompare(b.code),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plan, issues, filter, sort, semesters]);
+  }, [plan, issues, filter, sort, semesters, unneeded]);
 
   const filters: [Filter, string, number][] = [
     ['all', 'All', plan.modules.length + plan.slots.length],
     ['problems', 'Problems', issues.size],
-    ['to-pick', 'To pick', plan.slots.filter((s) => s.kind !== 'internship').length],
+    ['to-pick', 'To pick', plan.slots.filter(pickable).length],
     ['done', 'Completed', plan.modules.filter((m) => m.final).length],
   ];
 
@@ -107,16 +111,16 @@ export function PlanList({
             key={r.id}
             role="row"
             type="button"
-            onClick={() => (r.kind === 'module' ? onOpen(r.id) : r.s.kind !== 'internship' && onPick(r.s))}
+            onClick={() => (r.kind === 'module' ? onOpen(r.id) : pickable(r.s) && onPick(r.s))}
             className={cn(
               'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 border-b border-line px-2 py-2.5 text-left text-[13px] last:border-0 hover:bg-canvas md:grid-cols-[110px_minmax(0,1fr)_110px_70px_90px_120px] md:items-center',
               r.kind === 'slot' && 'text-muted',
             )}
           >
             <span role="cell" className="font-semibold text-ink">
-              {r.kind === 'slot' ? (r.s.kind === 'internship' ? 'Internship' : 'To pick') : r.code}
+              {r.kind === 'slot' ? (r.s.kind === 'internship' ? 'Internship' : unneeded.has(r.s.id) ? 'Not needed' : 'To pick') : r.code}
             </span>
-            <span role="cell" className="col-start-1 row-start-2 min-w-0 md:col-start-auto md:row-start-auto">
+            <span role="cell" className={cn('col-start-1 row-start-2 min-w-0 md:col-start-auto md:row-start-auto', r.kind === 'slot' && unneeded.has(r.s.id) && 'line-through')}>
               {r.title}
             </span>
             <span role="cell" className="col-start-2 row-start-1 text-right text-muted md:col-start-auto md:row-start-auto md:text-left">
@@ -137,7 +141,9 @@ export function PlanList({
                   {resultLabel(r.m, plan.hideGpa) && <Badge>{resultLabel(r.m, plan.hideGpa)}</Badge>}
                   {!r.m.final && gradeDue(r.sem) && <Badge tone="accent">No grade yet</Badge>}
                 </>
-              ) : r.s.kind === 'internship' ? null : (
+              ) : !pickable(r.s) ? (
+                r.s.kind !== 'internship' && <Badge>Covered</Badge>
+              ) : (
                 <Badge tone="accent">Pick</Badge>
               )}
             </span>
