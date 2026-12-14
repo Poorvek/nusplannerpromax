@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useExtras } from '@/lib/extras';
 import { getModule } from '@/lib/nusmods';
 import { HOUR_H, HOUR_W } from '../timetable/timetable-grid';
-import { nusmodsSem } from '../timetable/use-semester-lessons';
+import { termData } from '../timetable/use-semester-lessons';
 import { buildDeck, emptySlots, examSeason, type Deck, type ExamInfo, type ModCard, type PoolCourse, type Season } from './pool';
 import { applyHit, applyMiss, lifeMs, multiplier, pickKind, readBest, readMuted, ROUND_MS, saveBest, saveMuted, spawnDelayMs, type Tally } from './scoring';
 import { createSound, type Sound } from './sound';
@@ -78,8 +78,9 @@ async function loadExams(codes: string[], sem: Semester): Promise<ExamInfo[]> {
   const found = await Promise.all(
     codes.map(async (code) => {
       try {
-        const { value } = await getModule(startYear, code);
-        const date = value.semesterData.find((d) => d.semester === nusmodsSem(sem))?.examDate;
+        const { value, acadYear } = await getModule(startYear, code);
+        // An older year's exam dates would be wrong for this semester.
+        const date = acadYear === sem.nusmodsYear ? termData(value, sem)?.examDate : undefined;
         return date ? { code, date } : null;
       } catch {
         return null;

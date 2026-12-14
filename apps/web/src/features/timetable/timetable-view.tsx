@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/field';
 import { ChipGroup } from '@/components/ui/pickers';
 import { getModule } from '@/lib/nusmods';
 import { useCurriculum } from '@/lib/curriculum';
-import { nusmodsSem, useSemesterLessons } from './use-semester-lessons';
+import { examOf, nusmodsSem, termData, useSemesterLessons } from './use-semester-lessons';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
 import { DAYS, hourRange, readLayout, saveLayout, type Layout } from './layout';
@@ -95,9 +95,8 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
 
   const exams = codes
     .map((code) => {
-      const l = loaded[code];
-      const d = l?.status === 'ready' ? l.detail.semesterData.find((x) => x.semester === nusmodsSem(sem)) : undefined;
-      return d?.examDate ? { code, date: d.examDate, duration: d.examDuration ?? 120 } : null;
+      const e = examOf(loaded[code], sem);
+      return e ? { code, ...e } : null;
     })
     .filter((x): x is { code: string; date: string; duration: number } => x !== null)
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -158,7 +157,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
     for (const [code, shared] of Object.entries(parsed.modules)) {
       try {
         const { value } = await getModule(startYear, code);
-        const lessons = value.semesterData.find((d) => d.semester === nusmodsSem(sem))?.timetable ?? [];
+        const lessons = termData(value, sem)?.timetable ?? [];
         if (!lessons.length) {
           problems.push(`${code} has no classes in ${sem.label}`);
           continue;
@@ -324,7 +323,10 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
             label="Day"
             size="sm"
             className="flex-nowrap sm:hidden [&>button]:flex-1 [&>button]:px-0"
-            options={[...DAYS.slice(0, 5).map((d) => ({ value: d, label: d.slice(0, 3), hint: d })), { value: 'week', label: 'Week', hint: 'Whole week' }]}
+            options={[
+              ...DAYS.filter((d, i) => i < 5 || placed.some((p) => p.day === d)).map((d) => ({ value: d, label: d.slice(0, 3), hint: d })),
+              { value: 'week', label: 'Week', hint: 'Whole week' },
+            ]}
             value={oneDay ? day : 'week'}
             onChange={(v) => {
               setOneDay(v !== 'week');

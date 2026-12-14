@@ -7,7 +7,24 @@ const DAY = 86_400_000;
 const LIST_TTL = 7 * DAY;
 const DETAIL_TTL = 3 * DAY;
 
-async function cached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
+// Requests already on their way are shared, and a "not found" is kept for the session,
+// so many cards asking for one unpublished course make one request, not one each.
+const pending = new Map<string, Promise<unknown>>();
+
+function cached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
+  let p = pending.get(key) as Promise<T> | undefined;
+  if (!p) {
+    p = fetchCached(key, ttl, load);
+    pending.set(key, p);
+    p.then(
+      () => pending.delete(key),
+      (e) => !(e instanceof NusmodsError && e.kind === 'not-found') && pending.delete(key),
+    );
+  }
+  return p;
+}
+
+async function fetchCached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
   const hit = await db.cache.get(key);
   if (hit && Date.now() - hit.fetchedAt < ttl) return hit.value as T;
   try {
@@ -27,14 +44,16 @@ async function cached<T>(key: string, ttl: number, load: () => Promise<T>): Prom
  */
 async function withYearFallback<T>(startYear: number, load: (ay: string) => Promise<T>): Promise<{ value: T; acadYear: string }> {
   const latest = Math.min(startYear, currentAcademicYearStart() + 1);
+  // Offline or NUSMods down: an older year may still be cached, so keep trying and report the first real failure.
+  let failure: unknown;
   for (let year = latest; year >= latest - 3; year--) {
     try {
       return { value: await load(academicYear(year)), acadYear: academicYear(year) };
     } catch (error) {
-      if (!(error instanceof NusmodsError && error.kind === 'not-found')) throw error;
+      if (!(error instanceof NusmodsError && error.kind === 'not-found')) failure ??= error;
     }
   }
-  throw new NusmodsError('NUSMods has no data for this academic year or the three before it.', 'not-found');
+  throw failure ?? new NusmodsError('NUSMods has no data for this academic year or the three before it.', 'not-found');
 }
 
 export function getModuleList(startYear: number) {

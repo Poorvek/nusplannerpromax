@@ -2,7 +2,7 @@ import type { Plan, Semester } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
 import { CalendarClock, CalendarDays, GraduationCap } from 'lucide-react';
 import { nextKeyDate, shortDate } from '@/features/explore/key-dates';
-import { nusmodsSem, useSemesterLessons } from '@/features/timetable/use-semester-lessons';
+import { examOf, useSemesterLessons } from '@/features/timetable/use-semester-lessons';
 import { holidayDates, semesterCalendar } from '@/lib/academic-calendar';
 import { cn } from '@/lib/utils';
 import { examCountdown, nextClass, teachingOver, type TeachingTerm } from './next-class';
@@ -23,8 +23,7 @@ export function useUpNext(plan: Plan, semester: Semester, semesters: readonly Se
   const { codes, loaded, chosen } = useSemesterLessons(plan, semester);
   const key = nextKeyDate(plan, semesters, new Date());
   const exams = codes.flatMap((code) => {
-    const l = loaded[code];
-    const date = l?.status === 'ready' ? l.detail.semesterData.find((d) => d.semester === nusmodsSem(semester))?.examDate : undefined;
+    const date = examOf(loaded[code], semester)?.date;
     return date ? [{ code, date }] : [];
   });
   const exam = examCountdown(exams);
@@ -43,8 +42,7 @@ export function UpNext({ plan, semester, semesters, className }: { plan: Plan; s
   const { codes, loaded, chosen } = useSemesterLessons(plan, semester);
   const key = nextKeyDate(plan, semesters, new Date());
   const exams = codes.flatMap((code) => {
-    const l = loaded[code];
-    const date = l?.status === 'ready' ? l.detail.semesterData.find((d) => d.semester === nusmodsSem(semester))?.examDate : undefined;
+    const date = examOf(loaded[code], semester)?.date;
     return date ? [{ code, date }] : [];
   });
   const exam = examCountdown(exams);

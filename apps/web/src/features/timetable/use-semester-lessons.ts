@@ -1,12 +1,22 @@
 import { activeInSemester, type Plan, type Semester } from '@plannerpromax/domain';
-import { lessonGroups, solveChoices, type Lesson, type ModuleDetail, type PlacedLesson } from '@plannerpromax/nusmods';
+import { lessonGroups, solveChoices, type Lesson, type ModuleDetail, type PlacedLesson, type SemesterData } from '@plannerpromax/nusmods';
 import { useEffect, useMemo, useState } from 'react';
 import { getModule } from '@/lib/nusmods';
 
 /** NUSMods semester number for a plan semester; special terms use NUSMods' 3 and 4. */
 export const nusmodsSem = (s: Semester) => (s.type === 3 ? 3 : s.type);
 
-export type Loaded = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; detail: ModuleDetail; lessons: Lesson[] };
+/** A course's data for one plan semester. Special terms use NUSMods' Special Term I, else Special Term II. */
+export const termData = (detail: ModuleDetail, sem: Semester): SemesterData | undefined =>
+  detail.semesterData.find((d) => d.semester === nusmodsSem(sem)) ?? (sem.type === 3 ? detail.semesterData.find((d) => d.semester === 4) : undefined);
+
+export type Loaded = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; detail: ModuleDetail; lessons: Lesson[]; acadYear: string };
+
+/** Exam date and length, only when NUSMods has this semester's own year: an older year's dates would be wrong. */
+export const examOf = (l: Loaded | undefined, sem: Semester) => {
+  const d = l?.status === 'ready' && l.acadYear === sem.nusmodsYear ? termData(l.detail, sem) : undefined;
+  return d?.examDate ? { date: d.examDate, duration: d.examDuration ?? 120 } : undefined;
+};
 
 /** Loads NUSMods data (cached by getModule) for the courses planned in one semester. */
 export function useSemesterLessons(plan: Plan, sem: Semester) {
@@ -19,9 +29,9 @@ export function useSemesterLessons(plan: Plan, sem: Semester) {
     setLoaded(Object.fromEntries(codes.map((c) => [c, { status: 'loading' } as Loaded])));
     for (const code of codes) {
       getModule(startYear, code)
-        .then(({ value }) => {
-          const lessons = value.semesterData.find((d) => d.semester === nusmodsSem(sem) || (sem.type === 3 && d.semester === 4))?.timetable ?? [];
-          if (!cancelled) setLoaded((p) => ({ ...p, [code]: { status: 'ready', detail: value, lessons } }));
+        .then(({ value, acadYear }) => {
+          const lessons = termData(value, sem)?.timetable ?? [];
+          if (!cancelled) setLoaded((p) => ({ ...p, [code]: { status: 'ready', detail: value, lessons, acadYear } }));
         })
         .catch((e: Error) => !cancelled && setLoaded((p) => ({ ...p, [code]: { status: 'error', message: e.message } })));
     }

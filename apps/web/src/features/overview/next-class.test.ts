@@ -14,6 +14,9 @@ describe('nextClass', () => {
   it('uses the next day with a lesson', () => {
     expect(nextClass([lesson('Friday', '0900', '1000')], now)?.text).toBe('CS2030S LAB · 09:00 · COM1-B112 · Fri');
   });
+  it('shows next week when the only weekly class already ended today', () => {
+    expect(nextClass([lesson('Wednesday', '1000', '1200')], now)?.text).toBe('CS2030S LAB · 10:00 · COM1-B112 · Wed 16 Dec');
+  });
   it('is null with no lessons', () => {
     expect(nextClass([], now)).toBeNull();
   });

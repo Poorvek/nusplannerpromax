@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/field';
-import { nusmodsSem, useSemesterLessons } from '@/features/timetable/use-semester-lessons';
+import { examOf, useSemesterLessons } from '@/features/timetable/use-semester-lessons';
 import { academicCalendar } from '@/lib/academic-calendar';
 import { cn, newId } from '@/lib/utils';
 import { KeyDatesCalendar } from './key-dates-calendar';
@@ -43,8 +43,7 @@ function when(d: KeyDate): string {
 function useExams(plan: Plan, sem: Semester) {
   const { codes, loaded } = useSemesterLessons(plan, sem);
   return codes.flatMap((code) => {
-    const l = loaded[code];
-    const date = l?.status === 'ready' ? l.detail.semesterData.find((d) => d.semester === nusmodsSem(sem))?.examDate : undefined;
+    const date = examOf(loaded[code], sem)?.date;
     return date ? [{ code, date }] : [];
   });
 }

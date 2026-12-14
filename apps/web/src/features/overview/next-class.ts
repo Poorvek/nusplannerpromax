@@ -60,7 +60,8 @@ const shortDay = (day: number, today: number) => {
  */
 export function nextClass(lessons: readonly (PlacedLesson & { code: string })[], now = new Date(), term?: TeachingTerm): NextClass | null {
   const t = sgt(now);
-  const horizon = term ? Math.max(0, dayNumber(term.reading[0]) - t.dayNumber) : 7;
+  // Without dates, 8 days so a weekly class that already ended today shows next week.
+  const horizon = term ? Math.max(0, dayNumber(term.reading[0]) - t.dayNumber) : 8;
   for (let offset = 0; offset < horizon; offset++) {
     const dayNo = t.dayNumber + offset;
     const day = DAYS[(t.dayIndex + offset) % 7]!;
