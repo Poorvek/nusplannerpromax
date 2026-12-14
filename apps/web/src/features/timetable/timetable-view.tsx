@@ -444,9 +444,13 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
               <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px]">
                 {exams.map((e) => (
                   <li key={e.code} className={cn('flex justify-between gap-2', examClash(e) && 'font-semibold text-bad')}>
-                    <span>
-                      <CourseLink code={e.code} />
-                      {examClash(e) && ' · clash'}
+                    <span className="flex items-center gap-2">
+                      {/* Same colour as the course in the timetable and the course list. */}
+                      <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: COLOURS[codes.indexOf(e.code) % COLOURS.length] }} />
+                      <span>
+                        <CourseLink code={e.code} />
+                        {examClash(e) && ' · clash'}
+                      </span>
                     </span>
                     <span className={examClash(e) ? '' : 'text-muted'}>
                       {new Date(e.date).toLocaleString('en-SG', {
