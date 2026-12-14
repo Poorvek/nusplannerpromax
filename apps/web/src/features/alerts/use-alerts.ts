@@ -39,7 +39,13 @@ export function useAlerts(plan: Plan, semesters: Semester[]) {
     });
     const courseItems: FixItem[] = [...issues.entries()]
       .flatMap(([id, list]) => list.map((issue, n) => ({ id, issue, n })))
-      .map(({ id, issue, n }) => ({ key: `${id}:${n}`, severity: issue.severity, text: `${issue.code}: ${issue.message}`, href: `/plan?open=${encodeURIComponent(id)}` }));
+      .map(({ id, issue, n }) => ({
+        key: `${id}:${n}`,
+        severity: issue.severity,
+        text: `${issue.code}: ${issue.message}`,
+        // Scroll to and highlight the course, and open its sheet to fix it.
+        href: `/plan?show=${encodeURIComponent(id)}&open=${encodeURIComponent(id)}`,
+      }));
     const items: FixItem[] = [
       ...courseItems,
       ...(missingCore > 0

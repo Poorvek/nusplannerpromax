@@ -160,7 +160,7 @@ export interface FixItem {
   key: string;
   severity: Issue['severity'];
   text: string;
-  /** Deep link such as /plan?open=<id>, /plan?sem=<id>, /plan?tray=1 or /requirements. */
+  /** Deep link such as /plan?open=<id>, /plan?show=<id>, /plan?sem=<id>, /plan?tray=1 or /requirements. */
   href?: string;
   /** Used instead of `href` when the fix can happen in place (the board opens the course sheet). */
   onFix?: () => void;
@@ -172,7 +172,9 @@ function linkTarget(href: string) {
   const search: Record<string, string | number> = {};
   const open = q.get('open');
   const sem = q.get('sem');
+  const show = q.get('show');
   if (open) search.open = open;
+  if (show) search.show = show;
   if (sem) search.sem = sem;
   if (q.get('tray')) search.tray = 1;
   return { to: to as '/plan', search: search as never };
