@@ -2,6 +2,7 @@ import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
+import { db } from './lib/db';
 import { ensureLatest } from './lib/freshness';
 import { requestPersistentStorage } from './lib/persistence';
 import { routeTree } from './routeTree.gen';
@@ -25,8 +26,28 @@ document.addEventListener('visibilitychange', () => document.visibilityState ===
 // ask early so the browser keeps plans across restarts; harmless if refused
 void requestPersistentStorage();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
+const root = createRoot(document.getElementById('root')!);
+// Plans live in IndexedDB. Some browsers block it (strict privacy settings, full disk), so say so instead of a blank page.
+db.open().then(
+  () =>
+    root.render(
+      <StrictMode>
+        <RouterProvider router={router} />
+      </StrictMode>,
+    ),
+  () => root.render(<StorageUnavailable />),
 );
+
+function StorageUnavailable() {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-3 p-6 text-[15px]">
+      <h1 className="m-0 text-2xl font-semibold">Can't save plans here</h1>
+      <p className="m-0">This browser is blocking storage, so plans can't be saved.</p>
+      <p className="m-0 text-muted">Try a normal (not private) window.</p>
+      <p className="m-0 text-muted">Or allow site data in your browser settings.</p>
+      <button type="button" onClick={() => location.reload()} className="mt-2 self-start rounded-lg bg-ink px-4 py-2 font-medium text-canvas">
+        Try again
+      </button>
+    </main>
+  );
+}

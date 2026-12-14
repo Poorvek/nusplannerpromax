@@ -83,7 +83,8 @@ export function checkCourse(
       add('precluded', 'error', `Precluded by ${m.code}.`);
     }
   }
-  const exam = f?.exams?.[type];
+  // Exchange courses sit the partner university's exams, not NUS's.
+  const exam = opts.exchange ? undefined : f?.exams?.[type];
   if (exam) {
     for (const m of others.filter((x) => x.sem === sem)) {
       if (facts(m.code)?.exams?.[type] === exam)

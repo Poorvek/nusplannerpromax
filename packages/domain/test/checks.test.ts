@@ -27,6 +27,10 @@ describe('plan checks', () => {
     expect(kinds).toEqual(['not-offered', 'precluded', 'exam-clash']);
   });
 
+  it('skips NUS exam clashes for exchange courses', () => {
+    expect(checkCourse(plan, semesters, 'ES2660', 'Y2S2', lookup, { exchange: true }).map((i) => i.kind)).not.toContain('exam-clash');
+  });
+
   it('passes a candidate placed after its prerequisite', () => {
     expect(checkCourse(plan, semesters, 'CS2030', 'Y1S2', lookup)).toEqual([]);
   });
@@ -75,6 +79,10 @@ describe('checkPlan and history', () => {
     p.modules = [newModule({ id: 'past', code: 'CS2040', sem: 'Y1S1' })];
     expect(checkPlan(p, buildSemesters(2025, 4), facts).size).toBe(0);
     p.modules = [newModule({ id: 'ahead', code: 'CS2040', sem: 'Y2S1' })];
-    expect(checkPlan(p, buildSemesters(2025, 4), facts).get('ahead')?.map((i) => i.kind)).toEqual(['prereq', 'not-offered']);
+    expect(
+      checkPlan(p, buildSemesters(2025, 4), facts)
+        .get('ahead')
+        ?.map((i) => i.kind),
+    ).toEqual(['prereq', 'not-offered']);
   });
 });

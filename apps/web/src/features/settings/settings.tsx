@@ -41,6 +41,18 @@ export function SettingsPage() {
   const { plan, semesters } = usePlan();
   const curriculum = useCurriculum();
   // S/U entitlements differ: Law, Medicine and part-time degrees have none.
+  // Same years as setup, and only those this plan's degree has requirements for, so a change never loses the degree.
+  const matricYears = [
+    ...new Set([
+      plan.matricYear,
+      ...(curriculum.status === 'ready'
+        ? Array.from(
+            { length: curriculum.data.catalogue.latestResearchedCohort + 2 - curriculum.data.catalogue.supportedFrom },
+            (_, i) => curriculum.data.catalogue.supportedFrom + i,
+          ).filter((y) => y === plan.matricYear || !plan.degreeId || resolveDegree(curriculum.data, plan.degreeId, y))
+        : []),
+    ]),
+  ].sort((x, y) => x - y);
   const suDefaults = curriculum.status === 'ready' && plan.degreeId ? resolveDegree(curriculum.data, plan.degreeId, plan.matricYear)?.suDefaults : undefined;
   const suTotal = suDefaults?.total ?? 32;
   const suFlex = suDefaults?.carryCap ?? 12;
@@ -151,7 +163,7 @@ export function SettingsPage() {
                 <ChipGroup
                   label="Matriculation year"
                   size="sm"
-                  options={Array.from({ length: 10 }, (_, i) => 2021 + i).map((y) => ({ value: y, label: `AY${y}/${String(y + 1).slice(2)}` }))}
+                  options={matricYears.map((y) => ({ value: y, label: `AY${y}/${String(y + 1).slice(2)}` }))}
                   value={plan.matricYear}
                   onChange={(y) => void save('Changed matriculation year', (d) => void (d.matricYear = y))}
                 />

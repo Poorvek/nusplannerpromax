@@ -2,6 +2,7 @@ import { BEFORE_NUS, checkPlan, semesterUnits, suAllowed, underloadAllowed, type
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { toast } from '@/components/toaster';
 import { allocationCategories } from '@plannerpromax/curriculum';
 import { useCurriculum } from '@/lib/curriculum';
 import { Button } from '@/components/ui/button';
@@ -41,7 +42,8 @@ export function PlanBoard() {
   const [openSpaces, setOpenSpaces] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [exchangeSem, setExchangeSem] = useState<string | null>(null);
-  const [message, setMessage] = useState('');
+  // Plan changes are told in the toast at the bottom, with Undo, so they show however far down the page you are.
+  const setMessage = (text: string) => toast(text, { undo: !/^(Undid|Nothing to undo)/.test(text) });
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   const issues = useMemo(() => checkPlan(plan, semesters, facts), [plan, semesters, facts]);
   const open = plan.modules.find((m) => m.id === openId) ?? null;
@@ -118,7 +120,7 @@ export function PlanBoard() {
     await plans.update(plan.id, `Confirmed ${mods.length} guessed ${mods.length === 1 ? 'course' : 'courses'}`, (d) => {
       for (const x of d.modules) if (ids.has(x.id)) delete x.assumed;
     });
-    setMessage(`Confirmed ${mods.length} ${mods.length === 1 ? 'course' : 'courses'}. Undo is available.`);
+    setMessage(`Confirmed ${mods.length} ${mods.length === 1 ? 'course' : 'courses'}.`);
   }
 
   // Spaces the plan's courses already fill don't count, and show apart as "Not needed".
@@ -166,10 +168,6 @@ export function PlanBoard() {
           </Button>
         </div>
       </header>
-
-      <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted empty:hidden">
-        {message}
-      </p>
 
       <CourseRegPanel plan={plan} semesters={semesters} facts={facts} />
 

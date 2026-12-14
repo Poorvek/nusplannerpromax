@@ -62,7 +62,11 @@ export function BoardDnd({ plan, semLabel, onMessage, children }: { plan: Plan; 
       if (!s || s.sem === target) return;
       await plans.update(plan.id, `Moved ${s.label}`, (d) => {
         const x = d.slots.find((y) => y.id === key);
-        if (x) x.sem = target;
+        if (!x) return;
+        // The internship's details (grade, company) live by semester, so they move with its space.
+        const last = !d.slots.some((o) => o !== x && o.kind === 'internship' && o.sem === x.sem);
+        if (x.kind === 'internship' && last) for (const i of d.internships) if (i.sem === x.sem) i.sem = target;
+        x.sem = target;
       });
       onMessage(`Moved ${s.label} to ${semLabel(target)}.`);
     }

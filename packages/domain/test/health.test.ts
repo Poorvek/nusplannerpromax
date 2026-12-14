@@ -61,6 +61,14 @@ describe('planHealth', () => {
     expect(h.fixes.map((f) => f.href)).toEqual(['/requirements', '/plan', '/requirements']);
   });
 
+  it('does not count spaces already covered toward a semester load', () => {
+    // A later semester too, so Y1 Sem 2 is not the final one (which may be light).
+    const modules = [...[0, 1, 2, 3].map((i) => mod({ code: `CS20${i}0`, sem: 'Y1S2', units: 4 })), mod({ code: 'CS3000', sem: 'Y2S1', units: 4 })];
+    const p = plan({ currentSem: 'Y1S1', modules, slots: [slotSchema.parse({ id: 's1', sem: 'Y1S2', units: 4, category: 'UE', label: 'Elective' })] });
+    expect(planHealth(p, sems(), [], { target: null }).score).toBe(100);
+    expect(planHealth(p, sems(), [], { target: null, skipSlots: new Set(['s1']) }).fixes[0]!.label).toContain('Y1 Sem 2');
+  });
+
   it('does not mark down a requirement space just because it has no semester', () => {
     const p = plan({ currentSem: 'Y1S1', slots: [slotSchema.parse({ id: 's1', sem: null, units: 8, category: 'MAJ', label: 'Major' })] });
     expect(planHealth(p, sems(), [], { target: null }).fixes.some((f) => f.href === '/requirements')).toBe(false);

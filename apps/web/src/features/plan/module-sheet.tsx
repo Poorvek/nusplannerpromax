@@ -161,8 +161,8 @@ export function ModuleSheet({
           )}
           {m.placementNote && (
             <p className="m-0 text-[13px] text-muted">
-              {m.placementNote}{' '}
-              {m.placementSource && (
+              {m.placementNote} {/* Imported or shared plans carry this link, so only web links are shown. */}
+              {/^https?:\/\//i.test(m.placementSource) && (
                 <a href={m.placementSource} target="_blank" rel="noreferrer">
                   Source
                 </a>
@@ -296,7 +296,7 @@ export function ModuleSheet({
                     draft.modules = draft.modules.filter((x) => x.id !== m.id);
                   })
                   .then(() => {
-                    onMessage(`Removed ${m.code}. Undo is available.`);
+                    onMessage(`Removed ${m.code}.`);
                     onClose();
                   })
               }

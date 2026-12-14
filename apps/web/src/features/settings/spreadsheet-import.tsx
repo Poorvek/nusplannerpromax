@@ -13,6 +13,13 @@ import { newId } from '@/lib/utils';
 function applyGrade(m: PlanModule, grade: PlanModule['grade']) {
   if (!grade) return;
   m.final = true;
+  // Exchange courses transfer as credit only: a pass is CS, a fail CU.
+  if (m.exchange) {
+    m.grading = 'EXCH';
+    m.su = false;
+    m.grade = grade === 'F' || grade === 'U' || grade === 'CU' ? 'CU' : 'CS';
+    return;
+  }
   if (grade === 'S' || grade === 'U') {
     m.grading = 'G';
     m.suEligible = true;

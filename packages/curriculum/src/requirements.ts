@@ -172,6 +172,8 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
 
   // A space offering a compulsory group's options stays while the group still needs a course, whatever the units say.
   const inPlan = new Set(modules.map((m) => m.code));
+  // A space whose list already has a course in the plan is the first to go once the units are met.
+  const covered = (s: Slot) => (s.codes.some((c) => inPlan.has(c)) ? 1 : 0);
   const stillNeeded = (groups: readonly RequiredGroup[]) => {
     const left = new Map(groups.map((g) => [g, (g.choose ?? 1) - g.codes.filter((c) => inPlan.has(c)).length]));
     return (s: Slot) => {
@@ -185,7 +187,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
     if (!r.units) continue;
     const credit = sum(modules.filter((m) => r.categories.includes(m.category))) + sum(plan.slots.filter((s) => !open(s) && inReq(r.categories)(s)));
     let need = r.units - credit;
-    const spaces = plan.slots.filter((s) => open(s) && s.programme === 'Primary degree' && inReq(r.categories)(s)).sort((a, b) => order(a) - order(b));
+    const spaces = plan.slots.filter((s) => open(s) && s.programme === 'Primary degree' && inReq(r.categories)(s)).sort((a, b) => covered(a) - covered(b) || order(a) - order(b));
     for (const s of spaces) {
       if (forGroup(s) || need > 0) need -= s.units;
       else unneeded.add(s.id);
@@ -205,7 +207,6 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
     const mine = plan.slots.filter((s) => s.programme === `${p.kind}: ${p.name}`);
     let need = p.units - sum(partMods(p)) - sum(mine.filter((s) => s.kind !== 'internship' && slotDone(s)));
     const filled = sum(partMods(p)) >= p.units;
-    const covered = (s: Slot) => (s.codes.some((c) => inPlan.has(c)) ? 1 : 0);
     const spaces = mine.filter(open).sort((a, b) => covered(a) - covered(b) || order(a) - order(b));
     const forPartGroup = stillNeeded(p.required);
     for (const s of spaces) {

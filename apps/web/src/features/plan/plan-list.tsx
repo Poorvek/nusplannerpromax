@@ -31,6 +31,9 @@ export function PlanList({
   const semIndex = (id: string | null) => (id ? semesters.findIndex((s) => s.id === id) : 999);
   const label = (id: string | null) => (id === BEFORE_NUS ? 'Before NUS' : id ? (semesters.find((s) => s.id === id)?.label ?? id) : 'No semester');
   const now = semIndex(plan.currentSem);
+  // A space in a finished semester stands for a course already taken, as on the board: fill it in, nothing left to pick.
+  const past = (s: Slot) => s.sem !== null && semIndex(s.sem) >= 0 && semIndex(s.sem) < now;
+  const toPick = (s: Slot) => pickable(s) && !past(s);
   const gradeDue = (sem: string | null) => !plan.hideGpa && sem !== null && (semIndex(sem) < now || (semIndex(sem) === now && plan.gradesOut));
 
   const rows = useMemo(() => {
@@ -40,7 +43,7 @@ export function PlanList({
     const slots =
       filter === 'all' || filter === 'to-pick'
         ? plan.slots
-            .filter((s) => filter === 'all' || pickable(s))
+            .filter((s) => filter === 'all' || toPick(s))
             .map((s) => ({ kind: 'slot' as const, id: s.id, code: '', title: s.label, sem: s.sem, units: s.units, category: s.category, s }))
         : [];
     const all = [...mods, ...slots];
@@ -57,7 +60,7 @@ export function PlanList({
   const filters: [Filter, string, number][] = [
     ['all', 'All', plan.modules.length + plan.slots.length],
     ['problems', 'Problems', issues.size],
-    ['to-pick', 'To pick', plan.slots.filter(pickable).length],
+    ['to-pick', 'To pick', plan.slots.filter(toPick).length],
     ['done', 'Completed', plan.modules.filter((m) => m.final).length],
   ];
 
@@ -118,7 +121,7 @@ export function PlanList({
             )}
           >
             <span role="cell" className="font-semibold text-ink">
-              {r.kind === 'slot' ? (r.s.kind === 'internship' ? 'Internship' : unneeded.has(r.s.id) ? 'Not needed' : 'To pick') : r.code}
+              {r.kind === 'slot' ? (r.s.kind === 'internship' ? 'Internship' : unneeded.has(r.s.id) ? 'Not needed' : past(r.s) ? 'Not filled in' : 'To pick') : r.code}
             </span>
             <span role="cell" className={cn('col-start-1 row-start-2 min-w-0 md:col-start-auto md:row-start-auto', r.kind === 'slot' && unneeded.has(r.s.id) && 'line-through')}>
               {r.title}
@@ -143,6 +146,8 @@ export function PlanList({
                 </>
               ) : !pickable(r.s) ? (
                 r.s.kind !== 'internship' && <Badge>Covered</Badge>
+              ) : past(r.s) ? (
+                <Badge>Add what you took</Badge>
               ) : (
                 <Badge tone="accent">Pick</Badge>
               )}

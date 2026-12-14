@@ -26,7 +26,7 @@ export function useAlerts(plan: Plan, semesters: Semester[]) {
     const missingCore = req?.compulsory.filter((g) => g.status === 'missing').length ?? 0;
     const loadFlags = semesters.filter((s) => {
       if (s.index <= currentIndex || s.type === 3 || underloadAllowed(plan, semesters, s.id)) return false;
-      const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
+      const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id && !skip.has(x.id)).reduce((n, x) => n + x.units, 0);
       // A heavy semester is the student's call, so only light ones are flagged; the board notes heavy ones.
       return u > 0 && u < LOAD_MIN;
     });
@@ -71,7 +71,8 @@ export const alertId = (i: FixItem) => `${i.key}|${i.text}`;
 
 /** Alerts the student has hidden, per plan, until they change or a new term starts. */
 export function useDismissed(planId: string) {
-  const term = lastTermMilestone(new Date().toISOString().slice(0, 10));
+  // Singapore's date, so dismissed alerts come back as the new term starts there.
+  const term = lastTermMilestone(new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10));
   const [state, setState] = useState<Dismissed>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storeKey(planId)) ?? 'null') as Dismissed | null;

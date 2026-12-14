@@ -10,3 +10,9 @@ dist/
 dev-dist/
 *.tsbuildinfo
 .playwright-mcp/
+
+# Private: personal grades, local tooling, design drafts. Never commit.
+.claude/
+docs/bugs/
+docs/mockups/
+.env*

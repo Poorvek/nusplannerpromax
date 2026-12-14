@@ -88,7 +88,8 @@ export function planHealth(
   const off = semesters.filter((s) => {
     // Only semesters ahead: the current one is already registered.
     if (s.index <= current || s.type === 3 || underloadAllowed(plan, semesters, s.id)) return false;
-    const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0);
+    // Spaces the plan's courses already cover don't count, as on the board.
+    const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id && !opts.skipSlots?.has(x.id)).reduce((n, x) => n + x.units, 0);
     // Taking more than the usual load is allowed, so only light semesters cost points.
     return u > 0 && u < minLoad;
   });

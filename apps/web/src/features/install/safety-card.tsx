@@ -25,7 +25,7 @@ export function SafetyCard({ plan }: { plan: Plan }) {
   const now = Date.now();
   const showInstall = kind !== null && older(meta.install, RESHOW_AFTER_DAYS, now);
   // Once a semester: a new term starting or exams ending since the last backup asks again, as does a month without one.
-  const milestone = lastTermMilestone(new Date(now).toISOString().slice(0, 10));
+  const milestone = lastTermMilestone(new Date(now + 8 * 3_600_000).toISOString().slice(0, 10));
   const before = (iso: string | undefined) => !iso || (milestone !== null && iso.slice(0, 10) < milestone);
   const newTerm = Boolean(meta.lastExportAt) && before(meta.lastExportAt);
   const showBackup =
