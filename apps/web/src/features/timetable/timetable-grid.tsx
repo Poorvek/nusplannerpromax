@@ -30,12 +30,12 @@ function nowOffset(grid: GridProps, day: string): number | null {
 }
 
 /** A thin accent line with a dot at its start, through whatever lesson is on now. */
-function NowLine({ at, vertical }: { at: number; vertical: boolean }) {
+function NowLine({ at, vertical, hours = 1 }: { at: number; vertical: boolean; hours?: number }) {
   return (
     <div
       aria-hidden
       className={cn('pointer-events-none absolute z-10 bg-accent', vertical ? 'inset-x-0 h-0.5' : 'inset-y-0 w-0.5')}
-      style={vertical ? { top: at * HOUR_H - 1 } : { left: at * HOUR_W - 1 }}
+      style={vertical ? { top: at * HOUR_H - 1 } : { left: `calc(${(at / hours) * 100}% - 1px)` }}
     >
       <span className={cn('absolute size-2 rounded-full bg-accent', vertical ? '-left-1 -top-[3px]' : '-left-[3px] -top-1')} />
     </div>
@@ -149,15 +149,17 @@ export function VerticalGrid(grid: GridProps) {
 /** Days down the side, time running left to right. Scrolls sideways; day labels stay in view. */
 export function HorizontalGrid(grid: GridProps) {
   const { days, lessons, firstHour, hours } = grid;
-  const width = hours.length * HOUR_W;
+  // Hours stretch to fill the card; below HOUR_W each, the grid scrolls sideways instead.
+  const minWidth = hours.length * HOUR_W;
+  const pct = (h: number) => `${(h / hours.length) * 100}%`;
   return (
-    <div style={{ width: LABEL_W + width }}>
+    <div className="w-full" style={{ minWidth: LABEL_W + minWidth }}>
       <div className="flex">
         <div className="sticky left-0 z-20 shrink-0 bg-surface" style={{ width: LABEL_W }} />
-        <div className="relative h-5 shrink-0" style={{ width }}>
+        <div className="relative h-5 flex-1" style={{ minWidth }}>
           {hours.map((h, i) => (
             // The first label starts at the edge so the day column does not hide half of it.
-            <span key={h} className={cn('absolute text-[10px] text-muted', i > 0 && '-translate-x-1/2')} style={{ left: i * HOUR_W }}>
+            <span key={h} className={cn('absolute text-[10px] text-muted', i > 0 && '-translate-x-1/2')} style={{ left: pct(i) }}>
               {pad(h)}
             </span>
           ))}
@@ -166,20 +168,26 @@ export function HorizontalGrid(grid: GridProps) {
       {days.map((day) => {
         const { placed, lanes } = assignLanes(lessons.filter((p) => p.day === day));
         const height = lanes * LANE_H;
+        const now = nowOffset(grid, day);
         return (
           <div key={day} className="flex border-t border-line">
             <div className="sticky left-0 z-20 flex shrink-0 items-center bg-surface pr-1 text-xs font-semibold text-muted" style={{ width: LABEL_W }}>
               {day.slice(0, 3)}
             </div>
-            <div data-whack-day={day} className="relative shrink-0" style={{ width, height }}>
+            <div data-whack-day={day} className="relative flex-1" style={{ minWidth, height }}>
               {hours.map((h, i) => (
-                <div key={h} className="absolute inset-y-0 border-l border-line/70" style={{ left: i * HOUR_W }} />
+                <div key={h} className="absolute inset-y-0 border-l border-line/70" style={{ left: pct(i) }} />
               ))}
-              {nowOffset(grid, day) !== null && <NowLine at={nowOffset(grid, day)!} vertical={false} />}
+              {now !== null && <NowLine at={now} vertical={false} hours={hours.length} />}
               {placed.map(({ item, lane }) => {
                 const { from, length } = timeSpan(item, firstHour);
                 return (
-                  <Lesson key={keyOf(item)} p={item} grid={grid} style={{ left: from * HOUR_W + 1, width: length * HOUR_W - 2, top: lane * LANE_H + 2, height: LANE_H - 4 }} />
+                  <Lesson
+                    key={keyOf(item)}
+                    p={item}
+                    grid={grid}
+                    style={{ left: `calc(${pct(from)} + 1px)`, width: `calc(${pct(length)} - 2px)`, top: lane * LANE_H + 2, height: LANE_H - 4 }}
+                  />
                 );
               })}
             </div>

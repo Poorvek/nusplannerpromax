@@ -22,10 +22,10 @@ export function saveLayout(layout: Layout) {
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 /** The hours the grid covers: 08:00 to 18:00 at least, wider if a lesson falls outside. */
-/** Hours from the first class to the end of the last, nothing either side. An empty week shows 08:00 to 18:00. */
+/** Hours from the first class to an hour after the last, so the last block has room. An empty week shows 08:00 to 18:00. */
 export function hourRange(lessons: PlacedLesson[]) {
   const start = lessons.length ? Math.min(...lessons.map((p) => minutes(p.startTime))) : 8 * 60;
-  const end = lessons.length ? Math.max(...lessons.map((p) => minutes(p.endTime))) : 18 * 60;
+  const end = lessons.length ? Math.max(...lessons.map((p) => minutes(p.endTime))) + 60 : 18 * 60;
   const firstHour = Math.floor(start / 60);
   return { firstHour, hours: Array.from({ length: Math.ceil(end / 60) - firstHour }, (_, i) => firstHour + i) };
 }
