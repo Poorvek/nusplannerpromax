@@ -341,3 +341,9 @@ Import the repository and deploy with the defaults.
 NUS PlannerProMax is unofficial and not affiliated with NUS.
 Rules change, and programme details vary by intake.
 Always confirm your requirements on EduRec and with your faculty.
+
+## Planning limitations
+
+Double-degree planning and its what-if results do not fully model combined unit totals, sharing, waivers or programme duration. A persistent warning explains this until acknowledged. Affected Music, Architecture and Industrial Design intakes also show specific credit warnings and a partial verification badge. See the [official-source follow-up](docs/data-sources/planning-limitations-2026-12-15.md) for the exact cohorts and unresolved discrepancies.
+
+Course spaces still to choose represent degree requirements; their suggested semester is flexible, subject to prerequisites and availability.

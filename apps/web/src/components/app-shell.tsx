@@ -1,3 +1,4 @@
+import { PlanPlanningWarnings } from './planning-warnings';
 import { Outlet, useRouterState } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
@@ -86,6 +87,7 @@ export function AppShell() {
                     id="main"
                     className="mx-auto flex w-full min-w-0 max-w-[1240px] flex-col gap-5 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5 md:px-9 md:pb-7 md:pt-0"
                   >
+                    <PlanPlanningWarnings plan={plan} />
                     <SetupReminder plan={plan} />
                     {/* Each page fades in when you switch tabs; the same page with new search params stays put. */}
                     <div key={pathname} className="flex min-w-0 animate-page-in flex-col gap-5">
