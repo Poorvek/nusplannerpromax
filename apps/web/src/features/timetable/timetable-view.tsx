@@ -7,6 +7,7 @@ import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Link2, Plus, Rows3, S
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { CourseLink } from '@/components/course-link';
 import { Input } from '@/components/ui/field';
 import { ChipGroup } from '@/components/ui/pickers';
 import { getModule } from '@/lib/nusmods';
@@ -425,7 +426,9 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
                   return (
                     <li key={code} className="flex items-center gap-2">
                       <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: COLOURS[i % COLOURS.length] }} />
-                      <b>{code}</b>
+                      <b>
+                        <CourseLink code={code} />
+                      </b>
                       <span className="min-w-0 flex-1 truncate text-muted">
                         {l?.status === 'loading' && 'Loading classes...'}
                         {l?.status === 'error' && l.message}
@@ -442,7 +445,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
                 {exams.map((e) => (
                   <li key={e.code} className={cn('flex justify-between gap-2', examClash(e) && 'font-semibold text-bad')}>
                     <span>
-                      {e.code}
+                      <CourseLink code={e.code} />
                       {examClash(e) && ' · clash'}
                     </span>
                     <span className={examClash(e) ? '' : 'text-muted'}>

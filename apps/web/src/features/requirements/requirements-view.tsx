@@ -1,10 +1,11 @@
 import { degreeCheck, requirementProgress, type BasketLine, type GroupLine, type ItemStatus, type ProgrammeProgress, type UnitLine } from '@plannerpromax/curriculum';
 import { semesterUnits, unitBreakdown, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
-import { CheckCircle2, ChevronDown, Circle, CircleDashed, ExternalLink, Plus } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronRight, Circle, CircleDashed, ExternalLink, Plus } from 'lucide-react';
 import type { ModuleSummary } from '@plannerpromax/nusmods';
 import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { CourseLink, useCourseInPlan } from '@/components/course-link';
 import { Card, CardTitle } from '@/components/ui/card';
 import { BreakdownBar, UnitBreakdownView } from '@/features/overview/unit-breakdown';
 import { CoursePicker } from '@/features/plan/course-picker';
@@ -163,7 +164,7 @@ export function RequirementsView() {
   // The six General Education pillars, where the degree lists them on their own.
   const pillars = progress.units.filter((u) => catsOf(u).length > 0 && catsOf(u).every((c) => c.startsWith('GE-')));
   const pillarState = (u: UnitLine): ItemStatus => (u.done >= u.target ? 'done' : u.done + u.planned >= u.target ? 'planned' : 'missing');
-  const pillarCodes = (u: UnitLine) => plan.modules.filter((m) => catsOf(u).includes(m.category)).map((m) => m.code);
+  const pillarCourses = (u: UnitLine) => plan.modules.filter((m) => catsOf(u).includes(m.category));
   const firstOpenPillar = pillars.find((u) => pillarState(u) === 'missing')?.id;
   // Units each requirement still needs courses for. Empty spaces don't count: they are still to choose.
   const toChoose = [
@@ -208,12 +209,32 @@ export function RequirementsView() {
           {pillars.map((u) => {
             const state = pillarState(u);
             if (state === 'missing') return <OpenRequirementRow key={u.id} req={openReq(u)} ctx={optionCtx} aside="Open" defaultOpen={u.id === firstOpenPillar} />;
-            const codes = pillarCodes(u).join(', ');
-            return (
-              <div key={u.id} className="flex min-h-11 items-center gap-2 px-2 text-[13px]">
+            const courses = pillarCourses(u);
+            const prefix = state === 'done' ? 'Cleared by ' : 'Planned: ';
+            const inner = (
+              <>
                 <StatusIcon status={state} />
                 <span className="min-w-0 flex-1 font-medium">{u.name.replace(/^GE · /, '')}</span>
-                <span className="shrink-0 text-muted">{!codes ? (state === 'done' ? 'Cleared' : 'Planned') : state === 'done' ? `Cleared by ${codes}` : `Planned: ${codes}`}</span>
+                <span className="shrink-0 text-muted">
+                  {courses.length === 0
+                    ? state === 'done'
+                      ? 'Cleared'
+                      : 'Planned'
+                    : courses.length === 1
+                      ? `${prefix}${courses[0]!.code}`
+                      : [prefix, ...courses.flatMap((m, i) => [i > 0 ? ', ' : '', <CourseLink key={m.id} code={m.code} />])]}
+                </span>
+              </>
+            );
+            // One course: the whole row opens it in the plan. Several: each code does.
+            return courses.length === 1 ? (
+              <Link key={u.id} to="/plan" search={{ show: courses[0]!.id }} className="flex min-h-11 items-center gap-2 rounded-[10px] px-2 text-[13px] hover:bg-canvas">
+                {inner}
+                <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
+              </Link>
+            ) : (
+              <div key={u.id} className="flex min-h-11 items-center gap-2 px-2 text-[13px]">
+                {inner}
               </div>
             );
           })}
@@ -370,8 +391,30 @@ export function UnitRow({ u, onFind }: { u: UnitLine; onFind: () => void }) {
 export function GroupList({ groups, onAdd }: { groups: GroupLine[]; onAdd: (g: GroupLine) => void }) {
   const open = groups.filter((g) => g.status !== 'done');
   const done = groups.filter((g) => g.status === 'done');
-  const row = (g: GroupLine) => (
-    <li key={g.id} className="flex min-h-11 items-center gap-2.5 border-b border-line py-1.5 text-[13px] last:border-0">
+  const row = (g: GroupLine) => <GroupRow key={g.id} g={g} onAdd={onAdd} />;
+  return (
+    <>
+      <ul className="m-0 list-none p-0">{open.map(row)}</ul>
+      {done.length > 0 && (
+        <details className="group">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-muted [&::-webkit-details-marker]:hidden">
+            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+            {done.length} done
+          </summary>
+          <ul className="m-0 list-none p-0">{done.map(row)}</ul>
+        </details>
+      )}
+    </>
+  );
+}
+
+/** One compulsory course or choice. Tapping a course that is in the plan opens it there. */
+function GroupRow({ g, onAdd }: { g: GroupLine; onAdd: (g: GroupLine) => void }) {
+  const first = useCourseInPlan(g.matched[0]);
+  // "Choose 2 of" rows link each picked code instead.
+  const single = g.choose <= 1 ? first : undefined;
+  const body = (
+    <>
       {g.status === 'missing' && g.matched.length > 0 ? (
         <span className="text-accent" title="Partly planned">
           <Circle className="size-[18px]" aria-hidden />
@@ -387,30 +430,30 @@ export function GroupList({ groups, onAdd }: { groups: GroupLine[]; onAdd: (g: G
         </span>
         {g.choose > 1 && (
           <span className="block text-xs text-muted">
-            {g.matched.length} of {g.choose} picked{g.matched.length > 0 ? `: ${g.matched.join(', ')}` : ''}
+            {g.matched.length} of {g.choose} picked
+            {g.matched.length > 0 && ': '}
+            {g.matched.flatMap((c, i) => [i > 0 ? ', ' : '', <CourseLink key={c} code={c} />])}
           </span>
         )}
       </span>
+    </>
+  );
+  return (
+    <li className="flex min-h-11 items-center gap-2.5 border-b border-line py-1.5 text-[13px] last:border-0">
+      {single ? (
+        <Link to="/plan" search={{ show: single.id }} className="-mx-1 flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-1 hover:bg-canvas">
+          {body}
+          <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
+        </Link>
+      ) : (
+        body
+      )}
       {g.status === 'missing' && (
         <button type="button" onClick={() => onAdd(g)} className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg px-2 font-medium text-accent hover:bg-accent-soft">
           <Plus className="size-4" aria-hidden /> Add
         </button>
       )}
     </li>
-  );
-  return (
-    <>
-      <ul className="m-0 list-none p-0">{open.map(row)}</ul>
-      {done.length > 0 && (
-        <details className="group">
-          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-muted [&::-webkit-details-marker]:hidden">
-            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
-            {done.length} done
-          </summary>
-          <ul className="m-0 list-none p-0">{done.map(row)}</ul>
-        </details>
-      )}
-    </>
   );
 }
 
@@ -435,7 +478,7 @@ function BasketRow({ b, onAdd }: { b: BasketLine; onAdd: () => void }) {
       <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0 pl-7">
         {b.codes.map((c) => (
           <li key={c} className={cn('rounded-full px-2 py-0.5 text-xs', b.matched.includes(c) ? 'bg-accent-soft font-semibold text-accent' : 'bg-canvas text-muted')}>
-            {c}
+            {b.matched.includes(c) ? <CourseLink code={c} className="no-underline" /> : c}
           </li>
         ))}
       </ul>
