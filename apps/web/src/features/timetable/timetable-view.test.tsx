@@ -1,5 +1,6 @@
 import { buildSemesters, emptyPlan, newModule } from '@plannerpromax/domain';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/lib/db';
 import { plans } from '@/lib/plans';
@@ -16,7 +17,13 @@ vi.mock('@/lib/nusmods', () => ({
       semesterData: [
         {
           semester: 1,
-          timetable: [{ classNo: '1', lessonType: 'Lecture', day: 'Monday', startTime: '1000', endTime: '1200', venue: 'LT1', weeks: [1, 2, 3] }],
+          timetable:
+            code === 'ST2334'
+              ? ['30', '31', '32'].flatMap((classNo, i) => [
+                  { classNo, lessonType: 'Tutorial', day: 'Friday', startTime: `${13 + i}00`, endTime: `${14 + i}00`, venue: 'S16-0522', weeks: [3] },
+                  { classNo, lessonType: 'Tutorial', day: 'Friday', startTime: `${13 + i}00`, endTime: `${14 + i}00`, venue: 'S16-06118', weeks: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13] },
+                ])
+              : [{ classNo: '1', lessonType: 'Lecture', day: 'Monday', startTime: '1000', endTime: '1200', venue: 'LT1', weeks: [1, 2, 3] }],
         },
       ],
     },
@@ -52,6 +59,33 @@ describe('TimetableView layout', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Vertical timetable' }));
     expect(localStorage.getItem(LAYOUT_KEY)).toBe('vertical');
+  });
+
+  it.each(['horizontal', 'vertical'])('persists only the latest ST2334 tutorial in the %s timetable', async (layout) => {
+    localStorage.setItem(LAYOUT_KEY, layout);
+    const stored = await plans.create({ name: 'Isolated timetable', matricYear: 2025, currentSem: 'Y1S1', modules: [newModule({ id: 'st2334', code: 'ST2334', sem: 'Y1S1' })] });
+    function SavedTimetable() {
+      const current = useLiveQuery(() => db.plans.get(stored.id), [stored.id]);
+      return current ? <TimetableView plan={current} semesters={semesters} /> : null;
+    }
+    const { container, unmount } = render(<SavedTimetable />);
+    await screen.findAllByRole('button', { name: /ST2334 Tutorial 30,/ });
+    for (const classNo of ['31', '32', '30']) {
+      fireEvent.click(container.querySelector<HTMLButtonElement>('.lesson')!);
+      fireEvent.click(screen.getAllByRole('button', { name: new RegExp(`ST2334 Tutorial ${classNo},.*swap to this class`) })[0]!);
+      await waitFor(() => {
+        const blocks = container.querySelectorAll('.lesson');
+        expect(blocks).toHaveLength(2);
+        for (const block of blocks) expect(block.getAttribute('aria-label')).toContain(`Tutorial ${classNo},`);
+        expect(container.querySelector('[data-state="ghost"]')).toBeNull();
+      });
+      expect((await db.plans.get(stored.id))?.timetable.Y1S1?.modules.ST2334).toEqual({ Tutorial: classNo });
+    }
+    unmount();
+    render(<SavedTimetable />);
+    expect(await screen.findAllByRole('button', { name: /ST2334 Tutorial 30,/ })).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /ST2334 Tutorial 31,/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /ST2334 Tutorial 32,/ })).toBeNull();
   });
 
   it('follows a shorter plan without keeping a missing semester selected', async () => {
