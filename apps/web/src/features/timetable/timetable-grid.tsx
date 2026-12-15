@@ -98,7 +98,8 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
   );
 }
 
-const keyOf = (p: GridLesson) => `${p.code}-${p.lessonType}-${p.classNo}-${p.day}-${p.startTime}-${p.endTime}`;
+// Separate meetings can share a time but use different rooms or teaching weeks.
+const keyOf = (p: GridLesson) => JSON.stringify([p.code, p.lessonType, p.classNo, p.day, p.startTime, p.endTime, p.venue, p.weeks]);
 
 /** Days across the top, time going down. */
 export function VerticalGrid(grid: GridProps) {
