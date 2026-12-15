@@ -1,23 +1,50 @@
 import { useSyncExternalStore } from 'react';
 
-/** Whether the feedback sheet is open. Lives in memory, so any button can open it. */
-let open = false;
+/** A picture to send. A page is taken twice, so showing grades never needs a second trip to that page. */
+export type Shot = { from: 'page'; page: string; blurred: string; clear: string } | { from: 'upload'; src: string };
+
+/** 'picking' is while the form steps aside so the student can go to the page they want a screenshot of. */
+export type FeedbackView = 'closed' | 'form' | 'picking';
+
+/** What the form shows. Lives in memory, so any button can open it. */
+let view: FeedbackView = 'closed';
+/** Kept while picking a page, because the form unmounts. Dropped when feedback is closed. */
+let kept: { shot: Shot | null; attachPlan?: boolean } = { shot: null };
 const listeners = new Set<() => void>();
 
-export function setFeedbackOpen(value: boolean) {
-  open = value;
+function setView(value: FeedbackView) {
+  view = value;
   listeners.forEach((l) => l());
 }
 
-export const openFeedback = () => setFeedbackOpen(true);
+export function closeFeedback() {
+  kept = { shot: null };
+  setView('closed');
+}
 
-export function useFeedbackOpen(): boolean {
+export const openFeedback = () => setView('form');
+
+/** Hides the form until a page is captured or the student cancels. */
+export function pickPage(attachPlan: boolean) {
+  kept = { shot: null, attachPlan };
+  setView('picking');
+}
+
+/** Brings the form back, with the new screenshot if one was taken. */
+export function donePicking(shot: Shot | null) {
+  kept = { ...kept, shot };
+  setView('form');
+}
+
+export const keptForm = () => kept;
+
+export function useFeedbackView(): FeedbackView {
   return useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => open,
+    () => view,
   );
 }
 

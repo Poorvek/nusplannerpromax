@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTourOpen } from '@/features/tour/tour-store';
 import { db } from '@/lib/db';
-import { openFeedback, useFeedbackOpen } from './feedback-store';
+import { openFeedback, useFeedbackView } from './feedback-store';
 import { feedbackPromptDue } from './prompt-rules';
 
 /** How long someone is on the page before the prompt slides in. */
@@ -16,7 +16,7 @@ const SETTLE_MS = 15_000;
  */
 export function FeedbackPrompt() {
   const tourOpen = useTourOpen();
-  const sheetOpen = useFeedbackOpen();
+  const sheetOpen = useFeedbackView() !== 'closed';
   const [settled, setSettled] = useState(false);
   const due = useLiveQuery(async () => {
     const [sent, dismissed] = await db.meta.bulkGet(['feedbackSentAt', 'feedbackPromptDismissedAt']);

@@ -2,7 +2,7 @@ import { emptyPlan } from '@plannerpromax/domain';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/lib/db';
 import { blurGrades } from './capture';
-import { loadDraft, saveDraft } from './feedback-store';
+import { closeFeedback, donePicking, keptForm, loadDraft, pickPage, saveDraft } from './feedback-store';
 import { feedbackPromptDue } from './prompt-rules';
 import { feedbackContext, sendFeedback } from './send';
 
@@ -31,12 +31,30 @@ describe('feedbackPromptDue', () => {
 });
 
 describe('blurGrades', () => {
-  it('blurs grades and GPA figures, and leaves other text alone', () => {
+  const blurred = (html: string) => {
     const root = document.createElement('div');
-    root.innerHTML = '<span>A-</span><span>A target</span><b>4.53</b><span>IS4233</span><span>Major core</span><span>4u</span>';
+    root.innerHTML = html;
     blurGrades(root);
-    const blurred = [...root.children].map((el) => (el as HTMLElement).style.filter === 'blur(5px)');
-    expect(blurred).toEqual([true, true, true, false, false, false]);
+    return [...root.children].map((el) => (el as HTMLElement).style.filter !== '');
+  };
+
+  it('blurs grades and GPA figures, and leaves other text alone', () => {
+    expect(blurred('<span>A-</span><span>A target</span><b>4.53</b><span>IS4233</span><span>Major core</span><span>4u</span>')).toEqual([true, true, true, false, false, false]);
+  });
+
+  it('blurs grades inside sentences, the GPA chart and grade inputs', () => {
+    expect(
+      blurred(
+        '<p>Got A- · 4u</p><p>· GPA 4.5</p><p>Average 4.17 (about A-) over 12 units.</p><div aria-label="GPA chart. Use arrows."></div><input value="4.5"><p>Got it. Target units</p>',
+      ),
+    ).toEqual([true, true, true, true, true, false]);
+  });
+
+  it('hides a row of grade chips, since the highlighted one shows the grade', () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<div role="radiogroup"><button>None</button><button aria-checked="true">B+</button></div><div role="radiogroup"><button>Sem 1</button></div>';
+    blurGrades(root);
+    expect([...root.children].map((el) => (el as HTMLElement).style.opacity)).toEqual(['0', '']);
   });
 });
 
@@ -46,6 +64,16 @@ describe('draft', () => {
     expect(loadDraft()).toEqual({ type: 'idea', message: 'Dark timetable', email: '' });
     saveDraft(null);
     expect(loadDraft().message).toBe('');
+  });
+});
+
+describe('picking a page', () => {
+  it('keeps the form choices while away, and drops them once closed', () => {
+    pickPage(true);
+    donePicking({ from: 'page', page: '/plan', blurred: 'b', clear: 'c' });
+    expect(keptForm()).toEqual({ attachPlan: true, shot: { from: 'page', page: '/plan', blurred: 'b', clear: 'c' } });
+    closeFeedback();
+    expect(keptForm()).toEqual({ shot: null });
   });
 });
 

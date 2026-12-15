@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/field';
 import { ChipGroup } from '@/components/ui/pickers';
 import { cn } from '@/lib/utils';
-import { captureScreen, shrinkImage } from './capture';
-import { loadDraft, saveDraft, setFeedbackOpen, useFeedbackOpen, EMPTY_DRAFT, type Draft, type FeedbackKind } from './feedback-store';
+import { capturePage, shrinkImage } from './capture';
+import { closeFeedback, donePicking, EMPTY_DRAFT, keptForm, loadDraft, pickPage, saveDraft, useFeedbackView, type Draft, type FeedbackKind, type Shot } from './feedback-store';
 import { sendFeedback } from './send';
 
 const TYPES: { value: FeedbackKind; label: string }[] = [
@@ -24,8 +24,6 @@ const PLACEHOLDER: Record<FeedbackKind, string> = {
   data: 'Which course or requirement looks wrong?',
   other: 'Tell us anything.',
 };
-
-type Shot = { src: string; from: 'page' | 'upload' } | null;
 
 function useOnline() {
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -44,9 +42,11 @@ function useOnline() {
 
 /** The feedback form. A centred dialog on desktop, a bottom sheet on phones. Opened with openFeedback(). */
 export function FeedbackSheet({ plan }: { plan: Plan }) {
-  const open = useFeedbackOpen();
+  const view = useFeedbackView();
+  const open = view === 'form';
+  if (view === 'picking') return <PickPageBar />;
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={setFeedbackOpen}>
+    <DialogPrimitive.Root open={open} onOpenChange={(next) => !next && closeFeedback()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay data-feedback-ui className="fixed inset-0 z-40 bg-black/50 data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
         <DialogPrimitive.Content
@@ -69,13 +69,53 @@ export function FeedbackSheet({ plan }: { plan: Plan }) {
   );
 }
 
+/** Shown while the student goes to the page they mean. Left out of the picture itself. */
+function PickPageBar() {
+  const page = useRouterState({ select: (s) => s.location.pathname });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function take() {
+    setBusy(true);
+    setError('');
+    try {
+      donePicking(await capturePage(page));
+    } catch {
+      setError('Could not take a screenshot.');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <aside
+      data-feedback-ui
+      aria-label="Screenshot for feedback"
+      // Keeps an open course sheet open, so it can be in the picture too.
+      onPointerDown={(e) => e.stopPropagation()}
+      className="pointer-events-auto fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-md animate-sheet-up flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-xl md:bottom-6"
+    >
+      <p role={error ? 'alert' : 'status'} className={cn('m-0 text-sm font-medium', error && 'text-bad')}>
+        {error || 'Go to the page you want to show.'}
+      </p>
+      <div className="flex gap-2">
+        <Button variant="primary" disabled={busy} onClick={() => void take()}>
+          <Camera aria-hidden /> {busy ? 'Taking screenshot...' : 'Take screenshot'}
+        </Button>
+        <Button variant="ghost" disabled={busy} onClick={() => donePicking(null)}>
+          Cancel
+        </Button>
+      </div>
+    </aside>
+  );
+}
+
 function FeedbackForm({ plan }: { plan: Plan }) {
   const page = useRouterState({ select: (s) => s.location.pathname });
   const online = useOnline();
   const [draft, setDraft] = useState<Draft>(loadDraft);
-  const [shot, setShot] = useState<Shot>(null);
+  const [shot, setShot] = useState<Shot | null>(() => keptForm().shot);
   const [showGrades, setShowGrades] = useState(false);
-  const [attachPlan, setAttachPlan] = useState(draft.type === 'data');
+  const [attachPlan, setAttachPlan] = useState(() => keptForm().attachPlan ?? draft.type === 'data');
   const [busy, setBusy] = useState<null | 'shot' | 'send'>(null);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
@@ -86,11 +126,17 @@ function FeedbackForm({ plan }: { plan: Plan }) {
     saveDraft(next);
   };
 
-  async function takeShot(grades: boolean) {
+  // Settings is where phones open this form, so it is rarely the page they mean.
+  const fromSettings = page.startsWith('/settings');
+  const shotSrc = shot && (shot.from === 'upload' ? shot.src : showGrades ? shot.clear : shot.blurred);
+
+  async function takeShot() {
+    setShowGrades(false);
+    if (fromSettings) return pickPage(attachPlan);
     setBusy('shot');
     setError('');
     try {
-      setShot({ src: await captureScreen({ showGrades: grades }), from: 'page' });
+      setShot(await capturePage(page));
     } catch {
       setError('Could not take a screenshot. Try uploading one.');
     }
@@ -110,7 +156,7 @@ function FeedbackForm({ plan }: { plan: Plan }) {
   async function send() {
     setBusy('send');
     setError('');
-    const result = await sendFeedback(plan, page, { ...draft, screenshot: shot?.src ?? null, attachPlan });
+    const result = await sendFeedback(plan, shot?.from === 'page' ? shot.page : page, { ...draft, screenshot: shotSrc, attachPlan });
     setBusy(null);
     if (!result.ok) return setError(result.error);
     saveDraft(null);
@@ -159,12 +205,12 @@ function FeedbackForm({ plan }: { plan: Plan }) {
         />
       </label>
 
-      {shot ? (
+      {shot && shotSrc ? (
         <div className="flex flex-col gap-2 rounded-[9px] border border-line bg-surface-alt p-2">
           <div className="flex items-center gap-3">
-            <img src={shot.src} alt="Screenshot to send" className="h-14 w-24 shrink-0 rounded-md border border-line object-cover object-top" />
+            <img src={shotSrc} alt="Screenshot to send" className="h-14 w-24 shrink-0 rounded-md border border-line object-cover object-top" />
             <div className="min-w-0 flex-1 text-[13px]">
-              <p className="m-0">{shot.from === 'page' ? 'Screenshot of this page' : 'Your image'}</p>
+              <p className="m-0">{shot.from === 'page' ? 'Screenshot of the page' : 'Your image'}</p>
               {shot.from === 'page' && <p className="m-0 text-xs text-muted">{showGrades ? 'Grades are shown.' : 'Grades are blurred.'}</p>}
             </div>
             <Button variant="ghost" onClick={() => setShot(null)}>
@@ -178,10 +224,7 @@ function FeedbackForm({ plan }: { plan: Plan }) {
                 className="size-4 accent-[var(--color-accent)]"
                 checked={showGrades}
                 disabled={busy !== null}
-                onChange={(e) => {
-                  setShowGrades(e.target.checked);
-                  void takeShot(e.target.checked);
-                }}
+                onChange={(e) => setShowGrades(e.target.checked)}
               />
               Show my grades in the screenshot
             </label>
@@ -189,8 +232,8 @@ function FeedbackForm({ plan }: { plan: Plan }) {
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => void takeShot(showGrades)} disabled={busy !== null}>
-            <Camera aria-hidden /> {busy === 'shot' ? 'Taking screenshot...' : 'Screenshot this page'}
+          <Button onClick={() => void takeShot()} disabled={busy !== null}>
+            <Camera aria-hidden /> {busy === 'shot' ? 'Taking screenshot...' : fromSettings ? 'Screenshot a page' : 'Screenshot this page'}
           </Button>
           <Button asChild>
             <label className="cursor-pointer">
