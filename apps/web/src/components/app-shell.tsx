@@ -18,6 +18,8 @@ import { ThemeMenu } from './theme-menu';
 import { Toaster } from './toaster';
 import { CategorySync } from './category-sync';
 import { PlanAlerts } from '@/features/alerts/plan-alerts';
+import { FeedbackPrompt } from '@/features/feedback/feedback-prompt';
+import { FeedbackSheet } from '@/features/feedback/feedback-sheet';
 
 export function AppShell() {
   const state = useActivePlan();
@@ -100,6 +102,8 @@ export function AppShell() {
         </div>
         <GlobalPicker plan={plan} semesters={semesters} open={searchOpen} onOpenChange={setSearchOpen} />
         <Tour />
+        <FeedbackSheet plan={plan} />
+        <FeedbackPrompt />
       </PlanContext.Provider>
     </>
   );

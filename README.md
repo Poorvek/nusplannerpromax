@@ -25,6 +25,7 @@ Live app: https://nusplannerpromax.vercel.app
   - [Timetable](#timetable)
   - [Exchange and internships](#exchange-and-internships)
   - [What if and compare](#what-if-and-compare)
+  - [Feedback](#feedback)
   - [Plans, sharing and backups](#plans-sharing-and-backups)
   - [Appearance, phones and install](#appearance-phones-and-install)
 - [How it works](#how-it-works)
@@ -228,6 +229,13 @@ Internships have their own tab.
   The figures come from the Graduate Employment Survey on data.gov.sg.
   Where the survey has no row for a degree, it is labelled as the whole degree or the closest one.
 
+### Feedback
+
+- Send feedback from the sidebar or Settings, with an optional screenshot of the page or your own image.
+- A small card in the corner asks once a week, from three days after setup, until you send feedback.
+- Feedback goes to a small Vercel function and is stored in Supabase.
+  Setup: run `supabase/feedback.sql` in the Supabase SQL editor, then set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in Vercel.
+
 ### Plans, sharing and backups
 
 - Keep several plans.
@@ -252,7 +260,7 @@ Internships have their own tab.
 ## How it works
 
 PlannerProMax is a static single-page app.
-There is no server and no account.
+There is no account, and the only server code is the feedback endpoint in `api/`.
 
 ```
 apps/web               React app (Vite, TanStack Router, Tailwind v4, Dexie)
@@ -261,6 +269,8 @@ packages/nusmods       NUSMods API client, course search, timetable helpers
 packages/curriculum    Degree data, plan generation, requirement progress, what-ifs
 config/                Degree, programme, calendar and credit-conversion data
 docs/data-sources      Research notes behind the degree data
+api/                   Feedback endpoint (Vercel function)
+supabase/              Table and bucket setup for feedback
 ```
 
 Data flow:
@@ -335,6 +345,10 @@ Import the repository and deploy with the defaults.
   Anyone with the link can read it, so share it with care.
 - Clearing site data deletes your plan.
   Export a backup first.
+- Feedback is opt-in.
+  When you send it, your message is stored so we can read it, along with the app version, page, browser, screen size, degree and intake.
+  A screenshot, your email and your plan (without grades) are sent only if you add them.
+  Grades in a page screenshot are blurred unless you choose to show them.
 
 ## Disclaimer
 

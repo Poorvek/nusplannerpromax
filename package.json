@@ -14,7 +14,7 @@
     "preview": "npm run preview -w @plannerpromax/web",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p api"
   },
   "devDependencies": {
     "jsdom": "29.1.1",

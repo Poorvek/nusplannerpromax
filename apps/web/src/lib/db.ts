@@ -11,7 +11,17 @@ export interface Snapshot {
 }
 
 export interface MetaEntry {
-  key: 'activePlanId' | 'lastExportAt' | 'backupReminderDismissedAt' | 'planView' | 'tourDoneAt' | 'installPromptDismissedAt' | 'setupReminderDismissedAt' | 'sidebarCollapsed';
+  key:
+    | 'activePlanId'
+    | 'lastExportAt'
+    | 'backupReminderDismissedAt'
+    | 'planView'
+    | 'tourDoneAt'
+    | 'installPromptDismissedAt'
+    | 'setupReminderDismissedAt'
+    | 'sidebarCollapsed'
+    | 'feedbackSentAt'
+    | 'feedbackPromptDismissedAt';
   value: string;
 }
 

@@ -1,12 +1,13 @@
 import { resolveDegree } from '@plannerpromax/curriculum';
 import { buildSemesters } from '@plannerpromax/domain';
 import { useNavigate } from '@tanstack/react-router';
-import { Compass, Download, Upload } from 'lucide-react';
+import { Compass, Download, MessageSquare, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
+import { openFeedback } from '@/features/feedback/feedback-store';
 import { openTour } from '@/features/tour/tour-store';
 import { exportPlanFile, readJsonFile } from '@/lib/backup';
 import { useCurriculum } from '@/lib/curriculum';
@@ -291,6 +292,21 @@ export function SettingsPage() {
                 onChange={(on) => setExtra('homeHighlights', on)}
               />
               <Switch label="Whack-a-Mod" hint="Mini game on Home, desktop only." checked={extras.whackAMod} onChange={(on) => setExtra('whackAMod', on)} />
+            </Card>
+
+            <Card aria-labelledby="feedback-settings" className="flex flex-col gap-3">
+              <CardTitle id="feedback-settings">Feedback</CardTitle>
+              <div className="text-[13px] text-muted">
+                <p className="m-0">Found a bug or a wrong requirement?</p>
+                <p className="m-0">Tell us. A screenshot is optional.</p>
+              </div>
+              <Button variant="primary" className="self-start" onClick={openFeedback}>
+                <MessageSquare aria-hidden /> Send feedback
+              </Button>
+              <div className="text-xs text-muted">
+                <p className="m-0">Feedback you send is stored so we can read it.</p>
+                <p className="m-0">Your plan stays on this device unless you attach it.</p>
+              </div>
             </Card>
 
             <Card aria-labelledby="help-settings" className="flex flex-col gap-3">

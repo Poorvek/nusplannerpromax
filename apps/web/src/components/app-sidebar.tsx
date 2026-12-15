@@ -1,7 +1,7 @@
 import { requirementProgress } from '@plannerpromax/curriculum';
 import { unitBreakdown, type Plan } from '@plannerpromax/domain';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { CalendarDays, GitCompare, PanelLeftClose, PanelLeftOpen, Search, Settings } from 'lucide-react';
+import { CalendarDays, GitCompare, MessageSquare, PanelLeftClose, PanelLeftOpen, Search, Settings } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { nextKeyDate, shortDate } from '@/features/explore/key-dates';
 import { BreakdownBar } from '@/features/overview/unit-breakdown';
@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { setNewPlanOpen } from '@/lib/new-plan';
 import { plans } from '@/lib/plans';
 import { copyShareLink } from '@/features/share/share-link';
+import { openFeedback } from '@/features/feedback/feedback-store';
 import { destinations } from './navigation';
 
 const linkClass = 'flex items-center gap-2.5 rounded-[9px] px-3 py-2 text-sm font-medium text-ink/80 hover:bg-line/60 hover:text-ink [&.active]:bg-ink [&.active]:text-inverse';
@@ -148,6 +149,16 @@ export function AppSidebar({ plan, onSearch, collapsed, onToggle }: { plan: Plan
             {!collapsed && 'Compare plans'}
           </Link>
         )}
+        <button
+          type="button"
+          onClick={openFeedback}
+          className={cn(link, 'w-full hover:bg-line/60')}
+          aria-label={collapsed ? 'Send feedback' : undefined}
+          title={collapsed ? 'Send feedback' : undefined}
+        >
+          <MessageSquare className="size-4 shrink-0" aria-hidden />
+          {!collapsed && 'Send feedback'}
+        </button>
         <Link to="/settings" className={link} aria-label={collapsed ? 'Settings and data' : undefined} title={collapsed ? 'Settings and data' : undefined}>
           <Settings className="size-4 shrink-0" aria-hidden />
           {!collapsed && 'Settings and data'}
