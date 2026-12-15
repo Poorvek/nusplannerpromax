@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ExchangeRouteImport } from './routes/exchange'
 import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as RequirementsRouteImport } from './routes/requirements'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -37,6 +38,11 @@ const ExchangeRoute = ExchangeRouteImport.update({
 const ExploreRoute = ExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InboxRoute = InboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlanRoute = PlanRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/exchange': typeof ExchangeRoute
   '/explore': typeof ExploreRoute
+  '/inbox': typeof InboxRoute
   '/plan': typeof PlanRoute
   '/requirements': typeof RequirementsRoute
   '/settings': typeof SettingsRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/compare': typeof CompareRoute
   '/exchange': typeof ExchangeRoute
   '/explore': typeof ExploreRoute
+  '/inbox': typeof InboxRoute
   '/plan': typeof PlanRoute
   '/requirements': typeof RequirementsRoute
   '/settings': typeof SettingsRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/exchange': typeof ExchangeRoute
   '/explore': typeof ExploreRoute
+  '/inbox': typeof InboxRoute
   '/plan': typeof PlanRoute
   '/requirements': typeof RequirementsRoute
   '/settings': typeof SettingsRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/exchange'
     | '/explore'
+    | '/inbox'
     | '/plan'
     | '/requirements'
     | '/settings'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/exchange'
     | '/explore'
+    | '/inbox'
     | '/plan'
     | '/requirements'
     | '/settings'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/exchange'
     | '/explore'
+    | '/inbox'
     | '/plan'
     | '/requirements'
     | '/settings'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   ExchangeRoute: typeof ExchangeRoute
   ExploreRoute: typeof ExploreRoute
+  InboxRoute: typeof InboxRoute
   PlanRoute: typeof PlanRoute
   RequirementsRoute: typeof RequirementsRoute
   SettingsRoute: typeof SettingsRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/explore'
       fullPath: '/explore'
       preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inbox': {
+      id: '/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof InboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plan': {
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   ExchangeRoute: ExchangeRoute,
   ExploreRoute: ExploreRoute,
+  InboxRoute: InboxRoute,
   PlanRoute: PlanRoute,
   RequirementsRoute: RequirementsRoute,
   SettingsRoute: SettingsRoute,

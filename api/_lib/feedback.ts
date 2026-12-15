@@ -16,7 +16,7 @@ export const LIMITS = {
 } as const;
 
 const CONTEXT_KEYS = ['version', 'page', 'browser', 'screen', 'degree', 'intake'] as const;
-const BUCKET = 'feedback-screenshots';
+export const BUCKET = 'feedback-screenshots';
 const IMAGE = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/]+={0,2})$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -87,12 +87,14 @@ export function rateLimiter(max = 5, windowMs = 10 * 60_000) {
 export interface Env {
   SUPABASE_URL?: string;
   SUPABASE_SECRET_KEY?: string;
+  /** Opens the private inbox page. See inbox.ts. */
+  FEEDBACK_INBOX_PASSWORD?: string;
 }
 
-const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+export const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 /** New Supabase secret keys go in `apikey` only; older service_role JWTs also need the bearer header. */
-function supabaseHeaders(key: string): Record<string, string> {
+export function supabaseHeaders(key: string): Record<string, string> {
   return key.startsWith('sb_') ? { apikey: key } : { apikey: key, authorization: `Bearer ${key}` };
 }
 

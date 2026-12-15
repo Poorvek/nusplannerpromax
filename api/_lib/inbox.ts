@@ -1,0 +1,122 @@
+/**
+ * The private feedback inbox: sign in with one shared password, read reports and change their status.
+ * The password stays here on the server. The browser gets a signed cookie that scripts cannot read.
+ */
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { BUCKET, json, rateLimiter, supabaseHeaders, type Env } from './feedback.js';
+
+export const STATUSES = ['new', 'seen', 'done'] as const;
+const COOKIE = 'feedback_inbox';
+const SESSION_SECONDS = 30 * 24 * 60 * 60;
+/** Reports sent to the page at once, newest first. */
+export const LIST_LIMIT = 500;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const SHOT = /^[0-9a-f-]{36}\.(png|jpg)$/;
+
+type Secrets = { url: string; key: string; password: string };
+
+const digest = (s: string) => createHash('sha256').update(s).digest();
+const same = (a: string, b: string) => timingSafeEqual(digest(a), digest(b));
+
+/** Signed with the password too, so changing it signs everyone out. */
+const sign = (expires: string, s: Secrets) => createHmac('sha256', `${s.key}\n${s.password}`).update(expires).digest('hex');
+
+const cookie = (value: string, maxAge: number) => `${COOKIE}=${value}; Path=/api/inbox; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+
+function signedIn(request: Request, s: Secrets, now: number): boolean {
+  const value = request.headers
+    .get('cookie')
+    ?.split(';')
+    .map((c) => c.trim())
+    .find((c) => c.startsWith(`${COOKIE}=`))
+    ?.slice(COOKIE.length + 1);
+  const [expires, signature] = value?.split('.') ?? [];
+  if (!expires || !signature) return false;
+  return same(signature, sign(expires, s)) && Number(expires) > now;
+}
+
+const allow = rateLimiter();
+
+export async function handleInbox(request: Request, env: Env, fetchImpl: typeof fetch = fetch, limit = allow, now = Date.now()): Promise<Response> {
+  const res = await respond(request, env, fetchImpl, limit, now);
+  if (!res.headers.has('cache-control')) res.headers.set('cache-control', 'no-store');
+  return res;
+}
+
+async function respond(request: Request, env: Env, fetchImpl: typeof fetch, limit: (key: string) => boolean, now: number): Promise<Response> {
+  const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: key, FEEDBACK_INBOX_PASSWORD: password } = env;
+  if (!url || !key || !password) return json(503, { error: 'The inbox is not set up yet.' });
+  const secrets = { url, key, password };
+
+  if (request.method === 'GET') {
+    if (!signedIn(request, secrets, now)) return json(401, { error: 'Sign in first.' });
+    const query = new URL(request.url).searchParams;
+    const shot = query.get('shot');
+    const plan = query.get('plan');
+    if (shot !== null) return screenshot(shot, secrets, fetchImpl);
+    if (plan !== null) return planCode(plan, secrets, fetchImpl);
+    return list(secrets, fetchImpl);
+  }
+  if (request.method !== 'POST') return json(405, { error: 'Not allowed.' });
+
+  // Only the inbox page itself may post here.
+  const origin = request.headers.get('origin');
+  if (origin && new URL(origin).host !== new URL(request.url).host) return json(403, { error: 'Not allowed.' });
+
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+
+  if (body?.action === 'sign-in') {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    if (!limit(ip)) return json(429, { error: 'Too many tries. Wait 10 minutes.' });
+    if (typeof body.password !== 'string' || !same(body.password, password)) return json(401, { error: 'Wrong password.' });
+    const expires = String(now + SESSION_SECONDS * 1000);
+    const res = json(200, { ok: true });
+    res.headers.set('set-cookie', cookie(`${expires}.${sign(expires, secrets)}`, SESSION_SECONDS));
+    return res;
+  }
+  if (body?.action === 'sign-out') {
+    const res = json(200, { ok: true });
+    res.headers.set('set-cookie', cookie('', 0));
+    return res;
+  }
+
+  if (!signedIn(request, secrets, now)) return json(401, { error: 'Sign in first.' });
+  if (body?.action === 'status') {
+    const { id, status } = body;
+    if (typeof id !== 'string' || !UUID.test(id) || !STATUSES.includes(status as (typeof STATUSES)[number])) return json(400, { error: 'Bad request.' });
+    const res = await fetchImpl(`${url}/rest/v1/feedback?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: { ...supabaseHeaders(key), 'content-type': 'application/json', prefer: 'return=minimal' },
+      body: JSON.stringify({ status }),
+    });
+    return res.ok ? json(200, { ok: true }) : json(502, { error: 'Could not save that.' });
+  }
+  return json(400, { error: 'Bad request.' });
+}
+
+/** Everything but the plan codes, which are long and only needed one at a time. */
+async function list({ url, key }: Secrets, fetchImpl: typeof fetch): Promise<Response> {
+  const get = (query: string) => fetchImpl(`${url}/rest/v1/feedback?${query}&order=created_at.desc&limit=${LIST_LIMIT}`, { headers: supabaseHeaders(key) });
+  const [rows, withPlan] = await Promise.all([get('select=id,created_at,type,message,email,context,screenshot_path,status'), get('select=id&plan_code=not.is.null')]);
+  if (!rows.ok || !withPlan.ok) return json(502, { error: 'Could not load the reports.' });
+  const plans = new Set(((await withPlan.json()) as { id: string }[]).map((r) => r.id));
+  const reports = ((await rows.json()) as { id: string }[]).map((r) => ({ ...r, has_plan: plans.has(r.id) }));
+  return json(200, { reports, limit: LIST_LIMIT });
+}
+
+async function planCode(id: string, { url, key }: Secrets, fetchImpl: typeof fetch): Promise<Response> {
+  if (!UUID.test(id)) return json(400, { error: 'Bad request.' });
+  const res = await fetchImpl(`${url}/rest/v1/feedback?id=eq.${id}&select=plan_code`, { headers: supabaseHeaders(key) });
+  if (!res.ok) return json(502, { error: 'Could not load the plan.' });
+  const [row] = (await res.json()) as { plan_code: string | null }[];
+  return row?.plan_code ? json(200, { plan: row.plan_code }) : json(404, { error: 'No plan attached.' });
+}
+
+async function screenshot(path: string, { url, key }: Secrets, fetchImpl: typeof fetch): Promise<Response> {
+  if (!SHOT.test(path)) return json(400, { error: 'Bad request.' });
+  const res = await fetchImpl(`${url}/storage/v1/object/authenticated/${BUCKET}/${path}`, { headers: supabaseHeaders(key) });
+  if (!res.ok) return json(404, { error: 'Screenshot not found.' });
+  return new Response(res.body, {
+    headers: { 'content-type': path.endsWith('.png') ? 'image/png' : 'image/jpeg', 'cache-control': 'private, max-age=3600' },
+  });
+}

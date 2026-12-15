@@ -235,6 +235,9 @@ Internships have their own tab.
 - A small card in the corner asks once a week, from three days after setup, until you send feedback.
 - Feedback goes to a small Vercel function and is stored in Supabase.
   Setup: run `supabase/feedback.sql` in the Supabase SQL editor, then set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in Vercel.
+- We read reports at `/inbox`, which is private.
+  Set `FEEDBACK_INBOX_PASSWORD` in Vercel to open it.
+  Changing the password signs everyone out.
 
 ### Plans, sharing and backups
 

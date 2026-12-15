@@ -37,6 +37,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        // Server endpoints answer for themselves, e.g. a screenshot opened from the inbox.
+        navigateFallbackDenylist: [/^\/api\//],
         // NUSMods data changes rarely within a semester: serve cached copies first, refresh in the background
         runtimeCaching: [
           {
