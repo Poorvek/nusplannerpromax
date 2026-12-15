@@ -326,14 +326,17 @@ export function SuggestionTray({
     <div className="flex flex-col gap-1.5 rounded-[10px] border-[1.5px] border-dashed border-line-dashed p-1.5 text-[13px] text-muted">
       <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-9 w-full items-center gap-2 rounded-lg px-1.5 text-left hover:text-accent">
         <span className="min-w-0 flex-1">
-          <span className="font-medium text-ink">{past ? 'Not filled in' : 'Suggested this semester'}</span> · {spaces.length}
-          {past ? '' : ' optional'}
+          <span className="font-medium text-ink">{past ? 'Not filled in' : 'Courses still to choose'}</span> · {spaces.length}
         </span>
         <ChevronDown className={cn('size-4 shrink-0 transition-transform', open && 'rotate-180')} aria-hidden />
       </button>
       <div className={cn('grid transition-[grid-template-rows,opacity] duration-300 ease-out', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
         <div className="flex min-h-0 flex-col gap-1.5 overflow-hidden">
-          <span className="px-1.5">{past ? 'Add what you took, or move it later.' : 'Take them now or in any later semester.'}</span>
+          <span className="px-1.5">
+            {past
+              ? 'Add what you took, or move it later.'
+              : 'These spaces count towards your degree requirements. Their semester placement is flexible; check course prerequisites and availability.'}
+          </span>
           {children}
         </div>
       </div>

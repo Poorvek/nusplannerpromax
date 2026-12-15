@@ -1,3 +1,4 @@
+import { PlanningWarnings } from '@/components/planning-warnings';
 import { buildDraftPlan, draftToPlanContent, resolveDegree } from '@plannerpromax/curriculum';
 import { buildSemesters } from '@plannerpromax/domain';
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react';
@@ -118,6 +119,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
         // Medicine and Dentistry are graded without a GPA; students can still turn it on in Settings.
         hideGpa: (draft.degree.gradingSystem ?? 'nus-gpa') !== 'nus-gpa',
         setupComplete: true,
+        acknowledgedWarnings: a.acknowledgedWarnings ?? [],
         ...content,
       });
       void startTourAfterSetup();
@@ -207,6 +209,18 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
             {step === 3 && <StepAway data={data} a={a} set={set} />}
             {step === 4 && <StepHistory data={data} a={a} set={set} />}
           </>
+        )}
+
+        {data && (
+          <PlanningWarnings
+            selection={a}
+            acknowledged={a.acknowledgedWarnings}
+            onAcknowledge={(id) =>
+              set((d) => {
+                d.acknowledgedWarnings = [...new Set([...(d.acknowledgedWarnings ?? []), id])].slice(-100);
+              })
+            }
+          />
         )}
 
         {askReview && unchecked.length > 0 && (

@@ -145,6 +145,8 @@ export const planSchema = z
     hideGpa: z.boolean().optional(),
     /** Whether the setup flow was completed; plans made before it existed count as done. */
     setupComplete: z.boolean().default(true),
+    /** Planning limitations explicitly acknowledged for this degree combination and intake. */
+    acknowledgedWarnings: z.array(z.string().max(500)).max(100).default([]),
     timetable: timetableSchema,
     /** Deadlines and to-dos the student adds on the Timeline, such as mapping submissions. */
     tasks: z
@@ -199,6 +201,7 @@ export function emptyPlan(init: Pick<Plan, 'id' | 'name' | 'matricYear'> & Parti
     modules: [],
     slots: [],
     setupComplete: true,
+    acknowledgedWarnings: [],
     timetable: {},
     tasks: [],
     ...init,

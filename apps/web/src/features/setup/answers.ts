@@ -24,6 +24,7 @@ export interface WizardState extends SetupAnswers {
   skipped?: string[];
   /** Past semesters the student has checked: touched a course there or tapped "Looks right". */
   reviewedSems: string[];
+  acknowledgedWarnings?: string[];
 }
 
 /**
