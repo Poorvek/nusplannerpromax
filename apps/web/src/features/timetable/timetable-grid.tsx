@@ -17,6 +17,8 @@ export interface GridProps {
   picking: { code: string; type: string } | null;
   /** The class just swapped in, so its block can settle and take focus. */
   settled: { code: string; type: string; classNo: string } | null;
+  /** The course pointed at in the lists below: its blocks stand out and the rest fade. */
+  lit?: string | null;
   onLesson: (p: GridLesson) => void;
   /** Today and the minute of the day in Singapore, only on a teaching day of this semester. */
   now?: { day: string; minute: number } | null;
@@ -76,6 +78,7 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
       type="button"
       onClick={() => grid.onLesson(p)}
       data-state={state}
+      data-lit={grid.lit ? (grid.lit === p.code ? 'on' : 'off') : undefined}
       data-settle={justSwapped ? '' : undefined}
       data-clash={wouldClash ? '' : undefined}
       aria-label={`${name}${action}${isClash ? '. Clashes' : ''}`}

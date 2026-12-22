@@ -4,7 +4,8 @@ import { abbreviate, clashingClasses, findClashes, lessonGroups, parseShareUrl, 
 import { activeInSemester, fillOpenSpace, newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Link2, Plus, Rows3, Share2, Upload } from 'lucide-react';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CourseLink } from '@/components/course-link';
@@ -105,6 +106,13 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
       (o) =>
         o !== e && new Date(o.date).getTime() < new Date(e.date).getTime() + e.duration * 60_000 && new Date(e.date).getTime() < new Date(o.date).getTime() + o.duration * 60_000,
     );
+
+  const noExam = codes.filter((c) => loaded[c]?.status === 'ready' && !exams.some((e) => e.code === c));
+  const colourOf = (code: string) => COLOURS[codes.indexOf(code) % COLOURS.length]!;
+
+  // The course pointed at in the lists. A row only clears its own, so moving to the next row doesn't blink.
+  const [lit, setLit] = useState<string | null>(null);
+  const onLit = (code: string, on: boolean) => setLit((l) => (on ? code : l === code ? null : l));
 
   const days = oneDay && !horizontal ? [day] : DAYS.filter((d, i) => i < 5 || placed.some((p) => p.day === d));
   const { firstHour, hours } = hourRange(placed);
@@ -405,6 +413,7 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
                       picking={picking}
                       settled={settled}
                       now={nowInTerm}
+                      lit={!picking && !whack.playing && placed.some((p) => p.code === lit && days.includes(p.day)) ? lit : null}
                       onLesson={(p) =>
                         p.selected
                           ? setPicking(picking?.code === p.code && picking.type === p.lessonType ? null : p.options > 1 ? { code: p.code, type: p.lessonType } : null)
@@ -422,39 +431,33 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
           <div className="grid gap-4 md:grid-cols-2">
             <Card className="flex flex-col gap-2 p-3 sm:p-4">
               <h2 className="m-0 text-sm font-semibold">Courses this semester</h2>
-              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px]">
-                {codes.map((code, i) => {
+              <ul className="m-0 flex list-none flex-col p-0 text-[13px]">
+                {codes.map((code) => {
                   const l = loaded[code];
                   return (
-                    <li key={code} className="flex items-center gap-2">
-                      <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: COLOURS[i % COLOURS.length] }} />
-                      <b>
-                        <CourseLink code={code} />
-                      </b>
-                      <span className="min-w-0 flex-1 truncate text-muted">
+                    <CourseRow key={code} code={code} colour={colourOf(code)} lit={lit === code} onLit={onLit} bold>
+                      <span className="min-w-0 truncate text-muted">
                         {l?.status === 'loading' && 'Loading classes...'}
                         {l?.status === 'error' && l.message}
-                        {l?.status === 'ready' && (l.lessons.length ? l.detail.title : `No classes listed for ${sem.label}`)}
+                        {l?.status === 'ready' && l.detail.title}
                       </span>
-                    </li>
+                      {l?.status === 'ready' && !l.lessons.length && (
+                        <Badge className="shrink-0 whitespace-nowrap font-medium text-muted" title={`No classes listed for ${sem.label}`}>
+                          No classes
+                        </Badge>
+                      )}
+                    </CourseRow>
                   );
                 })}
               </ul>
             </Card>
             <Card className="flex flex-col gap-2 p-3 sm:p-4">
               <h2 className="m-0 text-sm font-semibold">Exams</h2>
-              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px]">
+              <ul className="m-0 flex list-none flex-col p-0 text-[13px]">
                 {exams.map((e) => (
-                  <li key={e.code} className={cn('flex justify-between gap-2', examClash(e) && 'font-semibold text-bad')}>
-                    <span className="flex items-center gap-2">
-                      {/* Same colour as the course in the timetable and the course list. */}
-                      <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: COLOURS[codes.indexOf(e.code) % COLOURS.length] }} />
-                      <span>
-                        <CourseLink code={e.code} />
-                        {examClash(e) && ' · clash'}
-                      </span>
-                    </span>
-                    <span className={examClash(e) ? '' : 'text-muted'}>
+                  <CourseRow key={e.code} code={e.code} colour={colourOf(e.code)} lit={lit === e.code} onLit={onLit} className={examClash(e) ? 'font-semibold text-bad' : ''}>
+                    {examClash(e) && <span>clash</span>}
+                    <span className={cn('ml-auto whitespace-nowrap', !examClash(e) && 'text-muted')}>
                       {new Date(e.date).toLocaleString('en-SG', {
                         timeZone: 'Asia/Singapore',
                         weekday: 'short',
@@ -465,15 +468,58 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
                         hourCycle: 'h23',
                       })}
                     </span>
-                  </li>
+                  </CourseRow>
                 ))}
                 {exams.length === 0 && <li className="text-muted">No exam dates listed for these courses.</li>}
               </ul>
+              {exams.length > 0 && noExam.length > 0 && <p className="m-0 text-xs text-muted">No exam date: {noExam.join(', ')}</p>}
             </Card>
           </div>
         </>
       )}
     </div>
+  );
+}
+
+/** A course in the lists under the timetable. Pointing at it lights up its classes; its name or date makes way for the buttons. */
+function CourseRow({
+  code,
+  colour,
+  lit,
+  onLit,
+  bold,
+  className,
+  children,
+}: {
+  code: string;
+  colour: string;
+  lit: boolean;
+  onLit: (code: string, on: boolean) => void;
+  bold?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li
+      onPointerEnter={(e) => e.pointerType !== 'touch' && onLit(code, true)}
+      onPointerLeave={(e) => e.pointerType !== 'touch' && onLit(code, false)}
+      className={cn('-mx-1.5 flex min-h-11 items-center gap-2 rounded-lg px-1.5 transition-colors sm:min-h-8', className)}
+      style={lit ? { background: `color-mix(in srgb, ${colour} 10%, transparent)` } : undefined}
+    >
+      {/* Same colour as the course in the timetable. */}
+      <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: colour }} />
+      <CourseLink
+        code={code}
+        beside
+        className={cn('min-h-[inherit] shrink-0', bold && 'font-bold')}
+        onOpenChange={(o) => {
+          setOpen(o);
+          onLit(code, o);
+        }}
+      />
+      <span className={cn('flex min-w-0 flex-1 items-center gap-2 motion-safe:transition motion-safe:duration-150', open && 'translate-x-3 opacity-0')}>{children}</span>
+    </li>
   );
 }
 

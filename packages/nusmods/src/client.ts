@@ -10,6 +10,9 @@ export const currentAcademicYearStart = (date = new Date()): number => (date.get
 
 const MODULE_CODE = /^[A-Z]{2,8}\d{4,5}[A-Z0-9]{0,4}$/;
 
+/** A course's page on nusmods.com, or null when the code isn't an NUS one. */
+export const courseUrl = (code: string): string | null => (MODULE_CODE.test(code) ? `https://nusmods.com/courses/${code}` : null);
+
 export class NusmodsError extends Error {
   constructor(
     message: string,

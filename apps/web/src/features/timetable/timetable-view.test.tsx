@@ -1,5 +1,5 @@
 import { buildSemesters, emptyPlan, newModule } from '@plannerpromax/domain';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/lib/db';
@@ -9,6 +9,7 @@ import { TimetableView } from './timetable-view';
 
 vi.mock('@/lib/nusmods', () => ({
   getModule: async (_year: number, code: string) => ({
+    acadYear: '2025-2026',
     value: {
       acadYear: '2025-2026',
       moduleCode: code,
@@ -17,13 +18,24 @@ vi.mock('@/lib/nusmods', () => ({
       semesterData: [
         {
           semester: 1,
+          ...(code === 'ST2334' && { examDate: '2025-11-24T01:00:00.000Z', examDuration: 120 }),
           timetable:
-            code === 'ST2334'
-              ? ['30', '31', '32'].flatMap((classNo, i) => [
-                  { classNo, lessonType: 'Tutorial', day: 'Friday', startTime: `${13 + i}00`, endTime: `${14 + i}00`, venue: 'S16-0522', weeks: [3] },
-                  { classNo, lessonType: 'Tutorial', day: 'Friday', startTime: `${13 + i}00`, endTime: `${14 + i}00`, venue: 'S16-06118', weeks: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13] },
-                ])
-              : [{ classNo: '1', lessonType: 'Lecture', day: 'Monday', startTime: '1000', endTime: '1200', venue: 'LT1', weeks: [1, 2, 3] }],
+            code === 'CFG1002'
+              ? []
+              : code === 'ST2334'
+                ? ['30', '31', '32'].flatMap((classNo, i) => [
+                    { classNo, lessonType: 'Tutorial', day: 'Friday', startTime: `${13 + i}00`, endTime: `${14 + i}00`, venue: 'S16-0522', weeks: [3] },
+                    {
+                      classNo,
+                      lessonType: 'Tutorial',
+                      day: 'Friday',
+                      startTime: `${13 + i}00`,
+                      endTime: `${14 + i}00`,
+                      venue: 'S16-06118',
+                      weeks: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+                    },
+                  ])
+                : [{ classNo: '1', lessonType: 'Lecture', day: 'Monday', startTime: '1000', endTime: '1200', venue: 'LT1', weeks: [1, 2, 3] }],
         },
       ],
     },
@@ -86,6 +98,25 @@ describe('TimetableView layout', () => {
     expect(await screen.findAllByRole('button', { name: /ST2334 Tutorial 30,/ })).toHaveLength(2);
     expect(screen.queryByRole('button', { name: /ST2334 Tutorial 31,/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /ST2334 Tutorial 32,/ })).toBeNull();
+  });
+
+  it('lights up a course pointed at in the lists, and names courses without classes or exams', async () => {
+    const modules = ['CS1010', 'ST2334', 'CFG1002'].map((code) => newModule({ id: code, code, sem: 'Y1S1' }));
+    render(<TimetableView plan={{ ...plan, modules }} semesters={semesters} />);
+    const lecture = await screen.findByRole('button', { name: /CS1010 Lecture 1/ });
+    const tutorial = await screen.findByRole('button', { name: /ST2334 Tutorial .*S16-0522/ });
+    const lit = () => [lecture, tutorial].map((b) => b.getAttribute('data-lit'));
+    const rows = within(screen.getByRole('heading', { name: 'Courses this semester' }).parentElement!).getAllByRole('listitem');
+
+    fireEvent.pointerEnter(rows[0]!, { pointerType: 'mouse' });
+    expect(lit()).toEqual(['on', 'off']);
+    // Nothing to light up: the timetable stays as it is.
+    fireEvent.pointerEnter(rows[2]!, { pointerType: 'mouse' });
+    expect(lit()).toEqual([null, null]);
+    fireEvent.pointerLeave(rows[2]!, { pointerType: 'mouse' });
+
+    expect(rows[2]!.textContent).toBe('CFG1002Test courseNo classes');
+    expect(await screen.findByText('No exam date: CS1010, CFG1002')).toBeTruthy();
   });
 
   it('follows a shorter plan without keeping a missing semester selected', async () => {
