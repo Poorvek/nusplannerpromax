@@ -14,16 +14,18 @@ import {
 } from '@plannerpromax/domain';
 import { searchModules, type ModuleSummary } from '@plannerpromax/nusmods';
 import { useRouter } from '@tanstack/react-router';
-import { AlertCircle, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, ChevronDown, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/field';
 import { categoryChoice, ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { toast } from '@/components/toaster';
 import { factsFromDetail } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
+import { usePhone, useVisibleArea } from '@/lib/hooks';
 import { getModule, getModuleList } from '@/lib/nusmods';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
@@ -136,6 +138,12 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   // A course that doesn't count for this space: ask where it counts after it is chosen, with the best fit picked.
   const [confirm, setConfirm] = useState<Candidate | null>(null);
   const [semOpen, setSemOpen] = useState(false);
+  // On phones the course list comes first: the semester and category open from the bottom, and searching hides everything else.
+  const phone = usePhone();
+  const area = useVisibleArea(open && phone);
+  const [searching, setSearching] = useState(false);
+  const [countOpen, setCountOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const fits = (x: Slot, code: string, natural: string) => x.codes.includes(code) || (x.codes.length === 0 && x.category === natural);
   const placesFor = (code: string) => {
     const natural = suggestedCategory(data, plan, code);
@@ -169,6 +177,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     setSpaceFor('');
     setConfirm(null);
     setSemOpen(false);
+    setCountOpen(false);
+    setSearching(false);
     setAlready(null);
     setCountAs(null);
     setHovered(null);
@@ -188,7 +198,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     };
   }, [open, startYear, limited]);
   const offered = useMemo(() => (list ? new Set(list.map((m) => m.moduleCode)) : null), [list]);
-  const retired = (code: string) => Boolean(limited && offered && !offered.has(code));
+  const retired = (code: string) => Boolean((limited || ring?.codes) && offered && !offered.has(code));
 
   // Basket courses missing from the bundled catalogue: fetch their title and units from NUSMods.
   const [looked, setLooked] = useState<Record<string, { title: string; units: number }>>({});
@@ -362,11 +372,49 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     }
   }
 
+  /** Choosing from the list, rather than answering a question about a course already picked. */
+  const listing = !already && !countAs && !pending && !confirm;
+  const focused = phone && listing && searching;
+  const allocates = !space && !slot;
+  const ringsRow = !limited && (
+    <ProgressRings
+      rings={rings}
+      active={ringKey}
+      onSelect={setRingKey}
+      gain={Object.fromEntries(
+        rings.map((r) => [r.key, hovered && !inPlan.has(hovered) && ringTakes(r, hovered, data, plan) ? (ranked.find((x) => x.c.code === hovered)?.c.units ?? 4) : 0]),
+      )}
+    />
+  );
+  // A chosen requirement decides what the course counts towards; otherwise the student can say.
+  const countHint = 'Minors and second majors also recognise matching courses.\nUnits count once in your degree total.';
+  const countChips = (
+    <ChipGroup
+      label="Count towards"
+      size="sm"
+      options={[{ value: '', label: 'Suggest for me' }, ...Object.entries(categories).map(([id, label]) => categoryChoice(id, label))]}
+      value={category}
+      onChange={setCategory}
+    />
+  );
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby="picker-desc">
-        <DialogTitle>{slot ? (space ? `Pick: ${space.label}` : 'Pick any course') : 'Add a course'}</DialogTitle>
-        <DialogDescription id="picker-desc">
+      <DialogContent
+        aria-describedby="picker-desc"
+        hideClose={focused}
+        // Phones: fills the screen above the keyboard, so the last courses are never behind it.
+        className="max-sm:top-3 max-sm:flex max-sm:h-[calc(100dvh-12px)] max-sm:max-h-none max-sm:w-full max-sm:flex-col max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0"
+        style={area ? { top: area.top + 12, height: area.height - 12 } : undefined}
+        onOpenAutoFocus={(e) => {
+          if (!phone) return;
+          // The keyboard would cover half the list, so it waits for a tap on the search.
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).focus();
+        }}
+      >
+        <DialogTitle className={cn(focused && 'sr-only', phone && 'pr-10')}>{slot ? (space ? `Pick: ${space.label}` : 'Pick any course') : 'Add a course'}</DialogTitle>
+        <DialogDescription id="picker-desc" className={cn((focused || (phone && listing && !space?.detail)) && 'sr-only')}>
           {space?.detail || (limited ? 'Choose from this programme’s courses.' : 'Search NUSMods by code or title.')} Each option is checked against your plan.
         </DialogDescription>
 
@@ -447,25 +495,27 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
             </div>
           </div>
         ) : (
-          <div className="mt-4 flex flex-col gap-3">
-            <div className="rounded-[10px] border border-line">
-              <button
-                type="button"
-                aria-expanded={semOpen}
-                onClick={() => setSemOpen(!semOpen)}
-                className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-[13px]"
-              >
-                <span>
-                  Adding to <b>{target.label}</b> <span className="text-muted">· {target.academicLabel}</span>
-                </span>
-                <span className="font-medium text-accent">{semOpen ? 'Done' : 'Change'}</span>
-              </button>
-              {semOpen && (
-                <div className="px-3 pb-3">
-                  <SemesterPicker label="Semester to add to" semesters={semesters} value={sem} onChange={setSem} />
-                </div>
-              )}
-            </div>
+          <div className={cn('flex flex-col gap-3', focused ? 'mt-0' : 'mt-4 max-sm:mt-3', phone && listing && 'min-h-0 flex-1')}>
+            {!(phone && listing) && (
+              <div className="rounded-[10px] border border-line">
+                <button
+                  type="button"
+                  aria-expanded={semOpen}
+                  onClick={() => setSemOpen(!semOpen)}
+                  className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-[13px]"
+                >
+                  <span>
+                    Adding to <b>{target.label}</b> <span className="text-muted">· {target.academicLabel}</span>
+                  </span>
+                  <span className="font-medium text-accent">{semOpen ? 'Done' : 'Change'}</span>
+                </button>
+                {semOpen && (
+                  <div className="px-3 pb-3">
+                    <SemesterPicker label="Semester to add to" semesters={semesters} value={sem} onChange={setSem} />
+                  </div>
+                )}
+              </div>
+            )}
             {confirm && slot && (
               <div className="flex flex-col gap-3 rounded-xl border border-line p-3 text-[13px]">
                 <p className="m-0">
@@ -513,20 +563,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
             )}
             {!confirm && (
               <>
-                {!limited && (
-                  <ProgressRings
-                    rings={rings}
-                    active={ringKey}
-                    onSelect={setRingKey}
-                    gain={Object.fromEntries(
-                      rings.map((r) => [
-                        r.key,
-                        hovered && !inPlan.has(hovered) && ringTakes(r, hovered, data, plan) ? (ranked.find((x) => x.c.code === hovered)?.c.units ?? 4) : 0,
-                      ]),
-                    )}
-                  />
-                )}
-                {filters && filters.length > 1 && (
+                {!phone && ringsRow}
+                {!focused && filters && filters.length > 1 && (
                   <ChipGroup
                     label="Counts towards"
                     size="sm"
@@ -546,25 +584,81 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                     </button>
                   </p>
                 )}
-                {/* A chosen requirement decides what the course counts towards; otherwise the student can say. */}
-                {!space && !slot && (
-                  <ChoiceField label="Count towards" hint={'Minors and second majors also recognise matching courses.\nUnits count once in your degree total.'}>
-                    <ChipGroup
-                      label="Count towards"
-                      size="sm"
-                      options={[{ value: '', label: 'Suggest for me' }, ...Object.entries(categories).map(([id, label]) => categoryChoice(id, label))]}
-                      value={category}
-                      onChange={setCategory}
-                    />
+                {!phone && allocates && (
+                  <ChoiceField label="Count towards" hint={countHint}>
+                    {countChips}
                   </ChoiceField>
                 )}
-                <Input
-                  autoFocus
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={limited ? `Filter ${slot!.codes.length} courses` : list ? 'For example IS3150 or digital marketing' : 'Loading the NUSMods course list...'}
-                  aria-label="Search courses"
-                />
+                <div className="flex items-center gap-3">
+                  <div className="relative min-w-0 flex-1">
+                    <Input
+                      ref={inputRef}
+                      autoFocus={!phone}
+                      value={query}
+                      onFocus={() => setSearching(true)}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder={
+                        limited
+                          ? `Filter ${slot!.codes.length} courses`
+                          : list
+                            ? phone
+                              ? 'Search code or title'
+                              : 'For example IS3150 or digital marketing'
+                            : 'Loading the NUSMods course list...'
+                      }
+                      aria-label="Search courses"
+                      className="max-sm:min-h-11 max-sm:pr-11"
+                    />
+                    {phone && query && (
+                      <button
+                        type="button"
+                        aria-label="Clear search"
+                        onClick={() => {
+                          setQuery('');
+                          inputRef.current?.focus();
+                        }}
+                        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted"
+                      >
+                        <X className="size-4" aria-hidden />
+                      </button>
+                    )}
+                  </div>
+                  {focused && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery('');
+                        setSearching(false);
+                        inputRef.current?.blur();
+                      }}
+                      className="min-h-11 text-sm font-medium text-accent"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+                {phone && !focused && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <PanelButton label="Semester to add to" onClick={() => setSemOpen(true)}>
+                      {target.label}
+                    </PanelButton>
+                    {allocates ? (
+                      <PanelButton label="Count towards" onClick={() => setCountOpen(true)}>
+                        Counts towards: {category ? (categories[category] ?? category) : 'Suggest'}
+                      </PanelButton>
+                    ) : (
+                      ringsRow
+                    )}
+                  </div>
+                )}
+                {phone && ring && allocates && (
+                  <p className="m-0 flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
+                    <span>Showing {ring.name.replace(/^Specialisation: /, '')} courses.</span>
+                    <button type="button" onClick={() => setRingKey(null)} className="min-h-9 font-medium text-accent">
+                      Show all
+                    </button>
+                  </p>
+                )}
                 {slot && swappable && others.length > 0 && (limited || spaceFor === 'any') && (
                   <button type="button" onClick={() => setSpaceFor(spaceFor === 'any' ? '' : 'any')} className="min-h-9 self-start text-[13px] font-medium text-accent">
                     {spaceFor === 'any' ? `Only ${slot.label} courses` : 'Search all courses'}
@@ -573,7 +667,10 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                 {!query.trim() && !space && !chosenFilter && !ring && ranked.length > 0 && (
                   <p className="m-0 text-[13px] text-muted">{category ? `${categories[category] ?? category} courses` : 'Still needed in your plan'}</p>
                 )}
-                <ul className="m-0 max-h-[50dvh] list-none overflow-y-auto p-0 sm:max-h-[45vh]" aria-label="Results">
+                <ul
+                  className="m-0 list-none overflow-y-auto p-0 max-sm:-mx-2 max-sm:min-h-0 max-sm:flex-1 max-sm:pb-[max(12px,env(safe-area-inset-bottom))] sm:max-h-[45vh]"
+                  aria-label="Results"
+                >
                   {ranked.map(({ c, issues }) => {
                     const errors = issues.filter((i) => i.severity === 'error');
                     return (
@@ -598,7 +695,9 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                             {movable(c.code) ? <Badge tone="accent">Moves here</Badge> : inPlan.has(c.code) && <Badge>In plan</Badge>}
                             {c.code === space?.suggest?.code && <Badge tone="accent">Suggested</Badge>}
                             {retired(c.code) && <Badge>Not offered</Badge>}
-                            <span className="text-xs text-muted">{categories[suggestedCategory(data, plan, c.code)] ?? suggestedCategory(data, plan, c.code)}</span>
+                            <span className="text-xs text-muted max-sm:max-w-[104px] max-sm:text-right">
+                              {categories[suggestedCategory(data, plan, c.code)] ?? suggestedCategory(data, plan, c.code)}
+                            </span>
                             {c.units != null && <span className="shrink-0 text-muted">{c.units}u</span>}
                           </span>
                           {issues.length > 0 && <span className={cn('text-xs', errors.length ? 'text-bad' : 'text-warn')}>{issues.map((i) => i.message).join(' ')}</span>}
@@ -613,11 +712,11 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                 </ul>
               </>
             )}
-            <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">
+            <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted max-sm:empty:hidden">
               {status}
             </p>
             {/* Any saved space can go: the student may not need it, or plans to cover it some other way. Undo brings it back. */}
-            {slot && !onAdd && slot.kind !== 'internship' && (
+            {!focused && slot && !onAdd && slot.kind !== 'internship' && (
               // Stays in view at the bottom of the picker however long the list is.
               <div className="sticky -bottom-4 -mx-4 -mb-4 flex justify-start border-t border-line bg-surface px-4 py-3 sm:-bottom-5 sm:-mx-5 sm:-mb-5 sm:px-5">
                 <Button
@@ -638,8 +737,51 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
             )}
           </div>
         )}
+        {phone && (
+          <>
+            <Panel title="Semester to add to" open={listing && semOpen} onClose={() => setSemOpen(false)}>
+              <SemesterPicker label="Semester to add to" semesters={semesters} value={sem} onChange={setSem} />
+            </Panel>
+            <Panel title="Count towards" open={listing && countOpen} onClose={() => setCountOpen(false)}>
+              {ringsRow}
+              {countChips}
+              <p className="m-0 whitespace-pre-line text-xs text-muted">{countHint}</p>
+            </Panel>
+          </>
+        )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Phones: a chip that shows the current choice and opens its options. */
+function PanelButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      title={label}
+      onClick={onClick}
+      className="inline-flex min-h-9 max-w-full items-center gap-1 rounded-full border border-line-strong bg-surface px-3 text-left text-[13px] font-medium dark:border-transparent dark:bg-line"
+    >
+      <span className="min-w-0 truncate">{children}</span>
+      <ChevronDown className="size-3.5 shrink-0 text-muted" aria-hidden />
+    </button>
+  );
+}
+
+/** Phones: options that slide up over the course list. */
+function Panel({ title, open, onClose, children }: { title: string; open: boolean; onClose: () => void; children: ReactNode }) {
+  return (
+    <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
+      <SheetContent aria-describedby={undefined} className="gap-4">
+        <DialogTitle>{title}</DialogTitle>
+        {children}
+        <Button variant="primary" onClick={onClose} className="min-h-11">
+          Done
+        </Button>
+      </SheetContent>
+    </Sheet>
   );
 }
 

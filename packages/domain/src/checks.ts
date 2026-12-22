@@ -16,11 +16,13 @@ export interface CourseFacts {
   su?: boolean;
   /** Graded Completed Satisfactory / Unsatisfactory only, when NUSMods says. */
   csu?: boolean;
+  /** The academic year ("AY2026/27") NUSMods stopped listing this course in, when its list for that year is out. */
+  unlistedIn?: string;
   /** Estimated hours a week (NUSMods workload summed), when NUSMods gives numbers. */
   weeklyHours?: number;
 }
 
-export type IssueKind = 'prereq' | 'prereq-unknown' | 'not-offered' | 'precluded' | 'exam-clash';
+export type IssueKind = 'prereq' | 'prereq-unknown' | 'not-listed' | 'not-offered' | 'precluded' | 'exam-clash';
 
 export interface Issue {
   code: string;
@@ -73,6 +75,7 @@ export function checkCourse(
     } else if (r.status === 'unmet') add('prereq', 'error', `Prerequisites not met by ${semLabel(semesters, sem)}: ${r.missing.join('; ')}.`);
     else if (r.status === 'unknown') add('prereq-unknown', 'warning', `Check the prerequisite grade: ${r.missing.join('; ')}.`);
   }
+  if (!opts.exchange && f?.unlistedIn) add('not-listed', 'warning', `Not offered in ${f.unlistedIn}, according to NUSMods.`);
   if (!opts.exchange && f?.offered && f.offered.length > 0 && !offeredIn(f.offered, type)) {
     const names = f.offered.map((n) => (n === 1 ? 'Semester 1' : n === 2 ? 'Semester 2' : n === 3 ? 'Special term I' : 'Special term II'));
     add('not-offered', 'error', `Only offered in ${names.join(' and ')}.`);

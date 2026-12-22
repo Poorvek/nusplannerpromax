@@ -33,12 +33,12 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: 'Explore',
-    body: 'Key NUS dates for your semesters.\nTry a minor, exchange or finishing early without changing your plan.',
+    body: 'NUS dates for your semesters, from CourseReg to results day.\nWe’ll remind you on the day.\nTry a minor, exchange or finishing early without changing your plan.',
     anchors: ['a[href="/explore"]'],
   },
   {
     title: 'Search courses',
-    body: 'Find any NUS course and add it to a semester.\nShortcut: Ctrl K or ⌘K.',
+    body: 'Find any NUS course and add it to a semester.\nWe’ll flag it if NUS stops offering it.\nShortcut: Ctrl K or ⌘K.',
     anchors: ['button[aria-label="Search courses"]', 'nav[aria-label="Main"] button:has(kbd)'],
   },
   {

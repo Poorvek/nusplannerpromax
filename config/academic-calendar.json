@@ -1,12 +1,15 @@
 {
   "notes": [
     "Copied by hand from the NUS Registrar academic calendars (version dated 30/07/2026) and the CourseReg schedule for Semester 2 AY2026/27 (UG and CPE).",
+    "Results day is from the FASS list of important events. The S/U window is from the Registrar's notice to undergraduates, which leaves out Dentistry, Law and Medicine (Nursing is included), so the app hides both dates for them.",
     "Dates are inclusive, ISO yyyy-mm-dd, Singapore time. Times are 24h Singapore time. Add a new year when NUS publishes it; anything missing is simply not shown."
   ],
   "sources": [
     ["Academic calendar AY2026/27", "https://nus.edu.sg/registrar/docs/default-source/calendar/ay2026-2027.pdf"],
     ["Academic calendar AY2027/28", "https://nus.edu.sg/registrar/docs/default-source/calendar/ay2027-2028.pdf"],
-    ["CourseReg schedule, Semester 2 AY2026/27", "https://www.nus.edu.sg/coursereg/docs/UGCPE_CourseRegSchedule.pdf"]
+    ["CourseReg schedule, Semester 2 AY2026/27", "https://www.nus.edu.sg/coursereg/docs/UGCPE_CourseRegSchedule.pdf"],
+    ["FASS important events, Semester 1 AY2026/27", "https://fass.nus.edu.sg/wp-content/uploads/2026/04/AY2026-2027-Sem-1-List-of-Impt-Events-for-New-Students_21apr26.pdf"],
+    ["S/U declaration notice, Semester 1 AY2026/27", "https://canvas.nus.edu.sg/courses/64249/discussion_topics"]
   ],
   "years": {
     "2026": {
@@ -18,7 +21,9 @@
         "exams": ["2026-11-21", "2026-12-05"],
         "vacation": ["2026-12-06", "2027-01-10"],
         "wGrade": ["2026-08-24", "2026-09-27"],
-        "fGradeFrom": "2026-09-28"
+        "fGradeFrom": "2026-09-28",
+        "results": "2026-12-22",
+        "suDeclaration": ["2026-12-22", "2026-12-24T18:00"]
       },
       "sem2": {
         "classesStart": "2027-01-11",
@@ -28,10 +33,14 @@
         "vacation": ["2027-05-09", "2027-08-01"],
         "wGrade": ["2027-01-25", "2027-02-28"],
         "fGradeFrom": "2027-03-01",
+        "tutorialsStart": [
+          ["GE and writing course tutorials start", "2027-01-18"],
+          ["Other tutorials start", "2027-01-25"]
+        ],
         "courseReg": [
           { "title": "Academic Plan Declaration", "start": "2026-12-28T09:00", "end": "2027-01-18T17:00" },
           { "title": "Select Courses, Round 1", "start": "2026-12-29T09:00", "end": "2026-12-30T12:00", "results": "2027-01-04T09:00" },
-          { "title": "Select Courses, Round 2", "start": "2027-01-04T09:00", "end": "2027-01-05T12:00", "results": "2027-01-07T09:00" },
+          { "title": "Select Courses, Round 2", "start": "2027-01-04T09:00", "end": "2027-01-05T12:00", "results": "2027-01-07T09:00", "note": "GE and UE courses open from this round" },
           { "title": "Select Courses, Round 3", "start": "2027-01-07T09:00", "end": "2027-01-08T12:00", "results": "2027-01-09T18:00" },
           { "title": "Appeal: unable to secure a course", "start": "2027-01-09T18:00", "end": "2027-01-21T18:00" },
           { "title": "Select Tutorials/Labs, Round 1", "start": "2027-01-12T09:00", "end": "2027-01-12T17:00", "results": "2027-01-14T09:00" },

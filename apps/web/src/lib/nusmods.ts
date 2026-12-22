@@ -4,7 +4,7 @@ import { db } from './db';
 export const nusmods = createNusmodsClient();
 
 const DAY = 86_400_000;
-const LIST_TTL = 7 * DAY;
+const LIST_TTL = DAY;
 const DETAIL_TTL = 3 * DAY;
 
 // Requests already on their way are shared, and a "not found" is kept for the session,

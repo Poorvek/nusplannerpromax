@@ -3,7 +3,7 @@ import windows from '../../../../../config/application-windows.json';
 import { academicCalendar, type AcademicCalendar, type DateRange } from '@/lib/academic-calendar';
 import { sepFacultyOf } from '../exchange/sep';
 
-export type KeyDateKind = 'classes' | 'break' | 'exams' | 'coursereg' | 'deadline' | 'holiday' | 'plan' | 'mine';
+export type KeyDateKind = 'classes' | 'break' | 'exams' | 'results' | 'coursereg' | 'deadline' | 'holiday' | 'plan' | 'mine';
 
 export interface KeyDate {
   id: string;
@@ -14,6 +14,8 @@ export interface KeyDate {
   kind: KeyDateKind;
   semId?: string;
   note?: string;
+  /** NUS hasn't given an exact date. */
+  rough?: boolean;
   /** Own tasks only. */
   done?: boolean;
 }
@@ -137,7 +139,7 @@ function applicationDates(plan: Plan, semesters: readonly Semester[]): KeyDate[]
   const push = (id: string, title: string, s: Semester, w: AppWindow, mode: 'range' | 'single' | 'self' = 'range') => {
     const [a, b] = w.range;
     const date = mode === 'self' ? w.selfSourced! : a;
-    out.push({ id, date, ...(mode === 'range' ? { end: b } : {}), title, kind: 'deadline', semId: s.id, note: note(s, w.rough) });
+    out.push({ id, date, ...(mode === 'range' ? { end: b } : {}), title, kind: 'deadline', semId: s.id, note: note(s, w.rough), rough: w.rough });
   };
   for (const sem of plan.exchangeSems) {
     const s = semesters.find((x) => x.id === sem);
@@ -153,6 +155,10 @@ function applicationDates(plan: Plan, semesters: readonly Semester[]): KeyDate[]
   }
   return out;
 }
+
+/** Faculties outside NUS's S/U notice, which may also release results on their own dates. */
+const OWN_RESULTS = ['dentistry', 'law', 'medicine'];
+const followsNusResults = (plan: Plan) => !OWN_RESULTS.includes(windowProfileOf(plan));
 
 export function keyDates(plan: Plan, semesters: readonly Semester[], calendar: AcademicCalendar, opts: KeyDateOptions): KeyDate[] {
   const out = new Map<string, KeyDate>();
@@ -188,6 +194,16 @@ export function keyDates(plan: Plan, semesters: readonly Semester[], calendar: A
     add({ id: `reading:${s.id}`, ...range(c.reading), title: 'Reading week', kind: 'break', semId: s.id, note: s.label });
     add({ id: `exams:${s.id}`, ...range(c.exams), title: 'Exam period', kind: 'exams', semId: s.id, note: s.label });
     add({ id: `drop:${s.id}`, date: c.wGrade[1], title: `Drop without an F: by ${shortDate(c.wGrade[1])}`, kind: 'deadline', semId: s.id, note: s.label });
+    const beforeW = addDays(c.wGrade[0], -1);
+    add({ id: `drop-w:${s.id}`, date: beforeW, title: `Drop without a W: by ${shortDate(beforeW)}`, kind: 'deadline', semId: s.id, note: s.label });
+    for (const [title, date] of c.tutorialsStart ?? []) add({ id: `tutorials:${s.id}:${date}`, date, title, kind: 'classes', semId: s.id, note: s.label });
+    if (followsNusResults(plan)) {
+      if (c.results) add({ id: `results:${s.id}`, date: c.results, title: 'Exam results released', kind: 'results', semId: s.id, note: s.label });
+      if (c.suDeclaration) {
+        const [date, end] = c.suDeclaration;
+        add({ id: `su:${s.id}`, date, end, title: 'S/U declaration', kind: 'deadline', semId: s.id, note: `Closes ${end.slice(11)} on myEduRec · ${s.label}` });
+      }
+    }
     for (const [i, r] of (c.courseReg ?? []).entries()) {
       add({
         id: `coursereg:${s.id}:${i}`,
@@ -196,8 +212,9 @@ export function keyDates(plan: Plan, semesters: readonly Semester[], calendar: A
         title: r.title,
         kind: 'coursereg',
         semId: s.id,
-        note: r.results ? `Results ${shortDate(r.results)}` : s.label,
+        note: r.note ?? s.label,
       });
+      if (r.results) add({ id: `coursereg-results:${s.id}:${i}`, date: r.results, title: `${r.title}: results`, kind: 'coursereg', semId: s.id, note: s.label });
     }
   }
 
@@ -228,6 +245,14 @@ export function lookOutFor(plan: Plan, semesters: readonly Semester[], calendar:
   const year = next && calendar.years[next.nusmodsYear.slice(0, 4)];
   if (next && !(next.type === 1 ? year?.sem1 : year?.sem2)?.courseReg?.length) {
     out.push({ id: `coursereg:${next.id}`, semId: next.id, title: `CourseReg for ${next.label}`, hint: `NUS posts the dates by ${next.type === 1 ? 'end May' : 'end November'}` });
+  }
+  // Results days are only added once NUS confirms them.
+  const waiting = semesters.find((s) => {
+    const c = calendar.years[s.nusmodsYear.slice(0, 4)]?.[s.type === 1 ? 'sem1' : 'sem2'];
+    return s.index >= current && s.type !== 3 && !plan.exchangeSems.includes(s.id) && c && !c.results;
+  });
+  if (waiting && followsNusResults(plan)) {
+    out.push({ id: `results:${waiting.id}`, semId: waiting.id, title: `Results for ${waiting.label}`, hint: waiting.type === 1 ? 'Usually late December' : 'Usually early June' });
   }
   for (const sem of plan.exchangeSems.filter(later)) {
     const s = semesters.find((x) => x.id === sem);

@@ -33,6 +33,8 @@ describe('saved plan syncing', () => {
     fireEvent.change(field('Plan name'), { target: { value: 'Edited plan' } });
     fireEvent.blur(field('Plan name'));
     await waitFor(async () => expect((await db.plans.get(second.id))?.name).toBe('Edited plan'));
+    // Undo only once the page shows the new name, as a student would.
+    await screen.findAllByText('Edited plan');
     await plans.undo(second.id);
     await waitFor(() => expect(field('Plan name').value).toBe('Second plan'));
     fireEvent.blur(field('Plan name'));

@@ -21,7 +21,8 @@ export interface MetaEntry {
     | 'setupReminderDismissedAt'
     | 'sidebarCollapsed'
     | 'feedbackSentAt'
-    | 'feedbackPromptDismissedAt';
+    | 'feedbackPromptDismissedAt'
+    | 'dayPromptsDismissed';
   value: string;
 }
 

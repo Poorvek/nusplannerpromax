@@ -1,6 +1,6 @@
 import { buildSemesters, emptyPlan, newModule, type Plan, type Slot } from '@plannerpromax/domain';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../../../../packages/curriculum/test/load';
 import { CoursePicker } from './course-picker';
 import { GroupList } from '../requirements/requirements-view';
@@ -342,5 +342,40 @@ describe('progress rings', () => {
     fireEvent.click(spec);
     expect(spec.getAttribute('aria-pressed')).toBe('true');
     expect(await screen.findByText('IS4233')).toBeTruthy();
+  });
+});
+
+describe('on a phone', () => {
+  beforeEach(() => vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(max-width: 639px)', addEventListener: () => {}, removeEventListener: () => {} })));
+  afterEach(() => vi.unstubAllGlobals());
+  const search = () => screen.getByRole('textbox', { name: 'Search courses' });
+
+  it('keeps the semester and category behind buttons, and applies what is chosen there', async () => {
+    const onAdd = vi.fn();
+    picker(makePlan(), onAdd);
+    expect(document.activeElement).not.toBe(search());
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Y2 Sem 2' }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Y3 Sem 1/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Counts towards: Suggest' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Unrestricted electives' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await screen.findByRole('button', { name: 'Counts towards: Unrestricted electives' });
+    await choose('GEN2062X');
+    await waitFor(() => expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ category: 'UE', sem: 'Y3S1' })));
+  });
+
+  it('hides everything but the results while searching, until Cancel', async () => {
+    picker(makePlan());
+    fireEvent.focus(search());
+    expect(screen.queryByRole('button', { name: 'Y2 Sem 2' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    fireEvent.change(search(), { target: { value: 'GEN2062X' } });
+    expect(await screen.findByRole('button', { name: /GEN2062X/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect((search() as HTMLInputElement).value).toBe('');
+    expect(screen.getByRole('button', { name: 'Y2 Sem 2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
   });
 });

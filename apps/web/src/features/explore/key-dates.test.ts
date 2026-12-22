@@ -54,7 +54,7 @@ describe('lookOutFor', () => {
       degreeId: 'nursing-bsc',
       internships: [{ id: 'i1', sem: 'Y3S2', name: 'Google', code: '', period: '', credit: '', notes: '' }],
     });
-    expect(lookOutFor(p, semesters).map((l) => l.title)).toEqual(['Course mapping for Y3 Sem 1', 'Apply for Google']);
+    expect(lookOutFor(p, semesters).map((l) => l.title)).toEqual(['Results for Y2 Sem 2', 'Course mapping for Y3 Sem 1', 'Apply for Google']);
   });
   it('drops internships that now have dated windows', () => {
     const p = plan({ degreeId: 'soc-cs', internships: [{ id: 'i1', sem: 'Y3S1', name: 'ATAP', code: 'CP3880', period: '', credit: '', notes: '' }] });
@@ -171,13 +171,29 @@ describe('application windows by faculty', () => {
     for (const degreeId of ['medicine-mbbs', 'dentistry-bds']) {
       expect(lookOutFor(plan({ degreeId, exchangeSems: ['Y3S1'] }), semesters).map((l) => [l.title, l.hint])).toEqual([['Exchange for Y3 Sem 1', 'Check with your faculty']]);
     }
-    expect(lookOutFor(plan({ degreeId: 'scale-bit', exchangeSems: ['Y3S1'] }), semesters)[0]?.hint).toBe('Exchange is for full-time students');
+    expect(lookOutFor(plan({ degreeId: 'scale-bit', exchangeSems: ['Y3S1'] }), semesters).find((l) => l.id === 'exchange:Y3S1')?.hint).toBe('Exchange is for full-time students');
+  });
+});
+
+describe('results and S/U dates', () => {
+  it('lists results day, the S/U window and CourseReg results', () => {
+    const list = dates(plan());
+    expect(list.find((d) => d.id === 'results:Y2S1')).toMatchObject({ date: '2026-12-22', kind: 'results' });
+    expect(list.find((d) => d.id === 'su:Y2S1')).toMatchObject({ date: '2026-12-22', end: '2026-12-24T18:00' });
+    expect(list.find((d) => d.id === 'coursereg-results:Y2S2:1')?.date).toBe('2027-01-04T09:00');
+    expect(list.find((d) => d.id === 'drop-w:Y2S2')?.date).toBe('2027-01-24');
+  });
+  it('leaves both out for faculties NUS leaves out', () => {
+    for (const degreeId of ['medicine-mbbs', 'dentistry-bds', 'law-llb']) {
+      expect(dates(plan({ degreeId })).filter((d) => /^(results|su):/.test(d.id))).toEqual([]);
+      expect(lookOutFor(plan({ degreeId }), semesters).some((l) => l.id.startsWith('results:'))).toBe(false);
+    }
   });
 });
 
 describe('nextKeyDate', () => {
   it('skips holidays and finds the next item', () => {
-    expect(nextKeyDate(plan(), semesters, now)).toMatchObject({ title: 'Academic Plan Declaration', inDays: 19 });
+    expect(nextKeyDate(plan(), semesters, now)).toMatchObject({ title: 'Exam results released', inDays: 13 });
   });
 });
 
@@ -197,6 +213,6 @@ describe('CourseReg not yet published', () => {
   it('says when NUS posts the next CourseReg schedule', () => {
     const p = { ...plan(), currentSem: 'Y2S2', exchangeSems: [], internships: [] } as never;
     const items = lookOutFor(p, semesters);
-    expect(items[0]).toMatchObject({ title: 'CourseReg for Y3 Sem 1', hint: 'NUS posts the dates by end May' });
+    expect(items.find((l) => l.id === 'coursereg:Y3S1')).toMatchObject({ title: 'CourseReg for Y3 Sem 1', hint: 'NUS posts the dates by end May' });
   });
 });

@@ -9,6 +9,7 @@ export interface CourseRegRound {
   start: string;
   end: string;
   results?: string;
+  note?: string;
 }
 
 export interface SemesterCalendar {
@@ -18,6 +19,12 @@ export interface SemesterCalendar {
   exams: DateRange;
   wGrade: DateRange;
   courseReg?: CourseRegRound[];
+  /** Title and date, when tutorials start later than lectures. */
+  tutorialsStart?: [string, string][];
+  /** The day exam results are released. */
+  results?: string;
+  /** From results day to the closing time (Singapore time, yyyy-mm-ddThh:mm). */
+  suDeclaration?: [string, string];
 }
 
 export interface SpecialTermCalendar {

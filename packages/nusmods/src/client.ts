@@ -29,6 +29,7 @@ export interface NusmodsClientOptions {
 /**
  * Read-only client for the public NUSMods API. Responses are validated, never trusted.
  * Requests send no credentials or referrer, so the user's plan never leaves the device.
+ * The browser's own cache is always checked against the server: callers decide how long to keep data.
  */
 export function createNusmodsClient(options: NusmodsClientOptions = {}) {
   const doFetch = options.fetch ?? globalThis.fetch.bind(globalThis);
@@ -40,7 +41,7 @@ export function createNusmodsClient(options: NusmodsClientOptions = {}) {
     const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
     let response: Response;
     try {
-      response = await doFetch(`${base}${path}`, { signal: combined, credentials: 'omit', referrerPolicy: 'no-referrer' });
+      response = await doFetch(`${base}${path}`, { signal: combined, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache' });
     } catch (error) {
       if (signal?.aborted) throw error;
       throw new NusmodsError('NUSMods could not be reached. Check your connection and try again.', 'network');

@@ -27,6 +27,13 @@ describe('plan checks', () => {
     expect(kinds).toEqual(['not-offered', 'precluded', 'exam-clash']);
   });
 
+  it('flags a course NUSMods dropped for that year, but not on exchange', () => {
+    const gone = () => ({ unlistedIn: 'AY2026/27' });
+    const issues = checkCourse(plan, semesters, 'IS2101', 'Y2S2', gone);
+    expect(issues).toMatchObject([{ kind: 'not-listed', severity: 'warning', message: expect.stringContaining('AY2026/27') }]);
+    expect(checkCourse(plan, semesters, 'IS2101', 'Y2S2', gone, { exchange: true })).toEqual([]);
+  });
+
   it('skips NUS exam clashes for exchange courses', () => {
     expect(checkCourse(plan, semesters, 'ES2660', 'Y2S2', lookup, { exchange: true }).map((i) => i.kind)).not.toContain('exam-clash');
   });

@@ -2,8 +2,9 @@ import { activeInSemester, type Plan, type Semester } from '@plannerpromax/domai
 import type { PlacedLesson } from '@plannerpromax/nusmods';
 import { Volume2, VolumeX } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useExtras } from '@/lib/extras';
+import { useMedia } from '@/lib/hooks';
 import { getModule } from '@/lib/nusmods';
 import { HOUR_H, HOUR_W } from '../timetable/timetable-grid';
 import { termData } from '../timetable/use-semester-lessons';
@@ -15,19 +16,6 @@ import './whack.css';
 const FINE_DESKTOP = '(min-width: 1024px) and (hover: hover) and (pointer: fine)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 const MAX_UP = 3;
-
-function useMedia(query: string): boolean {
-  const mq = () => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(query) : null);
-  return useSyncExternalStore(
-    (cb) => {
-      const m = mq();
-      m?.addEventListener('change', cb);
-      return () => m?.removeEventListener('change', cb);
-    },
-    () => mq()?.matches ?? false,
-    () => false,
-  );
-}
 
 type Phase = 'idle' | 'count' | 'play' | 'over';
 interface Cell {

@@ -1,9 +1,9 @@
 import type { CurriculumData } from '@plannerpromax/curriculum';
 import { codesInText, studyYear, type CourseFacts, type Plan, type PrereqTree, type Semester } from '@plannerpromax/domain';
-import type { ModuleDetail } from '@plannerpromax/nusmods';
+import { academicYear, type ModuleDetail } from '@plannerpromax/nusmods';
 import { useEffect, useMemo, useState } from 'react';
 import { catalogueFacts, useCurriculum } from './curriculum';
-import { getModule } from './nusmods';
+import { getModule, getModuleList } from './nusmods';
 
 /** Merges what NUSMods says about a course over the bundled catalogue: NUSMods is newer and has exam dates. */
 export function factsFromDetail(detail: ModuleDetail, base?: CourseFacts): CourseFacts {
@@ -19,6 +19,23 @@ export function factsFromDetail(detail: ModuleDetail, base?: CourseFacts): Cours
     csu: detail.gradingBasisDescription ? /satisfactory/i.test(detail.gradingBasisDescription) : undefined,
     weeklyHours: hours > 0 ? hours : undefined,
   };
+}
+
+/** The course list for exactly that year; null when it isn't published yet or can't be reached. */
+async function listFor(year: number) {
+  const list = await getModuleList(year).catch(() => null);
+  return list?.acadYear === academicYear(year) ? list.value : null;
+}
+
+/**
+ * "AY2026/27" when that year's course list is out without this course, though one of the two years before had it.
+ * NUSMods keeps a page for a dropped course, so only the lists tell. Courses it never lists (much of medicine and law) are left alone.
+ */
+async function unlistedIn(year: number, code: string): Promise<string | undefined> {
+  const has = (list: Awaited<ReturnType<typeof listFor>>) => list?.some((m) => m.moduleCode === code);
+  if (has(await listFor(year)) !== false) return undefined;
+  if (!has(await listFor(year - 1)) && !has(await listFor(year - 2))) return undefined;
+  return `AY${year}/${String(year + 1).slice(2)}`;
 }
 
 const CONCURRENCY = 4;
@@ -54,7 +71,9 @@ export function useCourseFacts(plan: Plan, semesters: readonly Semester[]) {
         for (const y of [year, year - 1, year - 2]) {
           try {
             const { value } = await getModule(y, code);
-            if (!cancelled) setLive((prev) => ({ ...prev, [`${year}:${code}`]: factsFromDetail(value, data ? catalogueFacts(data, code) : undefined) }));
+            const removed = await unlistedIn(year, code);
+            const facts = { ...factsFromDetail(value, data ? catalogueFacts(data, code) : undefined), unlistedIn: removed };
+            if (!cancelled) setLive((prev) => ({ ...prev, [`${year}:${code}`]: facts }));
             break;
           } catch {
             // offline or unknown on NUSMods for this year: try an earlier one, else the catalogue facts stand

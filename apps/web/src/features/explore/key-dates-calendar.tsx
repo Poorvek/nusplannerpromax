@@ -13,6 +13,7 @@ export const KIND_DOT: Record<KeyDateKind, string> = {
   coursereg: 'bg-accent',
   classes: 'bg-ink',
   exams: 'bg-bad',
+  results: 'bg-good',
   break: 'bg-good',
   deadline: 'bg-amber',
   holiday: 'bg-muted',
@@ -25,6 +26,7 @@ const LEGEND: [KeyDateKind, string][] = [
   ['classes', 'Classes'],
   ['break', 'Break'],
   ['exams', 'Exams'],
+  ['results', 'Results'],
   ['deadline', 'Deadline'],
   ['holiday', 'Holiday'],
 ];
@@ -134,7 +136,9 @@ export function KeyDatesCalendar({ items, today, renderRow }: { items: readonly 
               >
                 {Number(iso.slice(8))}
                 <span className="flex h-1.5 gap-0.5" aria-hidden>
-                  {info?.dots.slice(0, 3).map((k) => <span key={k} className={cn('size-1.5 rounded-full', KIND_DOT[k], isSel && 'ring-1 ring-inverse')} />)}
+                  {info?.dots.slice(0, 3).map((k) => (
+                    <span key={k} className={cn('size-1.5 rounded-full', KIND_DOT[k], isSel && 'ring-1 ring-inverse')} />
+                  ))}
                 </span>
               </button>
             );
@@ -154,11 +158,7 @@ export function KeyDatesCalendar({ items, today, renderRow }: { items: readonly 
         <h3 className="m-0 text-xs font-semibold uppercase tracking-wider text-muted">
           {Number(selected.slice(8))} {MONTHS[Number(selected.slice(5, 7)) - 1]} {selected.slice(0, 4)}
         </h3>
-        {chosen.length ? (
-          <ul className="m-0 flex list-none flex-col gap-1.5 p-0">{chosen.map(renderRow)}</ul>
-        ) : (
-          <p className="m-0 text-[13px] text-muted">Nothing on this day.</p>
-        )}
+        {chosen.length ? <ul className="m-0 flex list-none flex-col gap-1.5 p-0">{chosen.map(renderRow)}</ul> : <p className="m-0 text-[13px] text-muted">Nothing on this day.</p>}
       </section>
     </div>
   );

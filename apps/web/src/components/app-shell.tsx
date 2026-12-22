@@ -19,6 +19,7 @@ import { ThemeMenu } from './theme-menu';
 import { Toaster } from './toaster';
 import { CategorySync } from './category-sync';
 import { PlanAlerts } from '@/features/alerts/plan-alerts';
+import { DayPromptCard } from '@/features/day-prompts/day-prompt-card';
 import { FeedbackPrompt } from '@/features/feedback/feedback-prompt';
 import { FeedbackSheet } from '@/features/feedback/feedback-sheet';
 
@@ -105,6 +106,7 @@ export function AppShell() {
         <GlobalPicker plan={plan} semesters={semesters} open={searchOpen} onOpenChange={setSearchOpen} />
         <Tour />
         <FeedbackSheet plan={plan} />
+        <DayPromptCard plan={plan} semesters={semesters} />
         <FeedbackPrompt />
       </PlanContext.Provider>
     </>

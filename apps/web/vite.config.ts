@@ -39,14 +39,7 @@ export default defineConfig({
         navigateFallback: '/index.html',
         // Server endpoints answer for themselves, e.g. a screenshot opened from the inbox.
         navigateFallbackDenylist: [/^\/api\//],
-        // NUSMods data changes rarely within a semester: serve cached copies first, refresh in the background
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/api\.nusmods\.com\/v2\//,
-            handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'nusmods-api', expiration: { maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 7 } },
-          },
-        ],
+        // NUSMods data is not cached here: lib/nusmods.ts keeps it in IndexedDB, and a second copy would make it older than it says.
       },
     }),
   ],

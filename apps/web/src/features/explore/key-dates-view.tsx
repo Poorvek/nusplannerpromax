@@ -17,6 +17,7 @@ const KINDS: Record<KeyDateKind, { label: string; tone: 'neutral' | 'good' | 'wa
   classes: { label: 'Classes', tone: 'accent' },
   break: { label: 'Break', tone: 'good' },
   exams: { label: 'Exams', tone: 'bad' },
+  results: { label: 'Results', tone: 'good' },
   coursereg: { label: 'CourseReg', tone: 'accent' },
   deadline: { label: 'Deadline', tone: 'warn' },
   holiday: { label: 'Holiday', tone: 'neutral' },

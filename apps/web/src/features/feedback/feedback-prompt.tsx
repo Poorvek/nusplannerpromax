@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTourOpen } from '@/features/tour/tour-store';
 import { db } from '@/lib/db';
+import { useOtherDialog } from '@/lib/hooks';
 import { openFeedback, useFeedbackView } from './feedback-store';
 import { feedbackPromptDue } from './prompt-rules';
 
@@ -31,15 +32,7 @@ export function FeedbackPrompt() {
   }, []);
 
   // Waits for another popup to close rather than stacking on top of it.
-  const [otherDialog, setOtherDialog] = useState(false);
-  useEffect(() => {
-    if (!settled) return;
-    const check = () => setOtherDialog(document.querySelector('[role="dialog"]:not([data-feedback-ui])') !== null);
-    check();
-    const observer = new MutationObserver(check);
-    observer.observe(document.body, { childList: true });
-    return () => observer.disconnect();
-  }, [settled]);
+  const otherDialog = useOtherDialog(settled, 'data-feedback-ui');
 
   if (!due || !settled || tourOpen || sheetOpen || otherDialog || !navigator.onLine) return null;
 

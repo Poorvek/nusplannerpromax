@@ -1,6 +1,6 @@
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 import { routeTree } from './routeTree.gen';
 
 function renderApp(path = '/') {
@@ -9,6 +9,9 @@ function renderApp(path = '/') {
 }
 
 const next = () => fireEvent.click(screen.getByRole('button', { name: /^(Next|Continue)/ }));
+
+// Close the app, or its unfinished loads update a page that is already gone.
+afterEach(cleanup);
 
 describe('app', () => {
   it('sets up a BAIS plan with a minor and exchange, then lands on a generated plan board', async () => {
