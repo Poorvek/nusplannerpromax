@@ -4,6 +4,7 @@
  */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { BUCKET, json, rateLimiter, supabaseHeaders, type Env } from './feedback.js';
+import { requestStorage, storageRows, StorageError } from './storage.js';
 
 export const STATUSES = ['new', 'seen', 'done'] as const;
 const COOKIE = 'feedback_inbox';
@@ -38,13 +39,22 @@ function signedIn(request: Request, s: Secrets, now: number): boolean {
 const allow = rateLimiter();
 
 export async function handleInbox(request: Request, env: Env, fetchImpl: typeof fetch = fetch, limit = allow, now = Date.now()): Promise<Response> {
-  const res = await respond(request, env, fetchImpl, limit, now);
+  let res: Response;
+  try {
+    res = await respond(request, env, fetchImpl, limit, now);
+  } catch (error) {
+    // Return a readable failure instead of the host's plain-text HTTP 500 page.
+    const name = error instanceof Error && ['TypeError', 'RangeError', 'SyntaxError'].includes(error.name) ? ` (${error.name})` : '';
+    res = json(502, { error: error instanceof StorageError ? error.message : `Could not open the inbox${name}. Please try again.` });
+  }
   if (!res.headers.has('cache-control')) res.headers.set('cache-control', 'no-store');
   return res;
 }
 
 async function respond(request: Request, env: Env, fetchImpl: typeof fetch, limit: (key: string) => boolean, now: number): Promise<Response> {
-  const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: key, FEEDBACK_INBOX_PASSWORD: password } = env;
+  const url = env.SUPABASE_URL?.trim().replace(/\/+$/, '');
+  const key = env.SUPABASE_SECRET_KEY;
+  const password = env.FEEDBACK_INBOX_PASSWORD;
   if (!url || !key || !password) return json(503, { error: 'The inbox is not set up yet.' });
   const secrets = { url, key, password };
 
@@ -84,11 +94,15 @@ async function respond(request: Request, env: Env, fetchImpl: typeof fetch, limi
   if (body?.action === 'status') {
     const { id, status } = body;
     if (typeof id !== 'string' || !UUID.test(id) || !STATUSES.includes(status as (typeof STATUSES)[number])) return json(400, { error: 'Bad request.' });
-    const res = await fetchImpl(`${url}/rest/v1/feedback?id=eq.${id}`, {
-      method: 'PATCH',
-      headers: { ...supabaseHeaders(key), 'content-type': 'application/json', prefer: 'return=minimal' },
-      body: JSON.stringify({ status }),
-    });
+    const res = await requestStorage(
+      `${url}/rest/v1/feedback?id=eq.${id}`,
+      {
+        method: 'PATCH',
+        headers: { ...supabaseHeaders(key), 'content-type': 'application/json', prefer: 'return=minimal' },
+        body: JSON.stringify({ status }),
+      },
+      fetchImpl,
+    );
     return res.ok ? json(200, { ok: true }) : json(502, { error: 'Could not save that.' });
   }
   return json(400, { error: 'Bad request.' });
@@ -96,25 +110,25 @@ async function respond(request: Request, env: Env, fetchImpl: typeof fetch, limi
 
 /** Everything but the plan codes, which are long and only needed one at a time. */
 async function list({ url, key }: Secrets, fetchImpl: typeof fetch): Promise<Response> {
-  const get = (query: string) => fetchImpl(`${url}/rest/v1/feedback?${query}&order=created_at.desc&limit=${LIST_LIMIT}`, { headers: supabaseHeaders(key) });
+  const get = (query: string) => requestStorage(`${url}/rest/v1/feedback?${query}&order=created_at.desc&limit=${LIST_LIMIT}`, { headers: supabaseHeaders(key) }, fetchImpl);
   const [rows, withPlan] = await Promise.all([get('select=id,created_at,type,message,email,context,screenshot_path,status'), get('select=id&plan_code=not.is.null')]);
   if (!rows.ok || !withPlan.ok) return json(502, { error: 'Could not load the reports.' });
-  const plans = new Set(((await withPlan.json()) as { id: string }[]).map((r) => r.id));
-  const reports = ((await rows.json()) as { id: string }[]).map((r) => ({ ...r, has_plan: plans.has(r.id) }));
+  const plans = new Set((await storageRows(withPlan)).map((r) => r.id));
+  const reports = (await storageRows(rows)).map((r) => ({ ...r, has_plan: plans.has(r.id) }));
   return json(200, { reports, limit: LIST_LIMIT });
 }
 
 async function planCode(id: string, { url, key }: Secrets, fetchImpl: typeof fetch): Promise<Response> {
   if (!UUID.test(id)) return json(400, { error: 'Bad request.' });
-  const res = await fetchImpl(`${url}/rest/v1/feedback?id=eq.${id}&select=plan_code`, { headers: supabaseHeaders(key) });
+  const res = await requestStorage(`${url}/rest/v1/feedback?id=eq.${id}&select=plan_code`, { headers: supabaseHeaders(key) }, fetchImpl);
   if (!res.ok) return json(502, { error: 'Could not load the plan.' });
-  const [row] = (await res.json()) as { plan_code: string | null }[];
+  const [row] = await storageRows(res);
   return row?.plan_code ? json(200, { plan: row.plan_code }) : json(404, { error: 'No plan attached.' });
 }
 
 async function screenshot(path: string, { url, key }: Secrets, fetchImpl: typeof fetch): Promise<Response> {
   if (!SHOT.test(path)) return json(400, { error: 'Bad request.' });
-  const res = await fetchImpl(`${url}/storage/v1/object/authenticated/${BUCKET}/${path}`, { headers: supabaseHeaders(key) });
+  const res = await requestStorage(`${url}/storage/v1/object/authenticated/${BUCKET}/${path}`, { headers: supabaseHeaders(key) }, fetchImpl);
   if (!res.ok) return json(404, { error: 'Screenshot not found.' });
   return new Response(res.body, {
     headers: { 'content-type': path.endsWith('.png') ? 'image/png' : 'image/jpeg', 'cache-control': 'private, max-age=3600' },

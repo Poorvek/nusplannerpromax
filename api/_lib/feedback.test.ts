@@ -41,6 +41,14 @@ describe('checkFeedback', () => {
 });
 
 describe('handleFeedback', () => {
+  it('handles a lost storage connection without retrying a write or leaking secrets', async () => {
+    const fetchImpl = vi.fn().mockRejectedValue(new TypeError('failed with private-api-key'));
+    const res = await handleFeedback(post({ type: 'bug', message: 'Test report' }), env, fetchImpl, () => true);
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: 'Could not reach feedback storage. Please try again.' });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
   it('stores the screenshot, then the row, with the secret key on the server only', async () => {
     const fetchImpl = vi.fn(async () => new Response(null, { status: 201 }));
     const res = await handleFeedback(post({ type: 'bug', message: 'Broken', screenshot: PNG }), env, fetchImpl, () => true);

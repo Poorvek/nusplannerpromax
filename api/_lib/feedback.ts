@@ -1,3 +1,5 @@
+import { requestStorage, StorageError } from './storage.js';
+
 /**
  * Feedback from the app: checks it, stores the screenshot in a private Supabase bucket and the rest in a table.
  * Supabase keys stay here on the server. See supabase/feedback.sql for the table and bucket.
@@ -95,12 +97,21 @@ export const json = (status: number, body: unknown) => new Response(JSON.stringi
 
 /** New Supabase secret keys go in `apikey` only; older service_role JWTs also need the bearer header. */
 export function supabaseHeaders(key: string): Record<string, string> {
-  return key.startsWith('sb_') ? { apikey: key } : { apikey: key, authorization: `Bearer ${key}` };
+  const value = key.trim();
+  return value.startsWith('sb_') ? { apikey: value } : { apikey: value, authorization: `Bearer ${value}` };
 }
 
 const allow = rateLimiter();
 
 export async function handleFeedback(request: Request, env: Env, fetchImpl: typeof fetch = fetch, limit = allow): Promise<Response> {
+  try {
+    return await respondFeedback(request, env, fetchImpl, limit);
+  } catch (error) {
+    return json(502, { error: error instanceof StorageError ? error.message : 'Could not save your feedback. Please try again.' });
+  }
+}
+
+async function respondFeedback(request: Request, env: Env, fetchImpl: typeof fetch, limit: (key: string) => boolean): Promise<Response> {
   if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
 
   // Only the app itself may post here.
@@ -112,7 +123,8 @@ export async function handleFeedback(request: Request, env: Env, fetchImpl: type
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
   if (!limit(ip)) return json(429, { error: 'Too many messages. Try again later.' });
 
-  const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: key } = env;
+  const url = env.SUPABASE_URL?.trim().replace(/\/+$/, '');
+  const key = env.SUPABASE_SECRET_KEY;
   if (!url || !key) return json(503, { error: 'Feedback is not set up yet.' });
 
   let body: unknown;
@@ -131,19 +143,27 @@ export async function handleFeedback(request: Request, env: Env, fetchImpl: type
 
   if (f.image) {
     screenshotPath = `${id}.${f.image.ext}`;
-    const res = await fetchImpl(`${url}/storage/v1/object/${BUCKET}/${screenshotPath}`, {
-      method: 'POST',
-      headers: { ...headers, 'content-type': f.image.mime, 'x-upsert': 'false' },
-      body: f.image.bytes,
-    });
+    const res = await requestStorage(
+      `${url}/storage/v1/object/${BUCKET}/${screenshotPath}`,
+      {
+        method: 'POST',
+        headers: { ...headers, 'content-type': f.image.mime, 'x-upsert': 'false' },
+        body: f.image.bytes,
+      },
+      fetchImpl,
+    );
     if (!res.ok) return json(502, { error: 'Could not save the screenshot.' });
   }
 
-  const res = await fetchImpl(`${url}/rest/v1/feedback`, {
-    method: 'POST',
-    headers: { ...headers, 'content-type': 'application/json', prefer: 'return=minimal' },
-    body: JSON.stringify({ id, type: f.type, message: f.message, email: f.email, context: f.context, plan_code: f.plan, screenshot_path: screenshotPath }),
-  });
+  const res = await requestStorage(
+    `${url}/rest/v1/feedback`,
+    {
+      method: 'POST',
+      headers: { ...headers, 'content-type': 'application/json', prefer: 'return=minimal' },
+      body: JSON.stringify({ id, type: f.type, message: f.message, email: f.email, context: f.context, plan_code: f.plan, screenshot_path: screenshotPath }),
+    },
+    fetchImpl,
+  );
   if (!res.ok) return json(502, { error: 'Could not save your feedback.' });
 
   return json(201, { ok: true });

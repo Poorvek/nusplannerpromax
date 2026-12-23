@@ -54,6 +54,47 @@ describe('signing in', () => {
 });
 
 describe('reports', () => {
+  it('normalises copied storage settings without invalidating the existing inbox session', async () => {
+    const copied = { ...env, SUPABASE_URL: `${env.SUPABASE_URL}/ \n`, SUPABASE_SECRET_KEY: `${env.SUPABASE_SECRET_KEY}\n` };
+    const cookie = await signIn(copied);
+    const fetchImpl = vi.fn(async () => Response.json([]));
+    expect((await handleInbox(get('', cookie), copied, fetchImpl, yes)).status).toBe(200);
+    const calls = fetchImpl.mock.calls as unknown as [string, RequestInit][];
+    expect(calls[0]![0]).toMatch(/^https:\/\/x\.supabase\.co\/rest\/v1\/feedback\?/);
+    expect(calls[0]![1].headers).toEqual({ apikey: 'sb_secret_test' });
+  });
+
+  it('recovers a transient storage read failure', async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockImplementation(async () => Response.json([]));
+    const res = await handleInbox(get('', await signIn()), env, fetchImpl, yes);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ reports: [], limit: 500 });
+  });
+
+  it('returns a readable storage failure instead of throwing, without leaking secrets', async () => {
+    const error = new TypeError('failed with private-api-key', { cause: { code: 'ENOTFOUND' } });
+    const res = await handleInbox(get('', await signIn()), env, vi.fn().mockRejectedValue(error), yes);
+    expect(res.status).toBe(502);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    const body = await res.text();
+    expect(body).toContain('Could not reach feedback storage (ENOTFOUND)');
+    expect(body).not.toContain('private-api-key');
+  });
+
+  it.each([null, { error: 'unexpected response' }])('handles a non-array storage response: %j', async (body) => {
+    const res = await handleInbox(
+      get('', await signIn()),
+      env,
+      vi.fn(async () => Response.json(body)),
+      yes,
+    );
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: 'Feedback storage returned an unreadable response. Please try again.' });
+  });
+
   it('lists reports and says which have a plan, without the plan itself', async () => {
     const fetchImpl = vi.fn(async (url: string) => Response.json(url.includes('not.is.null') ? [{ id: 'a' }] : [{ id: 'a' }, { id: 'b' }]));
     const res = await handleInbox(get('', await signIn()), env, fetchImpl as unknown as typeof fetch, yes);
