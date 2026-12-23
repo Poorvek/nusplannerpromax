@@ -1,4 +1,4 @@
-import { useNavigate, useSearch } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronLeft, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -7,6 +7,8 @@ import { Field, Input } from '@/components/ui/field';
 import { ChipGroup } from '@/components/ui/pickers';
 import type { FeedbackKind } from '@/features/feedback/feedback-store';
 import { cn } from '@/lib/utils';
+import { skipOwnVisits } from '@/lib/visits';
+import { AnalyticsView } from './analytics-view';
 import {
   fullTime,
   InboxError,
@@ -37,6 +39,7 @@ export function InboxView() {
   const load = useCallback(async () => {
     try {
       setState({ view: 'ready', ...(await loadReports()) });
+      skipOwnVisits();
     } catch (e) {
       const { message, status } = e as InboxError;
       setState(status === 401 ? { view: 'sign-in' } : { view: 'error', error: message });
@@ -117,11 +120,12 @@ function Inbox({
   onSignedOut: () => void;
   onStatus: (id: string, status: Status) => void;
 }) {
-  const { id } = useSearch({ from: '/inbox' });
+  const { id, tab } = useSearch({ from: '/inbox' });
   const navigate = useNavigate({ from: '/inbox' });
   const [status, setStatus] = useState<Status>('new');
   const [type, setType] = useState<FeedbackKind | 'all'>('all');
   const [error, setError] = useState('');
+  const [refresh, setRefresh] = useState(0);
   const open = reports.find((r) => r.id === id);
   const shown = visibleReports(reports, status, type, id);
 
@@ -151,15 +155,23 @@ function Inbox({
     <main className="flex h-dvh flex-col">
       <header className={cn('flex flex-col gap-3 border-b border-line px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] md:px-5', open && 'max-md:hidden')}>
         <div className="flex items-center gap-1">
-          <h1 className="m-0 mr-auto text-xl font-semibold tracking-tight">Feedback</h1>
-          <Button variant="ghost" size="icon" aria-label="Check for new reports" onClick={() => void onReload()}>
+          <h1 className="sr-only">Inbox</h1>
+          <nav aria-label="Inbox" className="mr-auto flex gap-4">
+            <InboxTab active={!tab} search={{}}>
+              Feedback
+            </InboxTab>
+            <InboxTab active={tab === 'analytics'} search={{ tab: 'analytics' }}>
+              Analytics
+            </InboxTab>
+          </nav>
+          <Button variant="ghost" size="icon" aria-label="Refresh" onClick={() => (tab ? setRefresh((n) => n + 1) : void onReload())}>
             <RefreshCw aria-hidden />
           </Button>
           <Button variant="ghost" onClick={() => void signOut().then(onSignedOut, (e: Error) => setError(e.message))}>
             Sign out
           </Button>
         </div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
+        <div className={cn('flex flex-wrap gap-x-6 gap-y-2', tab && 'hidden')}>
           <ChipGroup
             label="Status"
             size="sm"
@@ -181,7 +193,7 @@ function Inbox({
             }}
           />
         </div>
-        {reports.length >= limit && <p className="m-0 text-xs text-muted">Showing the newest {limit}. Older ones are in Supabase.</p>}
+        {!tab && reports.length >= limit && <p className="m-0 text-xs text-muted">Showing the newest {limit}. Older ones are in Supabase.</p>}
       </header>
       {error && (
         <p role="alert" className="m-0 border-b border-line px-4 py-2 text-[13px] text-bad md:px-5">
@@ -189,7 +201,8 @@ function Inbox({
         </p>
       )}
 
-      <div className="flex min-h-0 flex-1">
+      {tab === 'analytics' && <AnalyticsView refresh={refresh} onSignedOut={onSignedOut} />}
+      <div className={cn('flex min-h-0 flex-1', tab && 'hidden')}>
         <section aria-label="Reports" className={cn('w-full overflow-y-auto bg-surface md:w-[340px] md:shrink-0 md:border-r md:border-line', open && 'max-md:hidden')}>
           {shown.length === 0 ? (
             <div className="px-4 py-16 text-center">
@@ -236,6 +249,22 @@ function Inbox({
         </section>
       </div>
     </main>
+  );
+}
+
+function InboxTab({ active, search, children }: { active: boolean; search: { tab?: 'analytics' }; children: string }) {
+  return (
+    <Link
+      to="/inbox"
+      search={search}
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'flex min-h-11 items-center border-b-2 text-base font-semibold no-underline',
+        active ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink',
+      )}
+    >
+      {children}
+    </Link>
   );
 }
 

@@ -1,5 +1,6 @@
 import { destinations } from '@/components/navigation';
 import type { FeedbackKind } from '@/features/feedback/feedback-store';
+import type { Stats } from './analytics';
 
 export type Status = 'new' | 'seen' | 'done';
 
@@ -38,6 +39,7 @@ async function call<T>(query: string, body?: unknown): Promise<T> {
 
 export const loadReports = () => call<{ reports: Report[]; limit: number }>('');
 export const loadPlanCode = (id: string) => call<{ plan: string }>(`?plan=${id}`).then((r) => r.plan);
+export const loadStats = (days: number) => call<Stats>(`?stats=${days}`);
 export const signIn = (password: string) => call('', { action: 'sign-in', password });
 export const signOut = () => call('', { action: 'sign-out' });
 export const saveStatus = (id: string, status: Status) => call('', { action: 'status', id, status });

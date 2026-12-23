@@ -13,6 +13,7 @@ import { useActivePlan } from '@/lib/hooks';
 import { setNewPlanOpen, useNewPlanOpen } from '@/lib/new-plan';
 import { PlanContext } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
+import { facultyOf, recordVisit } from '@/lib/visits';
 import { AppSidebar } from './app-sidebar';
 import { MobileTabBar, MobileTopBar } from './mobile-nav';
 import { ThemeMenu } from './theme-menu';
@@ -39,6 +40,13 @@ export function AppShell() {
   useEffect(() => {
     if (active && internshipSlotsMissing(active)) void plans.update(active.id, 'Added internship credit', syncInternshipSlots);
   }, [active]);
+
+  // Count the visit. Setup reports its own steps.
+  const degreeId = active?.degreeId;
+  useEffect(() => {
+    if (degreeId === undefined) return;
+    void facultyOf(degreeId).then((faculty) => recordVisit({ page: pathname, hasPlan: true, faculty }));
+  }, [pathname, degreeId]);
 
   // Ctrl/Cmd+K opens course search from anywhere; Ctrl/Cmd+B collapses the desktop sidebar
   useEffect(() => {

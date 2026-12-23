@@ -13,6 +13,7 @@ import { db } from '@/lib/db';
 import { gradingBasis } from '@/lib/nusmods';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
+import { recordVisit } from '@/lib/visits';
 import { startTourAfterSetup } from '@/features/tour/tour-store';
 import { fillAssumedHistory, initialAnswers, unreviewedSems, type Update, type WizardState } from './answers';
 import { StepAway, StepDegree, StepHistory, StepNow, StepProgrammes } from './steps';
@@ -45,6 +46,11 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
   /** Asking whether to check the semesters that still hold only guesses, before leaving the history step. */
   const [askReview, setAskReview] = useState(false);
   const [reviewLater, setReviewLater] = useState(false);
+  // Only first-run setup is counted, not extra plans.
+  const firstRun = !onCancel;
+  useEffect(() => {
+    if (firstRun) recordVisit({ setupStep: step + 1 });
+  }, [firstRun, step]);
   const reviewRef = useRef<HTMLButtonElement>(null);
   // The prompt sits below the list; on phones the footer is sticky, so bring it into view.
   useEffect(() => {
@@ -123,6 +129,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
         acknowledgedWarnings: a.acknowledgedWarnings ?? [],
         ...content,
       });
+      if (firstRun) recordVisit({ setupStep: LAST + 2 });
       void startTourAfterSetup();
       onDone?.();
     } catch (e) {

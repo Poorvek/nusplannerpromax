@@ -241,6 +241,13 @@ Internships have their own tab.
   Set `FEEDBACK_INBOX_PASSWORD` in Vercel to open it.
   Changing the password signs everyone out.
 
+### Analytics
+
+- The Analytics tab in `/inbox` shows visits, active students, setup drop-off, pages, sources, faculties and devices.
+  Setup: run `supabase/analytics.sql` in the Supabase SQL editor.
+- Add `?from=name` to a link you post, such as `?from=linkedin`, to see how many people it brought.
+- Devices that have opened the inbox are not counted.
+
 ### Plans, sharing and backups
 
 - Keep several plans.
@@ -265,7 +272,7 @@ Internships have their own tab.
 ## How it works
 
 PlannerProMax is a static single-page app.
-There is no account, and the only server code is the feedback endpoint in `api/`.
+There is no account, and the only server code is the feedback, inbox and visit endpoints in `api/`.
 
 ```
 apps/web               React app (Vite, TanStack Router, Tailwind v4, Dexie)
@@ -274,8 +281,8 @@ packages/nusmods       NUSMods API client, course search, timetable helpers
 packages/curriculum    Degree data, plan generation, requirement progress, what-ifs
 config/                Degree, programme, calendar and credit-conversion data
 docs/data-sources      Research notes behind the degree data
-api/                   Feedback endpoint (Vercel function)
-supabase/              Table and bucket setup for feedback
+api/                   Feedback, inbox and visit endpoints (Vercel functions)
+supabase/              Database setup for feedback and analytics
 ```
 
 Data flow:
@@ -343,8 +350,11 @@ Import the repository and deploy with the defaults.
 
 - Your plan is stored in your browser (IndexedDB).
 - There are no accounts.
-- Nothing about your plan is uploaded.
-- The app only requests public course data from the NUSMods API.
+- Your courses, grades and GPA are not uploaded.
+- We count anonymous visits to see how the app is used.
+  Each visit stores a random browser ID kept in a cookie, the time, the pages opened, how far you got in setup, whether you have a plan, your faculty, phone or computer, and the site that linked you here.
+  It does not store your name, email, IP address, degree, courses or grades.
+- Course data comes from the public NUSMods API.
 - A share link carries the plan in the link itself, after the `#`, so it is never sent to a server.
   It leaves out grades.
   Anyone with the link can read it, so share it with care.

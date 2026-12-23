@@ -64,8 +64,10 @@ async function respond(request: Request, env: Env, fetchImpl: typeof fetch, limi
     const query = new URL(request.url).searchParams;
     const shot = query.get('shot');
     const plan = query.get('plan');
+    const days = query.get('stats');
     if (shot !== null) return screenshot(shot, secrets, fetchImpl);
     if (plan !== null) return planCode(plan, secrets, fetchImpl);
+    if (days !== null) return stats(days, secrets, fetchImpl);
     return list(secrets, fetchImpl);
   }
   if (request.method !== 'POST') return json(405, { error: 'Not allowed.' });
@@ -117,6 +119,15 @@ async function list({ url, key }: Secrets, fetchImpl: typeof fetch): Promise<Res
   const plans = new Set((await storageRows(withPlan)).map((r) => r.id));
   const reports = (await storageRows(rows)).map((r) => ({ ...r, has_plan: plans.has(r.id) }));
   return json(200, { reports, limit: LIST_LIMIT });
+}
+
+/** Visit counts, added up in the database. See supabase/analytics.sql. */
+async function stats(days: string, { url, key }: Secrets, fetchImpl: typeof fetch): Promise<Response> {
+  if (!['7', '30', '90'].includes(days)) return json(400, { error: 'Bad request.' });
+  const res = await requestStorage(`${url}/rest/v1/rpc/visit_stats?p_days=${days}`, { headers: supabaseHeaders(key) }, fetchImpl);
+  if (res.status === 404) return json(503, { error: 'Analytics is not set up yet. Run supabase/analytics.sql in Supabase.' });
+  const body: unknown = res.ok ? await res.json().catch(() => null) : null;
+  return body && typeof body === 'object' ? json(200, body) : json(502, { error: 'Could not load the analytics.' });
 }
 
 async function planCode(id: string, { url, key }: Secrets, fetchImpl: typeof fetch): Promise<Response> {

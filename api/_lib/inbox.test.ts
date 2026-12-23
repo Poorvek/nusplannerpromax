@@ -127,3 +127,26 @@ describe('reports', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('analytics', () => {
+  it('needs a session and a known period', async () => {
+    const fetchImpl = vi.fn(async () => Response.json({ days: 30 }));
+    expect((await handleInbox(get('?stats=30'), env, fetchImpl, yes)).status).toBe(401);
+    expect((await handleInbox(get('?stats=9999', await signIn()), env, fetchImpl, yes)).status).toBe(400);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    const res = await handleInbox(get('?stats=30', await signIn()), env, fetchImpl, yes);
+    expect(await res.json()).toEqual({ days: 30 });
+    expect((fetchImpl.mock.calls[0] as unknown as [string])[0]).toBe('https://x.supabase.co/rest/v1/rpc/visit_stats?p_days=30');
+  });
+
+  it('says what to do before the database is set up', async () => {
+    const res = await handleInbox(
+      get('?stats=30', await signIn()),
+      env,
+      vi.fn(async () => Response.json({}, { status: 404 })),
+      yes,
+    );
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { error: string }).error).toContain('supabase/analytics.sql');
+  });
+});

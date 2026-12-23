@@ -244,7 +244,8 @@ export function SettingsPage() {
               <CardTitle id="data-settings">Your data</CardTitle>
               <div>
                 <p className="m-0">Plans are stored in this browser on this device.</p>
-                <p className="m-0">Nothing is uploaded.</p>
+                <p className="m-0">Your courses and grades are not uploaded.</p>
+                <p className="m-0">We count anonymous visits, with your faculty.</p>
               </div>
               {persistence && <p className="m-0 whitespace-pre-line text-[13px] text-muted">{persistenceText[persistence]}</p>}
               <p className="m-0 text-[13px] text-muted">{lastExport ? `Last backup: ${new Date(lastExport).toLocaleString()}.` : 'No backup exported yet.'}</p>
