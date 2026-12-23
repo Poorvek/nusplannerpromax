@@ -1,4 +1,8 @@
 .festive {
+  position: relative;
+}
+.festive-garland,
+.festive-drift {
   pointer-events: none;
 }
 /* In the page flow, so it never covers a heading or button. */

@@ -1,6 +1,6 @@
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EXTRAS_KEY } from '@/lib/extras';
+import { EXTRAS_KEY, parseExtras } from '@/lib/extras';
 import { FestiveDecor } from './festive-decor';
 import { festiveOn } from './festivals';
 
@@ -49,9 +49,17 @@ describe('FestiveDecor', () => {
     vi.useRealTimers();
   });
 
-  it('decorates during a holiday, hidden from screen readers', () => {
+  it('decorates during a holiday, with the pictures hidden from screen readers', () => {
     const { container } = render(<FestiveDecor />);
-    expect(container.querySelector('[data-festive="christmas"]')?.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('[data-festive="christmas"]')).toBeTruthy();
+    expect([...container.querySelectorAll('svg')].every((s) => s.closest('[aria-hidden]'))).toBe(true);
+  });
+
+  it('turns off at once from its own button, and stays off', () => {
+    const { container } = render(<FestiveDecor />);
+    fireEvent.click(screen.getByRole('button', { name: 'Hide decorations' }));
+    expect(container.innerHTML).toBe('');
+    expect(parseExtras(localStorage.getItem(EXTRAS_KEY)).festiveTouches).toBe(false);
   });
 
   it('shows nothing once turned off, or on an ordinary day', () => {

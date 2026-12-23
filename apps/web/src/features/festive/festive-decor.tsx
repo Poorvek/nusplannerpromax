@@ -1,5 +1,7 @@
+import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useExtras } from '@/lib/extras';
+import { toast } from '@/components/toaster';
+import { setExtra, useExtras } from '@/lib/extras';
 import { festiveOn, type Festive, type FestivalId } from './festivals';
 import './festive.css';
 
@@ -117,14 +119,27 @@ const DRIFTING = Array.from({ length: 12 }, (_, i) => i);
 /** Where the four lights sit on a swag 92 wide that dips 16 in the middle. */
 const LIGHTS = [0.2, 0.36, 0.64, 0.8].map((t) => ({ x: 92 * t, y: 64 * t * (1 - t) + 4 }));
 
-/** A garland across the top of the page, with small pieces drifting down behind everything. Purely decorative. */
+/** A garland across the top of the page, with small pieces drifting down behind everything, and a button to turn it all off. */
 export function FestiveDecor() {
   const festival = useFestive()?.festival;
   if (!festival) return null;
   const look = LOOKS[festival];
+  const hide = () => {
+    setExtra('festiveTouches', false);
+    toast('Decorations are off. Turn them back on in Settings, Extras.', { undo: false });
+  };
   return (
-    <div aria-hidden data-festive={festival} className="festive">
-      <div className="festive-garland">
+    <div data-festive={festival} className="festive">
+      <button
+        type="button"
+        onClick={hide}
+        aria-label="Hide decorations"
+        title="Hide decorations"
+        className="absolute right-2 top-2 z-10 flex min-h-11 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-medium text-muted shadow-sm hover:text-ink md:right-4 md:min-h-8"
+      >
+        <X className="size-3.5" aria-hidden /> Hide
+      </button>
+      <div aria-hidden className="festive-garland">
         {SWAGS.map((i) => (
           <div key={i} className="festive-swag">
             <svg viewBox="0 0 92 78">
@@ -140,7 +155,7 @@ export function FestiveDecor() {
           </div>
         ))}
       </div>
-      <div className="festive-drift">
+      <div aria-hidden className="festive-drift">
         {DRIFTING.map((i) => (
           <svg key={i} viewBox="0 10 40 48" style={{ left: `${(i * 37 + 4) % 98}%`, animationDuration: `${14 + (i % 5) * 3}s`, animationDelay: `${-i * 2.3}s` }}>
             {look.drift[i % 2]}
