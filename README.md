@@ -34,6 +34,8 @@ Live app: https://nusplannerpromax.vercel.app
 - [Testing](#testing)
 - [Deploy](#deploy)
 - [Privacy](#privacy)
+- [Creators](#creators)
+- [Licence and reuse](#licence-and-reuse)
 - [Disclaimer](#disclaimer)
 
 ## Overview
@@ -352,6 +354,22 @@ Import the repository and deploy with the defaults.
   When you send it, your message is stored so we can read it, along with the app version, page, browser, screen size, degree and intake.
   A screenshot, your email and your plan (without grades) are sent only if you add them.
   Grades in a page screenshot are blurred unless you choose to show them.
+
+## Creators
+
+Created by **Shounak Mirji** and **Devireddy Poorvek Reddy**, Year 2 Business Artificial Intelligence Systems (BAIS) students at the NUS School of Computing.
+
+For queries or reuse permission requests, contact us on Telegram: [Shounak (@miirji)](https://t.me/miirji) and [Poorvek (@Poorvek)](https://t.me/Poorvek).
+
+## Licence and reuse
+
+Copyright (c) 2026 Shounak Mirji and Devireddy Poorvek Reddy.
+
+- **The [hosted website](https://nusplannerpromax.vercel.app) is free for everyone to use**, including its installable and offline features. You may export and share your own plans and data.
+- **Reusing our original code or assets requires prior written permission from both creators**, including for other products, redistribution or separately hosted copies. Giving credit alone is not permission.
+- Third-party licences, earlier licence grants, applicable legal exceptions and GitHub's platform rights remain unaffected. These terms do not restrict general ideas or independently created implementations.
+
+See [LICENSE](LICENSE) for the full custom terms. This project is not licensed under MIT or an open-source licence.
 
 ## Disclaimer
 

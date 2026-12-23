@@ -2,6 +2,7 @@
   "name": "plannerpromax",
   "private": true,
   "version": "0.1.0",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Degree planner for NUS students: semester plan, requirements, timetable, GPA and exchange in one place.",
   "type": "module",
   "workspaces": [

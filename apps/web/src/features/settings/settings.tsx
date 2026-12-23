@@ -319,6 +319,27 @@ export function SettingsPage() {
           </>
         )}
       </div>
+
+      <Card aria-labelledby="about-creators" className="flex flex-col gap-3">
+        <CardTitle id="about-creators">About the creators</CardTitle>
+        <div className="flex flex-col gap-2 text-[13px] text-muted">
+          <p className="m-0">
+            Created by <span className="font-medium text-ink">Shounak Mirji</span> and{' '}
+            <span className="font-medium text-ink">Devireddy Poorvek Reddy</span>.
+          </p>
+          <p className="m-0">We are Year 2 Business Artificial Intelligence Systems (BAIS) students at the NUS School of Computing.</p>
+          <p className="m-0">
+            Have a question? Contact us on Telegram:{' '}
+            <a href="https://t.me/miirji" target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
+              Shounak (@miirji)
+            </a>{' '}
+            or{' '}
+            <a href="https://t.me/Poorvek" target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
+              Poorvek (@Poorvek)
+            </a>.
+          </p>
+        </div>
+      </Card>
     </div>
   );
 }
