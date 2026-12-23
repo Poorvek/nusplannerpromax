@@ -45,7 +45,8 @@ export async function handleInbox(request: Request, env: Env, fetchImpl: typeof 
   } catch (error) {
     // Return a readable failure instead of the host's plain-text HTTP 500 page.
     const name = error instanceof Error && ['TypeError', 'RangeError', 'SyntaxError'].includes(error.name) ? ` (${error.name})` : '';
-    res = json(502, { error: error instanceof StorageError ? error.message : `Could not open the inbox${name}. Please try again.` });
+    const detail = error instanceof StorageError && error.hostname ? ` Storage host: ${error.hostname}. Check the Supabase project URL and whether the project is paused.` : '';
+    res = json(502, { error: error instanceof StorageError ? error.message + detail : `Could not open the inbox${name}. Please try again.` });
   }
   if (!res.headers.has('cache-control')) res.headers.set('cache-control', 'no-store');
   return res;

@@ -1,5 +1,12 @@
 /** Keep storage outages inside the API's JSON contract without exposing secrets. */
-export class StorageError extends Error {}
+export class StorageError extends Error {
+  constructor(
+    message: string,
+    readonly hostname?: string,
+  ) {
+    super(message);
+  }
+}
 
 const NETWORK_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT']);
 
@@ -19,8 +26,11 @@ export async function requestStorage(url: string, init: RequestInit, fetchImpl: 
       if (attempt + 1 < tries) continue;
       const code = networkCode(error);
       const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
+      // The signed-in admin can identify a paused or misconfigured project without seeing keys.
+      const hostname = code === 'ENOTFOUND' ? new URL(url).hostname : undefined;
       throw new StorageError(
         timedOut ? 'Feedback storage took too long to respond. Please try again.' : `Could not reach feedback storage${code ? ` (${code})` : ''}. Please try again.`,
+        hostname,
       );
     }
   }

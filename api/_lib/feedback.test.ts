@@ -42,10 +42,12 @@ describe('checkFeedback', () => {
 
 describe('handleFeedback', () => {
   it('handles a lost storage connection without retrying a write or leaking secrets', async () => {
-    const fetchImpl = vi.fn().mockRejectedValue(new TypeError('failed with private-api-key'));
+    const fetchImpl = vi.fn().mockRejectedValue(new TypeError('failed with private-api-key', { cause: { code: 'ENOTFOUND' } }));
     const res = await handleFeedback(post({ type: 'bug', message: 'Test report' }), env, fetchImpl, () => true);
     expect(res.status).toBe(502);
-    expect(await res.json()).toEqual({ error: 'Could not reach feedback storage. Please try again.' });
+    const body = await res.text();
+    expect(JSON.parse(body)).toEqual({ error: 'Could not reach feedback storage (ENOTFOUND). Please try again.' });
+    expect(body).not.toContain('x.supabase.co');
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 

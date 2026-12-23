@@ -81,6 +81,7 @@ describe('reports', () => {
     expect(res.headers.get('cache-control')).toBe('no-store');
     const body = await res.text();
     expect(body).toContain('Could not reach feedback storage (ENOTFOUND)');
+    expect(body).toContain('Storage host: x.supabase.co');
     expect(body).not.toContain('private-api-key');
   });
 
