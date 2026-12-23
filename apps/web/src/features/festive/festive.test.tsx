@@ -7,12 +7,11 @@ import { festiveOn } from './festivals';
 const on = (day: string) => festiveOn(new Date(`${day}T12:00:00+08:00`));
 
 describe('festiveOn', () => {
-  it('starts Christmas after exams and hands over to New Year', () => {
-    expect(on('2026-12-05')).toBeNull();
-    expect(on('2026-12-06')?.festival).toBe('christmas');
-    expect(on('2026-12-26')?.festival).toBe('christmas');
-    expect(on('2026-12-28')).toBeNull();
-    expect(on('2026-12-30')).toEqual({ festival: 'newYear', greeting: 'Happy 2027' });
+  it('runs Christmas from a week before to two days after, then hands over to New Year', () => {
+    expect(on('2026-12-17')).toBeNull();
+    expect(on('2026-12-18')?.festival).toBe('christmas');
+    expect(on('2026-12-27')?.festival).toBe('christmas');
+    expect(on('2026-12-28')).toEqual({ festival: 'newYear', greeting: 'Happy 2027' });
     expect(on('2027-01-03')).toEqual({ festival: 'newYear', greeting: 'Happy 2027' });
     expect(on('2027-01-04')).toBeNull();
   });
@@ -23,6 +22,10 @@ describe('festiveOn', () => {
     expect(on('2027-08-09')?.festival).toBe('nationalDay');
     expect(on('2027-10-28')?.festival).toBe('deepavali');
     expect(on('2028-02-06')).toBeNull();
+    expect(on('2027-02-09')?.festival).toBe('chineseNewYear');
+    expect(on('2027-02-10')).toBeNull();
+    expect(on('2027-08-11')?.festival).toBe('nationalDay');
+    expect(on('2027-08-12')).toBeNull();
   });
 
   it('only greets on the quieter days, and shows nothing on Good Friday', () => {
@@ -31,8 +34,8 @@ describe('festiveOn', () => {
   });
 
   it("goes by Singapore's date", () => {
-    // Still 5 Dec in London, already 6 Dec in Singapore.
-    expect(festiveOn(new Date('2026-12-05T17:00:00Z'))?.festival).toBe('christmas');
+    // Still 17 Dec in London, already 18 Dec in Singapore.
+    expect(festiveOn(new Date('2026-12-17T17:00:00Z'))?.festival).toBe('christmas');
   });
 });
 
