@@ -28,13 +28,36 @@ const todayName = () => DAYS[(new Date().getDay() + 6) % 7 < 5 ? (new Date().get
 const isPhone = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches;
 
 /** A weekly timetable for one semester of the plan, laid out like NUSMods, with class switching and clash checks. */
-export function TimetableView({ plan, semesters, onAddCourse }: { plan: Plan; semesters: Semester[]; onAddCourse?: (sem: string) => void }) {
+export function TimetableView({
+  plan,
+  semesters,
+  openSem,
+  onAddCourse,
+}: {
+  plan: Plan;
+  semesters: Semester[];
+  /** Semester a link asked for. */
+  openSem?: string;
+  onAddCourse?: (sem: string) => void;
+}) {
   const choosable = semesters.filter((s) => !plan.exchangeSems.includes(s.id) && (s.type !== 3 || plan.modules.some((m) => activeInSemester(m, s.id))));
   if (!choosable.length) return <Card className="p-4">No NUS semesters available for a timetable. Change your exchange semesters to plan classes here.</Card>;
-  return <SemesterTimetable key={plan.id} plan={plan} semesters={semesters} choosable={choosable} onAddCourse={onAddCourse} />;
+  return <SemesterTimetable key={plan.id} plan={plan} semesters={semesters} choosable={choosable} openSem={openSem} onAddCourse={onAddCourse} />;
 }
 
-function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: Plan; semesters: Semester[]; choosable: Semester[]; onAddCourse?: (sem: string) => void }) {
+function SemesterTimetable({
+  plan,
+  semesters,
+  choosable,
+  openSem,
+  onAddCourse,
+}: {
+  plan: Plan;
+  semesters: Semester[];
+  choosable: Semester[];
+  openSem?: string;
+  onAddCourse?: (sem: string) => void;
+}) {
   const curriculum = useCurriculum();
   const COLOURS = useTimetableColours();
   const now = semesters.find((s) => s.id === plan.currentSem);
@@ -49,6 +72,9 @@ function SemesterTimetable({ plan, semesters, choosable, onAddCourse }: { plan: 
     setSemId(id);
     setPicking(null);
   };
+  useEffect(() => {
+    if (openSem) pickSem(openSem);
+  }, [openSem]);
   const [settled, setSettled] = useState<{ code: string; type: string; classNo: string } | null>(null);
   const [message, setMessage] = useState('');
   const [importText, setImportText] = useState('');

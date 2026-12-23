@@ -152,6 +152,8 @@ export function AlertStack({
         // Padding, not margin, bridges the gap under the pill so moving the mouse down keeps it open.
         <div
           className={cn(
+            // Phones: above the page's own cards, and a long list scrolls between the top bar and the tabs.
+            'z-40 max-md:max-h-[calc(100dvh-8.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-md:overflow-y-auto max-md:overscroll-contain',
             'fixed inset-x-3 top-[calc(3.25rem+env(safe-area-inset-top))] md:absolute md:inset-x-auto md:left-1/2 md:top-full md:w-[360px] md:-translate-x-1/2 md:pt-2',
             // Two or three alerts sit side by side where the screen is wide enough.
             items.length >= 2 && 'lg:w-[600px]',

@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { useFeedbackView } from '@/features/feedback/feedback-store';
 import { useTourOpen } from '@/features/tour/tour-store';
+import { linkTarget } from '@/features/plan/plan-items';
 import { db } from '@/lib/db';
 import { useOtherDialog } from '@/lib/hooks';
 import { dayPrompts } from './day-prompts';
@@ -47,10 +48,12 @@ export function DayPromptCard({ plan, semesters }: { plan: Plan; semesters: Seme
   if (!prompt || !settled || tourOpen || feedbackOpen || otherDialog || grading) return sheet;
 
   const dismiss = () => void db.meta.put({ key: 'dayPromptsDismissed', value: JSON.stringify([...dismissed, prompt.key]) });
+  const { action } = prompt;
   const act = () => {
     dismiss();
-    if ('grades' in prompt.action) setGrading(prompt.action.grades);
-    else void navigate({ to: prompt.action.to, search: prompt.action.sem ? { sem: prompt.action.sem } : {} });
+    if (!action) return;
+    if ('grades' in action) setGrading(action.grades);
+    else void navigate(linkTarget(action.href));
   };
 
   return createPortal(
@@ -71,11 +74,13 @@ export function DayPromptCard({ plan, semesters }: { plan: Plan; semesters: Seme
       ))}
       <div className="mt-3 flex gap-2">
         <Button variant="primary" onClick={act}>
-          {prompt.action.label}
+          {action?.label ?? 'Close'}
         </Button>
-        <Button variant="ghost" onClick={dismiss}>
-          Not now
-        </Button>
+        {action && (
+          <Button variant="ghost" onClick={dismiss}>
+            Not now
+          </Button>
+        )}
       </div>
     </div>,
     document.body,

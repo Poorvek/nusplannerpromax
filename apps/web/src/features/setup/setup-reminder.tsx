@@ -24,7 +24,7 @@ export function showSetupReminder(plan: Plan, dismissedAt: string | undefined, n
 export function SetupReminder({ plan }: { plan: Plan }) {
   const dismissed = useLiveQuery(async () => (await db.meta.get('setupReminderDismissedAt'))?.value ?? '');
   if (dismissed === undefined || !showSetupReminder(plan, dismissed || undefined)) return null;
-  const guessed = plan.modules.filter((m) => m.assumed);
+  const guessed = plan.modules.filter((m) => m.assumed).sort((a, b) => a.sem.localeCompare(b.sem));
   return (
     <div role="region" aria-label="Setup reminder" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-accent-soft px-4 py-3 text-[13px]">
       <span className="flex flex-col gap-0.5">
@@ -38,7 +38,9 @@ export function SetupReminder({ plan }: { plan: Plan }) {
           Later
         </Button>
         <Button asChild size="sm" variant="primary">
-          <Link to="/plan">Check now</Link>
+          <Link to="/plan" search={{ show: guessed[0]!.id }}>
+            Check now
+          </Link>
         </Button>
       </span>
     </div>

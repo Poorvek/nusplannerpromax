@@ -114,6 +114,8 @@ export function PlanList({
             key={r.id}
             role="row"
             type="button"
+            data-module={r.kind === 'module' ? r.id : undefined}
+            data-sem={r.sem ?? undefined}
             onClick={() => (r.kind === 'module' ? onOpen(r.id) : pickable(r.s) && onPick(r.s))}
             className={cn(
               'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 border-b border-line px-2 py-2.5 text-left text-[13px] last:border-0 hover:bg-canvas md:grid-cols-[110px_minmax(0,1fr)_110px_70px_90px_120px] md:items-center',

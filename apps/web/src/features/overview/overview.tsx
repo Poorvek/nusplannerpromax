@@ -1,13 +1,26 @@
 import { requirementProgress } from '@plannerpromax/curriculum';
-import { cumulativeGpa, gpaTrend, GRADE_POINTS, LETTER_GRADES, requiredAverage, suAllowed, suggestSu, suUsage, unitBreakdown } from '@plannerpromax/domain';
-import { Link } from '@tanstack/react-router';
+import {
+  cumulativeGpa,
+  gpaTrend,
+  GRADE_POINTS,
+  LETTER_GRADES,
+  requiredAverage,
+  resultSemester,
+  studyYear,
+  suAllowed,
+  suggestSu,
+  suUsage,
+  unitBreakdown,
+} from '@plannerpromax/domain';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { ArrowRight, ChevronDown, Minus, Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/field';
 import { useCourseFacts } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
+import { useLandOn } from '@/lib/hooks';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
 import { formatGpa } from '@/lib/utils';
@@ -49,8 +62,19 @@ export function Overview() {
   const canSu = (code: string) => suAllowed(code, facts(code));
   const suBest = useMemo(() => suggestSu(plan, semesters, (m) => canSu(m.code)), [plan, semesters, facts]);
   const suGuessed = suBest.picks.some((m) => facts(m.code)?.su === undefined);
+  // S/U choices that can still change: earlier academic years are settled.
+  const suChosen = plan.modules.filter((m) => m.su && m.grading === 'G' && studyYear(resultSemester(m, semesters)) >= studyYear(plan.currentSem));
   const [picker, setPicker] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(() => localStorage.getItem(MORE_KEY) === '1');
+
+  // Reminders land on a card here: /#su unfolds the section first, /#timetable-Y2S2 shows that semester.
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  const toSu = hash === 'su';
+  const timetableSem = /^timetable-(\w+)$/.exec(hash)?.[1];
+  useEffect(() => {
+    if (toSu) setMoreOpen(true);
+  }, [toSu]);
+  useLandOn(toSu ? 'su' : timetableSem ? 'timetable' : '', !toSu || moreOpen);
 
   // Units still to be graded: everything up to the degree total that has no final result, less S/U and credit-only work:
   // CS/CU and exchange courses, exchange spaces still to map, and internships without a letter grade.
@@ -93,7 +117,9 @@ export function Overview() {
 
       {/* On desktop the alert pill at the top shows these; phones keep the card. */}
       {current && <UpNext plan={plan} semester={current} semesters={semesters} className="md:hidden" />}
-      <TimetableView plan={plan} semesters={semesters} onAddCourse={setPicker} />
+      <div id="timetable" tabIndex={-1} className="scroll-mt-20 outline-none">
+        <TimetableView plan={plan} semesters={semesters} openSem={timetableSem} onAddCourse={setPicker} />
+      </div>
       <CoursePicker
         plan={plan}
         semesters={semesters}
@@ -187,8 +213,8 @@ export function Overview() {
               </Card>
             )}
 
-            {plan.suTotal > 0 && (
-              <Card aria-labelledby="su-title">
+            {(plan.suTotal > 0 || su.overdrawn) && (
+              <Card id="su" tabIndex={-1} aria-labelledby="su-title" className="scroll-mt-20">
                 <CardTitle id="su-title" className="mb-3">
                   S/U allowance
                 </CardTitle>
@@ -201,9 +227,30 @@ export function Overview() {
                   {su.inWindow ? ` · ${su.expiringLeft} expire after Year ${su.windowYears}` : ''}
                 </p>
                 {su.overdrawn && (
-                  <p role="alert" className="mb-0 mt-2 text-[13px] font-semibold text-bad">
-                    Over your allowance. See <Link to="/settings">Settings</Link>.
-                  </p>
+                  <div role="alert" className="mt-2 flex flex-col gap-1 text-[13px]">
+                    <p className="m-0 font-semibold text-bad">Over your allowance.</p>
+                    {suChosen.length > 0 && (
+                      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                        {suChosen.map((m) => (
+                          <li key={m.id} className="flex items-center justify-between gap-2">
+                            <span>
+                              <b>{m.code}</b> <span className="text-muted">{m.units}u</span>
+                            </span>
+                            <Button
+                              size="sm"
+                              aria-label={`Keep the grade for ${m.code}`}
+                              onClick={() => void plans.update(plan.id, `Kept the grade for ${m.code}`, (d) => void (d.modules.find((x) => x.id === m.id)!.su = false))}
+                            >
+                              Keep grade
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="m-0 text-muted">
+                      Allowance wrong? Change it in <Link to="/settings">Settings</Link>.
+                    </p>
+                  </div>
                 )}
                 {!plan.hideGpa && su.projectedExpiring + su.projectedFlexible > 0 && (
                   <div className="mt-4 flex flex-col gap-2 rounded-xl bg-canvas p-3">

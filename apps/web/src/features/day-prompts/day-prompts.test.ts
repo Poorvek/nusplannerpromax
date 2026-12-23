@@ -42,6 +42,11 @@ describe('deadlines and openings', () => {
     expect(titles('2026-12-24T18:00')).not.toContain('S/U declaration closes today');
     expect(titles('2026-12-23T12:00')).not.toContain('S/U declaration closes today');
   });
+  it('sends S/U to its card on Home, and skips degrees without S/U', () => {
+    const su = (p?: Plan) => at('2026-12-24T12:00', p).find((x) => x.title.startsWith('S/U'));
+    expect(su()?.action).toMatchObject({ href: '/#su' });
+    expect(su(plan({ suTotal: 0 }))).toBeUndefined();
+  });
   it('says when a CourseReg round opens and closes, with results out the same day', () => {
     expect(at('2027-01-04T08:00', none)).toMatchObject([
       {
@@ -57,6 +62,12 @@ describe('deadlines and openings', () => {
     expect(titles('2027-01-12T10:00', none)).toEqual(['Select Tutorials/Labs, Round 1 closes today']);
     expect(titles('2027-01-12T17:00', none)).toEqual([]);
   });
+  it('sends each CourseReg round to where it is worked on', () => {
+    const href = (sgt: string) => (at(sgt, none)[0]!.action as { href: string }).href;
+    expect(href('2026-12-29T08:00')).toBe('/plan?sem=Y2S2');
+    expect(href('2027-01-12T08:00')).toBe('/#timetable-Y2S2');
+    expect(href('2026-12-28T08:00')).toBe('/requirements');
+  });
   it('covers the last days to drop', () => {
     expect(titles('2027-01-24T12:00', none)).toEqual(['Last day to drop without a W']);
     expect(titles('2027-02-28T12:00', none)).toEqual(['Last day to drop without an F']);
@@ -64,8 +75,24 @@ describe('deadlines and openings', () => {
   it('covers own tasks until they are done, and only exact application dates', () => {
     const task = (done: boolean) => plan({ modules: [], tasks: [{ id: 't', title: 'Submit form', date: '2026-12-15', sem: null, done }] });
     expect(titles('2026-12-15T12:00', task(false))).toEqual(['Submit form']);
+    // Nothing else to show for it, so the card only closes.
+    expect(at('2026-12-15T12:00', task(false))[0]!.action).toBeUndefined();
     expect(titles('2026-12-15T12:00', task(true))).toEqual([]);
     const sip = { id: 'i', sem: 'Y2ST', name: 'x', code: '' } as unknown as Plan['internships'][number];
     expect(titles('2027-02-04T12:00', plan({ modules: [], degreeId: 'soc-cs', internships: [sip] }))).toEqual([]);
+  });
+  it('sends exchange and internship applications to their own tab', () => {
+    const intern = { id: 'i', sem: 'Y2S2', name: 'x', code: '' } as unknown as Plan['internships'][number];
+    const found = new Map<string, unknown>();
+    for (const degreeId of ['soc-cs', 'biz-marketing', 'cde-civil', 'chs-economics']) {
+      const p = plan({ modules: [], degreeId, exchangeSems: ['Y3S1', 'Y3S2'], internships: [intern, { ...intern, id: 'j', sem: 'Y3S1' }] });
+      for (let d = Date.parse('2026-06-01T02:00:00Z'); d < Date.parse('2027-12-31'); d += 86_400_000)
+        for (const x of dayPrompts(p, semesters, new Date(d))) if (x.key.startsWith('apply:')) found.set(x.key, x.action);
+    }
+    const hrefs = (kind: string) => [...found].filter(([k]) => k.startsWith(`apply:${kind}`)).map(([, a]) => (a as { href: string }).href);
+    expect(hrefs('exchange').length).toBeGreaterThan(0);
+    expect(hrefs('exchange').every((h) => /^\/exchange\?sem=Y3S[12]$/.test(h))).toBe(true);
+    expect(hrefs('intern').length).toBeGreaterThan(0);
+    expect(hrefs('intern').every((h) => h === '/exchange?tab=internships')).toBe(true);
   });
 });

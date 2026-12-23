@@ -38,7 +38,7 @@ describe('setup reminder', () => {
     render(<RouterProvider router={router} />);
     const region = await screen.findByRole('region', { name: 'Setup reminder' });
     expect(region.textContent).toContain('2 courses from Y1–Y2 are guesses.');
-    expect(screen.getByRole('link', { name: 'Check now' }).getAttribute('href')).toBe('/plan');
+    expect(screen.getByRole('link', { name: 'Check now' }).getAttribute('href')).toBe('/plan?show=a');
     fireEvent.click(screen.getByRole('button', { name: 'Later' }));
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Setup reminder' })).toBeNull());
     expect(await db.meta.get('setupReminderDismissedAt')).toBeTruthy();

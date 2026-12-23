@@ -93,7 +93,9 @@ export function PlanBoard() {
 
   useEffect(() => {
     if (!scrollTo) return;
-    const el = scrollTo.sem ? document.querySelector(`section[aria-label="${semLabel(scrollTo.sem)}"]`) : document.getElementById('unplaced-title');
+    const el = scrollTo.sem
+      ? document.querySelector(`section[aria-label="${semLabel(scrollTo.sem)}"], [role="row"][data-sem="${scrollTo.sem}"]`)
+      : document.getElementById('unplaced-title');
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setScrollTo(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps

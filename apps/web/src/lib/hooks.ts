@@ -1,6 +1,7 @@
 import { buildSemesters, planSchema, type Plan, type Semester } from '@plannerpromax/domain';
+import { useRouterState } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { db } from './db';
 import { plans } from './plans';
 
@@ -77,4 +78,39 @@ export function useOtherDialog(on: boolean, own: string): boolean {
     return () => observer.disconnect();
   }, [on, own]);
   return other;
+}
+
+/** How long a page may still be filling in after a link lands on one of its cards. */
+const LANDING_MS = 3_000;
+
+/**
+ * Brings the card a link points at (/#su) into view, and keeps it there while the page around it loads,
+ * until the student scrolls or taps. Following the same link again lands again.
+ */
+export function useLandOn(id: string, ready = true) {
+  const visit = useRouterState({ select: (s) => s.location.state.__TSR_key ?? s.location.href });
+  const landed = useRef('');
+  useEffect(() => {
+    if (!id || !ready || landed.current === visit) return;
+    const go = () => document.getElementById(id)?.scrollIntoView?.({ block: 'start' });
+    const frame = requestAnimationFrame(() => {
+      go();
+      document.getElementById(id)?.focus({ preventScroll: true });
+    });
+    const resized = 'ResizeObserver' in window ? new ResizeObserver(go) : null;
+    resized?.observe(document.body);
+    const stop = () => {
+      landed.current = visit;
+      resized?.disconnect();
+    };
+    const timer = setTimeout(stop, LANDING_MS);
+    const touches = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    for (const t of touches) window.addEventListener(t, stop, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      resized?.disconnect();
+      for (const t of touches) window.removeEventListener(t, stop);
+    };
+  }, [id, ready, visit]);
 }

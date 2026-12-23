@@ -49,11 +49,13 @@ export function useAlerts(plan: Plan, semesters: Semester[]) {
     const items: FixItem[] = [
       ...courseItems,
       ...(missingCore > 0
-        ? [{ key: 'core', severity: 'warning' as const, text: `${missingCore} compulsory course${missingCore > 1 ? 's' : ''} not in your plan`, href: '/requirements' }]
+        ? [{ key: 'core', severity: 'warning' as const, text: `${missingCore} compulsory course${missingCore > 1 ? 's' : ''} not in your plan`, href: '/requirements#core' }]
         : []),
       ...loadFlags.map((s) => ({ key: `load:${s.id}`, severity: 'warning' as const, text: `${s.label} is under ${LOAD_MIN} units`, href: `/plan?sem=${s.id}` })),
-      ...(units.notPlaced > 0 ? [{ key: 'unplaced', severity: 'warning' as const, text: `Your plan is ${units.notPlaced}u short of your degree`, href: '/requirements' }] : []),
-      ...(su.overdrawn ? [{ key: 'su', severity: 'warning' as const, text: 'S/U selections exceed your allowance', href: '/settings' }] : []),
+      ...(units.notPlaced > 0
+        ? [{ key: 'unplaced', severity: 'warning' as const, text: `Your plan is ${units.notPlaced}u short of your degree`, href: '/requirements#to-choose' }]
+        : []),
+      ...(su.overdrawn ? [{ key: 'su', severity: 'warning' as const, text: 'S/U selections exceed your allowance', href: '/#su' }] : []),
     ].sort((a, b) => Number(b.severity === 'error') - Number(a.severity === 'error'));
     return { items, health: health.score };
   }, [plan, semesters, req, issues]);

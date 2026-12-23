@@ -1,6 +1,6 @@
 import { degreeCheck, requirementProgress, type BasketLine, type GroupLine, type ItemStatus, type ProgrammeProgress, type UnitLine } from '@plannerpromax/curriculum';
 import { semesterUnits, unitBreakdown, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { CheckCircle2, ChevronDown, ChevronRight, Circle, CircleDashed, ExternalLink, Plus } from 'lucide-react';
 import type { ModuleSummary } from '@plannerpromax/nusmods';
 import { useEffect, useMemo, useState } from 'react';
@@ -12,6 +12,7 @@ import { CoursePicker } from '@/features/plan/course-picker';
 import { filterContext, requirementFilters, type CategoryFilter } from '@/features/plan/course-filter';
 import { useCourseFacts } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
+import { useLandOn } from '@/lib/hooks';
 import { getModuleList } from '@/lib/nusmods';
 import { usePlan } from '@/lib/plan-context';
 import { cn } from '@/lib/utils';
@@ -61,6 +62,8 @@ export function RequirementsView() {
   const setPick = (slot: Slot) => setPicking({ slot });
   const ctx = useMemo(() => filterContext(curriculum.status === 'ready' ? curriculum.data : null, plan), [curriculum, plan]);
   const progress = useMemo(() => (curriculum.status === 'ready' ? requirementProgress(curriculum.data, plan) : null), [curriculum, plan]);
+  // Alerts land on the card that fixes them: /requirements#core or #to-choose.
+  useLandOn(useRouterState({ select: (s) => s.location.hash }), progress !== null);
   // NUSMods course list for the courses that count towards each requirement.
   const year =
     plan.matricYear +
@@ -177,12 +180,15 @@ export function RequirementsView() {
       req: null,
     })),
   ].filter((x) => x.left > 0);
+  // Where "short of your degree" lands: the first card with something to choose, else the unit total.
+  const chooseAt = firstOpenPillar ? 'pillars' : toChoose.length > 0 ? 'choose' : 'total';
+  const landing = (card: typeof chooseAt) => (card === chooseAt ? { id: 'to-choose', tabIndex: -1 } : {});
 
   return (
     <div className="flex flex-col gap-5">
       {header}
 
-      <Card aria-labelledby="total-title" className="flex flex-col gap-3">
+      <Card {...landing('total')} aria-labelledby="total-title" className="scroll-mt-20 flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <CardTitle id="total-title">Total units</CardTitle>
           <span className="text-[13px] text-muted">{target ? `${target}u total` : 'No fixed unit total'}</span>
@@ -191,7 +197,7 @@ export function RequirementsView() {
       </Card>
 
       {pillars.length > 0 && (
-        <Card aria-labelledby="pillars-title" className="flex flex-col gap-1">
+        <Card {...landing('pillars')} aria-labelledby="pillars-title" className="scroll-mt-20 flex flex-col gap-1">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <CardTitle id="pillars-title">General Education pillars</CardTitle>
             <span className="text-[13px] text-muted">
@@ -241,7 +247,7 @@ export function RequirementsView() {
         </Card>
       )}
 
-      <Card aria-labelledby="choose-title" className="flex flex-col gap-1">
+      <Card {...landing('choose')} aria-labelledby="choose-title" className="scroll-mt-20 flex flex-col gap-1">
         <CardTitle id="choose-title" className="mb-1">
           Still to choose
         </CardTitle>
@@ -278,7 +284,7 @@ export function RequirementsView() {
           ))}
         </Card>
 
-        <Card aria-labelledby="core-title" className="flex flex-col gap-2">
+        <Card id="core" tabIndex={-1} aria-labelledby="core-title" className="scroll-mt-20 flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2">
             <CardTitle id="core-title">Compulsory courses</CardTitle>
             {missing > 0 ? <Badge tone="bad">{missing} not in plan</Badge> : <Badge tone="good">All in plan</Badge>}
