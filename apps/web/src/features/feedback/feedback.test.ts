@@ -64,6 +64,10 @@ describe('draft', () => {
     expect(loadDraft()).toEqual({ type: 'idea', message: 'Dark timetable', email: '' });
     saveDraft(null);
     expect(loadDraft().message).toBe('');
+    // The type alone is kept, so taking a screenshot before typing doesn't reset it.
+    saveDraft({ type: 'idea', message: '', email: '' });
+    expect(loadDraft().type).toBe('idea');
+    saveDraft(null);
   });
 });
 

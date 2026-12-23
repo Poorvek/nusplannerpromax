@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
+import { useFeedbackView } from '@/features/feedback/feedback-store';
 import { useTourOpen } from '@/features/tour/tour-store';
 import { db } from '@/lib/db';
 import { useOtherDialog } from '@/lib/hooks';
@@ -16,11 +17,13 @@ const SETTLE_MS = 1_200;
 
 /**
  * A card for what matters today: results out, or something that opens or closes. One at a time, each until dismissed.
- * It never blocks the page and waits while another dialog or the tour is open.
+ * It never blocks the page and waits while another dialog, feedback or the tour is open.
  */
 export function DayPromptCard({ plan, semesters }: { plan: Plan; semesters: Semester[] }) {
   const navigate = useNavigate();
   const tourOpen = useTourOpen();
+  // Also while picking a page to screenshot: the card would cover the button.
+  const feedbackOpen = useFeedbackView() !== 'closed';
   const [settled, setSettled] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [grading, setGrading] = useState<string | null>(null);
@@ -41,7 +44,7 @@ export function DayPromptCard({ plan, semesters }: { plan: Plan; semesters: Seme
   const prompts = useMemo(() => dayPrompts(plan, semesters, now), [plan, semesters, now]);
   const prompt = dismissed && prompts.find((p) => !dismissed.includes(p.key));
   const sheet = grading && <ResultsSheet plan={plan} semesters={semesters} sem={grading} onClose={() => setGrading(null)} />;
-  if (!prompt || !settled || tourOpen || otherDialog || grading) return sheet;
+  if (!prompt || !settled || tourOpen || feedbackOpen || otherDialog || grading) return sheet;
 
   const dismiss = () => void db.meta.put({ key: 'dayPromptsDismissed', value: JSON.stringify([...dismissed, prompt.key]) });
   const act = () => {

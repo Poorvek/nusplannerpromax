@@ -70,7 +70,7 @@ export function loadDraft(): Draft {
 
 export function saveDraft(draft: Draft | null) {
   try {
-    if (draft && (draft.message || draft.email)) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    if (draft && (draft.message || draft.email || draft.type !== EMPTY_DRAFT.type)) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     else localStorage.removeItem(DRAFT_KEY);
   } catch {
     // ignore

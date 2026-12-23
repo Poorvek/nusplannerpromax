@@ -1,0 +1,81 @@
+.festive {
+  pointer-events: none;
+}
+/* In the page flow, so it never covers a heading or button. */
+.festive-garland {
+  display: flex;
+  overflow: hidden;
+}
+.festive-swag {
+  position: relative;
+  flex: none;
+  width: 74px;
+}
+@media (min-width: 640px) {
+  .festive-swag {
+    width: 92px;
+  }
+}
+.festive-swag > svg:first-child {
+  display: block;
+  width: 100%;
+}
+.festive-hang {
+  position: absolute;
+  left: 28.3%;
+  top: 19%;
+  width: 43.5%;
+  overflow: visible;
+  transform-origin: 50% 0;
+  animation: festive-sway 3.6s ease-in-out infinite alternate;
+}
+@keyframes festive-sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+/* On and off in steps: cheaper than a fade, and slow enough not to flash. */
+.festive-light {
+  animation: festive-light 2.4s steps(1) infinite;
+}
+@keyframes festive-light {
+  50% {
+    opacity: 0.35;
+  }
+}
+/* Behind everything on the page: cards, text and the sidebar all cover it. */
+.festive-drift {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.festive-drift > svg {
+  position: absolute;
+  top: -40px;
+  width: 20px;
+  opacity: 0.7;
+  animation: festive-drift linear infinite;
+}
+@keyframes festive-drift {
+  to {
+    transform: translateY(calc(100vh + 80px)) rotate(240deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festive-hang,
+  .festive-light {
+    animation: none;
+  }
+  .festive-drift {
+    display: none;
+  }
+}
+@media print {
+  .festive {
+    display: none;
+  }
+}

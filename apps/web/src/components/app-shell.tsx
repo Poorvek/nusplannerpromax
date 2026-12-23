@@ -19,6 +19,7 @@ import { ThemeMenu } from './theme-menu';
 import { Toaster } from './toaster';
 import { CategorySync } from './category-sync';
 import { PlanAlerts } from '@/features/alerts/plan-alerts';
+import { FestiveDecor } from '@/features/festive/festive-decor';
 import { DayPromptCard } from '@/features/day-prompts/day-prompt-card';
 import { FeedbackPrompt } from '@/features/feedback/feedback-prompt';
 import { FeedbackSheet } from '@/features/feedback/feedback-sheet';
@@ -57,8 +58,15 @@ export function AppShell() {
   }, []);
 
   if (state.status === 'loading' || sidebar === undefined) return <p className="p-8 text-muted">Opening your plan...</p>;
-  if (state.status === 'empty') return <SetupWizard />;
-  if (creating) return <SetupWizard onCancel={() => setNewPlanOpen(false)} onDone={() => setNewPlanOpen(false)} />;
+  if (state.status === 'empty' || creating) {
+    const close = state.status === 'empty' ? undefined : () => setNewPlanOpen(false);
+    return (
+      <>
+        <FestiveDecor />
+        <SetupWizard onCancel={close} onDone={close} />
+      </>
+    );
+  }
 
   const { plan, semesters } = state;
 
@@ -79,6 +87,7 @@ export function AppShell() {
               <>
                 <MobileTopBar plan={plan} onSearch={() => setSearchOpen(true)} bell={bell} />
                 <div className="flex min-w-0 flex-1 flex-col">
+                  <FestiveDecor />
                   <div className="relative">
                     {/* Slim desktop bar so the theme control never sits on top of a page header. */}
                     <div className="hidden h-11 items-center justify-end px-4 md:flex">

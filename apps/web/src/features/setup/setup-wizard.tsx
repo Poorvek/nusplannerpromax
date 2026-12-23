@@ -4,6 +4,7 @@ import { buildSemesters } from '@plannerpromax/domain';
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useFestive } from '@/features/festive/festive-decor';
 import { ThemeMenu } from '@/components/theme-menu';
 import { Card } from '@/components/ui/card';
 import { readJsonFile } from '@/lib/backup';
@@ -150,6 +151,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
   }
 
   const current = STEPS[step]!;
+  const festive = useFestive();
   // The courses-taken step has long rows; it gets more room on wide screens.
   const wide = step === LAST;
   const lead = step === 4 && a.assumedPool.length > 0 ? 'Confirm what you took.' : '';
@@ -192,6 +194,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
             Step {step + 1} of {STEPS.length}
           </p>
           <h1 className="m-0 mt-1 text-[26px] font-semibold leading-tight tracking-tight">{step === 0 ? 'Plan your whole degree in one place' : current.title}</h1>
+          {step === 0 && festive && <p className="mb-0 mt-1.5 font-semibold text-muted">{festive.greeting}</p>}
           {(step === 0 || current.lead || lead) && <p className="mb-0 mt-1.5 text-muted">{step === 0 ? 'A few questions, then your full plan.' : lead || current.lead}</p>}
         </div>
 

@@ -95,7 +95,7 @@ function PickPageBar() {
       className="pointer-events-auto fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-md animate-sheet-up flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-xl md:bottom-6"
     >
       <p role={error ? 'alert' : 'status'} className={cn('m-0 text-sm font-medium', error && 'text-bad')}>
-        {error || 'Go to the page you want to show.'}
+        {error || 'Go to the page you want to show, or take this one.'}
       </p>
       <div className="flex gap-2">
         <Button variant="primary" disabled={busy} onClick={() => void take()}>
@@ -116,7 +116,7 @@ function FeedbackForm({ plan }: { plan: Plan }) {
   const [shot, setShot] = useState<Shot | null>(() => keptForm().shot);
   const [showGrades, setShowGrades] = useState(false);
   const [attachPlan, setAttachPlan] = useState(() => keptForm().attachPlan ?? draft.type === 'data');
-  const [busy, setBusy] = useState<null | 'shot' | 'send'>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
 
@@ -126,22 +126,7 @@ function FeedbackForm({ plan }: { plan: Plan }) {
     saveDraft(next);
   };
 
-  // Settings is where phones open this form, so it is rarely the page they mean.
-  const fromSettings = page.startsWith('/settings');
   const shotSrc = shot && (shot.from === 'upload' ? shot.src : showGrades ? shot.clear : shot.blurred);
-
-  async function takeShot() {
-    setShowGrades(false);
-    if (fromSettings) return pickPage(attachPlan);
-    setBusy('shot');
-    setError('');
-    try {
-      setShot(await capturePage(page));
-    } catch {
-      setError('Could not take a screenshot. Try uploading one.');
-    }
-    setBusy(null);
-  }
 
   async function upload(file: File | undefined) {
     if (!file) return;
@@ -154,10 +139,10 @@ function FeedbackForm({ plan }: { plan: Plan }) {
   }
 
   async function send() {
-    setBusy('send');
+    setBusy(true);
     setError('');
     const result = await sendFeedback(plan, shot?.from === 'page' ? shot.page : page, { ...draft, screenshot: shotSrc, attachPlan });
-    setBusy(null);
+    setBusy(false);
     if (!result.ok) return setError(result.error);
     saveDraft(null);
     setDraft(EMPTY_DRAFT);
@@ -177,7 +162,7 @@ function FeedbackForm({ plan }: { plan: Plan }) {
     );
   }
 
-  const canSend = online && draft.message.trim().length > 0 && busy === null;
+  const canSend = online && draft.message.trim().length > 0 && !busy;
 
   return (
     <>
@@ -219,21 +204,15 @@ function FeedbackForm({ plan }: { plan: Plan }) {
           </div>
           {shot.from === 'page' && (
             <label className="flex items-center gap-2 px-1 text-[13px]">
-              <input
-                type="checkbox"
-                className="size-4 accent-[var(--color-accent)]"
-                checked={showGrades}
-                disabled={busy !== null}
-                onChange={(e) => setShowGrades(e.target.checked)}
-              />
+              <input type="checkbox" className="size-4 accent-[var(--color-accent)]" checked={showGrades} disabled={busy} onChange={(e) => setShowGrades(e.target.checked)} />
               Show my grades in the screenshot
             </label>
           )}
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => void takeShot()} disabled={busy !== null}>
-            <Camera aria-hidden /> {busy === 'shot' ? 'Taking screenshot...' : fromSettings ? 'Screenshot a page' : 'Screenshot this page'}
+          <Button onClick={() => pickPage(attachPlan)} disabled={busy}>
+            <Camera aria-hidden /> Screenshot a page
           </Button>
           <Button asChild>
             <label className="cursor-pointer">
@@ -281,7 +260,7 @@ function FeedbackForm({ plan }: { plan: Plan }) {
           <Button variant="ghost">Cancel</Button>
         </DialogPrimitive.Close>
         <Button variant="primary" disabled={!canSend} onClick={() => void send()}>
-          {busy === 'send' ? 'Sending...' : 'Send'}
+          {busy ? 'Sending...' : 'Send'}
         </Button>
       </div>
     </>

@@ -1,0 +1,61 @@
+import { cleanup, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EXTRAS_KEY } from '@/lib/extras';
+import { FestiveDecor } from './festive-decor';
+import { festiveOn } from './festivals';
+
+const on = (day: string) => festiveOn(new Date(`${day}T12:00:00+08:00`));
+
+describe('festiveOn', () => {
+  it('starts Christmas after exams and hands over to New Year', () => {
+    expect(on('2026-12-05')).toBeNull();
+    expect(on('2026-12-06')?.festival).toBe('christmas');
+    expect(on('2026-12-26')?.festival).toBe('christmas');
+    expect(on('2026-12-28')).toBeNull();
+    expect(on('2026-12-30')).toEqual({ festival: 'newYear', greeting: 'Happy 2027' });
+    expect(on('2027-01-03')).toEqual({ festival: 'newYear', greeting: 'Happy 2027' });
+    expect(on('2027-01-04')).toBeNull();
+  });
+
+  it('covers the moving holidays, and only in years with known dates', () => {
+    expect(on('2027-02-06')?.festival).toBe('chineseNewYear');
+    expect(on('2027-03-10')?.festival).toBe('hariRayaPuasa');
+    expect(on('2027-08-09')?.festival).toBe('nationalDay');
+    expect(on('2027-10-28')?.festival).toBe('deepavali');
+    expect(on('2028-02-06')).toBeNull();
+  });
+
+  it('only greets on the quieter days, and shows nothing on Good Friday', () => {
+    expect(on('2027-05-20')).toEqual({ festival: null, greeting: 'Happy Vesak Day' });
+    expect(on('2027-03-26')).toBeNull();
+  });
+
+  it("goes by Singapore's date", () => {
+    // Still 5 Dec in London, already 6 Dec in Singapore.
+    expect(festiveOn(new Date('2026-12-05T17:00:00Z'))?.festival).toBe('christmas');
+  });
+});
+
+describe('FestiveDecor', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers({ now: new Date('2026-12-24T12:00:00+08:00'), toFake: ['Date'] });
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it('decorates during a holiday, hidden from screen readers', () => {
+    const { container } = render(<FestiveDecor />);
+    expect(container.querySelector('[data-festive="christmas"]')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('shows nothing once turned off, or on an ordinary day', () => {
+    localStorage.setItem(EXTRAS_KEY, '{"festiveTouches":false}');
+    expect(render(<FestiveDecor />).container.innerHTML).toBe('');
+    localStorage.clear();
+    vi.setSystemTime(new Date('2027-01-20T12:00:00+08:00'));
+    expect(render(<FestiveDecor />).container.innerHTML).toBe('');
+  });
+});

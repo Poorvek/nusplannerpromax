@@ -6,11 +6,13 @@ export interface Extras {
   homeHighlights: boolean;
   /** Mini game on Home. Not built yet; the game reads this flag. */
   whackAMod: boolean;
+  /** Decorations and greetings around Singapore holidays. */
+  festiveTouches: boolean;
 }
 
 /** Device-wide, not per plan. localStorage, so other tabs follow through the storage event. */
 export const EXTRAS_KEY = 'plannerpromax:extras';
-export const EXTRAS_DEFAULTS: Extras = { cookedMeter: true, graduateOutcomes: true, homeHighlights: true, whackAMod: true };
+export const EXTRAS_DEFAULTS: Extras = { cookedMeter: true, graduateOutcomes: true, homeHighlights: true, whackAMod: true, festiveTouches: true };
 
 /** Anything missing or not a boolean falls back to on. */
 export function parseExtras(raw: string | null): Extras {

@@ -281,19 +281,6 @@ export function SettingsPage() {
 
         {tab === 'extras' && (
           <>
-            <Card aria-labelledby="extras-settings" className="flex flex-col gap-1">
-              <CardTitle id="extras-settings">Extras</CardTitle>
-              <Switch label="Cooked meter" hint="Workload toaster in Compare." checked={extras.cookedMeter} onChange={(on) => setExtra('cookedMeter', on)} />
-              <Switch label="Graduate outcomes" hint="Survey figures in Compare." checked={extras.graduateOutcomes} onChange={(on) => setExtra('graduateOutcomes', on)} />
-              <Switch
-                label="Home highlights"
-                hint="Next class and dates in the top pill on Home."
-                checked={extras.homeHighlights}
-                onChange={(on) => setExtra('homeHighlights', on)}
-              />
-              <Switch label="Whack-a-Mod" hint="Mini game on Home, desktop only." checked={extras.whackAMod} onChange={(on) => setExtra('whackAMod', on)} />
-            </Card>
-
             <Card aria-labelledby="feedback-settings" className="flex flex-col gap-3">
               <CardTitle id="feedback-settings">Feedback</CardTitle>
               <div className="text-[13px] text-muted">
@@ -307,6 +294,20 @@ export function SettingsPage() {
                 <p className="m-0">Feedback you send is stored so we can read it.</p>
                 <p className="m-0">Your plan stays on this device unless you attach it.</p>
               </div>
+            </Card>
+
+            <Card aria-labelledby="extras-settings" className="flex flex-col gap-1">
+              <CardTitle id="extras-settings">Extras</CardTitle>
+              <Switch label="Cooked meter" hint="Workload toaster in Compare." checked={extras.cookedMeter} onChange={(on) => setExtra('cookedMeter', on)} />
+              <Switch label="Graduate outcomes" hint="Survey figures in Compare." checked={extras.graduateOutcomes} onChange={(on) => setExtra('graduateOutcomes', on)} />
+              <Switch
+                label="Home highlights"
+                hint="Next class and dates in the top pill on Home."
+                checked={extras.homeHighlights}
+                onChange={(on) => setExtra('homeHighlights', on)}
+              />
+              <Switch label="Whack-a-Mod" hint="Mini game on Home, desktop only." checked={extras.whackAMod} onChange={(on) => setExtra('whackAMod', on)} />
+              <Switch label="Festive touches" hint="Decorations around Singapore holidays." checked={extras.festiveTouches} onChange={(on) => setExtra('festiveTouches', on)} />
             </Card>
 
             <Card aria-labelledby="help-settings" className="flex flex-col gap-3">

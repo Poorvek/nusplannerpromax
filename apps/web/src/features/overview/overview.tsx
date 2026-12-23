@@ -13,6 +13,7 @@ import { plans } from '@/lib/plans';
 import { formatGpa } from '@/lib/utils';
 import { GpaChart } from './gpa-chart';
 import { CountUp, useRevealOnce } from './gpa-motion';
+import { useFestive } from '@/features/festive/festive-decor';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { SafetyCard } from '@/features/install/safety-card';
 import { FinishSetup } from './finish-setup';
@@ -33,6 +34,7 @@ export function Overview() {
   const { plan, semesters } = usePlan();
   const curriculum = useCurriculum();
   const facts = useCourseFacts(plan, semesters);
+  const festive = useFestive();
   const req = useMemo(() => (curriculum.status === 'ready' ? requirementProgress(curriculum.data, plan) : null), [curriculum, plan]);
   // Medicine and Dentistry publish no unit total: measure against the plan itself.
   const known = req?.total.target ?? plan.combination?.totalUnits ?? null;
@@ -80,6 +82,7 @@ export function Overview() {
         </p>
         <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">{breakdownHeadline(units)}</h1>
         {req && <p className="m-0 mt-1 text-[13px] text-muted">{req.degree.programmeName}</p>}
+        {festive && <p className="m-0 mt-1 text-[13px] font-semibold text-muted">{festive.greeting}</p>}
       </header>
 
       {/* One reminder at a time: keeping the plan safe first, then finishing setup. */}
