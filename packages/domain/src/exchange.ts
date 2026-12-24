@@ -1,5 +1,6 @@
-import type { ExchangeCredit, Plan, PlanModule } from './schema';
+import type { ExchangeCredit, HostOption, Plan, PlanModule } from './schema';
 import { BEFORE_NUS, parseSemesterId, semesterId } from './semesters';
+import { isRejected } from './units';
 
 /** A conversion rate: `hostCredits` host credits = `nusUnits` NUS units. */
 export type CreditRate = Pick<ExchangeCredit, 'hostCredits' | 'nusUnits'>;
@@ -41,7 +42,8 @@ export interface ExchangeSummary {
  * (for example a typical rate the student has not changed yet).
  */
 export function semesterExchangeSummary(plan: Plan, sem: string, rate?: CreditRate | null): ExchangeSummary {
-  const rows = plan.modules.filter((m) => m.sem === sem && m.exchange);
+  // A rejected mapping brings no credit.
+  const rows = plan.modules.filter((m) => m.sem === sem && m.exchange && !isRejected(m));
   const withCredits = rows.filter((m) => m.hostCredits !== null);
   const hostCredits = withCredits.reduce((n, m) => n + (m.hostCredits ?? 0), 0);
   const plannedUnits = rows.reduce((n, m) => n + m.units, 0);
@@ -74,7 +76,8 @@ export function exemptCourse(m: PlanModule): void {
  * Put a course in a semester by hand. Any course can be mapped on exchange, core ones included: going into an
  * exchange semester makes it an exchange mapping, and leaving one makes it an NUS course again.
  */
-export function placeCourse(m: PlanModule, sem: string, exchangeSems: readonly string[]): void {
+export function placeCourse(m: PlanModule, sem: string, exchangeSems: readonly string[], hosts: Plan['exchangeHosts'] = {}): void {
+  const from = m.exchange ? m.sem : null;
   if (sem === BEFORE_NUS) return exemptCourse(m);
   if (m.sem === BEFORE_NUS) Object.assign(m, { grading: 'G', grade: '', final: false });
   m.sem = sem;
@@ -83,6 +86,7 @@ export function placeCourse(m: PlanModule, sem: string, exchangeSems: readonly s
   m.placementNote = '';
   // A winter course moved to another regular semester is still a winter course.
   setTaken(m, exchangeSems.includes(sem) ? 'exchange' : m.winter && parseSemesterId(sem)?.type !== 3 ? 'winter' : 'nus');
+  if (from) rehost(m, hosts[from], hosts[sem]);
 }
 
 /** Where a course is taken: at NUS, on an exchange that fills its semester or special term, or in the December break. */
@@ -117,7 +121,54 @@ function setTaken(m: PlanModule, taken: Taken): void {
     m.hostFallback = '';
     m.mappingStatus = '';
     delete m.mappedAs;
+    delete m.hostOptions;
   }
+}
+
+/**
+ * Swaps a mapping's host side from one university to another. The NUS course stays; what was entered for the
+ * first university is kept, and comes back when the student returns to it. A finished course is left as it is.
+ */
+function switchHost(m: PlanModule, from: string, to: string): void {
+  if (m.final || from === to) return;
+  const { hostCourse, hostCredits, hostFallback, mappingStatus, units } = m;
+  const entered = hostCourse || hostCredits !== null || hostFallback || !['', 'draft'].includes(mappingStatus);
+  // Details typed before any university was chosen belong to the first one chosen.
+  if (!from && entered) return;
+  const kept: Record<string, HostOption> = { ...m.hostOptions };
+  if (entered) kept[from] = { hostCourse, hostCredits, hostFallback, mappingStatus, units };
+  Object.assign(m, { hostCourse: '', hostCredits: null, hostFallback: '', mappingStatus: 'draft' }, kept[to]);
+  delete kept[to];
+  if (Object.keys(kept).length) m.hostOptions = kept;
+  else delete m.hostOptions;
+}
+
+/** A mapping moved to another exchange starts afresh there when that one is at a different university. */
+function rehost(m: PlanModule, from: string | undefined, to: string | undefined): void {
+  if (m.exchange && to) switchHost(m, from ?? '', to);
+}
+
+/** Chooses the university an exchange is mapped for ('' for none). Each university keeps its own mappings and conversion rate. */
+export function chooseHost(plan: Plan, sem: string, name: string): void {
+  const from = plan.exchangeHosts[sem] ?? '';
+  if (from === name) return;
+  for (const m of plan.modules) if (m.exchange && m.sem === sem) switchHost(m, from, name);
+  const rate = plan.exchangeCredit[sem];
+  if (from && rate) (plan.exchangeRates ??= {})[from] = rate;
+  const next = plan.exchangeRates?.[name];
+  if (next) plan.exchangeCredit[sem] = next;
+  else if (from) delete plan.exchangeCredit[sem];
+  plan.exchangeHosts[sem] = name;
+}
+
+/** A mapping as it stands at one university: the chosen one's is on the course itself. */
+export const mappingAt = (plan: Plan, m: PlanModule, university: string): HostOption | null =>
+  (plan.exchangeHosts[m.sem] ?? '') === university ? m : (m.hostOptions?.[university] ?? null);
+
+/** Tries the backup host course after a rejection. Its credits and approval are its own, so both start again. */
+export function switchToBackup(m: PlanModule): void {
+  if (!m.hostFallback) return;
+  Object.assign(m, { hostCourse: m.hostFallback, hostFallback: '', hostCredits: null, mappingStatus: 'draft' });
 }
 
 /** The semester a year's winter exchange is kept in: Semester 1, before the break, or Semester 2 when the first is itself on exchange. */
@@ -149,6 +200,7 @@ export function recordTaken(plan: Plan, m: PlanModule, taken: Taken, sem = m.sem
   const before = takenOf(m);
   if (sem !== from) Object.assign(m, { sem, split: null, placement: 'manual', placementNote: '' });
   setTaken(m, taken);
+  if (before !== 'nus' && taken !== 'nus') rehost(m, plan.exchangeHosts[from], plan.exchangeHosts[sem]);
   if (taken === 'exchange') addExchangeSem(plan, sem);
   if (before === 'exchange' && (taken !== 'exchange' || sem !== from) && !plan.exchangeHosts[from]) {
     const kept = plan.modules.some((x) => x.sem === from && takenOf(x) === 'exchange') || plan.slots.some((x) => x.sem === from && x.kind === 'exchange');

@@ -33,7 +33,7 @@ import { toast } from '@/components/toaster';
 import { factsFromDetail } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
 import { usePhone, useVisibleArea } from '@/lib/hooks';
-import { getModule, getModuleList } from '@/lib/nusmods';
+import { getDroppedModules, getModule, getModuleList, type DroppedModule } from '@/lib/nusmods';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
 import { browseModules, filterModules, type CategoryFilter } from './course-filter';
@@ -208,6 +208,12 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     countRef.current = '';
   }, [open, initialSem, slot, plan.currentSem]);
 
+  // The semester decides, as when a course is dragged there, not the space it was opened from, unless the student says.
+  // Mapping in a semester spent at NUS is for the winter break.
+  const usual: Taken = plan.exchangeSems.includes(target.id) ? 'exchange' : slot?.kind === 'exchange' && slot.sem === target.id && target.type !== 3 ? 'winter' : 'nus';
+  const taken = chosen ?? usual;
+  const away = taken !== 'nus';
+
   // Also loaded for a space's own list, to spot listed courses NUSMods no longer offers.
   useEffect(() => {
     if (!open) return;
@@ -219,8 +225,23 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
       cancelled = true;
     };
   }, [open, startYear, limited]);
+  // A host course can be mapped to an NUS course that isn't running this year, so exchange picks search those too.
+  const [dropped, setDropped] = useState<ReadonlyMap<string, DroppedModule>>(new Map());
+  useEffect(() => {
+    if (!open || !away) return;
+    let cancelled = false;
+    setDropped(new Map());
+    getDroppedModules(startYear)
+      .then((all) => !cancelled && setDropped(new Map(all.map((m) => [m.moduleCode, m]))))
+      // The list of current courses still works on its own.
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [open, away, startYear]);
+  const lastRan = (code: string) => (away ? dropped.get(code)?.lastRan : undefined);
   const offered = useMemo(() => (list ? new Set(list.map((m) => m.moduleCode)) : null), [list]);
-  const retired = (code: string) => Boolean((limited || ring?.codes) && offered && !offered.has(code));
+  const retired = (code: string) => Boolean(!away && (limited || ring?.codes) && offered && !offered.has(code));
 
   // Basket courses missing from the bundled catalogue: fetch their title and units from NUSMods.
   const [looked, setLooked] = useState<Record<string, { title: string; units: number }>>({});
@@ -259,10 +280,10 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
         .filter((c) => !q || `${c.code} ${c.title}`.toLowerCase().includes(q));
     if (list && chosenFilter && !showAll) return filterModules(list, chosenFilter, query, inPlan).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     if (list && !q && !space) return browseModules(list, data, plan, category, inPlan).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
-    if (list) return searchModules(list, query, { limit: 30 }).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
+    if (list) return searchModules(away ? [...list, ...dropped.values()] : list, query, { limit: 30 }).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     return [];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- plan only matters through its slots and degree
-  }, [limited, space, inPlan, data, startYear, list, query, chosenFilter, showAll, looked, ring, category, plan.slots, plan.degreeId]);
+  }, [limited, space, inPlan, data, startYear, list, query, chosenFilter, showAll, looked, ring, category, away, dropped, plan.slots, plan.degreeId]);
   // Searching also finds courses already planned, whatever the list is limited to, so they can move here.
   const candidates = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -271,11 +292,6 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     return [...listed, ...already.map((m) => ({ code: m.code, title: m.title, units: m.units }))];
   }, [listed, query, plan.modules]);
 
-  // The semester decides, as when a course is dragged there, not the space it was opened from, unless the student says.
-  // Mapping in a semester spent at NUS is for the winter break.
-  const usual: Taken = plan.exchangeSems.includes(target.id) ? 'exchange' : slot?.kind === 'exchange' && slot.sem === target.id && target.type !== 3 ? 'winter' : 'nus';
-  const taken = chosen ?? usual;
-  const away = taken !== 'nus';
   const where = (t: Taken) => ({ exchange: t !== 'nus', winter: t === 'winter' });
   const issuesFor = (code: string) => checkCourse(plan, semesters, code, target.id, facts, where(taken));
   const ranked = useMemo(() => {
@@ -427,6 +443,10 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
           const fill = spaceFor === 'any' ? null : other ? draft.slots.find((x) => x.id === other.id) : own;
           // Used for something else: this space's requirement takes the other one's semester, or waits with no semester.
           if (own && fill !== own) own.sem = fill ? fill.sem : null;
+          // A later requirement cleared on exchange: the exchange space it uses up takes its old semester, so neither loses units.
+          const spare =
+            slot.kind === 'exchange' && own && own.sem !== target.id ? draft.slots.find((x) => x.kind === 'exchange' && x.sem === target.id && x.id !== own.id) : undefined;
+          if (spare && own?.sem) Object.assign(spare, { sem: own.sem, kind: 'elective', detail: '' });
           if (fill && fill.units > units) fill.units -= units;
           else if (fill) draft.slots = draft.slots.filter((x) => x.id !== fill.id);
         }
@@ -838,6 +858,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                             {movable(c.code) ? <Badge tone="accent">Moves here</Badge> : inPlan.has(c.code) && <Badge>In plan</Badge>}
                             {c.code === space?.suggest?.code && <Badge tone="accent">Suggested</Badge>}
                             {retired(c.code) && <Badge>Not offered</Badge>}
+                            {lastRan(c.code) && <Badge className="shrink-0 whitespace-nowrap">Last ran {lastRan(c.code)}</Badge>}
                             <span className="text-xs text-muted max-sm:max-w-[104px] max-sm:text-right">
                               {categories[suggestedCategory(data, plan, c.code)] ?? suggestedCategory(data, plan, c.code)}
                             </span>

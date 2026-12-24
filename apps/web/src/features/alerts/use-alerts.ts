@@ -1,10 +1,11 @@
 import { requirementProgress } from '@plannerpromax/curriculum';
-import { checkPlan, planHealth, semesterLoad, suUsage, underloadAllowed, unitBreakdown, type Plan, type Semester } from '@plannerpromax/domain';
+import { checkPlan, isRejected, planHealth, semesterLoad, suUsage, underloadAllowed, unitBreakdown, type Plan, type Semester } from '@plannerpromax/domain';
 import { loadBand } from '@plannerpromax/curriculum';
 import { useCallback, useMemo, useState } from 'react';
 import { lastTermMilestone } from '@/lib/academic-calendar';
 import { useCourseFacts } from '@/lib/course-facts';
 import { useCurriculum } from '@/lib/curriculum';
+import { nusName } from '@/features/exchange/exchange-check';
 import type { FixItem } from '@/features/plan/plan-items';
 
 /** Used only when the plan has no degree set. */
@@ -50,6 +51,14 @@ export function useAlerts(plan: Plan, semesters: Semester[]) {
       }));
     const items: FixItem[] = [
       ...courseItems,
+      ...plan.modules
+        .filter(isRejected)
+        .map((m) => ({
+          key: `rejected:${m.id}`,
+          severity: 'warning' as const,
+          text: `${nusName(m)}: mapping rejected, pick another`,
+          href: `/exchange?sem=${m.sem}`,
+        })),
       ...(missingCore > 0
         ? [{ key: 'core', severity: 'warning' as const, text: `${missingCore} compulsory course${missingCore > 1 ? 's' : ''} not in your plan`, href: '/requirements#core' }]
         : []),

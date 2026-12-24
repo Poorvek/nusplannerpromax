@@ -111,5 +111,25 @@ describe('exchange page', () => {
     expect(saved?.exchangeHosts.Y3S1).toBe('TU Delft');
     expect(saved?.exchangeShortlist?.Y3S1).toEqual(['KU Leuven', 'TU Delft']);
     expect(screen.getByRole('button', { name: /^KU Leuven/ }).getAttribute('aria-pressed')).toBe('false');
+    // KU Leuven's host courses stay with it: the NUS course is still to map here.
+    expect(screen.queryByText('Economics of New Tech')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
+    const leuven = await screen.findByRole('list', { name: 'Courses at KU Leuven' });
+    expect(within(leuven).getByRole('button', { name: /IS3251.*Economics of New Tech · Approved/ })).toBeTruthy();
+    expect(within(screen.getByRole('list', { name: 'Courses at TU Delft' })).getAllByText('Not mapped')).toHaveLength(2);
+
+    // Opening a cell goes to that university's mapping.
+    fireEvent.click(within(leuven).getByRole('button', { name: /IS3251/ }));
+    await screen.findByRole('heading', { name: 'KU Leuven mappings' });
+    expect(screen.getByDisplayValue('Economics of New Tech')).toBeTruthy();
+  });
+
+  it('switches a rejected mapping to its backup', async () => {
+    const { id } = await open('/exchange');
+    await plans.update(id, 'backup', (d) => void (d.modules.find((m) => m.id === 'b')!.hostFallback = 'Management Lab'));
+    fireEvent.click(await screen.findByRole('button', { name: /Strategy Lab/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Use backup: Management Lab' }));
+    await screen.findByRole('button', { name: /Management Lab.*Draft/ });
   });
 });

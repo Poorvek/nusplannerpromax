@@ -1,5 +1,5 @@
 import { degreeCheck, requirementProgress, type BasketLine, type GroupLine, type ItemStatus, type ProgrammeProgress, type UnitLine } from '@plannerpromax/curriculum';
-import { semesterLoad, unitBreakdown, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
+import { isRejected, semesterLoad, unitBreakdown, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { CheckCircle2, ChevronDown, ChevronRight, Circle, CircleDashed, ExternalLink, Plus } from 'lucide-react';
 import type { ModuleSummary } from '@plannerpromax/nusmods';
@@ -167,7 +167,7 @@ export function RequirementsView() {
   // The six General Education pillars, where the degree lists them on their own.
   const pillars = progress.units.filter((u) => catsOf(u).length > 0 && catsOf(u).every((c) => c.startsWith('GE-')));
   const pillarState = (u: UnitLine): ItemStatus => (u.done >= u.target ? 'done' : u.done + u.planned >= u.target ? 'planned' : 'missing');
-  const pillarCourses = (u: UnitLine) => plan.modules.filter((m) => catsOf(u).includes(m.category));
+  const pillarCourses = (u: UnitLine) => plan.modules.filter((m) => catsOf(u).includes(m.category) && !isRejected(m));
   const firstOpenPillar = pillars.find((u) => pillarState(u) === 'missing')?.id;
   // Units each requirement still needs courses for. Empty spaces don't count: they are still to choose.
   const toChoose = [

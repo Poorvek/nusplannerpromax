@@ -6,6 +6,16 @@ const moduleCodeSchema = z.string().regex(/^[A-Z][A-Z0-9-]{1,23}$/, 'Module code
 
 export const gradingBasisSchema = z.enum(['G', 'CSU', 'EXCH']);
 
+/** What a mapping looks like at a university the student is not mapping for right now. */
+export const hostOptionSchema = z.object({
+  hostCourse: z.string().max(1000),
+  hostCredits: z.number().min(0).nullable(),
+  hostFallback: z.string().max(1000),
+  mappingStatus: z.enum(['', 'draft', 'submitted', 'approved', 'rejected']),
+  units: z.number().min(0).max(100),
+});
+export type HostOption = z.infer<typeof hostOptionSchema>;
+
 export const planModuleSchema = z.object({
   id: z.string().min(1).max(80),
   code: moduleCodeSchema,
@@ -46,6 +56,8 @@ export const planModuleSchema = z.object({
   assumed: z.boolean().optional(),
   /** Exchange only: what the host course counts as when there is no exact NUS course, e.g. "CS4xxx" or "UE level 4". */
   mappedAs: z.string().max(200).optional(),
+  /** Exchange only: this course's mapping at the other universities being considered, by university name. */
+  hostOptions: z.record(z.string().max(200), hostOptionSchema).optional(),
   /** Taken on exchange in the December break next to its semester, which stays a normal NUS semester. */
   winter: z.boolean().optional(),
 });
@@ -134,6 +146,8 @@ export const planSchema = z
     exchangeShortlist: z.record(semesterIdSchema, z.array(z.string().max(200)).max(10)).optional(),
     /** Host credit system and conversion rate per exchange semester, as the student's faculty gives it. */
     exchangeCredit: z.record(semesterIdSchema, exchangeCreditSchema).default({}),
+    /** Conversion rates of universities the student switched away from, by university name. */
+    exchangeRates: z.record(z.string().max(200), exchangeCreditSchema).optional(),
     /** Home faculty for SEP (BIZ, CDE, FASS, FoS, NUSC, SoC), or empty to guess from the degree. Decides which partner universities show. */
     sepFaculty: z.string().max(10).default(''),
     internships: z.array(internshipSchema),

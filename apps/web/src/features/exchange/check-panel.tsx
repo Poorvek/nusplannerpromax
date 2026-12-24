@@ -55,7 +55,7 @@ export function CheckPanel({
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-baseline justify-between text-[13px]">
-          <span>Units mapped</span>
+          <span>Units planned</span>
           <b>
             {fmt(check.mapped)}
             {fullSemester(plan, sem) && ` / ${USUAL_LOAD}`}u

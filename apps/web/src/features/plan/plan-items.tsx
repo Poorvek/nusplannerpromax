@@ -2,6 +2,7 @@ import {
   exemptCourse,
   gradePoint,
   isPendingResult,
+  isRejected,
   isSpecialResult,
   LETTER_GRADES,
   newModule,
@@ -311,6 +312,11 @@ export function ModuleRow({
           </Badge>
         )}
         {m.winter && <Badge className="shrink-0 whitespace-nowrap">Winter exchange</Badge>}
+        {isRejected(m) && (
+          <Badge tone="bad" className="shrink-0 whitespace-nowrap" title="The mapping was rejected, so it doesn’t count">
+            Rejected
+          </Badge>
+        )}
         <IssueBadge issues={issues} />
         <PlacementBadge m={m} card />
         <GuessBadge m={m} />

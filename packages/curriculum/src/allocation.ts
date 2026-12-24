@@ -1,4 +1,4 @@
-import { FAILING_RESULTS, type Plan } from '@plannerpromax/domain';
+import { earnsNothing, type Plan } from '@plannerpromax/domain';
 import { electiveCategoryOf, requiredCategory, resolveDegree, type ResolvedDegree } from './resolve';
 import { listCategory, type CurriculumData } from './types';
 
@@ -65,7 +65,7 @@ export function categoryInElectiveSpace(data: CurriculumData | null, plan: Plan,
   const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear) : null;
   const req = degree?.requirements.find((r) => r.units && r.categories.includes(natural));
   if (!req) return natural;
-  const have = plan.modules.filter((m) => req.categories.includes(m.category) && m.code !== code && !(m.final && FAILING_RESULTS.has(m.grade))).reduce((n, m) => n + m.units, 0);
+  const have = plan.modules.filter((m) => req.categories.includes(m.category) && m.code !== code && !earnsNothing(m)).reduce((n, m) => n + m.units, 0);
   return have < req.units! ? natural : 'UE';
 }
 

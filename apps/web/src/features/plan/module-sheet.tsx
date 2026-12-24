@@ -271,7 +271,7 @@ export function ModuleSheet({
                 value={m.split ? null : m.sem}
                 fromYear={Math.min(studyYear(plan.currentSem), studyYear(m.sem) || 1)}
                 beforeNus
-                onChange={(id) => void change(`Moved ${m.code}`, (x) => placeCourse(x, id, plan.exchangeSems))}
+                onChange={(id) => void change(`Moved ${m.code}`, (x) => placeCourse(x, id, plan.exchangeSems, plan.exchangeHosts))}
               />
             </ChoiceField>
 

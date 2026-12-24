@@ -1,6 +1,7 @@
 import { evaluatePrereq, type PrereqTree } from './prereq';
 import { newModule, type Plan, type PlanModule } from './schema';
 import { resultSemester } from './lifecycle';
+import { isRejected } from './units';
 import { BEFORE_NUS, parseSemesterId, semesterIndex, type Semester } from './semesters';
 
 /** What we know about a course from NUSMods or the bundled catalogue. Missing fields mean "unknown", never "fine". */
@@ -80,7 +81,7 @@ export function checkCourse(
   const f = facts(code);
   const issues: Issue[] = [];
   const add = (kind: IssueKind, severity: Issue['severity'], message: string) => issues.push({ code, sem, kind, severity, message });
-  const others = plan.modules.filter((m) => m.code !== code);
+  const others = plan.modules.filter((m) => m.code !== code && !isRejected(m));
   const type = parseSemesterId(sem)?.type ?? 1;
   // The December break comes after Semester 1, so that semester's courses are done by then.
   const by = opts.winter && type === 1 ? sem.replace(/S1$/, 'S2') : sem;
@@ -155,7 +156,7 @@ export function checkPlan(plan: Plan, semesters: readonly Semester[], facts: (co
   const out = new Map<string, Issue[]>();
   const now = semesterIndex(semesters, plan.currentSem);
   for (const m of plan.modules) {
-    if (m.final || semesterIndex(semesters, resultSemester(m, semesters)) < now) continue;
+    if (m.final || isRejected(m) || semesterIndex(semesters, resultSemester(m, semesters)) < now) continue;
     const issues = checkCourse(plan, semesters, m.code, m.sem, facts, { exchange: m.exchange, winter: m.winter });
     if (issues.length) out.set(m.id, issues);
   }

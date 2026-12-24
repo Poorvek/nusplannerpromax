@@ -37,6 +37,12 @@ export const TOUR_STEPS: TourStep[] = [
     anchors: ['a[href="/explore"]'],
   },
   {
+    title: 'Exchange',
+    body: 'Map courses for each university you’re considering, then compare them.\nWe’ll suggest which courses suit your exchange.',
+    anchors: ['a[href="/exchange"]', 'button[aria-label="More"]'],
+    optional: true,
+  },
+  {
     title: 'Search courses',
     body: 'Find any NUS course and add it to a semester.\nWe’ll flag it if NUS stops offering it.\nShortcut: Ctrl K or ⌘K.',
     anchors: ['button[aria-label="Search courses"]', 'nav[aria-label="Main"] button:has(kbd)'],

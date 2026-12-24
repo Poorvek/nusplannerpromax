@@ -1,4 +1,4 @@
-import { newModule, parseSemesterId, type Plan, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
+import { newModule, parseSemesterId, recordTaken, type Plan, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
 import { allocationCategories, requirementProgress } from '@plannerpromax/curriculum';
 import { useMemo, useState } from 'react';
 import { useCurriculum } from '@/lib/curriculum';
@@ -34,8 +34,11 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
   const curriculum = useCurriculum();
   const data = curriculum.status === 'ready' ? curriculum.data : null;
   const names = useMemo(() => allocationCategories(data, plan), [data, plan]);
+  const progress = useMemo(() => (data ? requirementProgress(data, plan) : null), [data, plan]);
   // A mapped course can also count for a minor, second major or specialisation.
-  const programmes = useMemo(() => (data ? (requirementProgress(data, plan)?.parts.map((p) => `${p.kind}: ${p.name}`) ?? []) : []), [data, plan]);
+  const programmes = useMemo(() => progress?.parts.map((p) => `${p.kind}: ${p.name}`) ?? [], [progress]);
+  /** Empty spaces the plan no longer needs. */
+  const unneeded = useMemo(() => new Set(progress?.unneeded), [progress]);
 
   // "Counts as": UE first, then the programme and GE categories this plan already uses.
   const categories = ['UE', ...[...new Set([...plan.modules, ...plan.slots].map((x) => x.category))].filter((c) => c !== 'UE').sort()];
@@ -88,6 +91,7 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
           hostCredits: old.hostCredits,
           hostCreditSystem: old.hostCreditSystem,
           hostFallback: old.hostFallback,
+          hostOptions: old.hostOptions,
           mappingStatus: old.mappingStatus,
           note: old.note,
         });
@@ -99,6 +103,20 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
         if ((e as Error).message !== NO_SWAP.message) throw e;
       });
     return false;
+  }
+
+  /** Maps a course planned for later (or for this semester at NUS) here. An exchange space trades places with it, so neither semester loses units. */
+  function mapPlanned(id: string, sem: string) {
+    const m = plan.modules.find((x) => x.id === id);
+    update(`Mapped ${m?.code} on exchange in ${title(sem)}`, (d) => {
+      const x = d.modules.find((y) => y.id === id);
+      if (!x) return;
+      const from = x.sem;
+      recordTaken(d, x, d.exchangeSems.includes(sem) ? 'exchange' : 'winter', sem);
+      delete x.assumed;
+      const space = from === sem ? undefined : d.slots.find((s) => s.kind === 'exchange' && s.sem === sem);
+      if (space) Object.assign(space, { sem: from, kind: 'elective', detail: '' });
+    });
   }
 
   function addUnlisted(sem: string) {
@@ -146,5 +164,5 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
     };
   }
 
-  return { pick, openPick, anotherCourse, closePicker, addUnlisted, rateFor, rowProps, label, title, faculty, update, names, programmes };
+  return { pick, openPick, anotherCourse, closePicker, mapPlanned, addUnlisted, rateFor, rowProps, label, title, faculty, update, names, programmes, unneeded };
 }

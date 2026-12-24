@@ -7,17 +7,23 @@ const sum = (mods: readonly PlanModule[]) => mods.reduce((n, m) => n + m.units, 
 
 /** Units placed in one semester. Year-long modules count only their share. */
 export function semesterUnits(plan: Plan, sem: string): number {
-  return plan.modules.reduce((n, m) => n + (m.split ? (m.split[sem] ?? 0) : m.sem === sem ? m.units : 0), 0);
+  return plan.modules.reduce((n, m) => n + (isRejected(m) ? 0 : m.split ? (m.split[sem] ?? 0) : m.sem === sem ? m.units : 0), 0);
 }
 
 /** Units that make up a semester's workload: winter exchange courses fall in the break, so they are left out. */
-export const semesterLoad = (plan: Plan, sem: string): number => semesterUnits(plan, sem) - sum(plan.modules.filter((m) => m.winter && m.sem === sem));
+export const semesterLoad = (plan: Plan, sem: string): number => semesterUnits(plan, sem) - sum(plan.modules.filter((m) => m.winter && m.sem === sem && !isRejected(m)));
 
 /** A module whose final result is a pass. */
 export const isPassed = (m: PlanModule): boolean => m.final && !FAILING_RESULTS.has(m.grade);
 
 /** A course failed or withdrawn from: it earned nothing, so it can be taken again. */
 export const isFailed = (m: PlanModule): boolean => m.final && FAILING_RESULTS.has(m.grade);
+
+/** An exchange mapping the faculty turned down, with no result recorded: it brings no NUS credit unless another host course is approved. */
+export const isRejected = (m: PlanModule): boolean => m.exchange && m.mappingStatus === 'rejected' && !m.final;
+
+/** A course that counts towards nothing: failed, withdrawn from, or a rejected mapping. */
+export const earnsNothing = (m: PlanModule): boolean => isFailed(m) || isRejected(m);
 
 /** An earlier failed attempt at a course the plan has again. NUS keeps both, and both count towards GPA. */
 export const isOldAttempt = (plan: Pick<Plan, 'modules'>, m: PlanModule): boolean =>
@@ -29,20 +35,20 @@ export const isOldAttempt = (plan: Pick<Plan, 'modules'>, m: PlanModule): boolea
  */
 export function isDone(m: PlanModule, plan: Plan, semesters: readonly Semester[]): boolean {
   if (m.final) return isPassed(m);
-  if (isPendingResult(m.grade)) return false;
+  if (isPendingResult(m.grade) || isRejected(m)) return false;
   return semesterIndex(semesters, resultSemester(m, semesters)) < semesterIndex(semesters, plan.currentSem);
 }
 
 /** Units with a final passing result, plus earlier semesters' modules with no result recorded when semesters are given. */
 export const completedUnits = (plan: Plan, semesters?: readonly Semester[]): number => sum(plan.modules.filter((m) => (semesters ? isDone(m, plan, semesters) : isPassed(m))));
 
-/** Every unit in the plan that is not a recorded failure: completed plus assumed future passes. */
-export const coveredUnits = (plan: Plan): number => sum(plan.modules.filter((m) => !(m.final && FAILING_RESULTS.has(m.grade))));
+/** Every unit in the plan that is not a recorded failure or a rejected mapping: completed plus assumed future passes. */
+export const coveredUnits = (plan: Plan): number => sum(plan.modules.filter((m) => !earnsNothing(m)));
 
 /** Units in the current semester that do not yet have a final result. */
 export function inProgressUnits(plan: Plan, semesters: readonly Semester[]): number {
   const current = semesterIndex(semesters, plan.currentSem);
-  return sum(plan.modules.filter((m) => !m.final && semesterIndex(semesters, resultSemester(m, semesters)) === current));
+  return sum(plan.modules.filter((m) => !m.final && !isRejected(m) && semesterIndex(semesters, resultSemester(m, semesters)) === current));
 }
 
 /** The one set of unit buckets every page uses. They add up to `target` (or to the plan's units when there is no target). */

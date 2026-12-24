@@ -3,6 +3,7 @@ import {
   cumulativeGpa,
   gpaTrend,
   GRADE_POINTS,
+  isRejected,
   LETTER_GRADES,
   requiredAverage,
   resultSemester,
@@ -81,7 +82,7 @@ export function Overview() {
   // CS/CU and exchange courses, exchange spaces still to map, and internships without a letter grade.
   const gradedInternship = (sem: string | null) => plan.internships.some((i) => i.sem === sem && GRADE_POINTS[i.grade as keyof typeof GRADE_POINTS] !== undefined);
   const creditOnly =
-    plan.modules.filter((m) => !m.final && m.grading !== 'G').reduce((n, m) => n + m.units, 0) +
+    plan.modules.filter((m) => !m.final && m.grading !== 'G' && !isRejected(m)).reduce((n, m) => n + m.units, 0) +
     plan.slots
       .filter(
         (x) => (x.kind === 'exchange' || (x.kind === 'internship' && !gradedInternship(x.sem))) && (x.sem === null || semesters.findIndex((s) => s.id === x.sem) >= currentIndex),

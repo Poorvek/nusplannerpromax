@@ -15,6 +15,10 @@ vi.mock('@/lib/nusmods', () => ({
       { moduleCode: 'MNO1706X', title: 'Organisational Behaviour', semesters: [1, 2] },
     ],
   }),
+  getDroppedModules: async () => [
+    { moduleCode: 'AN2204', title: 'Media Anthropology', semesters: [1], lastRan: 'AY25/26' },
+    { moduleCode: 'GEN2062X', title: 'Community Activities for Seniors', semesters: [1], lastRan: 'AY24/25' },
+  ],
   getModule: async () => {
     throw new Error('offline test');
   },
@@ -450,5 +454,46 @@ describe('on a phone', () => {
     expect((search() as HTMLInputElement).value).toBe('');
     expect(screen.getByRole('button', { name: 'Y2 Sem 2' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
+  });
+});
+
+describe('courses not offered this year', () => {
+  const exchangeSlot = (o: Partial<Slot> = {}): Slot => ({
+    id: 'ex',
+    sem: 'Y2S2',
+    units: 4,
+    category: 'UE',
+    programme: '',
+    label: 'Exchange course',
+    detail: '',
+    kind: 'exchange',
+    codes: [],
+    ...o,
+  });
+
+  it('can be mapped on exchange, and say when they last ran', async () => {
+    const p = { ...makePlan(), exchangeSems: ['Y2S2'] };
+    picker(p, undefined, exchangeSlot());
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search courses' }), { target: { value: 'AN2204' } });
+    const row = await screen.findByRole('button', { name: /AN2204/ });
+    expect(row.textContent).toContain('Last ran AY25/26');
+    fireEvent.click(row);
+    await waitFor(() => expect(p.modules[0]).toMatchObject({ code: 'AN2204', sem: 'Y2S2', exchange: true }));
+  });
+
+  it('stay out of a normal search', async () => {
+    picker(makePlan());
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search courses' }), { target: { value: 'an' } });
+    await screen.findByRole('button', { name: /MNO1706X/ });
+    expect(screen.queryByRole('button', { name: /AN2204/ })).toBeNull();
+  });
+
+  it('gives an exchange space the old semester of a later requirement cleared on exchange', async () => {
+    const later = exchangeSlot({ id: 'later', sem: 'Y3S1', label: 'Elective', kind: 'elective', programme: 'Primary degree' });
+    const p = { ...makePlan(), exchangeSems: ['Y2S2'], slots: [exchangeSlot(), later] };
+    picker(p, undefined, { ...later, sem: 'Y2S2', kind: 'exchange' });
+    await choose('AN2204');
+    await waitFor(() => expect(p.modules).toHaveLength(1));
+    expect(p.slots).toEqual([expect.objectContaining({ id: 'ex', sem: 'Y3S1', kind: 'elective' })]);
   });
 });

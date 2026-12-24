@@ -54,7 +54,7 @@ export function BoardDnd({ plan, semLabel, onMessage, children }: { plan: Plan; 
       await plans.update(plan.id, `Moved ${m.code}`, (d) => {
         const x = d.modules.find((y) => y.id === key);
         if (!x) return;
-        placeCourse(x, target, d.exchangeSems);
+        placeCourse(x, target, d.exchangeSems, d.exchangeHosts);
         delete x.assumed;
       });
       onMessage(`Moved ${m.code} to ${semLabel(target)}.`);

@@ -1,7 +1,8 @@
-import { FAILING_RESULTS, gradePoint } from './grades';
+import { gradePoint } from './grades';
 import { resultSemester } from './lifecycle';
 import type { Plan, PlanModule } from './schema';
 import { semesterIndex, type Semester } from './semesters';
+import { earnsNothing } from './units';
 
 /**
  * Prerequisite tree in the NUSMods v2 format:
@@ -114,7 +115,7 @@ function leafMatches(pattern: string, code: string): boolean {
  */
 export function evaluatePrereq(tree: PrereqTree, plan: Plan, semesters: readonly Semester[], targetSem: string, sameSem = false): PrereqResult {
   const before = semesterIndex(semesters, targetSem) + (sameSem ? 1 : 0);
-  const earlier = plan.modules.filter((m) => semesterIndex(semesters, resultSemester(m, semesters)) < before && !(m.final && FAILING_RESULTS.has(m.grade)));
+  const earlier = plan.modules.filter((m) => semesterIndex(semesters, resultSemester(m, semesters)) < before && !earnsNothing(m));
   return evaluate(tree, earlier, plan.matricYear);
 }
 

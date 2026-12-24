@@ -1,7 +1,7 @@
-import { addExchangeSem, parseSemesterId, winterSem, type PlanModule } from '@plannerpromax/domain';
+import { addExchangeSem, chooseHost, parseSemesterId, winterSem, type Plan, type PlanModule } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { ArrowRight, Check, ChevronDown, Plus, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowRight, Check, ChevronDown, Columns3, Plus, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
@@ -12,9 +12,11 @@ import { useCourseFacts } from '@/lib/course-facts';
 import { usePlan } from '@/lib/plan-context';
 import { cn } from '@/lib/utils';
 import { CheckPanel } from './check-panel';
+import { compareUniversities, CompareUniversities } from './compare-universities';
 import { CreditConversion } from './credit-conversion';
 import { guessSystem, systemById, typicalCredit } from './credit-systems';
 import { nusName, STATUS_LABELS, statusOf, type MappingStatus } from './exchange-check';
+import { mapIdeas, type MapIdea } from './map-ideas';
 import { categoryLabel, MappedCourseRow } from './mapped-course-row';
 import { findSep, SEP_FACULTIES, SEP_SYSTEM, sepCredit } from './sep';
 import { useExchangeMapping } from './use-exchange-mapping';
@@ -63,6 +65,19 @@ const KINDS: { value: Kind; label: string }[] = [
   { value: 'sep', label: 'SEP' },
 ];
 
+/** Each university keeps its own mappings and rate. A partner from the NUS SEP calculator starts with its rate. */
+function setHost(d: Draft, sem: string, name: string, faculty: string) {
+  const known = d.exchangeRates?.[name];
+  chooseHost(d, sem, name);
+  if (known) return;
+  const s = findSep(name, faculty);
+  if (s) (d.exchangeCredit ??= {})[sem] = sepCredit(s);
+  else if (d.exchangeCredit?.[sem]?.system === SEP_SYSTEM) delete d.exchangeCredit[sem];
+}
+
+/** The universities a student is choosing between, the chosen one among them. */
+const shortlistOf = (plan: Plan, sem: string) => [...new Set([...(plan.exchangeShortlist?.[sem] ?? []), plan.exchangeHosts[sem] ?? ''].filter(Boolean))];
+
 /** Exchange tab: semesters on top, then universities, mappings and a live check side by side. */
 export function ExchangeWorkspace() {
   const { plan, semesters } = usePlan();
@@ -105,6 +120,21 @@ export function ExchangeWorkspace() {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan, awaiting]);
+
+  const [comparing, setComparing] = useState(false);
+  const shortlist = sem ? shortlistOf(plan, sem) : [];
+  const chooseUniversity = (name: string) => {
+    if (name === plan.exchangeHosts[sem!]) return;
+    update(`Chose ${name} for ${title(sem!)}`, (d) => {
+      (d.exchangeShortlist ??= {})[sem!] = shortlist;
+      setHost(d, sem!, name, faculty);
+    });
+  };
+  const openLine = (id: string) => {
+    setOpenId(id);
+    setFocusId(id);
+  };
+  const ideas = useMemo(() => (sem ? mapIdeas(plan, semesters, sem, facts, { label, unneeded: mapping.unneeded }) : []), [plan, semesters, sem, facts, mapping.unneeded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   // One type of exchange at a time, starting with the one shown below.
@@ -194,23 +224,52 @@ export function ExchangeWorkspace() {
             sem={sem}
             awaySems={awaySems}
             mapping={mapping}
+            onChoose={chooseUniversity}
+            comparing={comparing && shortlist.length > 1}
+            onCompare={() => setComparing((c) => !c)}
             onSelectSem={(s) => {
               setPicked(null);
               selectSem(s);
             }}
           />
-          <Mappings
-            sem={sem}
-            mapping={mapping}
-            openId={openId}
-            focusId={focusId}
-            onToggle={(id) => {
-              setFocusId(null);
-              setOpenId((o) => (o === id ? null : id));
-            }}
-            onPick={openPick}
-          />
-          <CheckPanel sem={sem} mapping={mapping} facts={facts} className="lg:col-start-2 xl:col-start-3 xl:row-start-1" />
+          {comparing && shortlist.length > 1 ? (
+            <CompareUniversities
+              className="xl:col-span-2"
+              plan={plan}
+              sem={sem}
+              names={shortlist}
+              countsAs={(c) => mapping.names?.[c] ?? categoryLabel(c)}
+              onChoose={chooseUniversity}
+              onOpen={(name, id) => {
+                chooseUniversity(name);
+                openLine(id);
+                setComparing(false);
+              }}
+              onClose={() => setComparing(false)}
+            />
+          ) : (
+            <>
+              <Mappings
+                sem={sem}
+                mapping={mapping}
+                ideas={ideas}
+                onIdea={(idea) => {
+                  if (idea.course) {
+                    mapping.mapPlanned(idea.course.id, sem);
+                    openLine(idea.course.id);
+                  } else if (idea.slot) openPick({ ...idea.slot, sem });
+                }}
+                openId={openId}
+                focusId={focusId}
+                onToggle={(id) => {
+                  setFocusId(null);
+                  setOpenId((o) => (o === id ? null : id));
+                }}
+                onPick={openPick}
+              />
+              <CheckPanel sem={sem} mapping={mapping} facts={facts} className="lg:col-start-2 xl:col-start-3 xl:row-start-1" />
+            </>
+          )}
         </div>
       )}
 
@@ -228,46 +287,49 @@ export function ExchangeWorkspace() {
 }
 
 /** Left column: the semester's chosen host and the other universities on its shortlist. */
-function Universities({ sem, awaySems, mapping, onSelectSem }: { sem: string; awaySems: string[]; mapping: Mapping; onSelectSem: (sem: string) => void }) {
+function Universities({
+  sem,
+  awaySems,
+  mapping,
+  onChoose,
+  comparing,
+  onCompare,
+  onSelectSem,
+}: {
+  sem: string;
+  awaySems: string[];
+  mapping: Mapping;
+  onChoose: (name: string) => void;
+  comparing: boolean;
+  onCompare: () => void;
+  onSelectSem: (sem: string) => void;
+}) {
   const { plan } = usePlan();
   const { title: label, faculty, update } = mapping;
   const host = plan.exchangeHosts[sem] ?? '';
-  const list = [...new Set([...(plan.exchangeShortlist?.[sem] ?? []), host].filter(Boolean))];
-  const mapped = plan.modules.filter((m) => m.sem === sem && m.exchange).length;
+  const list = shortlistOf(plan, sem);
+  const coverage = new Map(compareUniversities(plan, sem, list).map((u) => [u.name, u]));
   const { credit, sep, unitLabel } = mapping.rateFor(sem);
   // Resets the add field after each university.
   const [adding, setAdding] = useState(0);
 
-  // A partner from the NUS SEP calculator brings its rate; a custom rate stays otherwise.
-  function setHost(d: Draft, name: string) {
-    d.exchangeHosts[sem] = name;
-    const s = findSep(name, faculty);
-    if (s) (d.exchangeCredit ??= {})[sem] = sepCredit(s);
-    else if (d.exchangeCredit?.[sem]?.system === SEP_SYSTEM) delete d.exchangeCredit[sem];
-  }
   const save = (d: Draft, next: string[]) => void ((d.exchangeShortlist ??= {})[sem] = next);
 
   function add(name: string) {
     if (!name || list.includes(name)) return setAdding((n) => n + 1);
     update(`Added ${name} for ${label(sem)}`, (d) => {
       save(d, [...list, name]);
-      if (!host) setHost(d, name);
+      if (!host) setHost(d, sem, name, faculty);
     });
     setAdding((n) => n + 1);
   }
-  const choose = (name: string) =>
-    name !== host &&
-    update(`Chose ${name} for ${label(sem)}`, (d) => {
-      save(d, list);
-      setHost(d, name);
-    });
   const remove = (name: string) =>
     update(`Removed ${name} for ${label(sem)}`, (d) => {
       save(
         d,
         list.filter((u) => u !== name),
       );
-      if (name === host) setHost(d, '');
+      if (name === host) setHost(d, sem, '', faculty);
     });
 
   function ruleFor(name: string) {
@@ -295,14 +357,14 @@ function Universities({ sem, awaySems, mapping, onSelectSem }: { sem: string; aw
                 key={name}
                 className={cn('flex items-center rounded-xl border transition-colors', chosen ? 'border-accent bg-accent-soft' : 'border-line hover:border-line-strong')}
               >
-                <button type="button" aria-pressed={chosen} onClick={() => choose(name)} className="flex min-h-11 min-w-0 flex-1 flex-col px-3 py-2 text-left text-[13px]">
+                <button type="button" aria-pressed={chosen} onClick={() => onChoose(name)} className="flex min-h-11 min-w-0 flex-1 flex-col px-3 py-2 text-left text-[13px]">
                   <span className="flex items-center gap-1.5 font-semibold">
                     {chosen && <Check className="size-3.5 shrink-0 text-accent" aria-hidden />}
                     <span className="min-w-0 truncate">{name}</span>
                   </span>
                   <span className="text-xs text-muted">
                     {ruleFor(name)}
-                    {chosen ? ` · ${mapped} mapped` : ''}
+                    {coverage.get(name)!.rows.length > 0 && ` · ${coverage.get(name)!.mapped} of ${coverage.get(name)!.rows.length} mapped`}
                   </span>
                 </button>
                 <Button variant="ghost" size="icon" aria-label={`Remove ${name}`} onClick={() => remove(name)}>
@@ -313,7 +375,18 @@ function Universities({ sem, awaySems, mapping, onSelectSem }: { sem: string; aw
           })}
         </ul>
       )}
-      {list.length > 1 && <p className="m-0 text-xs text-muted">Tap one to map for it.</p>}
+      {list.length > 1 && (
+        <>
+          <p className="m-0 text-xs text-muted">
+            Tap one to map for it.
+            <br />
+            Each keeps its own mappings.
+          </p>
+          <Button aria-pressed={comparing} variant={comparing ? 'soft' : undefined} onClick={onCompare}>
+            <Columns3 aria-hidden /> Compare
+          </Button>
+        </>
+      )}
       {list.length < MAX_SHORTLIST && (
         <UniversityInput key={adding} label={list.length ? 'Add a university' : `Host university for ${label(sem)}`} value="" faculty={faculty} onCommit={add} />
       )}
@@ -336,6 +409,8 @@ function Universities({ sem, awaySems, mapping, onSelectSem }: { sem: string; aw
 function Mappings({
   sem,
   mapping,
+  ideas,
+  onIdea,
   openId,
   focusId,
   onToggle,
@@ -343,6 +418,8 @@ function Mappings({
 }: {
   sem: string;
   mapping: Mapping;
+  ideas: MapIdea[];
+  onIdea: (idea: MapIdea) => void;
   openId: string | null;
   focusId: string | null;
   onToggle: (id: string) => void;
@@ -387,7 +464,52 @@ function Mappings({
           </li>
         ))}
       </ul>
+      {ideas.length > 0 && <Ideas key={sem} ideas={ideas} mapping={mapping} onIdea={onIdea} />}
     </Card>
+  );
+}
+
+const FEW_IDEAS = 3;
+
+/** Other parts of the plan this exchange could clear. One tap maps a planned course, or picks one for a requirement. */
+function Ideas({ ideas, mapping, onIdea }: { ideas: MapIdea[]; mapping: Mapping; onIdea: (idea: MapIdea) => void }) {
+  const [all, setAll] = useState(false);
+  return (
+    <section aria-labelledby="ideas-title" className="flex flex-col gap-2 border-t border-line pt-3">
+      <div>
+        <h3 id="ideas-title" className="m-0 text-[13px] font-semibold">
+          What to map
+        </h3>
+        <p className="m-0 text-xs text-muted">From the rest of your plan, best fit first.</p>
+      </div>
+      <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+        {(all ? ideas : ideas.slice(0, FEW_IDEAS)).map((i) => {
+          const name = i.course ? i.course.code : i.slot!.label;
+          return (
+            <li key={i.key} className="flex min-h-11 items-center gap-3 rounded-xl bg-canvas py-2 pl-3 pr-2 text-[13px]">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">
+                  <b>{name}</b> <span className="text-muted">{i.course ? i.course.title : i.slot!.programme === 'Primary degree' ? '' : i.slot!.programme}</span>
+                </span>
+                <span className={cn('block text-xs', i.tone === 'accent' ? 'text-accent' : i.tone === 'warn' ? 'text-warn' : 'text-muted')}>
+                  {i.why}
+                  {i.course && i.tone !== 'neutral' && ` · ${mapping.names?.[i.course.category] ?? categoryLabel(i.course.category)}`}
+                </span>
+              </span>
+              <span className="shrink-0 text-muted">{fmt(i.course?.units ?? i.slot!.units)}u</span>
+              <Button size="sm" className="shrink-0" onClick={() => onIdea(i)} aria-label={`Map ${name}`}>
+                Map
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+      {ideas.length > FEW_IDEAS && (
+        <button type="button" onClick={() => setAll(!all)} className="min-h-9 self-start text-[13px] font-medium text-accent">
+          {all ? 'Show fewer' : `Show ${ideas.length - FEW_IDEAS} more`}
+        </button>
+      )}
+    </section>
   );
 }
 

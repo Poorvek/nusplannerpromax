@@ -1,4 +1,4 @@
-import { convertCredits, type CreditRate, type PlanModule } from '@plannerpromax/domain';
+import { convertCredits, isRejected, switchToBackup, type CreditRate, type PlanModule } from '@plannerpromax/domain';
 import { ChevronDown, Replace, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -180,6 +180,19 @@ export function MappedCourseRow({
           onChange={(v) => edit(`Updated mapping for ${name}`, (x) => void (x.mappingStatus = v))}
         />
       </ChoiceField>
+
+      {isRejected(m) && (
+        <div className="flex flex-col items-start gap-2 rounded-[10px] bg-warn-soft px-3 py-2.5 text-[13px] text-warn">
+          <p className="m-0">Not counted in your plan.</p>
+          {m.hostFallback ? (
+            <Button className="h-auto min-h-9 max-w-full whitespace-normal py-1.5 text-left" onClick={() => edit(`Switched ${name} to its backup`, switchToBackup)}>
+              Use backup: {m.hostFallback}
+            </Button>
+          ) : (
+            <p className="m-0">Enter another host course above, then set it back to Draft.</p>
+          )}
+        </div>
+      )}
 
       <details className="group rounded-[10px] border border-line">
         <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 px-3 text-[13px] font-medium [&::-webkit-details-marker]:hidden">

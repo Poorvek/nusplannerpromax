@@ -6,6 +6,8 @@ export const nusmods = createNusmodsClient();
 const DAY = 86_400_000;
 const LIST_TTL = DAY;
 const DETAIL_TTL = 3 * DAY;
+/** A finished year's list no longer changes. */
+const PAST_LIST_TTL = 60 * DAY;
 
 // Requests already on their way are shared, and a "not found" is kept for the session,
 // so many cards asking for one unpublished course make one request, not one each.
@@ -58,6 +60,33 @@ async function withYearFallback<T>(startYear: number, load: (ay: string) => Prom
 
 export function getModuleList(startYear: number) {
   return withYearFallback(startYear, (ay) => cached(`list:${ay}`, LIST_TTL, () => nusmods.moduleList(ay)));
+}
+
+export interface DroppedModule extends ModuleSummary {
+  /** The last academic year it ran in, e.g. "AY25/26". */
+  lastRan: string;
+}
+
+/**
+ * Courses that ran in the three years before the given one but are not in its list. NUSMods lists only what runs that year,
+ * though a host course can still be mapped to them. Years that can't be reached are left out.
+ */
+export async function getDroppedModules(startYear: number): Promise<DroppedModule[]> {
+  const { value: now, acadYear } = await getModuleList(startYear);
+  const latest = Number(acadYear.slice(0, 4));
+  const seen = new Set(now.map((m) => m.moduleCode));
+  const years = [latest - 1, latest - 2, latest - 3];
+  const lists = await Promise.all(years.map((y) => cached(`list:${academicYear(y)}`, PAST_LIST_TTL, () => nusmods.moduleList(academicYear(y))).catch(() => [])));
+  const out: DroppedModule[] = [];
+  lists.forEach((list, i) => {
+    const lastRan = `AY${String(years[i]!).slice(2)}/${String(years[i]! + 1).slice(2)}`;
+    for (const m of list) {
+      if (seen.has(m.moduleCode)) continue;
+      seen.add(m.moduleCode);
+      out.push({ ...m, lastRan });
+    }
+  });
+  return out;
 }
 
 export function getModule(startYear: number, code: string) {

@@ -1,4 +1,4 @@
-import { buildSemesters, FAILING_RESULTS, isDeclaredSpace, isDone, isFailedInternship, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { buildSemesters, earnsNothing, isDeclaredSpace, isDone, isFailedInternship, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { additionalParts, industryCategory, partCheck, resolveDegree, type CheckStatus, type ResolvedDegree } from './resolve';
 import { basketCount } from './slots';
 import { inCourseSet, listCategory, type CurriculumData, type MajorRules, type ManualCheck, type Requirement, type RequiredGroup, type Source } from './types';
@@ -133,8 +133,8 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
   if (!plan.degreeId) return null;
   const degree = resolveDegree(data, plan.degreeId, plan.matricYear);
   if (!degree) return null;
-  // A failed course fills nothing: it has to be retaken (or replaced), so it is not even planned.
-  const modules = plan.modules.filter((m) => !(m.final && FAILING_RESULTS.has(m.grade)));
+  // A failed course or a rejected exchange mapping fills nothing: it has to be retaken or replaced, so it is not even planned.
+  const modules = plan.modules.filter((m) => !earnsNothing(m));
   const planSlots = plan.slots.filter((s) => !isFailedInternship(plan, s));
   const byCode = new Map(modules.map((m) => [m.code, m]));
   const semesters = buildSemesters(plan.matricYear, plan.durationYears);
