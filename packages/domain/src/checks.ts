@@ -6,6 +6,8 @@ import { BEFORE_NUS, parseSemesterId, semesterIndex, type Semester } from './sem
 /** What we know about a course from NUSMods or the bundled catalogue. Missing fields mean "unknown", never "fine". */
 export interface CourseFacts {
   prereqTree?: PrereqTree | null;
+  /** Some programmes may take it without the prerequisite courses (see programmeEntry). */
+  programmeEntry?: boolean;
   /** NUSMods semester numbers: 1, 2, 3 (special term I), 4 (special term II). */
   offered?: readonly number[];
   /** Codes this course precludes (cannot be taken together with). */
@@ -47,6 +49,16 @@ function offeredIn(offered: readonly number[], type: number): boolean {
 const BRIDGING = ['MA1301', 'MA1301X', 'PC1201', 'CM1417', 'CM1417X', 'LSM1301', 'ES1000', 'ES1103'].map((code) =>
   newModule({ id: code, code, sem: BEFORE_NUS, grade: 'CS', final: true }),
 );
+
+/**
+ * Compulsory courses whose NUSMods prerequisite is not in the programme's own official course list, so its students cannot add it:
+ * ESE 2023-24 lists no fluid mechanics, DSAAI takes ST2133 in place of ST2132, and EG1112 is no longer offered.
+ */
+const NOT_IN_PROGRAMME: readonly { degree: RegExp; course: string; missing: string }[] = [
+  { degree: /environmental-sustainability-engineering$/, course: 'ESE3401', missing: 'CE2134' },
+  { degree: /fos-dsaai$/, course: 'DSA3101', missing: 'ST2132' },
+  { degree: /scale-btech-electronics-engineering$/, course: 'TEE2027', missing: 'EG1112' },
+];
 
 const semLabel = (semesters: readonly Semester[], id: string) => semesters.find((s) => s.id === id)?.label ?? id;
 
@@ -93,6 +105,9 @@ export function checkCourse(
         add('prereq-unknown', 'warning', `Depends on a course you haven't picked yet: ${missing}.`);
       else if (evaluate([...BRIDGING, ...picked(), ...replaced()]).status !== 'unmet')
         add('prereq-unknown', 'warning', `Asks for ${missing}, which a course in your plan replaces. Check with your faculty.`);
+      else if (NOT_IN_PROGRAMME.some((x) => x.course === code && x.missing === missing && x.degree.test(plan.degreeId ?? '') && !others.some((m) => m.code === x.missing)))
+        add('prereq-unknown', 'warning', `NUSMods asks for ${missing}, which your degree doesn't list. Check with your faculty.`);
+      else if (f.programmeEntry) add('prereq-unknown', 'warning', `Needs ${missing}, unless your programme lets you in. Check NUSMods.`);
       else add('prereq', 'error', `Prerequisites not met by ${semLabel(semesters, sem)}: ${missing}.`);
     }
   }

@@ -117,6 +117,14 @@ it('asks to check with the faculty when a course in the plan replaces the prereq
   expect(issue).toMatchObject({ severity: 'warning', message: 'Asks for RE1707, which a course in your plan replaces. Check with your faculty.' });
 });
 
+it('softens a prerequisite the degree itself leaves out, only for that degree', () => {
+  const at = (degreeId: string, extra: Partial<CourseFacts> = {}) =>
+    checkCourse({ ...plan, degreeId }, semesters, 'ESE3401', 'Y3S1', () => ({ prereqTree: 'CE2134:D', ...extra }))[0]?.severity;
+  expect(at('cde-environmental-sustainability-engineering')).toBe('warning');
+  expect(at('cde-civil-engineering')).toBe('error');
+  expect(at('cde-civil-engineering', { programmeEntry: true })).toBe('warning');
+});
+
 describe('checkPlan and history', () => {
   it('does not second-guess past courses, graded or not', () => {
     const facts = (c: string): CourseFacts | undefined => (c === 'CS2040' ? { prereqTree: 'CS1010', offered: [2] } : undefined);

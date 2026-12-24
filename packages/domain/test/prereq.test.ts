@@ -1,6 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { evaluatePrereq, isOffered } from '../src';
+import { evaluatePrereq, isOffered, programmeEntry } from '../src';
 import { mod, plan, sems } from './fixtures';
+
+it('sees when the prerequisite text lets a programme in without the courses', () => {
+  // EE4204
+  expect(
+    programmeEntry(
+      'If undertaking an Undergraduate Degree THEN ( must have completed 1 of EE2012/ST2334 at a grade of at least D OR (must be undertaking 2001CEGHON Bachelor of Engineering (Computer Engineering) (Hons) AND must be Year 2,3 or 4))',
+    ),
+  ).toBe(true);
+  // HY2259: the programme is needed as well as the course
+  expect(
+    programmeEntry(
+      'If undertaking an Undergraduate Degree THEN (must be undertaking 1 of 0106HYHON Bachelor of Arts - History (Hons), 0106HY1JDU FASS - Joint BA with UNC History (Hons) OR must be undertaking 0106HY2MJ History (2nd Major)) AND must have completed HY1101E at a grade of at least D',
+    ),
+  ).toBe(false);
+  expect(programmeEntry('If undertaking an Undergraduate Degree THEN must have completed CE2134 at a grade of at least D')).toBe(false);
+  expect(programmeEntry(undefined)).toBe(false);
+});
 
 describe('prerequisites (NUSMods prereqTree)', () => {
   const s = sems(2025);

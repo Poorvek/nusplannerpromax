@@ -3,6 +3,7 @@ import {
   checkPlan,
   codesInText,
   isDeclaredSpace,
+  programmeEntry,
   semesterIndex,
   semesterUnits,
   unitBreakdown,
@@ -161,8 +162,14 @@ export function catalogueCourseFacts(data: CurriculumData): (code: string) => Co
     .reverse();
   return (code) => {
     for (const y of years) {
-      const c = data.courses?.[y]?.[code] as { s: number[]; prereqTree?: unknown; rawPreclusion?: string } | undefined;
-      if (c) return { prereqTree: (c.prereqTree as PrereqTree | null) ?? null, offered: c.s, preclusions: codesInText(c.rawPreclusion, code) };
+      const c = data.courses?.[y]?.[code] as { s: number[]; prereqTree?: unknown; rawPreclusion?: string; rawPrerequisite?: string } | undefined;
+      if (c)
+        return {
+          prereqTree: (c.prereqTree as PrereqTree | null) ?? null,
+          programmeEntry: programmeEntry(c.rawPrerequisite),
+          offered: c.s,
+          preclusions: codesInText(c.rawPreclusion, code),
+        };
     }
     return undefined;
   };

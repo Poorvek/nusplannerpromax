@@ -1,5 +1,5 @@
 import type { CurriculumData } from '@plannerpromax/curriculum';
-import { codesInText, studyYear, type CourseFacts, type Plan, type PrereqTree, type Semester } from '@plannerpromax/domain';
+import { codesInText, programmeEntry, studyYear, type CourseFacts, type Plan, type PrereqTree, type Semester } from '@plannerpromax/domain';
 import { academicYear, type ModuleDetail } from '@plannerpromax/nusmods';
 import { useEffect, useMemo, useState } from 'react';
 import { catalogueFacts, useCurriculum } from './curriculum';
@@ -16,6 +16,7 @@ export function factsFromDetail(detail: ModuleDetail, base?: CourseFacts, year?:
   const hours = Array.isArray(detail.workload) ? detail.workload.reduce((n, h) => n + h, 0) : 0;
   return {
     prereqTree: (detail.prereqTree as PrereqTree | undefined) ?? base?.prereqTree ?? null,
+    programmeEntry: detail.prerequisite ? programmeEntry(detail.prerequisite) : base?.programmeEntry,
     offered: detail.semesterData.length ? detail.semesterData.map((s) => s.semester) : base?.offered,
     preclusions: detail.preclusion ? codesInText(detail.preclusion, detail.moduleCode) : base?.preclusions,
     exams,

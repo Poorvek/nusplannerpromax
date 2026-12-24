@@ -1,5 +1,5 @@
 import { requirementHasRoom, suggestedCategoryForDegree } from './allocation';
-import { codesInText, inCohort, type PrereqTree, type Semester } from '@plannerpromax/domain';
+import { codesInText, inCohort, isOffered, type PrereqTree, type Semester } from '@plannerpromax/domain';
 import { courseInfo, officialTiming, pillarCoveredElsewhere, requiredCategory, type ProgrammePart, type ResolvedDegree } from './resolve';
 import type { CurriculumData, RequiredGroup } from './types';
 
@@ -129,7 +129,10 @@ function prerequisitesWithin(tree: PrereqTree | undefined, inDraft: Set<string>,
     typeof t === 'string' && t.includes('%') && need <= 8
       ? [...existing, ...[...inDraft].filter((c) => levelOf(c) < levelOf(own))].filter((c) => c.startsWith(t.split('%')[0]!))
       : [t];
-  const options = 'or' in tree ? tree.or : 'nOf' in tree ? tree.nOf[1].flatMap(matching) : [];
+  // An alternative reserved for other intakes is no way in for this student.
+  const barred = (t: PrereqTree): boolean =>
+    typeof t === 'object' && (('cohort' in t && t.cohort.rule === 'MUST_BE_IN' && !inCohort(t.cohort.years, cohort)) || ('and' in t && t.and.some(barred)));
+  const options = 'or' in tree ? tree.or.filter((t) => !barred(t)) : 'nOf' in tree ? tree.nOf[1].flatMap(matching) : [];
   // An option already satisfied by history, or one that needs nothing from the draft, frees the course.
   // Among alternatives the student has another way, so only a course asked for outright is swapped for its replacement.
   const perOption = options.map((t) => prerequisitesWithin(t, inDraft, existing, cohort, own, new Map()));
@@ -216,11 +219,13 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
   const replacedBy = new Map(
     [...inDraft].flatMap((code) => codesInText((courseInfo(data, code, lookupYear) as { rawPreclusion?: string } | null)?.rawPreclusion, code).map((c) => [c, code] as const)),
   );
-  const prereqsOf = (code: string) => {
-    const tree = courseInfo(data, code, lookupYear)?.prereqTree as PrereqTree | undefined;
-    return prerequisitesWithin(tree, inDraft, existing, matricYear, code, replacedBy).filter((c) => c !== code);
-  };
   const timing = new Map([...drafts.keys()].map((code) => [code, officialTiming(data, degree.programmeId, matricYear, code)]));
+  const prereqsOf = (code: string) => {
+    // Prerequisites change between years, so a course comes after whatever any year's rules during the degree ask for.
+    const years = Array.from({ length: semesters.at(-1)!.year }, (_, y) => matricYear + y).filter((y) => y >= lookupYear);
+    const trees = new Map(years.map((y) => courseInfo(data, code, y)).map((c) => [c?.year, c?.prereqTree as PrereqTree | undefined]));
+    return [...new Set([...trees.values()].flatMap((tree) => prerequisitesWithin(tree, inDraft, existing, matricYear, code, replacedBy)))].filter((c) => c !== code);
+  };
   const officialIndex = (code: string) => {
     const t = timing.get(code);
     return t?.sem ? (semesters.find((s) => s.id === t.sem)?.index ?? 99) : 99;
@@ -258,8 +263,8 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
 
   for (const d of order) {
     if (d.placement === 'manual') continue;
-    const info = courseInfo(data, d.code, lookupYear);
-    const offered: number[] = (info?.s ?? []).filter((x) => x === 1 || x === 2);
+    const offeredIn = (s: Semester): number[] => courseInfo(data, d.code, matricYear + s.year - 1)?.s ?? [];
+    const runs = (s: Semester) => isOffered(offeredIn(s), s.type);
     const prereqs = prereqsOf(d.code);
     // A course whose prerequisite could not be placed cannot be placed either: it would land before it.
     const stuck = prereqs.find((c) => drafts.get(c)?.placement === 'unplaced');
@@ -270,16 +275,15 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
     const after = Math.max(-1, ...prereqs.map((c) => placedAt.get(c) ?? -1));
     const t = timing.get(d.code)!;
     const official = t.sem && t.kind !== 'none' ? open.find((s) => s.id === t.sem) : undefined;
-    if (official && official.index > after && (load.get(official.id) ?? 0) + d.units <= band.hard) {
+    if (official && official.index > after && runs(official) && (load.get(official.id) ?? 0) + d.units <= band.hard) {
       place(d, official, 'official', t.label, t.source);
       continue;
     }
     const fits = (s: Semester, cap: number) =>
-      s.index > after &&
-      s.year >= Math.min(earliestYear(d.code), semesters.at(-1)!.year) &&
-      (offered.length === 0 || offered.includes(s.type)) &&
-      (load.get(s.id) ?? 0) + d.units <= cap;
-    const sem = open.find((s) => fits(s, band.soft)) ?? open.find((s) => fits(s, band.hard));
+      s.index > after && s.year >= Math.min(earliestYear(d.code), semesters.at(-1)!.year) && runs(s) && (load.get(s.id) ?? 0) + d.units <= cap;
+    // Special terms are left clear unless a course runs in no regular semester.
+    const special = semesters.filter((s) => s.type === 3 && s.index >= current.index && !blockedSems.includes(s.id) && offeredIn(s).length > 0);
+    const sem = open.find((s) => fits(s, band.soft)) ?? open.find((s) => fits(s, band.hard)) ?? (open.some(runs) ? undefined : special.find((s) => fits(s, band.hard)));
     if (!sem) {
       d.reason = open.length === 0 ? 'No free semester left.' : 'No semester fits. Place it yourself.';
       continue;
@@ -287,10 +291,10 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
     const usual = t.sem ? (semesters.find((s) => s.id === t.sem)?.label ?? t.sem) : null;
     const why = [
       official && official.index <= after ? `Moved from ${usual} to come after its prerequisites` : null,
-      official && official.index > after ? `Moved from ${usual} (no space)` : null,
+      official && official.index > after ? `Moved from ${usual} (${runs(official) ? 'no space' : 'not offered then'})` : null,
       usual && !official ? `Moved from ${usual} (${(semesters.find((s) => s.id === t.sem)?.index ?? 99) < current.index ? 'already past' : 'not free'})` : null,
       prereqs.length ? `Placed after ${prereqs.join(', ')}` : null,
-      offered.length === 1 ? `Only offered in Sem ${offered[0]}` : null,
+      sem.type === 3 ? 'Only offered in special term' : offeredIn(sem).filter((x) => x < 3).length === 1 ? `Only offered in Sem ${sem.type}` : null,
     ].filter(Boolean);
     place(d, sem, 'suggested', why.length ? `${why.join('. ')}.` : 'Placed where it fits.', null);
   }

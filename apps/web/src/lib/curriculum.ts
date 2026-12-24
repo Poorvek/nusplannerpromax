@@ -1,5 +1,5 @@
 import type { CatalogueCourse, CourseBundle, CurriculumData, FacultyFramework } from '@plannerpromax/curriculum';
-import { codesInText, type CourseFacts, type PrereqTree } from '@plannerpromax/domain';
+import { codesInText, programmeEntry, type CourseFacts, type PrereqTree } from '@plannerpromax/domain';
 import { useEffect, useState } from 'react';
 
 /**
@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 const faculties = import.meta.glob<FacultyFramework>('../../../../config/faculties/*.json', { import: 'default' });
 const research = import.meta.glob<CourseBundle[]>('../../../../config/course-research/*.json', { import: 'default' });
 
-type RawCourse = CatalogueCourse & { rawPreclusion?: string };
+type RawCourse = CatalogueCourse & { rawPreclusion?: string; rawPrerequisite?: string };
 
 let pending: Promise<CurriculumData> | null = null;
 
@@ -61,7 +61,13 @@ export function catalogueFacts(data: CurriculumData, code: string): CourseFacts 
     .reverse();
   for (const y of years) {
     const c = data.courses?.[y]?.[code] as RawCourse | undefined;
-    if (c) return { prereqTree: (c.prereqTree as PrereqTree | null) ?? null, offered: c.s, preclusions: codesInText(c.rawPreclusion, code) };
+    if (c)
+      return {
+        prereqTree: (c.prereqTree as PrereqTree | null) ?? null,
+        programmeEntry: programmeEntry(c.rawPrerequisite),
+        offered: c.s,
+        preclusions: codesInText(c.rawPreclusion, code),
+      };
   }
   return undefined;
 }

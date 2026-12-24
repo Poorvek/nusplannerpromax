@@ -12255,6 +12255,14 @@
             "category": "CORE"
           },
           {
+            "id": "lsm2251-or-lsm2252",
+            "name": "Level2000 Biology choice",
+            "codes": ["LSM2251", "LSM2252"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
             "id": "hsa1000",
             "name": "HSA1000",
             "codes": ["HSA1000"],
@@ -12374,6 +12382,14 @@
             "id": "lsm3257",
             "name": "LSM3257",
             "codes": ["LSM3257"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "lsm2251-or-lsm2252",
+            "name": "Level2000 Biology choice",
+            "codes": ["LSM2251", "LSM2252"],
             "units": 4,
             "choose": 1,
             "category": "CORE"
@@ -12812,6 +12828,14 @@
             "id": "lsm3257",
             "name": "LSM3257",
             "codes": ["LSM3257"],
+            "units": 4,
+            "choose": 1,
+            "category": "CORE"
+          },
+          {
+            "id": "lsm2251-or-lsm2252",
+            "name": "Level2000 Biology choice",
+            "codes": ["LSM2251", "LSM2252"],
             "units": 4,
             "choose": 1,
             "category": "CORE"

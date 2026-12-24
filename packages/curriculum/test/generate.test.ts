@@ -36,7 +36,8 @@ function checkInvariants(modules: DraftModule[], semesters: ReturnType<typeof bu
   for (const m of modules) if (m.sem) load.set(m.sem, (load.get(m.sem) ?? 0) + m.units);
   for (const m of modules.filter((x) => x.placement === 'suggested')) {
     expect(blocked).not.toContain(m.sem);
-    expect(m.sem).not.toMatch(/ST$/);
+    // special terms stay clear unless the course runs only then
+    if (/ST$/.test(m.sem!)) expect(courseInfo(data, m.code, year + Number(m.sem![1]) - 1)?.s.some((x) => x < 3)).toBe(false);
     expect(load.get(m.sem!)).toBeLessThanOrEqual(HARD_CAP);
     // a suggested course never lands before a prerequisite placed in the same draft
     const tree = courseInfo(data, m.code, year)?.prereqTree as PrereqTree | undefined;
@@ -78,6 +79,17 @@ describe('generatePlan', () => {
     const dataLiteracy = modules.find((m) => m.choice?.options.includes('GEA1000'));
     expect(dataLiteracy?.code).toBe('GEA1000');
     expect(dataLiteracy?.choice?.options).toEqual(['GEA1000', 'BT1101', 'ST1131', 'DSA1101']);
+  });
+
+  it('drafts the 2023 intake with prerequisites and offerings, though the catalogue starts at 2024', () => {
+    const { modules, semesters } = draft('soc-bza', 2023);
+    const at = (code: string) => semesters.findIndex((s) => s.id === modules.find((m) => m.code === code)!.sem);
+    expect(at('BT1101')).toBeLessThan(at('BT2101'));
+  });
+
+  it('asks Environmental Studies students for the LSM22xx course that LSM3257 needs', () => {
+    for (const year of [2024, 2025, 2026])
+      expect(resolveDegree(data, 'fos-bes', year)!.requiredCourses.some((g) => g.codes.includes('LSM2251') && g.codes.includes('LSM2252'))).toBe(true);
   });
 
   it('places a course after the one that replaces its prerequisite', () => {

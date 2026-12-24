@@ -26,6 +26,48 @@ export function inCohort(years: readonly string[], matricYear: number): boolean 
   });
 }
 
+/**
+ * Whether NUSMods' prerequisite text lets some programmes in without any of the courses it names, as for Computer Engineering in EE4204:
+ * "must have completed 1 of ... OR must be undertaking ...". The prerequisite tree leaves that part out.
+ */
+export function programmeEntry(text: string | null | undefined): boolean {
+  let rule = (text ?? '').split(/\bTHEN\b/i).at(-1)!;
+  // Drop brackets inside names, such as "(Hons)", so the rest are grouping.
+  for (let prev = ''; prev !== rule;) {
+    prev = rule;
+    rule = rule.replace(/\((?![^()]*\bmust\b)[^()]*\)/gi, ' ');
+  }
+  const tokens = rule
+    .split(/(\(|\)|\bAND\b|\bOR\b)/i)
+    .map((t) => t.trim())
+    .filter(Boolean);
+  let i = 0;
+  const atom = (): boolean => {
+    if (tokens[i] !== '(') return /must be (undertaking|year)/i.test(tokens[i++] ?? '');
+    i++;
+    const inside = any();
+    i++;
+    return inside;
+  };
+  const all = (): boolean => {
+    let ok = atom();
+    while (/^and$/i.test(tokens[i] ?? '')) {
+      i++;
+      ok = atom() && ok;
+    }
+    return ok;
+  };
+  const any = (): boolean => {
+    let ok = all();
+    while (/^or$/i.test(tokens[i] ?? '')) {
+      i++;
+      ok = all() || ok;
+    }
+    return ok;
+  };
+  return /must have completed/i.test(rule) && any();
+}
+
 export type PrereqStatus = 'met' | 'unmet' | 'unknown';
 
 export interface PrereqResult {

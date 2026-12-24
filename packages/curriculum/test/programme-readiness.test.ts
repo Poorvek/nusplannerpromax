@@ -216,7 +216,7 @@ const KNOWN: [cause: RegExp, label: RegExp, why: string][] = [
   // Needs research: compulsory courses add up to more than the requirement they count for.
   [
     /^compulsory courses exceed major/,
-    /^music-(audio 2023|voice 202[45])/,
+    /^music-(audio 2023|voice 202[345])/,
     'Unit mismatches: the 2023 Audio rows add to 70u under a 68u heading, and NUSMods gives MUA4191 10u (MUA3191 6u in 2024) where the researched Voice list gives 8u (4u).',
   ],
   [/^compulsory courses exceed major/, /^cde-architecture 2024/, 'Architecture 2024 lists 72u of compulsory courses (8u design studios) against a 60u major.'],
@@ -229,7 +229,11 @@ const KNOWN: [cause: RegExp, label: RegExp, why: string][] = [
     'Double degrees run five years; the app keeps the four-year frame.',
   ],
   // Real limits, not bugs: the courses do not fit, and the app says so and leaves them for the student to place.
-  [/^course the draft could not place/, /^music-(voice|composition) 2024 (exchange|internship)/, 'These majors fill every semester; a semester away leaves no room.'],
+  [
+    /^course the draft could not place/,
+    /^music-[a-z-]+ 2024 (exchange|internship)/,
+    'These majors fill every semester, and MUA4161 runs only in Sem 2 from 2026/27; a semester away leaves no room.',
+  ],
   [/^course the draft could not place/, /^cde-industrial-design 2024 exchange/, 'Its Sem 1 studio sequence leaves no Sem 1 to spare for a Y3 exchange.'],
   [/^course the draft could not place/, /^scale-btech-software-engineering 2024 \+minor-/, 'A 20u minor does not fit the part-time load.'],
   [/^course the draft could not place/, / \+\S+ \+\S+/, 'A specialisation, a minor and a second major together can need more than eight semesters.'],

@@ -339,10 +339,9 @@ export function additionalParts(data: CurriculumData, combination: Combination, 
 /** Course metadata from the bundled catalogue, using the newest record not after the given year. */
 export function courseInfo(data: CurriculumData, code: string, year: number) {
   const cat = data.courses ?? {};
-  const years = Object.keys(cat)
-    .map(Number)
-    .filter((y) => y <= year)
-    .sort((a, b) => b - a);
+  const all = Object.keys(cat).map(Number);
+  // Newest record up to that year, else the first one after it: the catalogue starts later than the oldest intakes.
+  const years = [...all.filter((y) => y <= year).sort((a, b) => b - a), ...all.filter((y) => y > year).sort((a, b) => a - b)];
   for (const y of years) {
     const c = cat[y]?.[code];
     if (c) return { ...c, year: y, dated: y !== year };
