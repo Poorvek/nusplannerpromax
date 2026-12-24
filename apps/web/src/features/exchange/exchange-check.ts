@@ -1,4 +1,4 @@
-import type { CourseFacts, Plan, PlanModule } from '@plannerpromax/domain';
+import { parseSemesterId, type CourseFacts, type Plan, type PlanModule } from '@plannerpromax/domain';
 import { isUnlisted } from './mapped-course-row';
 
 /** A normal NUS semester, and the most that most faculties transfer from one exchange semester. */
@@ -17,6 +17,9 @@ export const nusName = (m: PlanModule) => (unnamed(m) ? 'No exact course' : m.ma
 
 const COURSE_CODE = /^[A-Z]{2,4}\d{4}[A-Z]{0,2}$/;
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/** Summer and winter exchanges are a course or two, so the usual semester load doesn't apply. */
+export const fullSemester = (plan: Plan, sem: string) => plan.exchangeSems.includes(sem) && parseSemesterId(sem)?.type !== 3;
 
 export interface ExchangeCheck {
   /** NUS units by mapping status. */
@@ -58,7 +61,7 @@ export function exchangeCheck(
   const mapped = units.approved + units.submitted + units.draft;
   const warnings: string[] = [];
 
-  if (rows.length && mapped < USUAL_LOAD) warnings.push(`${USUAL_LOAD - mapped}u short of the usual ${USUAL_LOAD}u.`);
+  if (rows.length && mapped < USUAL_LOAD && fullSemester(plan, sem)) warnings.push(`${USUAL_LOAD - mapped}u short of the usual ${USUAL_LOAD}u.`);
   if (mapped > MAX_LOAD) warnings.push(`${mapped}u is more than the ${MAX_LOAD}u most faculties transfer.`);
 
   for (const m of rows) if (statusOf(m) === 'rejected') warnings.push(`${nusName(m)} was rejected.`);

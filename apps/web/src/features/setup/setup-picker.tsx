@@ -1,12 +1,12 @@
 import { draftToPlanContent, type CurriculumData, type DraftPlan } from '@plannerpromax/curriculum';
-import { emptyPlan, type Slot } from '@plannerpromax/domain';
+import { emptyPlan, type Slot, type Taken } from '@plannerpromax/domain';
 import { useMemo } from 'react';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { catalogueFacts } from '@/lib/curriculum';
 import { newId } from '@/lib/utils';
 import type { WizardState } from './answers';
 
-export type SetupPick = { code: string; title: string; units: number; sem: string; category: string; programmes: string[] };
+export type SetupPick = { code: string; title: string; units: number; sem: string; category: string; programmes: string[]; taken: Taken };
 
 /**
  * The course picker during setup, before the plan exists.

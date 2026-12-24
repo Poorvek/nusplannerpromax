@@ -2,7 +2,7 @@ import type { Issue } from './checks';
 import type { Plan } from './schema';
 import { semesterIndex, type Semester } from './semesters';
 import { suUsage } from './su';
-import { semesterUnits, unitBreakdown } from './units';
+import { semesterLoad, unitBreakdown } from './units';
 
 export const HEALTH_LOAD_MIN = 18;
 
@@ -89,7 +89,7 @@ export function planHealth(
     // Only semesters ahead: the current one is already registered.
     if (s.index <= current || s.type === 3 || underloadAllowed(plan, semesters, s.id)) return false;
     // Spaces the plan's courses already cover don't count, as on the board.
-    const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id && !opts.skipSlots?.has(x.id)).reduce((n, x) => n + x.units, 0);
+    const u = semesterLoad(plan, s.id) + plan.slots.filter((x) => x.sem === s.id && !opts.skipSlots?.has(x.id)).reduce((n, x) => n + x.units, 0);
     // Taking more than the usual load is allowed, so only light semesters cost points.
     return u > 0 && u < minLoad;
   });

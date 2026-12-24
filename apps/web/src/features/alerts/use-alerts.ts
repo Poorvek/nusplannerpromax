@@ -1,5 +1,5 @@
 import { requirementProgress } from '@plannerpromax/curriculum';
-import { checkPlan, planHealth, semesterUnits, suUsage, underloadAllowed, unitBreakdown, type Plan, type Semester } from '@plannerpromax/domain';
+import { checkPlan, planHealth, semesterLoad, suUsage, underloadAllowed, unitBreakdown, type Plan, type Semester } from '@plannerpromax/domain';
 import { loadBand } from '@plannerpromax/curriculum';
 import { useCallback, useMemo, useState } from 'react';
 import { lastTermMilestone } from '@/lib/academic-calendar';
@@ -28,7 +28,7 @@ export function useAlerts(plan: Plan, semesters: Semester[]) {
     const partTime = !!req && loadBand(req.degree).target < 20;
     const loadFlags = semesters.filter((s) => {
       if (partTime || s.index <= currentIndex || s.type === 3 || underloadAllowed(plan, semesters, s.id)) return false;
-      const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id && !skip.has(x.id)).reduce((n, x) => n + x.units, 0);
+      const u = semesterLoad(plan, s.id) + plan.slots.filter((x) => x.sem === s.id && !skip.has(x.id)).reduce((n, x) => n + x.units, 0);
       // A heavy semester is the student's call, so only light ones are flagged; the board notes heavy ones.
       return u > 0 && u < LOAD_MIN;
     });

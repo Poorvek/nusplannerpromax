@@ -110,7 +110,8 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
         entryPath: a.entryPath,
         degreeId: a.degreeId,
         combination: a.combination,
-        exchangeSems: a.exchangeSems,
+        // Courses taken on a past semester or summer exchange make their semester one too.
+        exchangeSems: [...new Set([...a.exchangeSems, ...a.history.filter((h) => h.taken === 'exchange').map((h) => h.sem)])].sort(),
         exchangeHosts: Object.fromEntries(Object.entries(a.exchangeHosts).filter(([sem, host]) => a.exchangeSems.includes(sem) && host.trim())),
         internships: a.internships.map((i) => ({
           id: newId(),

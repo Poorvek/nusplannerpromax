@@ -380,6 +380,8 @@ export function StepAway({ data, a, set }: StepProps) {
               We start you with electives here.
               <br />
               Core courses can be mapped too, from the Exchange page.
+              <br />
+              Going in winter or summer as well? Add it there later.
             </p>
             <div className="flex flex-wrap gap-2">
               {ahead.map((s) => {
@@ -881,6 +883,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                               ) : (
                                 degree && <RequirementTag data={data} degree={degree} code={h.code} on={!off} />
                               )}
+                              {a.history.some((x) => x.code === h.code && x.taken) && <Badge>Exchange</Badge>}
                               <span className="text-muted">{h.units}u</span>
                             </span>
                           </span>
@@ -961,7 +964,7 @@ export function StepHistory({ data, a, set }: StepProps) {
               onAdd={(p) => {
                 set((d) => {
                   d.history = d.history.filter((h) => h.code !== p.code);
-                  d.history.push({ code: p.code, title: p.title, units: p.units, sem: p.sem, grade: '' });
+                  d.history.push({ code: p.code, title: p.title, units: p.units, sem: p.sem, grade: '', ...(p.taken !== 'nus' ? { taken: p.taken } : {}) });
                   markReviewed(d, p.sem);
                 });
                 setMessage(`Added ${p.code} to ${semesters.find((x) => x.id === p.sem)?.label}.`);

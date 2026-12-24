@@ -1,10 +1,13 @@
 import { allocationCategories, courseInfo, suggestedCategory, requirementProgress } from '@plannerpromax/curriculum';
 import {
+  BEFORE_NUS,
   LETTER_GRADES,
   placeCourse,
+  recordTaken,
   RESULT_GRADES,
   semesterIndex,
   studyYear,
+  takenOf,
   type Issue,
   type Plan,
   type PlanModule,
@@ -22,6 +25,7 @@ import { useCurriculum } from '@/lib/curriculum';
 import { getModule } from '@/lib/nusmods';
 import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
+import { TakenAt } from './course-picker';
 import { GuessBadge, IssueMark, PlacementBadge, recordResult } from './plan-items';
 
 /** Everything about one module in one place: why it is here, problems, and the edits students make most. */
@@ -86,12 +90,12 @@ export function ModuleSheet({
   const likely = [...new Set([m.category, suggested, 'UE'])].filter((id) => categories[id]);
   const categoryChoices = allCategories ? Object.keys(categories) : likely;
 
-  const change = async (reason: string, edit: (x: PlanModule) => void) => {
+  const change = async (reason: string, edit: (x: PlanModule, draft: Plan) => void) => {
     try {
       await plans.update(plan.id, reason, (draft) => {
         const target = draft.modules.find((x) => x.id === m.id);
         if (target) {
-          edit(target);
+          edit(target, draft);
           delete target.assumed; // any edit means the student has looked at it
         }
       });
@@ -262,6 +266,19 @@ export function ModuleSheet({
                 onChange={(id) => void change(`Moved ${m.code}`, (x) => placeCourse(x, id, plan.exchangeSems))}
               />
             </ChoiceField>
+
+            {m.sem !== BEFORE_NUS && (
+              <ChoiceField label="Where do you take it?" hint={m.exchange ? undefined : 'Exchange courses are graded CS/CU.'}>
+                <TakenAt
+                  value={takenOf(m)}
+                  sem={m.sem}
+                  exchangeSems={plan.exchangeSems}
+                  onChange={(t, sem) =>
+                    (t !== takenOf(m) || sem !== m.sem) && void change(`${m.code} taken ${t === 'nus' ? 'at NUS' : 'on exchange'}`, (x, d) => recordTaken(d, x, t, sem))
+                  }
+                />
+              </ChoiceField>
+            )}
 
             <ChoiceField label="Count towards" hint={allCategories ? 'Minors and second majors are tracked separately. Degree units count once.' : undefined}>
               <ChipGroup

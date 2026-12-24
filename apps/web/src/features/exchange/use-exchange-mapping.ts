@@ -1,4 +1,4 @@
-import { newModule, type Plan, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
+import { newModule, parseSemesterId, type Plan, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
 import { allocationCategories, requirementProgress } from '@plannerpromax/curriculum';
 import { useMemo, useState } from 'react';
 import { useCurriculum } from '@/lib/curriculum';
@@ -17,6 +17,11 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
   // Changing a row's NUS course: the picker adds the new course, then the host details move over to it.
   const [swap, setSwap] = useState<{ fromId: string; before: Set<string> } | null>(null);
   const label = (id: string) => semesters.find((s) => s.id === id)?.label ?? id;
+  /** The exchange itself: a semester, a summer, or the winter break in a semester spent at NUS. */
+  const title = (id: string) => {
+    const s = parseSemesterId(id);
+    return s?.type === 3 ? `Y${s.year} Summer` : plan.exchangeSems.includes(id) ? label(id) : `Y${s?.year} Winter`;
+  };
   const faculty = sepFacultyOf(plan);
 
   const update = (reason: string, fn: Parameters<typeof plans.update>[2]) => void plans.update(plan.id, reason, fn);
@@ -111,6 +116,7 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
           grading: 'EXCH',
           mappingStatus: 'draft',
           mappedAs: 'Unlisted course',
+          ...(d.exchangeSems.includes(sem) ? {} : { winter: true }),
         }),
       );
     });
@@ -140,5 +146,5 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
     };
   }
 
-  return { pick, openPick, anotherCourse, closePicker, addUnlisted, rateFor, rowProps, label, faculty, update, names, programmes };
+  return { pick, openPick, anotherCourse, closePicker, addUnlisted, rateFor, rowProps, label, title, faculty, update, names, programmes };
 }

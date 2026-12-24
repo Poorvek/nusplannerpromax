@@ -154,6 +154,65 @@ describe('a course already in the plan', () => {
   });
 });
 
+const pickExchange = (kind: string) => {
+  fireEvent.click(screen.getByRole('button', { name: /^Exchange/ }));
+  fireEvent.click(screen.getByRole('radio', { name: kind }));
+};
+
+describe('a planned course taken earlier than suggested', () => {
+  const setup = (sem: string, onAdd?: (pick: unknown) => void) => {
+    const p = makePlan();
+    p.modules = [newModule({ id: 'have', code: 'MNO1706X', sem: 'Y3S2', category: 'CORE', title: 'Organisational Behaviour' })];
+    saved.plan = p;
+    // NUS runs it in Semester 2 only.
+    const facts = () => ({ offered: [2] });
+    render(<CoursePicker plan={p} semesters={buildSemesters(2025, 4)} facts={facts} open onOpenChange={() => {}} initialSem={sem} onAdd={onAdd} />);
+    return p;
+  };
+
+  it('moves to the special term as a summer exchange by default when NUS does not run it then', async () => {
+    const p = setup('Y1ST');
+    await choose('MNO1706X');
+    expect(screen.getByRole('button', { name: 'Exchange · Summer' })).toBeTruthy();
+    expect(screen.queryByText(/Only offered/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Y1 Special term' }));
+    await waitFor(() => expect(p.modules).toMatchObject([{ id: 'have', sem: 'Y1ST', exchange: true, category: 'CORE' }]));
+    expect(p.exchangeSems).toEqual(['Y1ST']);
+  });
+
+  it('moves to an earlier semester as an NUS course or a winter exchange', async () => {
+    const p = setup('Y1S1');
+    await choose('MNO1706X');
+    pickExchange('Winter');
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Y1 Sem 1' }));
+    await waitFor(() => expect(p.modules[0]).toMatchObject({ sem: 'Y1S1', exchange: true, winter: true }));
+    expect(p.exchangeSems).toEqual([]);
+    cleanup();
+    const q = setup('Y1S2');
+    await choose('MNO1706X');
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Y1 Sem 2' }));
+    await waitFor(() => expect(q.modules[0]).toMatchObject({ sem: 'Y1S2', exchange: false }));
+  });
+
+  it('switches to the special term when a summer exchange is chosen in a regular semester', async () => {
+    const p = setup('Y1S2');
+    await choose('MNO1706X');
+    pickExchange('Summer');
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Y1 Special term' }));
+    await waitFor(() => expect(p.modules[0]).toMatchObject({ sem: 'Y1ST', exchange: true }));
+    expect(p.exchangeSems).toEqual(['Y1ST']);
+  });
+
+  it('works during setup, before the plan exists', async () => {
+    const onAdd = vi.fn();
+    setup('Y1ST', onAdd);
+    await choose('MNO1706X');
+    pickExchange('Summer');
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Y1 Special term' }));
+    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ code: 'MNO1706X', sem: 'Y1ST', taken: 'exchange' }));
+  });
+});
+
 describe('mapping on exchange', () => {
   it('moves a core course planned later into the exchange semester, and the space takes its place', async () => {
     const p = makePlan();

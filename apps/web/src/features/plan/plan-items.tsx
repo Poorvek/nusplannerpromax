@@ -294,6 +294,7 @@ export function ModuleRow({
             )}
           </Badge>
         )}
+        {m.winter && <Badge className="shrink-0 whitespace-nowrap">Winter exchange</Badge>}
         <IssueBadge issues={issues} />
         <PlacementBadge m={m} card />
         <GuessBadge m={m} />

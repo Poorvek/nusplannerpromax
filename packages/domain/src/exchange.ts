@@ -1,4 +1,5 @@
 import type { ExchangeCredit, Plan, PlanModule } from './schema';
+import { parseSemesterId, semesterId } from './semesters';
 
 /** A conversion rate: `hostCredits` host credits = `nusUnits` NUS units. */
 export type CreditRate = Pick<ExchangeCredit, 'hostCredits' | 'nusUnits'>;
@@ -71,7 +72,19 @@ export function placeCourse(m: PlanModule, sem: string, exchangeSems: readonly s
   m.split = null;
   m.placement = 'manual';
   m.placementNote = '';
-  const away = exchangeSems.includes(sem);
+  // A winter course moved to another regular semester is still a winter course.
+  setTaken(m, exchangeSems.includes(sem) ? 'exchange' : m.winter && parseSemesterId(sem)?.type !== 3 ? 'winter' : 'nus');
+}
+
+/** Where a course is taken: at NUS, on an exchange that fills its semester or special term, or in the December break. */
+export type Taken = 'nus' | 'exchange' | 'winter';
+export const takenOf = (m: PlanModule): Taken => (!m.exchange ? 'nus' : m.winter ? 'winter' : 'exchange');
+
+/** Makes a course an exchange mapping, or an NUS course again. */
+function setTaken(m: PlanModule, taken: Taken): void {
+  const away = taken !== 'nus';
+  if (taken === 'winter') m.winter = true;
+  else delete m.winter;
   if (away && !m.exchange) {
     m.exchange = true;
     m.grading = 'EXCH';
@@ -95,5 +108,41 @@ export function placeCourse(m: PlanModule, sem: string, exchangeSems: readonly s
     m.hostFallback = '';
     m.mappingStatus = '';
     delete m.mappedAs;
+  }
+}
+
+/** The semester a year's winter exchange is kept in: Semester 1, before the break, or Semester 2 when the first is itself on exchange. */
+export const winterSem = (year: number, exchangeSems: readonly string[]): string =>
+  [semesterId(year, 1), semesterId(year, 2)].find((s) => !exchangeSems.includes(s)) ?? semesterId(year, 1);
+
+/** Makes a semester or special term an exchange one. A winter exchange kept there moves aside with its university, so the two stay apart. */
+export function addExchangeSem(plan: Plan, sem: string): void {
+  if (plan.exchangeSems.includes(sem)) return;
+  plan.exchangeSems = [...plan.exchangeSems, sem].sort();
+  const winter = plan.modules.filter((m) => m.winter && m.sem === sem);
+  const to = winterSem(parseSemesterId(sem)?.year ?? 1, plan.exchangeSems);
+  if (!winter.length || plan.exchangeSems.includes(to)) return;
+  for (const m of winter) m.sem = to;
+  for (const kept of [plan.exchangeHosts, plan.exchangeCredit, plan.exchangeShortlist] as (Record<string, unknown> | undefined)[]) {
+    if (!kept || !(sem in kept)) continue;
+    kept[to] = kept[sem];
+    delete kept[sem];
+  }
+}
+
+/**
+ * Records where a course is taken, moving it to `sem` when given. A semester or summer exchange makes its semester an
+ * exchange semester, special terms and past ones included. A winter one doesn't: the semesters around it are spent at
+ * NUS. When the last exchange course leaves a semester and nothing else there says exchange, it stops being one.
+ */
+export function recordTaken(plan: Plan, m: PlanModule, taken: Taken, sem = m.sem): void {
+  const from = m.sem;
+  const before = takenOf(m);
+  if (sem !== from) Object.assign(m, { sem, split: null, placement: 'manual', placementNote: '' });
+  setTaken(m, taken);
+  if (taken === 'exchange') addExchangeSem(plan, sem);
+  if (before === 'exchange' && (taken !== 'exchange' || sem !== from) && !plan.exchangeHosts[from]) {
+    const kept = plan.modules.some((x) => x.sem === from && takenOf(x) === 'exchange') || plan.slots.some((x) => x.sem === from && x.kind === 'exchange');
+    if (!kept) plan.exchangeSems = plan.exchangeSems.filter((x) => x !== from);
   }
 }

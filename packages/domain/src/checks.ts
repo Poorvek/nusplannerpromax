@@ -73,17 +73,19 @@ export function checkCourse(
   code: string,
   sem: string,
   facts: (code: string) => CourseFacts | undefined,
-  opts: { exchange?: boolean } = {},
+  opts: { exchange?: boolean; winter?: boolean } = {},
 ): Issue[] {
   const f = facts(code);
   const issues: Issue[] = [];
   const add = (kind: IssueKind, severity: Issue['severity'], message: string) => issues.push({ code, sem, kind, severity, message });
   const others = plan.modules.filter((m) => m.code !== code);
   const type = parseSemesterId(sem)?.type ?? 1;
+  // The December break comes after Semester 1, so that semester's courses are done by then.
+  const by = opts.winter && type === 1 ? sem.replace(/S1$/, 'S2') : sem;
 
   if (f?.prereqTree) {
     const tree = f.prereqTree;
-    const evaluate = (extra: PlanModule[]) => evaluatePrereq(tree, { ...plan, modules: [...others, ...extra] }, semesters, sem);
+    const evaluate = (extra: PlanModule[]) => evaluatePrereq(tree, { ...plan, modules: [...others, ...extra] }, semesters, by);
     const r = evaluate([]);
     if (r.status === 'unknown') add('prereq-unknown', 'warning', `Check the prerequisite grade: ${r.missing.join('; ')}.`);
     if (r.status === 'unmet') {
@@ -111,8 +113,10 @@ export function checkCourse(
       else add('prereq', 'error', `Prerequisites not met by ${semLabel(semesters, sem)}: ${missing}.`);
     }
   }
-  if (!opts.exchange && f?.unlistedIn) add('not-listed', 'warning', `Not offered in ${f.unlistedIn}, according to NUSMods.`);
-  if (!opts.exchange && f?.offered && f.offered.length > 0 && !offeredIn(f.offered, type)) {
+  // A course in a finished semester did run, whatever NUSMods lists.
+  const offering = !opts.exchange && semesterIndex(semesters, sem) >= semesterIndex(semesters, plan.currentSem);
+  if (offering && f?.unlistedIn) add('not-listed', 'warning', `Not offered in ${f.unlistedIn}, according to NUSMods.`);
+  if (offering && f?.offered && f.offered.length > 0 && !offeredIn(f.offered, type)) {
     const names = f.offered.map((n) => (n === 1 ? 'Semester 1' : n === 2 ? 'Semester 2' : n === 3 ? 'Special term I' : 'Special term II'));
     add('not-offered', 'error', `Only offered in ${names.join(' and ')}.`);
   }
@@ -143,7 +147,7 @@ export function checkPlan(plan: Plan, semesters: readonly Semester[], facts: (co
   const now = semesterIndex(semesters, plan.currentSem);
   for (const m of plan.modules) {
     if (m.final || semesterIndex(semesters, resultSemester(m, semesters)) < now) continue;
-    const issues = checkCourse(plan, semesters, m.code, m.sem, facts, { exchange: m.exchange });
+    const issues = checkCourse(plan, semesters, m.code, m.sem, facts, { exchange: m.exchange, winter: m.winter });
     if (issues.length) out.set(m.id, issues);
   }
   return out;

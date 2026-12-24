@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { usePlan } from '@/lib/plan-context';
 import { cn } from '@/lib/utils';
-import { exchangeCheck, sepTable, STATUS_LABELS, STATUSES, USUAL_LOAD } from './exchange-check';
+import { exchangeCheck, fullSemester, sepTable, STATUS_LABELS, STATUSES, USUAL_LOAD } from './exchange-check';
 import { categoryLabel } from './mapped-course-row';
 import type { useExchangeMapping } from './use-exchange-mapping';
 
@@ -40,7 +40,7 @@ export function CheckPanel({
     ...(summary.mismatch && summary.converted ? [`Host credits convert to ${fmt(summary.converted.rounded)}u, not ${fmt(summary.comparedUnits)}u.`] : []),
     ...(summary.missingCredits > 0 ? [`${summary.missingCredits} without host credits.`] : []),
   ];
-  const scale = Math.max(USUAL_LOAD, check.mapped);
+  const scale = Math.max(fullSemester(plan, sem) ? USUAL_LOAD : 1, check.mapped);
   const pct = (n: number) => `${(n / scale) * 100}%`;
 
   async function copy() {
@@ -57,7 +57,8 @@ export function CheckPanel({
         <div className="flex items-baseline justify-between text-[13px]">
           <span>Units mapped</span>
           <b>
-            {fmt(check.mapped)} / {USUAL_LOAD}u
+            {fmt(check.mapped)}
+            {fullSemester(plan, sem) && ` / ${USUAL_LOAD}`}u
           </b>
         </div>
         <div aria-hidden className="flex h-2 overflow-hidden rounded-full bg-line">

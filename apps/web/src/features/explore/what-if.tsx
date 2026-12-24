@@ -51,6 +51,12 @@ function programmesIn(plan: Plan, kind: AdditionalKind): string[] {
   return (kind === 'minor' ? c?.minors : kind === 'major' ? c?.secondMajors : c?.specialisations) ?? [];
 }
 
+/** Exchanges not over yet: a past one can't be dropped. */
+const exchangesAhead = (plan: Plan) => {
+  const order = buildSemesters(plan.matricYear, plan.durationYears);
+  return plan.exchangeSems.filter((s) => semesterIndex(order, s) >= semesterIndex(order, plan.currentSem));
+};
+
 /** The changes worth offering: every "add" (a specialisation only where the degree has one), and a "drop" only for what the plan already has. */
 export function availableKinds(plan: Plan, data?: CurriculumData | null): ChangeKind[] {
   const c = plan.combination;
@@ -64,7 +70,7 @@ export function availableKinds(plan: Plan, data?: CurriculumData | null): Change
     ...((c?.minors.length ? ['dropMinor'] : []) as ChangeKind[]),
     ...((c?.secondMajors.length ? ['dropSecondMajor'] : []) as ChangeKind[]),
     ...((c?.specialisations?.length ? ['dropSpecialisation'] : []) as ChangeKind[]),
-    ...((plan.exchangeSems.length ? ['dropExchange'] : []) as ChangeKind[]),
+    ...((exchangesAhead(plan).length ? ['dropExchange'] : []) as ChangeKind[]),
   ];
 }
 
@@ -245,7 +251,7 @@ export function WhatIf({ plan }: { plan: Plan }) {
           <ChipGroup
             label="Exchange semester"
             size="sm"
-            options={plan.exchangeSems.map((s) => ({ value: s, label: label(s) }))}
+            options={exchangesAhead(plan).map((s) => ({ value: s, label: label(s) }))}
             value={picks.sem}
             onChange={(sem) => pick({ sem })}
           />

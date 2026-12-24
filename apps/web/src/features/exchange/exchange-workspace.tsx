@@ -1,4 +1,4 @@
-import type { PlanModule } from '@plannerpromax/domain';
+import { addExchangeSem, parseSemesterId, winterSem, type PlanModule } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ArrowRight, Check, ChevronDown, Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -56,15 +56,26 @@ function Expand({ open, id, children }: { open: boolean; id: string; children: R
   );
 }
 
+type Kind = 'winter' | 'summer' | 'sep';
+const KINDS: { value: Kind; label: string }[] = [
+  { value: 'winter', label: 'Winter' },
+  { value: 'summer', label: 'Summer' },
+  { value: 'sep', label: 'SEP' },
+];
+
 /** Exchange tab: semesters on top, then universities, mappings and a live check side by side. */
 export function ExchangeWorkspace() {
   const { plan, semesters } = usePlan();
   const facts = useCourseFacts(plan, semesters);
   const mapping = useExchangeMapping(plan, semesters);
-  const { label, faculty, update } = mapping;
+  const { label, title, faculty, update } = mapping;
   const search = useSearch({ strict: false }) as { sem?: string };
   const navigate = useNavigate();
-  const sem = search.sem && plan.exchangeSems.includes(search.sem) ? search.sem : plan.exchangeSems[0];
+  // A winter exchange is known by its courses, so one just chosen is remembered here until the first is mapped.
+  const [winterPick, setWinterPick] = useState<string | null>(null);
+  const winterSems = [...new Set([...plan.modules.filter((m) => m.winter).map((m) => m.sem), ...(winterPick ? [winterPick] : [])])].filter((s) => !plan.exchangeSems.includes(s));
+  const awaySems = [...plan.exchangeSems, ...winterSems].sort();
+  const sem = search.sem && awaySems.includes(search.sem) ? search.sem : awaySems[0];
   const selectSem = (s: string) => void navigate({ to: '/exchange', search: { sem: s }, replace: true });
 
   // One mapping open at a time. A course just picked opens with the cursor in its host course.
@@ -96,30 +107,75 @@ export function ExchangeWorkspace() {
   }, [plan, awaiting]);
 
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
-  const future = semesters.filter((s) => s.index >= currentIndex && s.type !== 3);
-  const futureIds = future.map((s) => s.id);
+  // One type of exchange at a time, starting with the one shown below.
+  const kindOf = (s: string | undefined): Kind => (s === undefined ? 'sep' : parseSemesterId(s)?.type === 3 ? 'summer' : plan.exchangeSems.includes(s) ? 'sep' : 'winter');
+  const [picked, setPicked] = useState<Kind | null>(null);
+  const kind = picked ?? kindOf(sem);
+  const [showPast, setShowPast] = useState(false);
+  const terms = semesters.filter((s) =>
+    kind === 'winter'
+      ? winterSems.includes(s.id) ||
+        (s.id === winterSem(s.year, plan.exchangeSems) && !plan.exchangeSems.includes(s.id) && !winterSems.some((w) => parseSemesterId(w)?.year === s.year))
+      : kind === 'summer'
+        ? s.type === 3
+        : s.type !== 3 && (showPast || s.index >= currentIndex || plan.exchangeSems.includes(s.id)),
+  );
+  const chosenTerms = plan.exchangeSems.filter((s) => terms.some((t) => t.id === s));
 
   function setExchangeSems(next: string[]) {
     const added = next.find((s) => !plan.exchangeSems.includes(s));
-    const removed = plan.exchangeSems.find((s) => futureIds.includes(s) && !next.includes(s));
+    const removed = plan.exchangeSems.find((s) => !next.includes(s));
     const changed = added ?? removed;
     if (!changed) return;
     update(added ? `Planned exchange in ${label(changed)}` : `Removed exchange in ${label(changed)}`, (d) => {
-      d.exchangeSems = [...d.exchangeSems.filter((s) => !futureIds.includes(s)), ...next].sort();
+      if (added) addExchangeSem(d, added);
+      else d.exchangeSems = [...next].sort();
     });
+    if (added) selectSem(added);
   }
 
   return (
     <>
       <Card aria-labelledby="sems-title" className="flex flex-col gap-3">
-        <CardTitle id="sems-title">Exchange semesters</CardTitle>
-        <ChipToggles
-          label="Exchange semesters"
-          options={future.map((s) => ({ value: s.id, label: s.label }))}
-          value={plan.exchangeSems.filter((s) => futureIds.includes(s))}
-          onChange={setExchangeSems}
-        />
-        {plan.exchangeSems.length > 0 && (
+        <CardTitle id="sems-title">Your exchange</CardTitle>
+        <ChoiceField label="Type" hint="You can go on more than one.">
+          <ChipGroup
+            label="Type of exchange"
+            size="sm"
+            // Each type says which years it is planned for, so several can be seen at once.
+            options={KINDS.map((k) => {
+              const years = [...new Set(awaySems.filter((s) => kindOf(s) === k.value).map((s) => `Y${parseSemesterId(s)?.year}`))];
+              return { value: k.value, label: [k.label, years.join(', ')].filter(Boolean).join(' · ') };
+            })}
+            value={kind}
+            onChange={setPicked}
+          />
+        </ChoiceField>
+        {kind === 'winter' ? (
+          <ChoiceField label="Which winter?" hint="In the December break, so your semesters stay at NUS.">
+            <ChipGroup
+              label="Which winter?"
+              size="sm"
+              options={terms.map((s) => ({ value: s.id, label: title(s.id) }))}
+              value={sem && winterSems.includes(sem) ? sem : null}
+              onChange={(s) => {
+                setWinterPick(s);
+                selectSem(s);
+              }}
+            />
+          </ChoiceField>
+        ) : (
+          <ChoiceField label={kind === 'summer' ? 'Which summer?' : 'Which semesters?'} hint={kind === 'summer' ? 'In the special term, May to July.' : undefined}>
+            <ChipToggles
+              label={kind === 'summer' ? 'Summer exchanges' : 'Exchange semesters'}
+              options={terms.map((s) => ({ value: s.id, label: kind === 'summer' ? title(s.id) : s.label }))}
+              value={chosenTerms}
+              onChange={(next) => setExchangeSems([...plan.exchangeSems.filter((s) => !chosenTerms.includes(s)), ...next])}
+              more={kind === 'sep' && !showPast && currentIndex > 0 ? { label: 'Past', onClick: () => setShowPast(true) } : undefined}
+            />
+          </ChoiceField>
+        )}
+        {sem && (
           <ChoiceField label="Your faculty" hint="Decides which partner universities you see.">
             <ChipGroup
               label="Your faculty"
@@ -134,7 +190,15 @@ export function ExchangeWorkspace() {
 
       {sem && (
         <div className="grid items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_260px]">
-          <Universities sem={sem} mapping={mapping} onSelectSem={selectSem} />
+          <Universities
+            sem={sem}
+            awaySems={awaySems}
+            mapping={mapping}
+            onSelectSem={(s) => {
+              setPicked(null);
+              selectSem(s);
+            }}
+          />
           <Mappings
             sem={sem}
             mapping={mapping}
@@ -164,9 +228,9 @@ export function ExchangeWorkspace() {
 }
 
 /** Left column: the semester's chosen host and the other universities on its shortlist. */
-function Universities({ sem, mapping, onSelectSem }: { sem: string; mapping: Mapping; onSelectSem: (sem: string) => void }) {
+function Universities({ sem, awaySems, mapping, onSelectSem }: { sem: string; awaySems: string[]; mapping: Mapping; onSelectSem: (sem: string) => void }) {
   const { plan } = usePlan();
-  const { label, faculty, update } = mapping;
+  const { title: label, faculty, update } = mapping;
   const host = plan.exchangeHosts[sem] ?? '';
   const list = [...new Set([...(plan.exchangeShortlist?.[sem] ?? []), host].filter(Boolean))];
   const mapped = plan.modules.filter((m) => m.sem === sem && m.exchange).length;
@@ -217,9 +281,7 @@ function Universities({ sem, mapping, onSelectSem }: { sem: string; mapping: Map
 
   return (
     <Card aria-labelledby="unis-title" className="flex flex-col gap-3 p-4">
-      {plan.exchangeSems.length > 1 && (
-        <ChipGroup label="Exchange semester" size="sm" options={plan.exchangeSems.map((s) => ({ value: s, label: label(s) }))} value={sem} onChange={onSelectSem} />
-      )}
+      {awaySems.length > 1 && <ChipGroup label="Exchange semester" size="sm" options={awaySems.map((s) => ({ value: s, label: label(s) }))} value={sem} onChange={onSelectSem} />}
       <div>
         <CardTitle id="unis-title">{label(sem)}</CardTitle>
         <p className="m-0 text-xs text-muted">Shortlist</p>
@@ -288,7 +350,8 @@ function Mappings({
 }) {
   const { plan } = usePlan();
   const rows = plan.modules.filter((m) => m.sem === sem && m.exchange);
-  const spaces = plan.slots.filter((s) => s.sem === sem);
+  // In winter the semester's own spaces are for NUS courses.
+  const spaces = plan.exchangeSems.includes(sem) ? plan.slots.filter((s) => s.sem === sem) : [];
   const host = plan.exchangeHosts[sem];
   const { unitLabel } = mapping.rateFor(sem);
 

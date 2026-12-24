@@ -10,6 +10,9 @@ export function semesterUnits(plan: Plan, sem: string): number {
   return plan.modules.reduce((n, m) => n + (m.split ? (m.split[sem] ?? 0) : m.sem === sem ? m.units : 0), 0);
 }
 
+/** Units that make up a semester's workload: winter exchange courses fall in the break, so they are left out. */
+export const semesterLoad = (plan: Plan, sem: string): number => semesterUnits(plan, sem) - sum(plan.modules.filter((m) => m.winter && m.sem === sem));
+
 /** A module whose final result is a pass. */
 export const isPassed = (m: PlanModule): boolean => m.final && !FAILING_RESULTS.has(m.grade);
 

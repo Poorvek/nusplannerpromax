@@ -143,6 +143,7 @@ export function PlanList({
                   <IssueBadge issues={issues.get(r.id)} />
                   <PlacementBadge m={r.m} />
                   <GuessBadge m={r.m} />
+                  {r.m.winter && <Badge>Winter exchange</Badge>}
                   {resultLabel(r.m, plan.hideGpa) && <Badge>{resultLabel(r.m, plan.hideGpa)}</Badge>}
                   {!r.m.final && gradeDue(r.sem) && <Badge tone="accent">No grade yet</Badge>}
                 </>

@@ -116,7 +116,7 @@ export function SharedPlanView() {
                           <span className="min-w-0 flex-1">
                             <b>{m.code}</b> <span className="text-muted">{m.title}</span>
                           </span>
-                          {m.exchange && <Badge>Exchange</Badge>}
+                          {m.exchange && <Badge>{m.winter ? 'Winter exchange' : 'Exchange'}</Badge>}
                           <span className="shrink-0 text-muted">{m.split ? (m.split[s.id] ?? 0) : m.units}u</span>
                         </li>
                       ))}

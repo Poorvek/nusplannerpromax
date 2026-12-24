@@ -46,6 +46,8 @@ export const planModuleSchema = z.object({
   assumed: z.boolean().optional(),
   /** Exchange only: what the host course counts as when there is no exact NUS course, e.g. "CS4xxx" or "UE level 4". */
   mappedAs: z.string().max(200).optional(),
+  /** Taken on exchange in the December break next to its semester, which stays a normal NUS semester. */
+  winter: z.boolean().optional(),
 });
 export type PlanModule = z.infer<typeof planModuleSchema>;
 

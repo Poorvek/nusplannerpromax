@@ -1,16 +1,22 @@
 import { allocationCategories, categoryInElectiveSpace, suggestedCategory, courseInfo } from '@plannerpromax/curriculum';
 import {
+  BEFORE_NUS,
   checkCourse,
   fillOpenSpace,
   newModule,
-  placeCourse,
+  recordTaken,
+  parseSemesterId,
+  semesterId,
   semesterIndex,
+  takenOf,
+  winterSem,
   type CourseFacts,
   type Issue,
   type Plan,
   type PlanModule,
   type Semester,
   type Slot,
+  type Taken,
 } from '@plannerpromax/domain';
 import { searchModules, type ModuleSummary } from '@plannerpromax/nusmods';
 import { useRouter } from '@tanstack/react-router';
@@ -51,7 +57,7 @@ interface CoursePickerProps {
   /** Requirement being filled: limits the search to what counts, and decides the category the course is tagged with. */
   filters?: CategoryFilter[];
   /** Takes the pick instead of saving it to the plan, e.g. during setup before the plan exists. */
-  onAdd?: (pick: { code: string; title: string; units: number; sem: string; category: string; programmes: string[] }) => void;
+  onAdd?: (pick: { code: string; title: string; units: number; sem: string; category: string; programmes: string[]; taken: Taken }) => void;
   /** Takes the student to a course already in the plan, highlighted. */
   onShowInPlan?: (moduleId: string) => void;
 }
@@ -68,13 +74,15 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   const [query, setQuery] = useState('');
   const [list, setList] = useState<ModuleSummary[] | null>(null);
   const [status, setStatus] = useState('');
-  const [pending, setPending] = useState<{ candidate: Candidate; issues: Issue[]; units: number; title: string; csu: boolean } | null>(null);
+  const [pending, setPending] = useState<{ candidate: Candidate; check: (taken: Taken) => Issue[]; units: number; title: string; csu: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [filterIndex, setFilterIndex] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const [category, setCategory] = useState('');
   // A course picked that the plan already has: say where, and offer to go there.
   const [already, setAlready] = useState<PlanModule | null>(null);
+  // Where it is taken, when the student says; null follows the semester.
+  const [chosen, setChosen] = useState<Taken | null>(null);
   // Progress rings: the course under the pointer, and the programme whose courses alone are listed.
   const rings = useRings(data, plan);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -152,7 +160,13 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     // Only spaces the course can count for: the closest match first, then unrestricted electives.
     return { best: [...match, ...ue][0], all: [...match, ...ue] };
   };
+  /** Not run in NUS's special term, so there it can only be a summer exchange. */
+  const summerOnly = (code: string) => {
+    const offered = facts(code)?.offered;
+    return target.type === 3 && Boolean(offered?.length) && !offered!.some((x) => x > 2);
+  };
   function pick(c: Candidate) {
+    if (summerOnly(c.code)) setChosen('exchange');
     const existing = !movable(c.code) && plan.modules.find((m) => m.code === c.code);
     if (existing) return setAlready(existing);
     if (!slot && !space && !category) return setCountAs({ c, category: likelyCategory(c.code, c.units) });
@@ -180,6 +194,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     setCountOpen(false);
     setSearching(false);
     setAlready(null);
+    setChosen(null);
     setCountAs(null);
     setHovered(null);
     setRingKey(null);
@@ -216,7 +231,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch only when the slot or year changes
   }, [open, limited, space, startYear, data]);
 
-  const candidates: Candidate[] = useMemo(() => {
+  const listed: Candidate[] = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (limited && space) {
       return space.codes
@@ -241,12 +256,23 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     return [];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- plan only matters through its slots and degree
   }, [limited, space, inPlan, data, startYear, list, query, chosenFilter, showAll, looked, ring, category, plan.slots, plan.degreeId]);
+  // Searching also finds courses already planned, whatever the list is limited to, so they can move here.
+  const candidates = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q.length < 3) return listed;
+    const planned = plan.modules.filter((m) => m.sem !== BEFORE_NUS && `${m.code} ${m.title}`.toLowerCase().includes(q) && !listed.some((c) => c.code === m.code));
+    return [...listed, ...planned.map((m) => ({ code: m.code, title: m.title, units: m.units }))];
+  }, [listed, query, plan.modules]);
 
-  // The semester decides, as when a course is dragged there, not the space it was opened from.
-  const away = plan.exchangeSems.includes(target.id);
-  const issuesFor = (code: string) => checkCourse(plan, semesters, code, target.id, facts, { exchange: away });
+  // The semester decides, as when a course is dragged there, not the space it was opened from, unless the student says.
+  // Mapping in a semester spent at NUS is for the winter break.
+  const usual: Taken = plan.exchangeSems.includes(target.id) ? 'exchange' : slot?.kind === 'exchange' && slot.sem === target.id && target.type !== 3 ? 'winter' : 'nus';
+  const taken = chosen ?? usual;
+  const away = taken !== 'nus';
+  const where = (t: Taken) => ({ exchange: t !== 'nus', winter: t === 'winter' });
+  const issuesFor = (code: string) => checkCourse(plan, semesters, code, target.id, facts, where(taken));
   const ranked = useMemo(() => {
-    const withIssues = candidates.map((c) => ({ c, issues: issuesFor(c.code) }));
+    const withIssues = candidates.map((c) => ({ c, issues: issuesFor(c.code).filter((i) => i.kind !== 'not-offered' || !summerOnly(c.code)) }));
     const sorted = limited ? withIssues.sort((a, b) => a.issues.filter((i) => i.severity === 'error').length - b.issues.filter((i) => i.severity === 'error').length) : withIssues;
     // The usual course for this space comes first.
     const usual = space?.suggest?.code;
@@ -255,7 +281,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     const kept = ring?.categories ? first.filter((x) => ringTakes(ring, x.c.code, data, plan)) : first;
     return [...kept.filter((x) => !retired(x.c.code)), ...kept.filter((x) => retired(x.c.code))];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [candidates, target.id, plan, facts, limited, offered, ring]);
+  }, [candidates, target.id, taken, plan, facts, limited, offered, ring]);
 
   // Mapping on exchange: a course already planned for a later semester, core ones included, moves here instead.
   const movable = (code: string) =>
@@ -271,11 +297,11 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
         const x = d.modules.find((y) => y.id === m.id);
         if (!x) return;
         const from = x.sem;
-        placeCourse(x, target.id, d.exchangeSems);
+        place(d, x);
         // The exchange space trades places with it, so neither semester loses units.
         const own = d.slots.find((y) => y.id === slot.id);
         if (own) Object.assign(own, { sem: from, kind: 'elective', detail: '' });
-        else
+        else if (taken === 'exchange' && target.type !== 3 && target.index >= semesterIndex(semesters, plan.currentSem))
           d.slots.push({
             id: newId(),
             sem: from,
@@ -296,6 +322,38 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     }
   }
 
+  /** Puts a course in the chosen semester, taken where the student said. */
+  function place(d: Plan, x: PlanModule) {
+    recordTaken(d, x, taken, target.id);
+    delete x.assumed;
+  }
+
+  /** A course already planned moves to the chosen semester: students don't always follow the suggested order. */
+  async function moveHere(m: PlanModule) {
+    if (onAdd) {
+      onAdd({ code: m.code, title: m.title, units: m.units, sem: target.id, category: m.category, programmes: m.programmes, taken });
+      return onOpenChange(false);
+    }
+    setBusy(true);
+    try {
+      await plans.update(plan.id, `Moved ${m.code} to ${target.label}`, (d) => {
+        const x = d.modules.find((y) => y.id === m.id);
+        if (!x) return;
+        const from = x.sem;
+        place(d, x);
+        // The space it was picked for trades places with it, so neither semester loses units.
+        const own = d.slots.find((y) => y.id === slot?.id);
+        if (own?.sem === target.id && from !== target.id && semesterIndex(semesters, from) >= semesterIndex(semesters, plan.currentSem)) own.sem = from;
+      });
+      onOpenChange(false);
+      toast(m.sem === target.id ? `Updated ${m.code}.` : `Moved ${m.code} to ${target.label}.`);
+    } catch (e) {
+      setStatus((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function choose(candidate: Candidate) {
     const planned = movable(candidate.code);
     if (planned) return moveToExchange(planned);
@@ -308,7 +366,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     setStatus(`Checking ${candidate.code}...`);
     let title = candidate.title;
     let units = candidate.units ?? slot?.units ?? 4;
-    let issues = issuesFor(candidate.code);
+    let check = (t: Taken) => checkCourse(plan, semesters, candidate.code, target.id, facts, where(t));
     let csu = false;
     try {
       const { value } = await getModule(startYear, candidate.code);
@@ -316,19 +374,19 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
       units = value.moduleCredit;
       csu = /satisfactory/i.test(value.gradingBasisDescription ?? '');
       const merged = factsFromDetail(value, facts(candidate.code), startYear);
-      issues = checkCourse(plan, semesters, candidate.code, target.id, (c) => (c === candidate.code ? merged : facts(c)), { exchange: away });
+      check = (t) => checkCourse(plan, semesters, candidate.code, target.id, (c) => (c === candidate.code ? merged : facts(c)), where(t));
     } catch {
       // NUSMods unreachable: catalogue checks stand
     }
     setBusy(false);
     setStatus('');
-    if (issues.some((i) => i.severity === 'error')) setPending({ candidate, issues, units, title, csu });
+    if (check(taken).some((i) => i.severity === 'error')) setPending({ candidate, check, units, title, csu });
     else await add(candidate.code, title, units, csu);
   }
 
   async function add(code: string, title: string, units: number, csu = false) {
     if (onAdd) {
-      onAdd({ code, title, units, sem: target.id, category: categoryFor(code), programmes: space?.programme ? [space.programme] : [] });
+      onAdd({ code, title, units, sem: target.id, category: categoryFor(code), programmes: space?.programme ? [space.programme] : [], taken });
       setPending(null);
       onOpenChange(false);
       return;
@@ -347,13 +405,16 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
           programmes: space?.programme ? [space.programme] : [],
           grading: csu ? 'CSU' : 'G',
         });
-        if (away) placeCourse(added, target.id, draft.exchangeSems);
+        // Spaces kept for exchange are filled from the Exchange page; anywhere else a course clears the space it fits first.
+        const reserved = draft.slots.some((x) => x.kind === 'exchange' && x.sem === target.id);
+        if (away && reserved) place(draft, added);
         draft.modules.push(added);
         // Added on its own (or from a requirement, not a saved space): it fills the open space it fits, so the same requirement isn't planned twice.
         if (!slot || !draft.slots.some((x) => x.id === slot.id)) {
           filled = fillOpenSpace(draft, added, semesters);
           if (countRef.current || category) added.category = countRef.current || category;
         }
+        if (away && !reserved) place(draft, added);
         if (slot) {
           const own = draft.slots.find((x) => x.id === slot.id);
           const fill = spaceFor === 'any' ? null : other ? draft.slots.find((x) => x.id === other.id) : own;
@@ -400,6 +461,54 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     />
   );
 
+  const takenChips = (
+    <ChoiceField label="Where do you take it?">
+      <TakenAt
+        value={taken}
+        sem={target.id}
+        exchangeSems={plan.exchangeSems}
+        onChange={(t, s) => {
+          setSem(s);
+          setChosen(t);
+        }}
+      />
+    </ChoiceField>
+  );
+  const semesterRow = (verb: string) => (
+    <div className="rounded-[10px] border border-line">
+      <button
+        type="button"
+        aria-expanded={semOpen}
+        onClick={() => setSemOpen(!semOpen)}
+        className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-[13px]"
+      >
+        <span>
+          {verb} <b>{target.label}</b> <span className="text-muted">· {target.academicLabel}</span>
+        </span>
+        <span className="font-medium text-accent">{semOpen ? 'Done' : 'Change'}</span>
+      </button>
+      {semOpen && (
+        <div className="px-3 pb-3">
+          <SemesterPicker
+            label="Semester to add to"
+            semesters={semesters}
+            value={sem}
+            onChange={(id) => {
+              setSem(id);
+              setChosen(null);
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+  // Credit from before NUS stays where it is.
+  const canMove = already !== null && already.sem !== BEFORE_NUS;
+  const moves = canMove && (already.sem !== target.id || takenOf(already) !== taken);
+  const moveIssues = moves ? issuesFor(already.code) : [];
+  const pendingIssues = pending?.check(taken) ?? [];
+  const pendingBad = pendingIssues.some((i) => i.severity === 'error');
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -428,10 +537,14 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
               </p>
               <p className="m-0 mt-1 text-muted">{already.sem ? `Already in your plan, in ${semLabel(already.sem)}.` : 'Already in your plan, not placed yet.'}</p>
             </div>
+            {canMove && semesterRow(already.sem === target.id ? 'Taking it in' : 'Move it to')}
+            {canMove && takenChips}
+            {moveIssues.length > 0 && <Problems issues={moveIssues} />}
             <div className="flex flex-wrap justify-end gap-2">
               <Button
                 onClick={() => {
                   countRef.current = '';
+                  setChosen(null);
                   setAlready(null);
                 }}
               >
@@ -439,7 +552,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
               </Button>
               {showInPlan && (already.sem || onShowInPlan) && (
                 <Button
-                  variant="primary"
+                  variant={moves ? undefined : 'primary'}
                   onClick={() => {
                     const id = already.id;
                     onOpenChange(false);
@@ -447,6 +560,11 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                   }}
                 >
                   Show in plan
+                </Button>
+              )}
+              {moves && (
+                <Button variant="primary" disabled={busy} onClick={() => void moveHere(already)}>
+                  {already.sem === target.id ? 'Save' : `Move to ${target.label}`}
                 </Button>
               )}
             </div>
@@ -468,8 +586,16 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
                 onChange={(v) => setCountAs({ ...countAs, category: v })}
               />
             </ChoiceField>
+            {takenChips}
             <div className="flex flex-wrap justify-end gap-2">
-              <Button onClick={() => setCountAs(null)}>Back</Button>
+              <Button
+                onClick={() => {
+                  setChosen(null);
+                  setCountAs(null);
+                }}
+              >
+                Back
+              </Button>
               <Button
                 variant="primary"
                 disabled={busy}
@@ -486,52 +612,35 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
           </div>
         ) : pending ? (
           <div className="mt-4 flex flex-col gap-3">
-            <div role="alert" className="flex flex-col gap-1.5 rounded-xl bg-bad-soft px-4 py-3 text-[13px] text-bad">
-              <b className="flex items-center gap-1.5">
-                <AlertCircle className="size-4" aria-hidden /> {pending.candidate.code} in {target.label} has problems
-              </b>
-              <ul className="m-0 flex flex-col gap-1 pl-5">
-                {pending.issues.map((i) => (
-                  <li key={i.message}>{i.message}</li>
-                ))}
-              </ul>
-            </div>
+            {pendingBad ? (
+              <Problems title={`${pending.candidate.code} in ${target.label} has problems`} issues={pendingIssues} />
+            ) : (
+              <>
+                <p className="m-0 text-[13px]">
+                  <b>{pending.candidate.code}</b> <span className="text-muted">{pending.title}</span>
+                </p>
+                {pendingIssues.length > 0 && <Problems issues={pendingIssues} />}
+              </>
+            )}
+            {takenChips}
             <div className="flex flex-wrap justify-end gap-2">
               <Button
                 onClick={() => {
                   countRef.current = '';
+                  setChosen(null);
                   setPending(null);
                 }}
               >
                 Choose something else
               </Button>
-              <Button variant="danger" disabled={busy} onClick={() => void add(pending.candidate.code, pending.title, pending.units, pending.csu)}>
-                Add anyway
+              <Button variant={pendingBad ? 'danger' : 'primary'} disabled={busy} onClick={() => void add(pending.candidate.code, pending.title, pending.units, pending.csu)}>
+                {pendingBad ? 'Add anyway' : `Add ${pending.candidate.code}`}
               </Button>
             </div>
           </div>
         ) : (
           <div className={cn('flex flex-col gap-3', focused ? 'mt-0' : 'mt-4 max-sm:mt-3', phone && listing && 'min-h-0 flex-1')}>
-            {!(phone && listing) && (
-              <div className="rounded-[10px] border border-line">
-                <button
-                  type="button"
-                  aria-expanded={semOpen}
-                  onClick={() => setSemOpen(!semOpen)}
-                  className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-[13px]"
-                >
-                  <span>
-                    Adding to <b>{target.label}</b> <span className="text-muted">· {target.academicLabel}</span>
-                  </span>
-                  <span className="font-medium text-accent">{semOpen ? 'Done' : 'Change'}</span>
-                </button>
-                {semOpen && (
-                  <div className="px-3 pb-3">
-                    <SemesterPicker label="Semester to add to" semesters={semesters} value={sem} onChange={setSem} />
-                  </div>
-                )}
-              </div>
-            )}
+            {!(phone && listing) && semesterRow('Adding to')}
             {confirm && slot && (
               <div className="flex flex-col gap-3 rounded-xl border border-line p-3 text-[13px]">
                 <p className="m-0">
@@ -767,6 +876,57 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+type AwayKind = 'nus' | 'winter' | 'summer' | 'sep';
+
+/**
+ * Where a course is taken: at NUS, or on one of the exchanges folded under one chip. Exchange courses are graded CS/CU
+ * and skip NUS semester and exam checks. A summer exchange is in the special term, the others in or after a regular
+ * semester, so choosing one that doesn't fit the course's semester also gives the one in the same year that does.
+ */
+export function TakenAt({ value, sem, exchangeSems, onChange }: { value: Taken; sem: string; exchangeSems: readonly string[]; onChange: (taken: Taken, sem: string) => void }) {
+  const at = parseSemesterId(sem);
+  const special = at?.type === 3;
+  const options: { value: AwayKind; label: string; group?: string }[] = [
+    { value: 'nus', label: 'At NUS' },
+    { value: 'winter', label: 'Winter', group: 'Exchange' },
+    { value: 'summer', label: 'Summer', group: 'Exchange' },
+    { value: 'sep', label: 'SEP', group: 'Exchange' },
+  ];
+  return (
+    <ChipGroup
+      label="Where do you take it?"
+      size="sm"
+      options={options}
+      value={value === 'exchange' ? (special ? 'summer' : 'sep') : value}
+      onChange={(k) => {
+        if (k === 'nus' || !at) return onChange('nus', sem);
+        // A winter exchange stays apart from an SEP in the same year.
+        if (k === 'winter') return onChange('winter', special || exchangeSems.includes(sem) ? winterSem(at.year, exchangeSems) : sem);
+        onChange('exchange', (k === 'summer') === special ? sem : semesterId(at.year, k === 'summer' ? 3 : 1));
+      }}
+    />
+  );
+}
+
+/** What to look at before a course lands in a semester. */
+function Problems({ title, issues }: { title?: string; issues: Issue[] }) {
+  const bad = issues.some((i) => i.severity === 'error');
+  return (
+    <div role="alert" className={cn('flex flex-col gap-1.5 rounded-xl px-4 py-3 text-[13px]', bad ? 'bg-bad-soft text-bad' : 'bg-canvas text-warn')}>
+      {title && (
+        <b className="flex items-center gap-1.5">
+          <AlertCircle className="size-4" aria-hidden /> {title}
+        </b>
+      )}
+      <ul className={cn('m-0 flex flex-col gap-1', title ? 'pl-5' : 'list-none p-0')}>
+        {issues.map((i) => (
+          <li key={i.message}>{i.message}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

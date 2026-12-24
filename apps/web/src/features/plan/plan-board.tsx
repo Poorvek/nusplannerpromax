@@ -1,4 +1,4 @@
-import { BEFORE_NUS, checkPlan, isDeclaredSpace, semesterUnits, suAllowed, underloadAllowed, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { BEFORE_NUS, checkPlan, isDeclaredSpace, semesterLoad, semesterUnits, suAllowed, underloadAllowed, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -261,11 +261,12 @@ export function PlanBoard() {
                       const internship = plan.internships.find((i) => i.sem === s.id);
                       const regular = s.type !== 3 && !exchange && !internship;
                       // Heavy only counts courses already picked: open slots can still move to another semester.
-                      const picked = semesterUnits(plan, s.id);
-                      const light = !partTime && units > 0 && units < LOAD_MIN && !underloadAllowed(plan, semesters, s.id);
+                      const picked = semesterLoad(plan, s.id);
+                      const load = units - semesterUnits(plan, s.id) + picked;
+                      const light = !partTime && load > 0 && load < LOAD_MIN && !underloadAllowed(plan, semesters, s.id);
                       const heavy = picked > LOAD_MAX;
                       const loadFlag = regular && !isPast && (light || heavy);
-                      if (s.type === 3 && !mods.length && !slots.length) {
+                      if (s.type === 3 && !mods.length && !slots.length && !exchange) {
                         return (
                           <DropSemester key={s.id} id={s.id} label={s.label} className="col-span-full flex rounded-xl border border-dashed border-line">
                             <button

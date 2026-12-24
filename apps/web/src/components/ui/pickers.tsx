@@ -94,11 +94,14 @@ export function ChipToggles({
   options,
   value,
   onChange,
+  more,
 }: {
   label: string;
   options: { value: string; label: string }[];
   value: string[];
   onChange: (next: string[]) => void;
+  /** A last chip that reveals the rest of the options. */
+  more?: { label: string; onClick: () => void };
 }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
@@ -110,6 +113,11 @@ export function ChipToggles({
           </button>
         );
       })}
+      {more && (
+        <button type="button" onClick={more.onClick} className={cn(chip(false, 'sm'), 'border-dashed text-muted')}>
+          {more.label}
+        </button>
+      )}
     </div>
   );
 }
@@ -134,6 +142,8 @@ export function ChipGroup<T extends string | number>({
   more?: { label: string; onClick: () => void };
 }) {
   const [unfolded, setUnfolded] = useState<string | null>(null);
+  // Hovering opens a group for as long as the mouse is there. A click, tap or key press holds it open until a choice or another press.
+  const held = useRef(false);
   // Chips shown now: loose ones, plus the members of the unfolded group.
   const shown = options.filter((o) => !o.group || o.group === unfolded);
   const stop = tabStops(shown, value);
@@ -146,7 +156,14 @@ export function ChipGroup<T extends string | number>({
       tabIndex={o.value === stop ? 0 : -1}
       disabled={o.disabled}
       title={o.hint}
-      onClick={() => onChange(o.value)}
+      onClick={(e) => {
+        onChange(o.value);
+        // A tap folds the group back to show the choice; with a mouse, leaving does. Arrow keys also click, and need the options to stay.
+        if (held.current && e.detail > 0) {
+          held.current = false;
+          if ((e.nativeEvent as PointerEvent).pointerType !== 'mouse') setUnfolded(null);
+        }
+      }}
       className={cn(chip(o.value === value, size), o.group && 'chip-in')}
       style={o.group ? { animationDelay: `${i * 30}ms` } : undefined}
     >
@@ -154,7 +171,13 @@ export function ChipGroup<T extends string | number>({
     </button>
   );
   return (
-    <div role="radiogroup" aria-label={label} className={cn('flex flex-wrap gap-1.5', className)} onMouseLeave={() => setUnfolded(null)} onKeyDown={radioKeys}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={cn('flex flex-wrap gap-1.5', className)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && !held.current && setUnfolded(null)}
+      onKeyDown={radioKeys}
+    >
       {/* Folded groups (GE) go last, so unfolding one adds chips at the end instead of pushing the rest along. */}
       {[...options.filter((o) => !o.group), ...options.filter((o) => o.group)].map((o) => {
         if (!o.group) return radio(o);
@@ -167,8 +190,11 @@ export function ChipGroup<T extends string | number>({
             <button
               type="button"
               aria-expanded={open}
-              onClick={() => setUnfolded(open ? null : o.group!)}
-              onMouseEnter={() => setUnfolded(o.group!)}
+              onClick={() => {
+                held.current = !(open && held.current);
+                setUnfolded(held.current ? o.group! : null);
+              }}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setUnfolded(o.group!)}
               className={chip(Boolean(chosen) && !open, size)}
             >
               {chosen && !open ? (

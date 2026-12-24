@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { buildSemesters, convertCredits, fillOpenSpace, newModule, placeCourse, semesterExchangeSummary, type Slot } from '../src';
+import {
+  buildSemesters,
+  checkCourse,
+  convertCredits,
+  decodeSharedPlan,
+  encodePlanForShare,
+  recordTaken,
+  semesterLoad,
+  semesterUnits,
+  takenOf,
+  fillOpenSpace,
+  newModule,
+  placeCourse,
+  semesterExchangeSummary,
+  type Slot,
+} from '../src';
 import { mod, plan } from './fixtures';
 
 const ects = { hostCredits: 30, nusUnits: 20 };
@@ -64,6 +79,72 @@ describe('placing a course in or out of an exchange semester', () => {
     m.hostCourse = 'COMP2100';
     placeCourse(m, 'Y3S2', ['Y3S1']);
     expect(m).toMatchObject({ sem: 'Y3S2', exchange: false, grading: 'G', hostCourse: '', mappingStatus: '' });
+  });
+});
+
+describe('where a course was taken', () => {
+  const inSem = (sem: string) => plan({ modules: [newModule({ id: 'm', code: 'IS3103', sem, category: 'CORE' })], exchangeSems: [], exchangeHosts: {}, slots: [] });
+
+  it('makes the special term an exchange one, and undoes it', () => {
+    const p = inSem('Y1ST');
+    recordTaken(p, p.modules[0]!, 'exchange');
+    expect(p.exchangeSems).toEqual(['Y1ST']);
+    expect(p.modules[0]).toMatchObject({ exchange: true, grading: 'EXCH', category: 'CORE' });
+    recordTaken(p, p.modules[0]!, 'nus');
+    expect(p.exchangeSems).toEqual([]);
+    expect(p.modules[0]).toMatchObject({ exchange: false, grading: 'G' });
+  });
+
+  it('frees the special term when its only exchange course becomes a winter one', () => {
+    const p = inSem('Y1ST');
+    recordTaken(p, p.modules[0]!, 'exchange');
+    p.modules[0]!.hostCourse = 'COMP2100';
+    recordTaken(p, p.modules[0]!, 'winter', 'Y1S1');
+    expect(p.exchangeSems).toEqual([]);
+    expect(p.modules[0]).toMatchObject({ sem: 'Y1S1', winter: true, hostCourse: 'COMP2100' });
+  });
+
+  it('holds summer, winter and SEP together, keeping a winter apart from an SEP before it', () => {
+    const at = (id: string, sem: string) => newModule({ id, code: `IS310${id}`, sem, category: 'CORE' });
+    const p = plan({ modules: [at('1', 'Y1ST'), at('2', 'Y3S1'), at('3', 'Y3S1')], exchangeSems: [], exchangeHosts: { Y3S1: 'KU Leuven' }, slots: [] });
+    const [summer, winter, sep] = p.modules;
+    recordTaken(p, summer!, 'exchange');
+    recordTaken(p, winter!, 'winter');
+    recordTaken(p, sep!, 'exchange');
+    expect(p.exchangeSems).toEqual(['Y1ST', 'Y3S1']);
+    expect(p.modules.map((m) => [m.sem, takenOf(m)])).toEqual([
+      ['Y1ST', 'exchange'],
+      ['Y3S2', 'winter'],
+      ['Y3S1', 'exchange'],
+    ]);
+    expect(p.exchangeHosts).toEqual({ Y3S2: 'KU Leuven' });
+  });
+
+  it('keeps the semester at NUS for a winter exchange, and out of its workload', async () => {
+    const p = inSem('Y2S1');
+    recordTaken(p, p.modules[0]!, 'winter');
+    expect(p.exchangeSems).toEqual([]);
+    expect(p.modules[0]).toMatchObject({ exchange: true, winter: true, grading: 'EXCH' });
+    expect([semesterUnits(p, 'Y2S1'), semesterLoad(p, 'Y2S1')]).toEqual([4, 0]);
+    const shared = await decodeSharedPlan(await encodePlanForShare(p));
+    expect(shared.ok && shared.plan.modules[0]!.winter).toBe(true);
+    placeCourse(p.modules[0]!, 'Y3S1', []);
+    expect(p.modules[0]!.winter).toBe(true);
+    placeCourse(p.modules[0]!, 'Y3ST', []);
+    expect(p.modules[0]).toMatchObject({ exchange: false, grading: 'G' });
+    expect(p.modules[0]!.winter).toBeUndefined();
+  });
+
+  it('counts the semester before the winter break as done, and ignores NUS semesters', () => {
+    const p = inSem('Y2S1');
+    const check = (opts: object) => checkCourse(p, buildSemesters(2025, 4), 'IS4000', 'Y2S1', () => ({ prereqTree: 'IS3103:D', offered: [2] }), opts).map((i) => i.kind);
+    p.currentSem = 'Y2S1';
+    expect(check({})).toEqual(['prereq', 'not-offered']);
+    // Finished: it did run, but its prerequisites still count.
+    p.currentSem = 'Y3S1';
+    expect(check({})).toEqual(['prereq']);
+    p.currentSem = 'Y2S1';
+    expect(check({ exchange: true, winter: true })).toEqual([]);
   });
 });
 

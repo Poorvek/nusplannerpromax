@@ -1,5 +1,5 @@
 import { degreeCheck, requirementProgress, type BasketLine, type GroupLine, type ItemStatus, type ProgrammeProgress, type UnitLine } from '@plannerpromax/curriculum';
-import { semesterUnits, unitBreakdown, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
+import { semesterLoad, unitBreakdown, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { CheckCircle2, ChevronDown, ChevronRight, Circle, CircleDashed, ExternalLink, Plus } from 'lucide-react';
 import type { ModuleSummary } from '@plannerpromax/nusmods';
@@ -49,7 +49,7 @@ function nextOpenSem(plan: Plan, semesters: Semester[]): string {
       s.type !== 3 &&
       !plan.exchangeSems.includes(s.id) &&
       !plan.internships.some((i) => i.sem === s.id) &&
-      semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0) < 20,
+      semesterLoad(plan, s.id) + plan.slots.filter((x) => x.sem === s.id).reduce((n, x) => n + x.units, 0) < 20,
   );
   return (open[0] ?? semesters.find((s) => s.id === plan.currentSem) ?? semesters[0]!).id;
 }
