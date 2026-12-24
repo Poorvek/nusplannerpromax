@@ -1,5 +1,5 @@
 import { categoryInElectiveSpace } from '@plannerpromax/curriculum';
-import type { Plan, Semester } from '@plannerpromax/domain';
+import { isFailed, type Plan, type Semester } from '@plannerpromax/domain';
 import { abbreviate, clashingClasses, findClashes, lessonGroups, parseShareUrl, resolveSharedChoice, shareUrl, type ClassChoice } from '@plannerpromax/nusmods';
 import { activeInSemester, fillOpenSpace, newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
@@ -199,7 +199,7 @@ function SemesterTimetable({
           problems.push(`${code} has no classes in ${sem.label}`);
           continue;
         }
-        if (plan.modules.some((m) => m.code === code) && !codes.includes(code)) {
+        if (plan.modules.some((m) => m.code === code && !isFailed(m)) && !codes.includes(code)) {
           problems.push(`${code} is already planned in another semester, so its classes were not changed`);
           continue;
         }
@@ -212,7 +212,7 @@ function SemesterTimetable({
     await plans.update(plan.id, 'Imported a NUSMods timetable', (draft) => {
       const entry = (draft.timetable[semId] ??= { modules: {} });
       for (const [code, { choice, title, units }] of Object.entries(resolved)) {
-        const existing = draft.modules.find((m) => m.code === code);
+        const existing = draft.modules.find((m) => m.code === code && (!isFailed(m) || m.sem === semId));
         if (existing && (!activeInSemester(existing, semId) || existing.exchange)) continue;
         if (!existing) {
           const m = newModule({

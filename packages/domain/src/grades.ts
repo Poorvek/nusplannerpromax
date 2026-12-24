@@ -16,16 +16,24 @@ export const GRADE_POINTS = {
 export type LetterGrade = keyof typeof GRADE_POINTS;
 export const LETTER_GRADES = Object.keys(GRADE_POINTS) as LetterGrade[];
 
+/** Results outside the usual ones: incomplete, in progress, withdrawn, and exempted through advanced placement. None has a grade point. */
+export const SPECIAL_RESULTS = { IC: 'Incomplete', IP: 'In progress', W: 'Withdrew', EXE: 'Exempted' } as const;
+
 /** Every result a module can record. An empty string means no result yet. */
-export const RESULT_GRADES = ['', ...LETTER_GRADES, 'S', 'U', 'CS', 'CU'] as const;
+export const RESULT_GRADES = ['', ...LETTER_GRADES, 'S', 'U', 'CS', 'CU', 'IC', 'IP', 'W', 'EXE'] as const;
 export type ResultGrade = (typeof RESULT_GRADES)[number];
 
 export const isLetterGrade = (grade: string): grade is LetterGrade => Object.hasOwn(GRADE_POINTS, grade);
 
 export const gradePoint = (grade: string): number | undefined => (isLetterGrade(grade) ? GRADE_POINTS[grade] : undefined);
 
-/** Results that mean the module was not passed and earns no units. */
-export const FAILING_RESULTS: ReadonlySet<string> = new Set(['F', 'U', 'CU']);
+/** Results that mean the module was not passed (or was dropped with a W) and earns no units. */
+export const FAILING_RESULTS: ReadonlySet<string> = new Set(['F', 'U', 'CU', 'W']);
+
+export const isSpecialResult = (grade: string): grade is keyof typeof SPECIAL_RESULTS => Object.hasOwn(SPECIAL_RESULTS, grade);
+
+/** Marks that stand in until the real result: the course is not finished. */
+export const isPendingResult = (grade: string): boolean => grade === 'IC' || grade === 'IP';
 
 /** What a letter grade becomes when S/U is exercised: D and above is S. */
 export const suResult = (grade: string): 'S' | 'U' => {

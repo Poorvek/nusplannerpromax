@@ -1,4 +1,4 @@
-import { RESULT_GRADES, type ResultGrade } from './grades';
+import { FAILING_RESULTS, RESULT_GRADES, type ResultGrade } from './grades';
 import { semesterId } from './semesters';
 
 /**
@@ -73,7 +73,6 @@ export function parseModuleCsv(text: string): CsvParseResult {
 
   const rows: CsvModuleRow[] = [];
   const errors: string[] = [];
-  const seen = new Set<string>();
   lines.slice(1).forEach((line, i) => {
     const cells = splitLine(line, sep);
     const n = i + 2;
@@ -82,12 +81,14 @@ export function parseModuleCsv(text: string): CsvParseResult {
     if (!CODE.test(code)) return void errors.push(`Row ${n}: “${code}” is not a module code.`);
     const sem = parseSemesterText(cells[col.sem] ?? '');
     if (!sem) return void errors.push(`Row ${n}: can't read the semester “${cells[col.sem] ?? ''}”. Use Y1S1, Y2S2 or similar.`);
-    if (seen.has(code)) return void errors.push(`Row ${n}: ${code} appears twice; kept the first.`);
-    seen.add(code);
     const unitsText = col.units >= 0 ? cells[col.units] : '';
     const units = unitsText ? Number(unitsText) : null;
     const rawGrade = col.grade >= 0 ? (cells[col.grade] ?? '').toUpperCase() : '';
     const grade = (RESULT_GRADES as readonly string[]).includes(rawGrade) ? (rawGrade as ResultGrade) : '';
+    // The same course again is a second attempt only in another semester, with at most one attempt not failed.
+    const others = rows.filter((r) => r.code === code);
+    if (others.some((r) => r.sem === sem) || (!FAILING_RESULTS.has(grade) && others.some((r) => !FAILING_RESULTS.has(r.grade))))
+      return void errors.push(`Row ${n}: ${code} appears twice; kept the first.`);
     if (rawGrade && !grade) errors.push(`Row ${n}: ignored the grade “${rawGrade}”.`);
     rows.push({
       code,

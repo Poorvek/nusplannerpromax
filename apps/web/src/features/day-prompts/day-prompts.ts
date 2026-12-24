@@ -51,7 +51,7 @@ export function dayPrompts(plan: Plan, semesters: readonly Semester[], now: Date
     if (d.kind === 'results') {
       const age = daysBetween(start, today);
       const sem = semesters.find((s) => s.id === d.semId)!;
-      if (age < 0 || age > RESULTS_DAYS || !coursesWithResults(plan, semesters, sem.id).some((m) => !m.final)) continue;
+      if (age < 0 || age > RESULTS_DAYS || !coursesWithResults(plan, semesters, sem.id).some((m) => !m.final && !m.grade)) continue;
       // "Not now" on the day itself asks once more later.
       add(
         0,

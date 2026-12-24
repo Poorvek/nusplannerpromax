@@ -68,6 +68,31 @@ export function programmeEntry(text: string | null | undefined): boolean {
   return /must have completed/i.test(rule) && any();
 }
 
+/**
+ * Courses NUSMods says must be taken together with this one ("must be enrolled in 1 of ME3162E, ME2162E/TME2162"), as a tree.
+ * Rules that also depend on a cohort or programme are left out rather than guessed.
+ */
+export function coreqTree(text: string | null | undefined): PrereqTree | null {
+  const rule = (text ?? '').split(/\bTHEN\b/i);
+  if (rule.length !== 2 || !/undergraduate/i.test(rule[0]!) || /cohort|must be undertaking|must be year|must have/i.test(rule[1]!)) return null;
+  const clauses = rule[1]!.split(/must be enrolled in/i).slice(1);
+  if (!clauses.length) return null;
+  const parts = clauses.map((c): PrereqTree | null => {
+    const codes = [...c.matchAll(/(beginning with\s+)?\b([A-Z]{2,4}\d{1,4}[A-Z]{0,3})\b/g)].map((m) => `${m[2]}${m[1] ? '%' : ''}`);
+    if (!codes.length) return null;
+    if (codes.length === 1) return codes[0]!;
+    if (/^\s*\(?\s*all of/i.test(c)) return { and: codes };
+    const n = Number(/^\s*\(?\s*(\d+) of/i.exec(c)?.[1] ?? 1);
+    return n > 1 ? { nOf: [n, codes] } : { or: codes };
+  });
+  if (parts.some((p) => p === null)) return null;
+  if (parts.length === 1) return parts[0]!;
+  const joins = clauses.slice(0, -1).map((c) => /\b(AND|OR)\b[\s(]*$/i.exec(c)?.[1]?.toUpperCase());
+  if (joins.every((j) => j === 'AND')) return { and: parts as PrereqTree[] };
+  if (joins.every((j) => j === 'OR')) return { or: parts as PrereqTree[] };
+  return null;
+}
+
 export type PrereqStatus = 'met' | 'unmet' | 'unknown';
 
 export interface PrereqResult {
@@ -85,9 +110,10 @@ function leafMatches(pattern: string, code: string): boolean {
  * Evaluate a prerequisite tree for a module planned in `targetSem`.
  * Only modules whose result lands before that semester count. A planned or unfinished module
  * is an assumed pass for "met" checks, but a minimum grade on it stays "unknown" until the grade is final.
+ * `sameSem` also counts that semester's own courses, for courses that must be taken together.
  */
-export function evaluatePrereq(tree: PrereqTree, plan: Plan, semesters: readonly Semester[], targetSem: string): PrereqResult {
-  const before = semesterIndex(semesters, targetSem);
+export function evaluatePrereq(tree: PrereqTree, plan: Plan, semesters: readonly Semester[], targetSem: string, sameSem = false): PrereqResult {
+  const before = semesterIndex(semesters, targetSem) + (sameSem ? 1 : 0);
   const earlier = plan.modules.filter((m) => semesterIndex(semesters, resultSemester(m, semesters)) < before && !(m.final && FAILING_RESULTS.has(m.grade)));
   return evaluate(tree, earlier, plan.matricYear);
 }
@@ -139,16 +165,20 @@ function evaluateLeaf(leaf: string, earlier: readonly PlanModule[]): PrereqResul
   const [pattern = '', minGrade] = leaf.split(':');
   const candidates = earlier.filter((m) => leafMatches(pattern, m.code));
   if (!candidates.length) return { status: 'unmet', missing: [describe(leaf)] };
+  // NUS normally doesn't accept an incomplete course as a prerequisite.
+  if (candidates.every((m) => m.grade === 'IC')) return { status: 'unknown', missing: [`${describe(leaf)} (incomplete)`] };
   const minPoint = minGrade ? gradePoint(minGrade) : undefined;
   // No grade, or a bare pass (D), is met by any planned or passed attempt: planned modules are assumed passes.
   if (minPoint === undefined || minPoint <= (gradePoint('D') ?? 1)) return { status: 'met', missing: [] };
   const passedWithGrade = candidates.some((m) => {
     if (!m.final) return false;
-    if (m.grade === 'S' || m.grade === 'CS') return minPoint <= 1; // S means at least D
+    if (m.su) return false; // The letter grade no longer shows.
     const gp = gradePoint(m.grade);
     return gp !== undefined && gp >= minPoint;
   });
   if (passedWithGrade) return { status: 'met', missing: [] };
+  // Passed on exchange, S/U'd or exempted: there is no letter grade to compare, so the faculty decides.
+  if (candidates.some((m) => m.final && (m.su || gradePoint(m.grade) === undefined))) return { status: 'unknown', missing: [`${describe(leaf)} (yours has no letter grade)`] };
   if (candidates.some((m) => !m.final)) return { status: 'unknown', missing: [`${describe(leaf)} (grade not final yet)`] };
   return { status: 'unmet', missing: [describe(leaf)] };
 }

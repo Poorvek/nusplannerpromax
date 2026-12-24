@@ -1,5 +1,5 @@
 import { courseInfo, resolveDegree, suggestedCategoryForDegree } from '@plannerpromax/curriculum';
-import { fillOpenSpace, newModule, parseModuleCsv, type CsvParseResult, type PlanModule } from '@plannerpromax/domain';
+import { exemptCourse, isFailed, FAILING_RESULTS, isPendingResult, fillOpenSpace, newModule, parseModuleCsv, type CsvParseResult, type PlanModule } from '@plannerpromax/domain';
 import { FileSpreadsheet } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,12 @@ import { newId } from '@/lib/utils';
 /** Applies a recorded result, keeping the plan schema's grading rules. */
 function applyGrade(m: PlanModule, grade: PlanModule['grade']) {
   if (!grade) return;
+  if (grade === 'EXE') return exemptCourse(m);
+  if (isPendingResult(grade) || grade === 'W') {
+    m.grade = grade;
+    m.final = grade === 'W';
+    return;
+  }
   m.final = true;
   // Exchange courses transfer as credit only: a pass is CS, a fail CU.
   if (m.exchange) {
@@ -55,7 +61,9 @@ export function SpreadsheetImport({ onMessage }: { onMessage: (m: string) => voi
     const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear) : null;
     await plans.update(plan.id, `Imported ${rows.length} courses from a spreadsheet`, (d) => {
       for (const r of rows) {
-        let m = d.modules.find((x) => x.code === r.code);
+        // A failed course listed again in another semester is a second attempt.
+        const same = d.modules.filter((x) => x.code === r.code);
+        let m = same.find((x) => x.sem === r.sem) ?? same.find((x) => !isFailed(x) && !(x.final && FAILING_RESULTS.has(r.grade)));
         if (!m) {
           const info = data ? courseInfo(data, r.code, plan.matricYear) : undefined;
           m = newModule({

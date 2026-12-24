@@ -1,4 +1,4 @@
-import { FAILING_RESULTS } from './grades';
+import { FAILING_RESULTS, isPendingResult } from './grades';
 import { resultSemester } from './lifecycle';
 import type { Plan, PlanModule } from './schema';
 import { semesterIndex, type Semester } from './semesters';
@@ -16,12 +16,20 @@ export const semesterLoad = (plan: Plan, sem: string): number => semesterUnits(p
 /** A module whose final result is a pass. */
 export const isPassed = (m: PlanModule): boolean => m.final && !FAILING_RESULTS.has(m.grade);
 
+/** A course failed or withdrawn from: it earned nothing, so it can be taken again. */
+export const isFailed = (m: PlanModule): boolean => m.final && FAILING_RESULTS.has(m.grade);
+
+/** An earlier failed attempt at a course the plan has again. NUS keeps both, and both count towards GPA. */
+export const isOldAttempt = (plan: Pick<Plan, 'modules'>, m: PlanModule): boolean =>
+  isFailed(m) && plan.modules.some((x) => x.id !== m.id && x.code === m.code && (!isFailed(x) || x.sem > m.sem));
+
 /**
  * Done: a final passing result, or a module from an earlier semester with no result recorded
  * (history entered without grades is assumed passed).
  */
 export function isDone(m: PlanModule, plan: Plan, semesters: readonly Semester[]): boolean {
   if (m.final) return isPassed(m);
+  if (isPendingResult(m.grade)) return false;
   return semesterIndex(semesters, resultSemester(m, semesters)) < semesterIndex(semesters, plan.currentSem);
 }
 

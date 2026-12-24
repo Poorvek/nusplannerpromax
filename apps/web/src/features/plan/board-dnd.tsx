@@ -50,6 +50,7 @@ export function BoardDnd({ plan, semLabel, onMessage, children }: { plan: Plan; 
     if (kind === 'module') {
       const m = plan.modules.find((x) => x.id === key);
       if (!m || m.sem === target) return;
+      if (plan.modules.some((x) => x.id !== m.id && x.code === m.code && x.sem === target)) return onMessage(`${m.code} is already in ${semLabel(target)}.`);
       await plans.update(plan.id, `Moved ${m.code}`, (d) => {
         const x = d.modules.find((y) => y.id === key);
         if (!x) return;

@@ -128,7 +128,7 @@ describe('polytechnic advanced placement credits', () => {
     const content = draftToPlanContent(data, answers, d, () => Math.random().toString(36));
     const apc = content.modules.filter((m) => m.sem === 'Y0S1');
     expect(apc.map((m) => m.code).sort()).toEqual(['APC-UE', 'CS1231S']);
-    expect(apc.every((m) => m.final && m.grade === 'CS' && m.grading === 'CSU')).toBe(true);
+    expect(apc.every((m) => m.final && m.grade === 'EXE' && m.grading === 'CSU')).toBe(true);
   });
 });
 

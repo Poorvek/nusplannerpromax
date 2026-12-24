@@ -1,3 +1,4 @@
+import { isFailed } from '@plannerpromax/domain';
 import { courseUrl } from '@plannerpromax/nusmods';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { Link } from '@tanstack/react-router';
@@ -9,7 +10,8 @@ import { cn } from '@/lib/utils';
 /** The plan's course for a code, matching a course taken in place of it (e.g. on exchange) too. */
 export function useCourseInPlan(code: string | undefined) {
   const plan = useContext(PlanContext)?.plan;
-  return code ? plan?.modules.find((m) => m.code === code || m.mappedAs === code) : undefined;
+  const found = code ? (plan?.modules.filter((m) => m.code === code || m.mappedAs === code) ?? []) : [];
+  return found.find((m) => !isFailed(m)) ?? found[0];
 }
 
 /** Short enough to feel instant, long enough that passing over a list opens nothing. */

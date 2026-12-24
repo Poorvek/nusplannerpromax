@@ -4,6 +4,8 @@ import {
   codesInText,
   isDeclaredSpace,
   programmeEntry,
+  coreqTree,
+  isOldAttempt,
   semesterIndex,
   semesterUnits,
   unitBreakdown,
@@ -100,6 +102,7 @@ export function answersFromPlan(_data: CurriculumData, plan: Plan): SetupAnswers
   const semesters = planSemesters(plan);
   const now = semesterIndex(semesters, plan.currentSem);
   const past = (m: PlanModule) => semesterIndex(semesters, m.sem) < now;
+  const current = plan.modules.filter((m) => !isOldAttempt(plan, m));
   return {
     matricYear: plan.matricYear,
     degreeId: plan.degreeId ?? '',
@@ -108,11 +111,11 @@ export function answersFromPlan(_data: CurriculumData, plan: Plan): SetupAnswers
     exchangeSems: [...plan.exchangeSems],
     internships: plan.internships.map((i) => ({ sem: i.sem, name: i.name, units: internshipUnits(plan, i), ...(i.code ? { code: i.code } : {}) })),
     // Keep what each past course counts towards, so a GE or elective pick is not re-derived as something else.
-    history: plan.modules
+    history: current
       .filter(past)
       .map((m) => ({ code: m.code, title: m.title, units: m.units, sem: m.sem, grade: m.grade, category: m.category, ...(m.assumed ? { assumed: true } : {}) })),
     prefer: plan.modules.map((m) => m.code),
-    pinned: Object.fromEntries(plan.modules.filter((m) => !past(m)).map((m) => [m.code, m.sem])),
+    pinned: Object.fromEntries(current.filter((m) => !past(m)).map((m) => [m.code, m.sem])),
     reviewedSems: [],
   };
 }
@@ -162,11 +165,12 @@ export function catalogueCourseFacts(data: CurriculumData): (code: string) => Co
     .reverse();
   return (code) => {
     for (const y of years) {
-      const c = data.courses?.[y]?.[code] as { s: number[]; prereqTree?: unknown; rawPreclusion?: string; rawPrerequisite?: string } | undefined;
+      const c = data.courses?.[y]?.[code] as { s: number[]; prereqTree?: unknown; rawPreclusion?: string; rawPrerequisite?: string; rawCorequisite?: string } | undefined;
       if (c)
         return {
           prereqTree: (c.prereqTree as PrereqTree | null) ?? null,
           programmeEntry: programmeEntry(c.rawPrerequisite),
+          coreqTree: coreqTree(c.rawCorequisite),
           offered: c.s,
           preclusions: codesInText(c.rawPreclusion, code),
         };
@@ -435,7 +439,8 @@ export function whatIf(
   for (const [code, sem] of Object.entries(pinned)) if (closed.has(sem)) delete pinned[code];
 
   const now = semesterIndex(semesters, plan.currentSem);
-  const future = plan.modules.filter((m) => semesterIndex(semesters, m.sem) >= now);
+  const old = plan.modules.filter((m) => isOldAttempt(plan, m));
+  const future = plan.modules.filter((m) => semesterIndex(semesters, m.sem) >= now && !old.includes(m));
   const goesWithChange = (m: PlanModule) => dropped !== null && m.programmes.length > 0 && m.programmes.every((p) => p === dropped);
   // Courses the generator does not place (the student's own electives, year-long courses) stay where they are.
   // Found by building, then fixing what was left out, until nothing new is left out.
@@ -453,7 +458,7 @@ export function whatIf(
   }
 
   const content = draftToPlanContent(data, a, draft!, newId);
-  const original = new Map(plan.modules.map((m) => [m.code, m]));
+  const original = new Map(plan.modules.filter((m) => !old.includes(m)).map((m) => [m.code, m]));
   const fromDraft = new Map(draft!.modules.map((d) => [d.code, d]));
   const modules: PlanModule[] = content.modules.map((m) => {
     const old = original.get(m.code);
@@ -465,6 +470,7 @@ export function whatIf(
   });
   const have = new Set(modules.map((m) => m.code));
   for (const m of fixed.values()) if (!have.has(m.code)) modules.push(m);
+  modules.push(...old);
 
   const next: Plan = {
     ...structuredClone(plan),
@@ -484,10 +490,10 @@ export function whatIf(
   after.notPlaced += extra;
   after.placed -= extra;
   const beforeCodes = new Set(plan.modules.map((m) => m.code));
-  const afterCodes = new Map(next.modules.map((m) => [m.code, m]));
+  const afterCodes = new Map(next.modules.filter((m) => !old.includes(m)).map((m) => [m.code, m]));
   const added = next.modules.filter((m) => !beforeCodes.has(m.code)).map((m) => m.code);
   const removed = plan.modules.filter((m) => !afterCodes.has(m.code)).map((m) => m.code);
-  const moved = plan.modules.filter((m) => afterCodes.has(m.code) && afterCodes.get(m.code)!.sem !== m.sem).length;
+  const moved = plan.modules.filter((m) => !old.includes(m) && afterCodes.has(m.code) && afterCodes.get(m.code)!.sem !== m.sem).length;
   const fits = after.notPlaced === 0 || (change.kind !== 'finishEarly' && after.notPlaced <= before.notPlaced);
   const assuming = pastAfter > 0 ? `. Assumes the ${pastAfter}u you haven't filled in for past semesters is done.` : '';
   const verdict = fits ? `Fits in ${after.semesterCount} semesters${assuming}` : `${after.notPlaced}u won't fit; you'd need a special term or a heavier semester`;

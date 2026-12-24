@@ -6,6 +6,8 @@ import { BEFORE_NUS, parseSemesterId, semesterIndex, type Semester } from './sem
 /** What we know about a course from NUSMods or the bundled catalogue. Missing fields mean "unknown", never "fine". */
 export interface CourseFacts {
   prereqTree?: PrereqTree | null;
+  /** Courses that must be taken in the same semester, or before (see coreqTree). */
+  coreqTree?: PrereqTree | null;
   /** Some programmes may take it without the prerequisite courses (see programmeEntry). */
   programmeEntry?: boolean;
   /** NUSMods semester numbers: 1, 2, 3 (special term I), 4 (special term II). */
@@ -24,7 +26,7 @@ export interface CourseFacts {
   weeklyHours?: number;
 }
 
-export type IssueKind = 'prereq' | 'prereq-unknown' | 'not-listed' | 'not-offered' | 'precluded' | 'exam-clash';
+export type IssueKind = 'prereq' | 'prereq-unknown' | 'coreq' | 'not-listed' | 'not-offered' | 'precluded' | 'exam-clash';
 
 export interface Issue {
   code: string;
@@ -112,6 +114,13 @@ export function checkCourse(
       else if (f.programmeEntry) add('prereq-unknown', 'warning', `Needs ${missing}, unless your programme lets you in. Check NUSMods.`);
       else add('prereq', 'error', `Prerequisites not met by ${semLabel(semesters, sem)}: ${missing}.`);
     }
+  }
+  // The host university has its own rules on what goes together.
+  if (f?.coreqTree && !opts.exchange) {
+    // A space in the plan that could be the other course will settle it.
+    const spaces = plan.slots.filter((x) => x.sem).flatMap((x) => x.codes.map((c) => newModule({ id: c, code: c, sem: x.sem! })));
+    const together = (extra: PlanModule[]) => evaluatePrereq(f.coreqTree!, { ...plan, modules: [...others, ...extra] }, semesters, sem, true);
+    if (together(spaces).status === 'unmet') add('coreq', 'warning', `Take it in the same semester as ${together([]).missing.join(' and ')}.`);
   }
   // A course in a finished semester did run, whatever NUSMods lists.
   const offering = !opts.exchange && semesterIndex(semesters, sem) >= semesterIndex(semesters, plan.currentSem);

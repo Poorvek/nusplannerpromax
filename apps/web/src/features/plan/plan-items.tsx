@@ -1,4 +1,18 @@
-import { gradePoint, LETTER_GRADES, newModule, RESULT_GRADES, type Internship, type Issue, type PlanModule, type ResultGrade, type Slot } from '@plannerpromax/domain';
+import {
+  exemptCourse,
+  gradePoint,
+  isPendingResult,
+  isSpecialResult,
+  LETTER_GRADES,
+  newModule,
+  RESULT_GRADES,
+  SPECIAL_RESULTS,
+  type Internship,
+  type Issue,
+  type PlanModule,
+  type ResultGrade,
+  type Slot,
+} from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { AlertCircle, AlertTriangle, ChevronDown, MoreHorizontal, Plus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
@@ -11,6 +25,7 @@ import { useUnneededSlots } from '@/lib/unneeded';
 import { cn, newId } from '@/lib/utils';
 
 export function resultLabel(m: PlanModule, hideGrades = false): string | null {
+  if (isSpecialResult(m.grade)) return SPECIAL_RESULTS[m.grade];
   // A letter grade with S/U exercised shows as S (D or better) or U.
   if (m.final && m.su && m.grade !== 'S' && m.grade !== 'U') return (gradePoint(m.grade) ?? 0) >= 1 ? 'S' : 'U';
   if (m.final) return hideGrades && !['S', 'U', 'CS', 'CU'].includes(m.grade) ? 'Done' : m.grade || 'Done';
@@ -22,19 +37,20 @@ export function resultLabel(m: PlanModule, hideGrades = false): string | null {
 
 /** Records a final result on a course, the same way from the course sheet and the quick grade button. */
 export function recordResult(x: PlanModule, g: ResultGrade): void {
+  if (g === 'EXE') return exemptCourse(x);
   x.grade = g;
-  x.final = g !== '';
+  x.final = g !== '' && !isPendingResult(g);
   // A letter grade keeps an S/U already chosen; "Keep grade" undoes it.
   x.su = g === 'S' || g === 'U' || (x.su && LETTER_GRADES.includes(g as (typeof LETTER_GRADES)[number]));
   if (x.su) x.suEligible = true;
   if (x.exchange) x.grading = 'EXCH';
-  else x.grading = g === 'CS' || g === 'CU' ? 'CSU' : 'G';
+  else if (!isSpecialResult(g)) x.grading = g === 'CS' || g === 'CU' ? 'CSU' : 'G';
   x.assumed = false;
 }
 
 /** Results a course can take: exchange and CS/CU-graded courses are only credited (CS/CU); S and U only where S/U is allowed. */
 export const resultOptions = (m: PlanModule, csu?: boolean, su = true) =>
-  RESULT_GRADES.filter((g) => g !== '' && (m.exchange || m.grading === 'CSU' || csu ? g === 'CS' || g === 'CU' : su || (g !== 'S' && g !== 'U')));
+  RESULT_GRADES.filter((g) => g !== '' && !isSpecialResult(g) && (m.exchange || m.grading === 'CSU' || csu ? g === 'CS' || g === 'CU' : su || (g !== 'S' && g !== 'U')));
 
 /** "+ Grade" beside something finished with no result, opening a small grade picker in place. */
 export function GradePicker({ code, options, onPick, value }: { code: string; options: readonly string[]; onPick: (g: string) => void; value?: string }) {
@@ -113,7 +129,7 @@ export function GradeButton({ m, csu, su }: { m: PlanModule; csu?: boolean; su?:
 }
 
 /** Results an internship course can take: usually CS/CU, but some are letter graded. */
-const INTERNSHIP_RESULTS = ['CS', 'CU', ...RESULT_GRADES.filter((g) => g !== '' && g !== 'CS' && g !== 'CU' && g !== 'S' && g !== 'U')];
+const INTERNSHIP_RESULTS = ['CS', 'CU', ...RESULT_GRADES.filter((g) => g !== '' && !isSpecialResult(g) && g !== 'CS' && g !== 'CU' && g !== 'S' && g !== 'U')];
 
 /** Where a course came from. Cards show a quiet dot for suggestions only; the sheet and list name every kind. */
 export function PlacementBadge({ m, card, showManual }: { m: PlanModule; card?: boolean; showManual?: boolean }) {
@@ -301,7 +317,7 @@ export function ModuleRow({
         {result && <Badge className="shrink-0 whitespace-nowrap">{result}</Badge>}
         <span className="shrink-0 text-muted">{units}u</span>
       </button>
-      {needsGrade && !m.final && <GradeButton m={m} csu={csu} su={su} />}
+      {needsGrade && !m.final && !m.grade && <GradeButton m={m} csu={csu} su={su} />}
     </div>
   );
 }

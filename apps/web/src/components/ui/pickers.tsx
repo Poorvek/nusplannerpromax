@@ -1,5 +1,5 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import type { Semester } from '@plannerpromax/domain';
+import { BEFORE_NUS, type Semester } from '@plannerpromax/domain';
 import { Check, ChevronDown, ChevronRight, Search } from 'lucide-react';
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -230,6 +230,7 @@ export function SemesterPicker({
   allow = () => true,
   showSpecial = true,
   fromYear,
+  beforeNus,
 }: {
   semesters: readonly Semester[];
   value: string | null | undefined;
@@ -239,6 +240,8 @@ export function SemesterPicker({
   showSpecial?: boolean;
   /** Hide years before this one behind an "Earlier" chip. */
   fromYear?: number;
+  /** Also offer "Before NUS", for exempted courses, behind the same chip. */
+  beforeNus?: boolean;
 }) {
   const [earlier, setEarlier] = useState(false);
   const all = [...new Set(semesters.map((s) => s.year))];
@@ -249,9 +252,21 @@ export function SemesterPicker({
   );
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-col gap-1.5" onKeyDown={radioKeys}>
-      {years.length < all.length && (
+      {(years.length < all.length || (beforeNus && !earlier && value !== BEFORE_NUS)) && (
         <button type="button" onClick={() => setEarlier(true)} className={cn(chip(false, 'sm'), 'self-start border-dashed text-muted')}>
-          Earlier years
+          Earlier
+        </button>
+      )}
+      {beforeNus && (earlier || value === BEFORE_NUS) && (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={value === BEFORE_NUS}
+          tabIndex={0}
+          onClick={() => onChange(BEFORE_NUS)}
+          className={cn(chip(value === BEFORE_NUS, 'sm'), 'self-start')}
+        >
+          Before NUS (exempted)
         </button>
       )}
       {years.map((y) => {

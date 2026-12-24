@@ -5,6 +5,9 @@ import {
   placeCourse,
   recordTaken,
   RESULT_GRADES,
+  SPECIAL_RESULTS,
+  isFailed,
+  isSpecialResult,
   semesterIndex,
   studyYear,
   takenOf,
@@ -64,6 +67,8 @@ export function ModuleSheet({
         ?.parts.filter((p) => [...p.groups, ...p.baskets].some((g) => g.matched.includes(m.code)))
         .map((p) => `${p.kind}: ${p.name}`) ?? [])
     : [];
+  const failed = isFailed(m);
+  const again = plan.modules.some((x) => x.id !== m.id && x.code === m.code);
   const programmes = [...new Set([...m.programmes, ...matches])];
 
   // Grade: a target until results are due, then the final result. Choices fit how the course is graded.
@@ -78,10 +83,10 @@ export function ModuleSheet({
   const mode = gradeMode ?? (resultsLikely ? 'final' : 'target');
   const showFinal = credited || plan.hideGpa || m.final || (canSwitch && mode === 'final');
   const fitted: ResultGrade[] = credited ? ['', 'CS', 'CU'] : ['', ...LETTER_GRADES];
-  const current = m.final ? m.grade : '';
+  const current = m.grade;
   const expanded = allGrades || !fitted.includes(current);
-  const resultChoices: ResultGrade[] = expanded ? RESULT_GRADES.filter((g) => (m.exchange ? ['', 'CS', 'CU'].includes(g) : true)) : fitted;
-  const moreGrades = !expanded && !m.exchange;
+  const resultChoices: ResultGrade[] = expanded ? RESULT_GRADES.filter((g) => (m.exchange ? ['', 'CS', 'CU', 'W'].includes(g) : true)) : fitted;
+  const moreGrades = !expanded;
   const letterFinal = m.final && !credited && LETTER_GRADES.includes(m.grade as (typeof LETTER_GRADES)[number]);
   // S/U applies to a letter grade that is in, or one still to come. Degrees without S/U only see it on a course already marked.
   const canSu = (plan.suTotal > 0 || m.su) && m.grading === 'G' && !credited && (letterFinal || !m.final);
@@ -209,15 +214,17 @@ export function ModuleSheet({
                 onChange={setGradeMode}
               />
             )}
-            {credited && semAt > nowAt && !m.final ? (
+            {m.sem === BEFORE_NUS ? (
+              <p className="m-0 text-[13px] text-muted">Exempted, so it earns units and doesn’t affect your GPA.</p>
+            ) : credited && semAt > nowAt && !m.final ? (
               <p className="m-0 text-[13px] text-muted">Graded CS/CU, so it doesn’t affect your GPA.</p>
             ) : showFinal ? (
               <ChoiceField label="Result">
                 <ChipGroup
                   label={`Final result for ${m.code}`}
                   size="sm"
-                  options={resultChoices.map((g) => ({ value: g, label: g || 'Not yet' }))}
-                  value={m.final ? m.grade : ''}
+                  options={resultChoices.map((g) => ({ value: g, label: isSpecialResult(g) ? SPECIAL_RESULTS[g] : g || 'Not yet' }))}
+                  value={m.grade}
                   onChange={(g) => void change(`Recorded result for ${m.code}`, (x) => recordResult(x, g))}
                   more={moreGrades ? { label: 'More', onClick: () => setAllGrades(true) } : undefined}
                 />
@@ -262,7 +269,8 @@ export function ModuleSheet({
                 label={`Semester for ${m.code}`}
                 semesters={semesters}
                 value={m.split ? null : m.sem}
-                fromYear={Math.min(studyYear(plan.currentSem), studyYear(m.sem))}
+                fromYear={Math.min(studyYear(plan.currentSem), studyYear(m.sem) || 1)}
+                beforeNus
                 onChange={(id) => void change(`Moved ${m.code}`, (x) => placeCourse(x, id, plan.exchangeSems))}
               />
             </ChoiceField>
@@ -297,6 +305,8 @@ export function ModuleSheet({
                 more={categoryChoices.length < Object.keys(categories).length ? { label: 'More', onClick: () => setAllCategories(true) } : undefined}
               />
             </ChoiceField>
+
+            {!again && failed && <p className="m-0 text-[13px] text-muted">Taking it again? Add {m.code} to a later semester.</p>}
 
             {m.alternatives.some((c) => !plan.modules.some((x) => x.code === c)) && (
               <ChoiceField label="Swap for an alternative">

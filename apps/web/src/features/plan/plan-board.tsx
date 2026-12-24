@@ -1,4 +1,4 @@
-import { BEFORE_NUS, checkPlan, isDeclaredSpace, semesterLoad, semesterUnits, suAllowed, underloadAllowed, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { BEFORE_NUS, checkPlan, isDeclaredSpace, semesterLoad, semesterUnits, studyYear, suAllowed, underloadAllowed, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -135,6 +135,21 @@ export function PlanBoard() {
   const unitsIn = (sem: string) => semesterUnits(plan, sem) + plan.slots.filter((s) => s.sem === sem && !unneeded.has(s.id)).reduce((n, s) => n + s.units, 0);
   const years = [...new Set(semesters.map((s) => s.year))];
   const specialUsed = (sems: typeof semesters) => sems.some((s) => s.type === 3 && (plan.modules.some((m) => m.sem === s.id) || plan.slots.some((x) => x.sem === s.id)));
+  // A year past the degree's usual length can be added for an extra semester or leave, and removed again while it is empty.
+  const lastYear = plan.durationYears;
+  const usualYears = curriculum.status === 'ready' && plan.degreeId ? (resolveDegree(curriculum.data, plan.degreeId, plan.matricYear)?.durationYears ?? 4) : 4;
+  const inLast = (sem: string | null) => sem !== null && studyYear(sem) === lastYear;
+  const spareYear =
+    lastYear > usualYears &&
+    !inLast(plan.currentSem) &&
+    ![...plan.modules.flatMap((m) => [m.sem, ...Object.keys(m.split ?? {})]), ...plan.slots.map((x) => x.sem), ...plan.internships.map((i) => i.sem), ...plan.exchangeSems].some(
+      inLast,
+    );
+  async function setYears(n: number) {
+    const text = n > lastYear ? `Added Year ${n}` : `Removed Year ${lastYear}`;
+    await plans.update(plan.id, text, (d) => void (d.durationYears = n));
+    setMessage(`${text}.`);
+  }
   const unitsFor = (m: PlanModule, sem: string) => (m.split ? (m.split[sem] ?? 0) : m.units);
 
   return (
@@ -393,6 +408,22 @@ export function PlanBoard() {
           })}
         </BoardDnd>
       )}
+      <p className="m-0 flex flex-wrap items-center gap-x-1 text-[13px] text-muted">
+        {spareYear ? (
+          <button type="button" onClick={() => void setYears(lastYear - 1)} className="min-h-9 rounded-lg px-1 font-medium hover:text-accent">
+            Remove Year {lastYear}
+          </button>
+        ) : (
+          lastYear < 8 && (
+            <>
+              Taking longer, or going on leave?
+              <button type="button" onClick={() => void setYears(lastYear + 1)} className="min-h-9 rounded-lg px-1 font-medium text-accent">
+                Add Year {lastYear + 1}
+              </button>
+            </>
+          )
+        )}
+      </p>
       <CoursePicker
         plan={plan}
         semesters={semesters}

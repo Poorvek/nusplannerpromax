@@ -7,6 +7,7 @@ import {
   recordTaken,
   parseSemesterId,
   semesterId,
+  isFailed,
   semesterIndex,
   takenOf,
   winterSem,
@@ -95,7 +96,13 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   const target = semesters.find((s) => s.id === sem) ?? semesters[0]!;
   const semLabel = (id: string | null) => (id ? (semesters.find((s) => s.id === id)?.label ?? id) : '');
   const startYear = Number(target.nusmodsYear.slice(0, 4));
-  const inPlan = useMemo(() => new Set(plan.modules.map((m) => m.code)), [plan.modules]);
+  const inPlan = useMemo(() => new Set(plan.modules.filter((m) => !isFailed(m)).map((m) => m.code)), [plan.modules]);
+  /** The course as it stands in the plan. A failed one can be taken again in a later semester, so there it doesn't count. */
+  const planned = (code: string) => {
+    const all = plan.modules.filter((m) => m.code === code);
+    return all.find((m) => !isFailed(m)) ?? all.find((m) => semesterIndex(semesters, m.sem) >= semesterIndex(semesters, target.id));
+  };
+  const lastTry = (code: string) => plan.modules.filter((m) => m.code === code && isFailed(m)).at(-1);
   // Students often take requirements in a different order than the template. Offer every other open requirement, once each.
   const swappable = Boolean(slot && (slot.kind === 'elective' || slot.kind === 'basket'));
   const others = useMemo(() => {
@@ -167,7 +174,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   };
   function pick(c: Candidate) {
     if (summerOnly(c.code)) setChosen('exchange');
-    const existing = !movable(c.code) && plan.modules.find((m) => m.code === c.code);
+    const existing = !movable(c.code) && planned(c.code);
     if (existing) return setAlready(existing);
     if (!slot && !space && !category) return setCountAs({ c, category: likelyCategory(c.code, c.units) });
     if (!slot || !swappable || others.length === 0 || fits(slot, c.code, suggestedCategory(data, plan, c.code))) {
@@ -260,8 +267,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   const candidates = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (q.length < 3) return listed;
-    const planned = plan.modules.filter((m) => m.sem !== BEFORE_NUS && `${m.code} ${m.title}`.toLowerCase().includes(q) && !listed.some((c) => c.code === m.code));
-    return [...listed, ...planned.map((m) => ({ code: m.code, title: m.title, units: m.units }))];
+    const already = plan.modules.filter((m) => m.sem !== BEFORE_NUS && !isFailed(m) && `${m.code} ${m.title}`.toLowerCase().includes(q) && !listed.some((c) => c.code === m.code));
+    return [...listed, ...already.map((m) => ({ code: m.code, title: m.title, units: m.units }))];
   }, [listed, query, plan.modules]);
 
   // The semester decides, as when a course is dragged there, not the space it was opened from, unless the student says.
@@ -355,9 +362,9 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   }
 
   async function choose(candidate: Candidate) {
-    const planned = movable(candidate.code);
-    if (planned) return moveToExchange(planned);
-    const existing = plan.modules.find((m) => m.code === candidate.code);
+    const moving = movable(candidate.code);
+    if (moving) return moveToExchange(moving);
+    const existing = planned(candidate.code);
     if (existing) {
       setStatus('');
       return setAlready(existing);
@@ -574,6 +581,17 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
             <p className="m-0 text-[13px]">
               <b>{countAs.c.code}</b> <span className="text-muted">{countAs.c.title}</span>
             </p>
+            {lastTry(countAs.c.code) && (
+              <p className="m-0 text-[13px] text-muted">
+                You’re taking it again after {semLabel(lastTry(countAs.c.code)!.sem)}.
+                {lastTry(countAs.c.code)!.grade === 'F' && (
+                  <>
+                    <br />
+                    Both grades count towards your GPA.
+                  </>
+                )}
+              </p>
+            )}
             <ChoiceField label="Counts towards" hint="Change it if it should count for something else.">
               <ChipGroup
                 label="Counts towards"

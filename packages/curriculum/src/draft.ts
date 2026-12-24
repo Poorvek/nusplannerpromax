@@ -33,7 +33,7 @@ export interface SetupAnswers {
   pinned?: Record<string, string>;
   /** Past semesters the student has checked. Assumed courses in other semesters stay marked as guesses in the plan. */
   reviewedSems?: string[];
-  /** Polytechnic advanced placement credits: the 20-unit UE exemption, and course exemptions for the diploma. */
+  /** Advanced placement credits: the 20-unit UE exemption for polytechnic diplomas, and exempted courses. */
   apc?: { ue: boolean; courses: { code: string; title: string; units: number }[] };
   /** Courses the student picked for elective spaces during setup. Each fills a space of its category. */
   picks?: { code: string; title: string; units: number; sem: string; category: string; programmes: string[] }[];
@@ -199,10 +199,10 @@ export function draftToPlanContent(data: CurriculumData, a: SetupAnswers, draft:
       units: c.units,
       category: c.category || requiredCategory(data, draft.degree, c.code).category || 'UE',
       grading: 'CSU',
-      grade: 'CS',
+      grade: 'EXE',
       final: true,
       suEligible: false,
-      note: 'Exempted with your polytechnic diploma (advanced placement credit).',
+      note: 'Exempted (advanced placement credit).',
     }),
   );
   const generated = draft.modules.map((d) => {

@@ -1,5 +1,5 @@
 import { resolveDegree } from '@plannerpromax/curriculum';
-import { checkCourse, type Plan, type PlanModule, type Semester } from '@plannerpromax/domain';
+import { isFailed, checkCourse, type Plan, type PlanModule, type Semester } from '@plannerpromax/domain';
 import type { CourseFacts } from '@plannerpromax/domain';
 import { abbreviate, findClashes, lessonGroups, solveChoices, type PlacedLesson } from '@plannerpromax/nusmods';
 import { ChevronDown, TriangleAlert } from 'lucide-react';
@@ -78,7 +78,7 @@ export function CourseRegPanel({ plan, semesters, facts }: { plan: Plan; semeste
       const list = await getModuleList(year).catch(() => null);
       const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear) : null;
       const ctx = filterContext(data, plan);
-      const inPlan = new Set(plan.modules.map((m) => m.code));
+      const inPlan = new Set(plan.modules.filter((m) => !isFailed(m)).map((m) => m.code));
       const okFacts = async (c: string) => {
         const { value } = await getModule(year, c);
         const merged = factsFromDetail(value, data ? catalogueFacts(data, c) : undefined, year);

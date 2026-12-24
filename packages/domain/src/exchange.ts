@@ -1,5 +1,5 @@
 import type { ExchangeCredit, Plan, PlanModule } from './schema';
-import { parseSemesterId, semesterId } from './semesters';
+import { BEFORE_NUS, parseSemesterId, semesterId } from './semesters';
 
 /** A conversion rate: `hostCredits` host credits = `nusUnits` NUS units. */
 export type CreditRate = Pick<ExchangeCredit, 'hostCredits' | 'nusUnits'>;
@@ -63,11 +63,20 @@ export function semesterExchangeSummary(plan: Plan, sem: string, rate?: CreditRa
   };
 }
 
+/** Credit from before NUS: the course is exempted, so it earns its units with no grade point and sits before the first semester. */
+export function exemptCourse(m: PlanModule): void {
+  setTaken(m, 'nus');
+  Object.assign(m, { sem: BEFORE_NUS, split: null, grading: 'CSU', grade: 'EXE', final: true, su: false, predicted: '', placement: 'manual', placementNote: '' });
+  delete m.assumed;
+}
+
 /**
  * Put a course in a semester by hand. Any course can be mapped on exchange, core ones included: going into an
  * exchange semester makes it an exchange mapping, and leaving one makes it an NUS course again.
  */
 export function placeCourse(m: PlanModule, sem: string, exchangeSems: readonly string[]): void {
+  if (sem === BEFORE_NUS) return exemptCourse(m);
+  if (m.sem === BEFORE_NUS) Object.assign(m, { grading: 'G', grade: '', final: false });
   m.sem = sem;
   m.split = null;
   m.placement = 'manual';

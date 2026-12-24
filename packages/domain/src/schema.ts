@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { RESULT_GRADES, LETTER_GRADES } from './grades';
+import { FAILING_RESULTS, isPendingResult, isSpecialResult, RESULT_GRADES, LETTER_GRADES } from './grades';
 
 const semesterIdSchema = z.string().regex(/^Y\d{1,2}(S1|S2|ST)$/, 'Unknown semester id');
 const moduleCodeSchema = z.string().regex(/^[A-Z][A-Z0-9-]{1,23}$/, 'Module codes are uppercase letters and digits');
@@ -159,17 +159,24 @@ export const planSchema = z
       .default([]),
   })
   .superRefine((plan, ctx) => {
-    const codes = new Set<string>();
+    const taken = new Set<string>();
+    const attempts = new Set<string>();
     plan.modules.forEach((m, i) => {
       const at = ['modules', i];
-      if (codes.has(m.code)) ctx.addIssue({ code: 'custom', path: [...at, 'code'], message: `Duplicate module ${m.code}` });
-      codes.add(m.code);
+      // Only a course that was failed or withdrawn from can be taken again, in another semester.
+      const failed = m.final && FAILING_RESULTS.has(m.grade);
+      if (attempts.has(`${m.code}:${m.sem}`) || (!failed && taken.has(m.code)))
+        ctx.addIssue({ code: 'custom', path: [...at, 'code'], message: `${m.code} is already in your plan` });
+      attempts.add(`${m.code}:${m.sem}`);
+      if (!failed) taken.add(m.code);
+      if (m.final && isPendingResult(m.grade)) ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: an incomplete or in-progress course has no final result yet` });
       if (m.final && !m.grade) ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: a final result needs a grade` });
       if (m.su && !(m.suEligible && m.grading === 'G')) ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: S/U needs an S/U-eligible graded module` });
       if ((m.grade === 'S' || m.grade === 'U') && !m.su) ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: an S or U result needs S/U turned on` });
       if (m.exchange && m.grading !== 'EXCH') ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: exchange modules use EXCH grading` });
       if (m.grading === 'G' && (m.grade === 'CS' || m.grade === 'CU')) ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: graded modules take letter grades or S/U` });
-      if (m.grading !== 'G' && !['', 'CS', 'CU'].includes(m.grade)) ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: credit-only modules take CS or CU` });
+      if (m.grading !== 'G' && !['', 'CS', 'CU'].includes(m.grade) && !isSpecialResult(m.grade))
+        ctx.addIssue({ code: 'custom', path: at, message: `${m.code}: credit-only modules take CS or CU` });
       if (m.split) {
         const sum = Object.values(m.split).reduce((a, b) => a + b, 0);
         if (Math.abs(sum - m.units) > 0.001 || !Object.hasOwn(m.split, m.sem))

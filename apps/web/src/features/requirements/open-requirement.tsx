@@ -1,5 +1,5 @@
 import { courseInfo, type CurriculumData } from '@plannerpromax/curriculum';
-import { newModule, type Plan, type Slot } from '@plannerpromax/domain';
+import { isFailed, newModule, type Plan, type Slot } from '@plannerpromax/domain';
 import type { ModuleSummary } from '@plannerpromax/nusmods';
 import { ChevronDown, Plus } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -54,7 +54,7 @@ export function OpenRequirementRow({ req, ctx, aside, defaultOpen = false }: { r
 
 function RequirementOptions({ req, ctx }: { req: OpenRequirement; ctx: Context }) {
   const { plan, data, list, year, fallbackSem } = ctx;
-  const inPlan = new Set(plan.modules.map((m) => m.code));
+  const inPlan = new Set(plan.modules.filter((m) => !isFailed(m)).map((m) => m.code));
   const suggested = req.spaces.filter((s) => s.suggest && !inPlan.has(s.suggest.code));
   const offered = new Set([...inPlan, ...suggested.map((s) => s.suggest!.code)]);
   const seen = new Set<string>();

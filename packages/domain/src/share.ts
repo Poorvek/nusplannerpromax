@@ -1,4 +1,5 @@
 // Encode a plan into a URL-safe share string and back. Grades, notes, timetable and tasks are never included.
+import { isOldAttempt } from './units';
 import { z } from 'zod';
 import { emptyPlan, newModule, planModuleSchema, planSchema, slotSchema, internshipSchema, combinationSchema, type Plan } from './schema';
 
@@ -68,23 +69,26 @@ function toPayload(plan: Plan): Payload {
     exchangeSems: plan.exchangeSems,
     exchangeHosts: plan.exchangeHosts,
     internships: plan.internships.map(({ sem, name, code, period }) => ({ sem, name, code, period })),
-    modules: plan.modules.map((m) => ({
-      code: m.code,
-      title: m.title,
-      units: m.units,
-      sem: m.sem,
-      category: m.category,
-      grading: m.grading,
-      suEligible: m.suEligible,
-      specialisation: m.specialisation,
-      exchange: m.exchange,
-      ...(m.winter ? { winter: true } : {}),
-      hostCourse: m.hostCourse,
-      minor: m.minor,
-      minorSlot: m.minorSlot,
-      split: m.split,
-      ...(m.programmes.length ? { programmes: m.programmes } : {}),
-    })),
+    // Grades are left out, so a failed attempt at a course taken again would look like the same course twice.
+    modules: plan.modules
+      .filter((m) => !isOldAttempt(plan, m))
+      .map((m) => ({
+        code: m.code,
+        title: m.title,
+        units: m.units,
+        sem: m.sem,
+        category: m.category,
+        grading: m.grading,
+        suEligible: m.suEligible,
+        specialisation: m.specialisation,
+        exchange: m.exchange,
+        ...(m.winter ? { winter: true } : {}),
+        hostCourse: m.hostCourse,
+        minor: m.minor,
+        minorSlot: m.minorSlot,
+        split: m.split,
+        ...(m.programmes.length ? { programmes: m.programmes } : {}),
+      })),
     slots: plan.slots.map(({ id: _id, ...rest }) => rest),
   };
 }

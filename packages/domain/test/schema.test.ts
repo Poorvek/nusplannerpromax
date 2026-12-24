@@ -34,7 +34,7 @@ describe('plan schema', () => {
   });
 
   it.each([
-    ['duplicate codes', [mod({ code: 'IS3150', sem: 'Y2S2' }), mod({ code: 'IS3150', sem: 'Y3S1' })], /Duplicate/],
+    ['duplicate codes', [mod({ code: 'IS3150', sem: 'Y2S2' }), mod({ code: 'IS3150', sem: 'Y3S1' })], /already in your plan/],
     ['final without grade', [mod({ code: 'IS3150', sem: 'Y1S1', final: true })], /needs a grade/],
     ['S/U on an ineligible module', [mod({ code: 'IS3150', sem: 'Y1S1', su: true })], /S\/U-eligible/],
     ['bad split', [mod({ code: 'IS3150', sem: 'Y1S1', split: { Y1S1: 1, Y1S2: 1 } })], /split units/],

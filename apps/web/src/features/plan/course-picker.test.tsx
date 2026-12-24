@@ -159,6 +159,20 @@ const pickExchange = (kind: string) => {
   fireEvent.click(screen.getByRole('radio', { name: kind }));
 };
 
+describe('taking a failed course again', () => {
+  it('adds a second attempt in a later semester and leaves the first where it was', async () => {
+    const p = makePlan();
+    p.modules.push(newModule({ id: 'f', code: 'MNO1706X', sem: 'Y1S1', category: 'UE', grade: 'F', final: true }));
+    picker(p);
+    await choose('MNO1706X');
+    expect(screen.getByText(/taking it again after Y1 Sem 1/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add MNO1706X' }));
+    await waitFor(() => expect(p.modules).toHaveLength(2));
+    expect(p.modules[0]).toMatchObject({ sem: 'Y1S1', grade: 'F' });
+    expect(p.modules[1]).toMatchObject({ sem: 'Y2S2', grade: '' });
+  });
+});
+
 describe('a planned course taken earlier than suggested', () => {
   const setup = (sem: string, onAdd?: (pick: unknown) => void) => {
     const p = makePlan();

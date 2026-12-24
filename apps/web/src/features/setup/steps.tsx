@@ -541,17 +541,19 @@ export function StepHistory({ data, a, set }: StepProps) {
   const yearOf = (sem: string) => a.matricYear + Math.floor(semesters.findIndex((x) => x.id === sem) / 3);
   // A usual course whose pillar another course already clears (GEX1000 for ES2660) drops out,
   // unless a required course needs it first: then it stays, saying which.
-  const have = new Set(a.history.map((h) => h.code));
-  const neededFor = new Map<string, string>();
-  const gone = new Set<string>();
-  if (degree)
+  const cleared = (have: ReadonlySet<string>) => {
+    const needed = new Map<string, string>();
+    const out = new Set<string>();
     for (const p of a.assumedPool) {
-      const group = degree.requiredCourses.find((g) => g.codes.includes(p.code));
-      if (have.has(p.code) || !group || !pillarClearedElsewhere(data, degree, group, have)) continue;
+      const group = degree?.requiredCourses.find((g) => g.codes.includes(p.code));
+      if (!degree || have.has(p.code) || !group || !pillarClearedElsewhere(data, degree, group, have)) continue;
       const by = neededBy(data, degree, group, yearOf(p.sem));
-      if (by) neededFor.set(p.code, by);
-      else gone.add(p.code);
+      if (by) needed.set(p.code, by);
+      else out.add(p.code);
     }
+    return { needed, out };
+  };
+  const { needed: neededFor, out: gone } = cleared(new Set(a.history.map((h) => h.code)));
   const assumed = a.assumedPool.filter((p) => !gone.has(p.code));
   // "Some are different" stays chosen even when every usual course is still taken.
   const [editing, setEditing] = useState<string[]>([]);
@@ -569,6 +571,17 @@ export function StepHistory({ data, a, set }: StepProps) {
     }
   };
 
+  /** Before a course is added to a semester not answered yet: the usual courses listed there count as taken, except any the new one replaces. */
+  const keepUsual = (d: WizardState, sem: string, added: { code: string; title: string; units: number }[]) => {
+    if (d.reviewedSems.includes(sem) || d.history.some((h) => h.sem === sem)) return;
+    // Another option of a requirement takes the suggested one's place.
+    for (const c of added) {
+      const p = d.assumedPool.find((x) => x.sem === sem && x.code !== c.code && x.options?.includes(c.code));
+      if (p && !d.assumedPool.some((x) => x.code === c.code)) swapUsual(d, p.code, { code: c.code, title: c.title, units: c.units });
+    }
+    tickAllUsual(d, [sem], cleared(new Set([...d.history.map((h) => h.code), ...added.map((c) => c.code)])).out);
+  };
+
   /** Adds courses as entered by the student. An assumed copy elsewhere moves to the chosen semester. */
   const addCourses = async (codes: string[], s: string) => {
     const fresh = codes.filter((c) => !a.history.some((h) => h.code === c && !h.assumed));
@@ -576,6 +589,11 @@ export function StepHistory({ data, a, set }: StepProps) {
     setMessage(`Adding ${fresh.join(', ')}...`);
     const found = await Promise.all(fresh.map((c) => lookup(c, s)));
     set((d) => {
+      keepUsual(
+        d,
+        s,
+        fresh.map((code, i) => ({ code, title: found[i]!.title, units: found[i]!.units })),
+      );
       d.history = d.history.filter((h) => !fresh.includes(h.code));
       markReviewed(d, s);
       fresh.forEach((c, i) => d.history.push({ code: c, title: found[i]!.title, units: found[i]!.units, sem: s, grade: '' }));
@@ -671,6 +689,7 @@ export function StepHistory({ data, a, set }: StepProps) {
     );
   };
 
+  const poly = a.entryPath === 'poly';
   const addExemption = async () => {
     const upper = exemptCode.trim().toUpperCase();
     if (!/^[A-Z]{2,4}\d{4}[A-Z]{0,3}$/.test(upper)) return setExemptMsg('Enter a full course code, for example IS2101.');
@@ -678,7 +697,7 @@ export function StepHistory({ data, a, set }: StepProps) {
     setExemptCode('');
     const info = await lookup(upper, semesters[0]?.id ?? '');
     set((d) => {
-      d.apc = { ue: d.apc?.ue ?? ueRoom >= 20, courses: [...(d.apc?.courses ?? []), { code: upper, title: info.title, units: info.units }] };
+      d.apc = { ue: d.apc?.ue ?? false, courses: [...(d.apc?.courses ?? []), { code: upper, title: info.title, units: info.units }] };
       // An exempted course is not also taken in a semester.
       d.history = d.history.filter((h) => h.code !== upper);
     });
@@ -705,29 +724,39 @@ export function StepHistory({ data, a, set }: StepProps) {
         />
       </ChoiceField>
 
-      {a.entryPath === 'poly' && a.apc && (
+      {a.entryPath !== '' && !a.apc && (
+        <button type="button" onClick={() => set((d) => void (d.apc = { ue: false, courses: [] }))} className="min-h-9 self-start rounded-lg text-[13px] font-medium text-accent">
+          Have course exemptions?
+        </button>
+      )}
+
+      {a.apc && (
         <section aria-labelledby="apc-title" className="flex flex-col gap-3 rounded-xl border border-line p-3">
           <h3 id="apc-title" className="m-0 text-sm font-semibold">
-            Polytechnic exemptions
+            Exemptions
           </h3>
-          <ChoiceField label="20u of unrestricted electives exempted?" hint={'NUS gives this to approved Singapore polytechnic diplomas.\nCheck your offer letter or EduRec.'}>
-            <ChipGroup
-              label="20 units of unrestricted electives exempted"
-              size="sm"
-              options={[
-                { value: 'yes', label: 'Yes' },
-                { value: 'no', label: 'No' },
-              ]}
-              value={a.apc.ue ? 'yes' : 'no'}
-              onChange={(v) => set((d) => void (d.apc!.ue = v === 'yes'))}
-            />
-          </ChoiceField>
+          {poly && (
+            <ChoiceField label="20u of unrestricted electives exempted?" hint={'NUS gives this to approved Singapore polytechnic diplomas.\nCheck your offer letter or EduRec.'}>
+              <ChipGroup
+                label="20 units of unrestricted electives exempted"
+                size="sm"
+                options={[
+                  { value: 'yes', label: 'Yes' },
+                  { value: 'no', label: 'No' },
+                ]}
+                value={a.apc.ue ? 'yes' : 'no'}
+                onChange={(v) => set((d) => void (d.apc!.ue = v === 'yes'))}
+              />
+            </ChoiceField>
+          )}
           <div className="flex flex-col gap-1.5">
             <span className="text-[13px] font-medium">Course exemptions</span>
-            <span className="text-xs text-muted">Up to 20u more, depending on your diploma.</span>
-            <a href={exemptionsLink(a.degreeId)} target="_blank" rel="noreferrer" className="text-xs text-accent">
-              Find your diploma’s list
-            </a>
+            <span className="text-xs text-muted">{poly ? 'Up to 20u more, depending on your diploma.' : 'Courses NUS has already given you credit for.'}</span>
+            {poly && (
+              <a href={exemptionsLink(a.degreeId)} target="_blank" rel="noreferrer" className="text-xs text-accent">
+                Find your diploma’s list
+              </a>
+            )}
             {a.apc.courses.length > 0 && (
               <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                 {a.apc.courses.map((c) => (
@@ -963,6 +992,7 @@ export function StepHistory({ data, a, set }: StepProps) {
               onClose={() => setPicking('')}
               onAdd={(p) => {
                 set((d) => {
+                  keepUsual(d, p.sem, [p]);
                   d.history = d.history.filter((h) => h.code !== p.code);
                   d.history.push({ code: p.code, title: p.title, units: p.units, sem: p.sem, grade: '', ...(p.taken !== 'nus' ? { taken: p.taken } : {}) });
                   markReviewed(d, p.sem);

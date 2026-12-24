@@ -1,5 +1,5 @@
 import { PlanningWarnings } from '@/components/planning-warnings';
-import { buildDraftPlan, draftToPlanContent, resolveDegree } from '@plannerpromax/curriculum';
+import { buildDraftPlan, apcCourses, draftToPlanContent, resolveDegree } from '@plannerpromax/curriculum';
 import { buildSemesters } from '@plannerpromax/domain';
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -101,6 +101,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
       // NUSMods says which past courses are CS/CU only and which allow S/U; offline, grades decide.
       const yearOf = (sem: string) => a.matricYear + Math.floor(draft.semesters.findIndex((s) => s.id === sem) / 3);
       const history = await Promise.all(a.history.map(async (h) => ({ ...h, ...(await gradingBasis(yearOf(h.sem), h.code)) })));
+      const suTotal = draft.degree.suDefaults?.total ?? 32;
       const content = draftToPlanContent(data, { ...a, history }, draft, newId);
       await plans.create({
         name: await uniqueName(a.name.trim() || 'My plan'),
@@ -122,7 +123,8 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
           credit: i.units ? `${i.units} units` : '',
           notes: '',
         })),
-        suTotal: draft.degree.suDefaults?.total ?? 32,
+        // With 20 or more units of advanced placement, NUS gives 20 S/U units instead of 32.
+        suTotal: suTotal === 32 && apcCourses(a).reduce((n, c) => n + c.units, 0) >= 20 ? 20 : suTotal,
         suCarryCap: draft.degree.suDefaults?.carryCap ?? 12,
         // Medicine and Dentistry are graded without a GPA; students can still turn it on in Settings.
         hideGpa: (draft.degree.gradingSystem ?? 'nus-gpa') !== 'nus-gpa',
