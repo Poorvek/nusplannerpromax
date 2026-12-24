@@ -15,6 +15,7 @@ import {
 import { Link, useRouterState } from '@tanstack/react-router';
 import { ArrowRight, ChevronDown, Minus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { toast } from '@/components/toaster';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/field';
@@ -236,13 +237,26 @@ export function Overview() {
                             <span>
                               <b>{m.code}</b> <span className="text-muted">{m.units}u</span>
                             </span>
-                            <Button
-                              size="sm"
-                              aria-label={`Keep the grade for ${m.code}`}
-                              onClick={() => void plans.update(plan.id, `Kept the grade for ${m.code}`, (d) => void (d.modules.find((x) => x.id === m.id)!.su = false))}
-                            >
-                              Keep grade
-                            </Button>
+                            {m.grade === 'S' || m.grade === 'U' ? (
+                              // Recorded as S or U, so there is no letter grade to go back to: enter one first.
+                              <Button asChild size="sm">
+                                <Link to="/plan" search={{ show: m.id, open: m.id }} aria-label={`Enter the grade for ${m.code}`}>
+                                  Enter grade
+                                </Link>
+                              </Button>
+                            ) : (
+                              <Button
+                                size="sm"
+                                aria-label={`Keep the grade for ${m.code}`}
+                                onClick={() =>
+                                  void plans
+                                    .update(plan.id, `Kept the grade for ${m.code}`, (d) => void (d.modules.find((x) => x.id === m.id)!.su = false))
+                                    .catch((e: Error) => toast(e.message, { undo: false }))
+                                }
+                              >
+                                Keep grade
+                              </Button>
+                            )}
                           </li>
                         ))}
                       </ul>

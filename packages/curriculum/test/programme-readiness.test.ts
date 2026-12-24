@@ -130,7 +130,12 @@ function check(plan: Plan): { cause: string; detail: string }[] {
     if (!tree) continue;
     // Only order is judged: a prerequisite the plan does not hold at all (an entry qualification, an elective) is not ours.
     const r = evaluatePrereq(tree, plan, semesters, m.sem);
-    const all = evaluatePrereq(tree, { ...plan, modules: plan.modules.map((x) => ({ ...x, sem: semesters[0]!.id })) }, semesters, semesters[1]!.id);
+    // "3 of any PS course" is judged on the plan's lower-level courses; a bigger count needs electives still to pick.
+    const count = Number(/(\d+) of: any/.exec(r.missing.join())?.[1] ?? 0);
+    if (count > 8) continue;
+    const level = (code: string) => Number(/\d/.exec(code)?.[0]);
+    const pool = count ? plan.modules.filter((x) => level(x.code) < level(m.code)) : plan.modules;
+    const all = evaluatePrereq(tree, { ...plan, modules: pool.map((x) => ({ ...x, sem: semesters[0]!.id })) }, semesters, semesters[1]!.id);
     if (r.status === 'unmet' && all.status !== 'unmet') fail('course before its prerequisites', `${m.code} in ${m.sem}: ${r.missing.join('; ')}`);
   }
 

@@ -80,6 +80,13 @@ describe('generatePlan', () => {
     expect(dataLiteracy?.choice?.options).toEqual(['GEA1000', 'BT1101', 'ST1131', 'DSA1101']);
   });
 
+  it('places a course after the one that replaces its prerequisite', () => {
+    // BSP4701 asks for RE1707; students admitted from 2026 take RE1708 instead.
+    const { modules, semesters } = draft('biz-marketing', 2026);
+    const at = (code: string) => semesters.findIndex((s) => s.id === modules.find((m) => m.code === code)!.sem);
+    expect(at('RE1708')).toBeLessThan(at('BSP4701'));
+  });
+
   it('produces a valid draft for every degree and cohort in the catalogue', () => {
     for (const year of [2023, 2024, 2025, 2026]) {
       for (const f of data.catalogue.faculties) {

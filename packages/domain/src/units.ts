@@ -60,13 +60,18 @@ export const UNIT_BUCKETS = [
 /** A space for something the student told us about, an internship or exchange. Other spaces only say a requirement is still open. */
 export const isDeclaredSpace = (s: Pick<Plan['slots'][number], 'kind'>): boolean => s.kind === 'internship' || s.kind === 'exchange';
 
+/** A space for an internship that was failed: its credit was not earned. */
+export const isFailedInternship = (plan: Plan, s: Plan['slots'][number]): boolean =>
+  s.kind === 'internship' && plan.internships.some((i) => i.sem === s.sem && FAILING_RESULTS.has(i.grade ?? ''));
+
 /** `skip`: ids of empty spaces the plan no longer needs (see requirementProgress); they count for nothing. */
 export function unitBreakdown(plan: Plan, semesters: readonly Semester[], target: number | null, skip: ReadonlySet<string> = new Set()): UnitBreakdown {
   const moduleDone = completedUnits(plan, semesters);
   const moduleNow = inProgressUnits(plan, semesters);
   const covered = Math.max(moduleDone, coveredUnits(plan));
   const current = semesterIndex(semesters, plan.currentSem);
-  const slotUnits = (pick: (s: Plan['slots'][number]) => boolean) => plan.slots.filter((s) => !skip.has(s.id) && pick(s)).reduce((n, s) => n + s.units, 0);
+  const slotUnits = (pick: (s: Plan['slots'][number]) => boolean) =>
+    plan.slots.filter((s) => !skip.has(s.id) && !isFailedInternship(plan, s) && pick(s)).reduce((n, s) => n + s.units, 0);
   // A space is only a suggestion until a course fills it, so it is still to pick, even one left in a past semester
   // (the plan shows that as "Not filled in"). Internships and past exchange were really done.
   const at = (s: Plan['slots'][number]) => (s.sem === null ? null : semesterIndex(semesters, s.sem));

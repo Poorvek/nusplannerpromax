@@ -75,8 +75,46 @@ describe('entry qualifications', () => {
   });
 
   it('still errors on unmet prerequisites above level 1000', () => {
-    expect(checkCourse(plan, semesters, 'MA2001', 'Y1S1', bridging).map((i) => i.kind)).toEqual(['prereq']);
+    expect(checkCourse(plan, semesters, 'ST2334', 'Y1S1', () => ({ prereqTree: 'MA1521:D' })).map((i) => i.kind)).toEqual(['prereq']);
   });
+
+  it('skips bridging courses above level 1000 too, but not what else the course needs', () => {
+    expect(checkCourse(plan, semesters, 'MA2001', 'Y1S1', bridging)).toEqual([]);
+    expect(checkCourse({ ...plan, entryQualified: false }, semesters, 'MA2001', 'Y1S1', bridging).map((i) => i.severity)).toEqual(['warning']);
+    expect(checkCourse(plan, semesters, 'XX2001', 'Y1S1', () => ({ prereqTree: { and: ['MA1301:D', 'XX1001:D'] } }))[0]?.message).toBe(
+      'Prerequisites not met by Y1 Sem 1: XX1001.',
+    );
+  });
+
+  it('warns instead of erroring when an earlier open space can cover the prerequisite', () => {
+    const space = (sem: string) => ({
+      id: 's',
+      sem,
+      units: 4,
+      category: 'CORE',
+      label: 'Probability',
+      detail: '',
+      programme: '',
+      codes: ['ST2334', 'MA2116'],
+      kind: 'elective' as const,
+    });
+    const at = (sem: string) =>
+      checkCourse({ ...plan, slots: [space(sem)] }, semesters, 'ST2132', 'Y2S1', () => ({ prereqTree: { or: ['ST2334:D', 'MA2116:D'] } })).map((i) => i.kind);
+    // "4 of any MS course" may be filled by a space that takes any course; a named course is not.
+    const open = (tree: CourseFacts['prereqTree']) =>
+      checkCourse({ ...plan, slots: [{ ...space('Y1S2'), codes: [] }] }, semesters, 'MS4101', 'Y2S1', () => ({ prereqTree: tree })).map((i) => i.kind);
+    expect(open({ nOf: [4, ['MS%:D']] })).toEqual(['prereq-unknown']);
+    expect(open('MS2101:D')).toEqual(['prereq']);
+    expect(at('Y1S2')).toEqual(['prereq-unknown']);
+    expect(at('Y2S1')).toEqual(['prereq']);
+  });
+});
+
+it('asks to check with the faculty when a course in the plan replaces the prerequisite', () => {
+  const p = { ...plan, modules: [newModule({ id: 'r', code: 'RE1708', sem: 'Y1S1' })] };
+  const facts = (c: string): CourseFacts => (c === 'RE1708' ? { preclusions: ['RE1701', 'RE1707'] } : { prereqTree: 'RE1707%:D' });
+  const [issue] = checkCourse(p, semesters, 'BSP4701', 'Y3S1', facts);
+  expect(issue).toMatchObject({ severity: 'warning', message: 'Asks for RE1707, which a course in your plan replaces. Check with your faculty.' });
 });
 
 describe('checkPlan and history', () => {

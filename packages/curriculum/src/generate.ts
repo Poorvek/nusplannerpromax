@@ -1,5 +1,5 @@
 import { requirementHasRoom, suggestedCategoryForDegree } from './allocation';
-import { inCohort, type PrereqTree, type Semester } from '@plannerpromax/domain';
+import { codesInText, inCohort, type PrereqTree, type Semester } from '@plannerpromax/domain';
 import { courseInfo, officialTiming, pillarCoveredElsewhere, requiredCategory, type ProgrammePart, type ResolvedDegree } from './resolve';
 import type { CurriculumData, RequiredGroup } from './types';
 
@@ -64,9 +64,11 @@ export function loadBand(degree: { totalUnits: number | null; durationYears?: nu
   return { soft: Math.round(target * 0.8), target, hard: target + 4 };
 }
 
+const levelOf = (code: string) => Number(/\d/.exec(code)?.[0] ?? '1');
+
 /** Earliest study year by course level (the first digit of the number), e.g. a 3000-level course from Year 2. */
 function earliestYear(code: string): number {
-  const level = Number(/\d/.exec(code)?.[0] ?? '1');
+  const level = levelOf(code);
   return level <= 2 ? 1 : level === 3 ? 2 : 3;
 }
 
@@ -97,27 +99,40 @@ function pickCodes(groups: { group: RequiredGroup; programme: string }[], existi
   return [...chosen.values()];
 }
 
-/** Courses in `tree` that must come first, limited to those this draft is placing. */
-function prerequisitesWithin(tree: PrereqTree | undefined, inDraft: Set<string>, existing: Set<string>, cohort: number): string[] {
+/**
+ * Courses in `tree`, the prerequisites of `own`, that must come first, limited to those this draft is placing.
+ * `replacedBy` maps a course the draft rules out to the one taken instead (RE1707 to RE1708).
+ */
+function prerequisitesWithin(tree: PrereqTree | undefined, inDraft: Set<string>, existing: Set<string>, cohort: number, own: string, replacedBy: Map<string, string>): string[] {
   if (!tree) return [];
   if (typeof tree === 'string') {
     const code = tree.split(':')[0] ?? '';
     if (code.includes('%')) {
       const prefix = code.replace('%', '');
       if ([...existing].some((c) => c.startsWith(prefix))) return [];
-      const match = [...inDraft].find((c) => c.startsWith(prefix));
+      const match = [...inDraft].find((c) => c.startsWith(prefix)) ?? [...replacedBy].find(([c]) => c.startsWith(prefix))?.[1];
       return match ? [match] : [];
     }
-    return inDraft.has(code) ? [code] : [];
+    if (inDraft.has(code)) return [code];
+    const instead = existing.has(code) ? undefined : replacedBy.get(code);
+    return instead ? [instead] : [];
   }
   if (typeof tree !== 'object') return [];
   // A rule for some cohorts applies when the student is in one of them.
-  if ('cohort' in tree) return tree.then && tree.cohort.rule === 'IF_IN' && inCohort(tree.cohort.years, cohort) ? prerequisitesWithin(tree.then, inDraft, existing, cohort) : [];
-  if ('and' in tree) return tree.and.flatMap((t) => prerequisitesWithin(t, inDraft, existing, cohort));
-  const options = 'or' in tree ? tree.or : 'nOf' in tree ? tree.nOf[1] : [];
+  if ('cohort' in tree)
+    return tree.then && tree.cohort.rule === 'IF_IN' && inCohort(tree.cohort.years, cohort) ? prerequisitesWithin(tree.then, inDraft, existing, cohort, own, replacedBy) : [];
+  if ('and' in tree) return tree.and.flatMap((t) => prerequisitesWithin(t, inDraft, existing, cohort, own, replacedBy));
   const need = 'nOf' in tree ? tree.nOf[0] : 1;
+  // "3 of any PS course" is met by three courses, so a pattern stands for each lower-level one it matches.
+  // Beyond about a year of courses, electives still to pick make up the number, so the draft cannot settle the order.
+  const matching = (t: PrereqTree) =>
+    typeof t === 'string' && t.includes('%') && need <= 8
+      ? [...existing, ...[...inDraft].filter((c) => levelOf(c) < levelOf(own))].filter((c) => c.startsWith(t.split('%')[0]!))
+      : [t];
+  const options = 'or' in tree ? tree.or : 'nOf' in tree ? tree.nOf[1].flatMap(matching) : [];
   // An option already satisfied by history, or one that needs nothing from the draft, frees the course.
-  const perOption = options.map((t) => prerequisitesWithin(t, inDraft, existing, cohort));
+  // Among alternatives the student has another way, so only a course asked for outright is swapped for its replacement.
+  const perOption = options.map((t) => prerequisitesWithin(t, inDraft, existing, cohort, own, new Map()));
   const satisfied = options.filter((t, i) => perOption[i]!.length === 0 && mentionsKnown(t, inDraft, existing)).length;
   if (satisfied >= need) return [];
   // "2 of" needs two options from the draft, not one.
@@ -198,9 +213,12 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
   // One pass in prerequisite order, so a course never lands before something it needs.
   // Each course takes its official NUS semester when that is still ahead, free and after its prerequisites;
   // otherwise it gets a suggested semester.
+  const replacedBy = new Map(
+    [...inDraft].flatMap((code) => codesInText((courseInfo(data, code, lookupYear) as { rawPreclusion?: string } | null)?.rawPreclusion, code).map((c) => [c, code] as const)),
+  );
   const prereqsOf = (code: string) => {
     const tree = courseInfo(data, code, lookupYear)?.prereqTree as PrereqTree | undefined;
-    return prerequisitesWithin(tree, inDraft, existing, matricYear).filter((c) => c !== code);
+    return prerequisitesWithin(tree, inDraft, existing, matricYear, code, replacedBy).filter((c) => c !== code);
   };
   const timing = new Map([...drafts.keys()].map((code) => [code, officialTiming(data, degree.programmeId, matricYear, code)]));
   const officialIndex = (code: string) => {

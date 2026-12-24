@@ -22,6 +22,7 @@ const sharedModule = planModuleSchema
     minor: true,
     minorSlot: true,
     split: true,
+    programmes: true,
   })
   .partial()
   .required({ code: true, units: true, sem: true });
@@ -80,6 +81,7 @@ function toPayload(plan: Plan): Payload {
       minor: m.minor,
       minorSlot: m.minorSlot,
       split: m.split,
+      ...(m.programmes.length ? { programmes: m.programmes } : {}),
     })),
     slots: plan.slots.map(({ id: _id, ...rest }) => rest),
   };

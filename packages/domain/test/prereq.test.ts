@@ -39,6 +39,10 @@ describe('prerequisites (NUSMods prereqTree)', () => {
     });
     expect(evaluatePrereq({ and: ['IS1108', 'IS2218'] }, p, s, 'Y2S1').status).toBe('met');
     expect(evaluatePrereq({ nOf: [2, ['IS1108', 'IS2218', 'BT2102']] }, p, s, 'Y2S1').status).toBe('met');
+    // "3 of any PS course" is one pattern that three courses meet.
+    const ps = plan({ modules: ['PS1101E', 'PS2234', 'PS2240'].map((code) => mod({ id: code, code, sem: 'Y1S1' })) });
+    expect(evaluatePrereq({ nOf: [3, ['PS%:D']] }, ps, s, 'Y2S1').status).toBe('met');
+    expect(evaluatePrereq({ nOf: [4, ['PS%:D', 'PS2%:D']] }, ps, s, 'Y2S1').status).toBe('unmet');
     const r = evaluatePrereq({ nOf: [3, ['IS1108', 'IS2218', 'BT2102']] }, p, s, 'Y2S1');
     expect(r.status).toBe('unmet');
     expect(r.missing[0]).toMatch(/^3 of:/);

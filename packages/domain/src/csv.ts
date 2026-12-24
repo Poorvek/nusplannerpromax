@@ -51,7 +51,11 @@ export function parseSemesterText(text: string): string | null {
   return semesterId(Number(m[1]), type);
 }
 
-const find = (headers: string[], ...names: string[]) => headers.findIndex((h) => names.some((n) => h === n || h.includes(n)));
+/** The column for the first name any header has, so "Module Title" is not taken for the code when there is a "Module Code". */
+const find = (headers: string[], ...names: string[]) => {
+  const name = names.find((n) => headers.some((h) => h.includes(n)));
+  return name ? headers.findIndex((h) => h.includes(name)) : -1;
+};
 
 export function parseModuleCsv(text: string): CsvParseResult {
   const lines = text.split(/\r?\n/).filter((l) => l.trim());

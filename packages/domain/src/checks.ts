@@ -1,7 +1,7 @@
 import { evaluatePrereq, type PrereqTree } from './prereq';
-import type { Plan } from './schema';
+import { newModule, type Plan, type PlanModule } from './schema';
 import { resultSemester } from './lifecycle';
-import { parseSemesterId, semesterIndex, type Semester } from './semesters';
+import { BEFORE_NUS, parseSemesterId, semesterIndex, type Semester } from './semesters';
 
 /** What we know about a course from NUSMods or the bundled catalogue. Missing fields mean "unknown", never "fine". */
 export interface CourseFacts {
@@ -43,6 +43,11 @@ function offeredIn(offered: readonly number[], type: number): boolean {
   return type === 3 ? offered.includes(3) || offered.includes(4) : offered.includes(type);
 }
 
+/** Bridging courses that students with the usual entry qualifications or English placement skip. */
+const BRIDGING = ['MA1301', 'MA1301X', 'PC1201', 'CM1417', 'CM1417X', 'LSM1301', 'ES1000', 'ES1103'].map((code) =>
+  newModule({ id: code, code, sem: BEFORE_NUS, grade: 'CS', final: true }),
+);
+
 const semLabel = (semesters: readonly Semester[], id: string) => semesters.find((s) => s.id === id)?.label ?? id;
 
 /**
@@ -65,15 +70,31 @@ export function checkCourse(
   const type = parseSemesterId(sem)?.type ?? 1;
 
   if (f?.prereqTree) {
-    const without = { ...plan, modules: others };
-    const r = evaluatePrereq(f.prereqTree, without, semesters, sem);
-    // Level-1000 courses usually list bridging modules as the alternative to A-level or equivalent entry
-    // qualifications, which a plan cannot see. Students with those (the default) need no warning; others get one to check.
-    const entryLevel = /^[A-Z]+1\d{3}/.test(code);
-    if (r.status === 'unmet' && entryLevel) {
-      if (plan.entryQualified === false) add('prereq-unknown', 'warning', `Needs ${r.missing.join('; ')}, or an equivalent (e.g. A-level).`);
-    } else if (r.status === 'unmet') add('prereq', 'error', `Prerequisites not met by ${semLabel(semesters, sem)}: ${r.missing.join('; ')}.`);
-    else if (r.status === 'unknown') add('prereq-unknown', 'warning', `Check the prerequisite grade: ${r.missing.join('; ')}.`);
+    const tree = f.prereqTree;
+    const evaluate = (extra: PlanModule[]) => evaluatePrereq(tree, { ...plan, modules: [...others, ...extra] }, semesters, sem);
+    const r = evaluate([]);
+    if (r.status === 'unknown') add('prereq-unknown', 'warning', `Check the prerequisite grade: ${r.missing.join('; ')}.`);
+    if (r.status === 'unmet') {
+      // Level-1000 courses usually list bridging modules as the alternative to A-level or equivalent entry
+      // qualifications, which a plan cannot see, and some higher ones (MA2001, ES2002) list nothing else.
+      // Students with those (the default) need no warning; others get one to check.
+      const bridged = evaluate(BRIDGING);
+      const missing = (plan.entryQualified === false ? r : bridged).missing.join('; ');
+      // An earlier space whose options include the prerequisite will meet it once the student picks.
+      const picked = () => plan.slots.filter((x) => x.sem).flatMap((x) => x.codes.map((c) => newModule({ id: c, code: c, sem: x.sem! })));
+      // "4 of any MS course" can also come from spaces that take any course.
+      const openBefore = () => plan.slots.some((x) => x.sem && !x.codes.length && semesterIndex(semesters, x.sem) < semesterIndex(semesters, sem));
+      // A course in the plan may rule out the one asked for (RE1708 replaces RE1707), so the student cannot add it.
+      const replaced = () => others.flatMap((m) => (facts(m.code)?.preclusions ?? []).map((c) => newModule({ id: c, code: c, sem: m.sem })));
+      if (/^[A-Z]+1\d{3}/.test(code) || bridged.status === 'met') {
+        if (plan.entryQualified === false) add('prereq-unknown', 'warning', `Needs ${missing}, or an equivalent (e.g. A-level).`);
+      } else if (bridged.status === 'unknown') add('prereq-unknown', 'warning', `Check the prerequisite grade: ${missing}.`);
+      else if (evaluate([...BRIDGING, ...picked()]).status !== 'unmet' || (/\d+ of: any /.test(missing) && openBefore()))
+        add('prereq-unknown', 'warning', `Depends on a course you haven't picked yet: ${missing}.`);
+      else if (evaluate([...BRIDGING, ...picked(), ...replaced()]).status !== 'unmet')
+        add('prereq-unknown', 'warning', `Asks for ${missing}, which a course in your plan replaces. Check with your faculty.`);
+      else add('prereq', 'error', `Prerequisites not met by ${semLabel(semesters, sem)}: ${missing}.`);
+    }
   }
   if (!opts.exchange && f?.unlistedIn) add('not-listed', 'warning', `Not offered in ${f.unlistedIn}, according to NUSMods.`);
   if (!opts.exchange && f?.offered && f.offered.length > 0 && !offeredIn(f.offered, type)) {
@@ -91,7 +112,11 @@ export function checkCourse(
   if (exam) {
     for (const m of others.filter((x) => x.sem === sem)) {
       if (facts(m.code)?.exams?.[type] === exam)
-        add('exam-clash', 'error', `Exam clashes with ${m.code} (${new Date(exam).toLocaleString('en-SG', { dateStyle: 'medium', timeStyle: 'short' })}).`);
+        add(
+          'exam-clash',
+          'error',
+          `Exam clashes with ${m.code} (${new Date(exam).toLocaleString('en-SG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Singapore' })}).`,
+        );
     }
   }
   return issues;

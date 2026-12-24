@@ -30,6 +30,12 @@ describe('unitBreakdown', () => {
   it('counts a past internship or exchange space as done', () => {
     const u = unitBreakdown(plan({ modules, slots: [slot({ sem: 'Y1S2', kind: 'internship' }), slot({ sem: 'Y1S2', kind: 'exchange' })] }), sems(), 100);
     expect(u).toMatchObject({ done: 28, toPick: 0 });
+    const failed = plan({
+      modules,
+      slots: [slot({ sem: 'Y1S2', kind: 'internship' })],
+      internships: [{ id: 'i', sem: 'Y1S2', name: 'ATAP', code: '', period: '', credit: '', notes: '', grade: 'F' }],
+    });
+    expect(unitBreakdown(failed, sems(), 100).done).toBe(20);
   });
 
   it('never goes negative when the plan is over target', () => {

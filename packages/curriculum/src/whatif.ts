@@ -2,6 +2,7 @@ import {
   buildSemesters,
   checkPlan,
   codesInText,
+  isDeclaredSpace,
   semesterIndex,
   semesterUnits,
   unitBreakdown,
@@ -212,6 +213,14 @@ export function whatIfSide(data: CurriculumData, plan: Plan, facts: (code: strin
   };
 }
 
+/** Units of spaces left empty in past semesters: courses the student has not told us about. */
+function unfilledPast(data: CurriculumData, plan: Plan): number {
+  const semesters = planSemesters(plan);
+  const skip = new Set(requirementProgress(data, plan)?.unneeded);
+  const now = semesterIndex(semesters, plan.currentSem);
+  return plan.slots.filter((s) => s.sem !== null && semesterIndex(semesters, s.sem) < now && !isDeclaredSpace(s) && !skip.has(s.id)).reduce((n, s) => n + s.units, 0);
+}
+
 const programmeName = additionalName;
 
 /** A plain name for the change, used to name a saved scenario. */
@@ -271,7 +280,9 @@ function blocker(data: CurriculumData, plan: Plan, change: WhatIfChange, semeste
       return plan.exchangeSems.includes(change.sem) ? null : `There is no exchange in ${label(change.sem)}.`;
     case 'finishEarly': {
       const grad = graduationOf(plan, semesters);
-      return !grad || grad.index <= now ? 'You are already in your last semester.' : null;
+      // A special term after this semester is no regular semester to give up.
+      const last = semesters.filter((s) => grad && s.index <= grad.index && s.type !== 3).at(-1);
+      return !last || last.index <= now ? 'You are already in your last semester.' : null;
     }
   }
 }
@@ -460,12 +471,18 @@ export function whatIf(
   };
   next.slots = keepSlotPlaces(plan, next, content.slots, semesters, closed, loadBand(draft!.degree));
   const after = whatIfSide(data, next, facts);
+  // Spaces in past semesters are for courses already taken. The change cannot add to those, so any extra does not fit.
+  const [pastBefore, pastAfter] = [unfilledPast(data, plan), unfilledPast(data, next)];
+  const extra = Math.max(0, pastAfter - pastBefore);
+  after.notPlaced += extra;
+  after.placed -= extra;
   const beforeCodes = new Set(plan.modules.map((m) => m.code));
   const afterCodes = new Map(next.modules.map((m) => [m.code, m]));
   const added = next.modules.filter((m) => !beforeCodes.has(m.code)).map((m) => m.code);
   const removed = plan.modules.filter((m) => !afterCodes.has(m.code)).map((m) => m.code);
   const moved = plan.modules.filter((m) => afterCodes.has(m.code) && afterCodes.get(m.code)!.sem !== m.sem).length;
   const fits = after.notPlaced === 0 || (change.kind !== 'finishEarly' && after.notPlaced <= before.notPlaced);
-  const verdict = fits ? `Fits in ${after.semesterCount} semesters` : `${after.notPlaced}u won't fit; you'd need a special term or a heavier semester`;
+  const assuming = pastAfter > 0 ? `. Assumes the ${pastAfter}u you haven't filled in for past semesters is done.` : '';
+  const verdict = fits ? `Fits in ${after.semesterCount} semesters${assuming}` : `${after.notPlaced}u won't fit; you'd need a special term or a heavier semester`;
   return { plan: next, summary: { before, after, added, removed, moved, applied: true, fits, verdict }, label };
 }

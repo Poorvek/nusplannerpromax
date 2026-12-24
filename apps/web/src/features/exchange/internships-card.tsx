@@ -55,8 +55,8 @@ export function InternshipsCard({ plan, semesters, update: save }: { plan: Plan;
           />
         ))}
       </ul>
-      <div role="group" aria-label="Add an internship" className="grid grid-cols-4 items-center gap-1.5 sm:flex sm:flex-wrap">
-        <span className="col-span-4 text-[13px] text-muted sm:col-span-1">Add:</span>
+      <div role="group" aria-label="Add an internship" className="flex flex-wrap items-center gap-1.5">
+        <span className="w-full text-[13px] text-muted sm:w-auto">Add:</span>
         {presets.map((p) => (
           <Button key={p.label} variant="ghost" title={p.hint} className="max-sm:px-1" disabled={!semesters.some(free)} onClick={() => add(p)}>
             <Plus aria-hidden /> {p.label}

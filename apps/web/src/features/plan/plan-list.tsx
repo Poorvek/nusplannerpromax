@@ -31,9 +31,9 @@ export function PlanList({
   const semIndex = (id: string | null) => (id ? semesters.findIndex((s) => s.id === id) : 999);
   const label = (id: string | null) => (id === BEFORE_NUS ? 'Before NUS' : id ? (semesters.find((s) => s.id === id)?.label ?? id) : 'No semester');
   const now = semIndex(plan.currentSem);
-  // A space in a finished semester stands for a course already taken, as on the board: fill it in, nothing left to pick.
+  // A space in a finished semester still needs the course that was taken, so it counts as to pick, as on Home.
   const past = (s: Slot) => s.sem !== null && semIndex(s.sem) >= 0 && semIndex(s.sem) < now;
-  const toPick = (s: Slot) => pickable(s) && !past(s);
+  const toPick = (s: Slot) => pickable(s) && !(s.kind === 'exchange' && past(s));
   const gradeDue = (sem: string | null) => !plan.hideGpa && sem !== null && (semIndex(sem) < now || (semIndex(sem) === now && plan.gradesOut));
 
   const rows = useMemo(() => {

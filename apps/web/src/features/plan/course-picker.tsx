@@ -242,7 +242,9 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     // eslint-disable-next-line react-hooks/exhaustive-deps -- plan only matters through its slots and degree
   }, [limited, space, inPlan, data, startYear, list, query, chosenFilter, showAll, looked, ring, category, plan.slots, plan.degreeId]);
 
-  const issuesFor = (code: string) => checkCourse(plan, semesters, code, target.id, facts, { exchange: slot?.kind === 'exchange' });
+  // The semester decides, as when a course is dragged there, not the space it was opened from.
+  const away = plan.exchangeSems.includes(target.id);
+  const issuesFor = (code: string) => checkCourse(plan, semesters, code, target.id, facts, { exchange: away });
   const ranked = useMemo(() => {
     const withIssues = candidates.map((c) => ({ c, issues: issuesFor(c.code) }));
     const sorted = limited ? withIssues.sort((a, b) => a.issues.filter((i) => i.severity === 'error').length - b.issues.filter((i) => i.severity === 'error').length) : withIssues;
@@ -257,7 +259,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
 
   // Mapping on exchange: a course already planned for a later semester, core ones included, moves here instead.
   const movable = (code: string) =>
-    slot?.kind === 'exchange' && !onAdd
+    away && slot?.kind === 'exchange' && !onAdd
       ? plan.modules.find((m) => m.code === code && !m.final && !m.exchange && semesterIndex(semesters, m.sem) >= semesterIndex(semesters, plan.currentSem))
       : undefined;
 
@@ -313,8 +315,8 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
       title = value.title;
       units = value.moduleCredit;
       csu = /satisfactory/i.test(value.gradingBasisDescription ?? '');
-      const merged = factsFromDetail(value, facts(candidate.code));
-      issues = checkCourse(plan, semesters, candidate.code, target.id, (c) => (c === candidate.code ? merged : facts(c)), { exchange: slot?.kind === 'exchange' });
+      const merged = factsFromDetail(value, facts(candidate.code), startYear);
+      issues = checkCourse(plan, semesters, candidate.code, target.id, (c) => (c === candidate.code ? merged : facts(c)), { exchange: away });
     } catch {
       // NUSMods unreachable: catalogue checks stand
     }
@@ -343,9 +345,9 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
           sem: target.id,
           category: categoryFor(code),
           programmes: space?.programme ? [space.programme] : [],
-          exchange: slot?.kind === 'exchange',
-          grading: slot?.kind === 'exchange' ? 'EXCH' : csu ? 'CSU' : 'G',
+          grading: csu ? 'CSU' : 'G',
         });
+        if (away) placeCourse(added, target.id, draft.exchangeSems);
         draft.modules.push(added);
         // Added on its own (or from a requirement, not a saved space): it fills the open space it fits, so the same requirement isn't planned twice.
         if (!slot || !draft.slots.some((x) => x.id === slot.id)) {
@@ -427,7 +429,14 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
               <p className="m-0 mt-1 text-muted">{already.sem ? `Already in your plan, in ${semLabel(already.sem)}.` : 'Already in your plan, not placed yet.'}</p>
             </div>
             <div className="flex flex-wrap justify-end gap-2">
-              <Button onClick={() => setAlready(null)}>Choose something else</Button>
+              <Button
+                onClick={() => {
+                  countRef.current = '';
+                  setAlready(null);
+                }}
+              >
+                Choose something else
+              </Button>
               {showInPlan && (already.sem || onShowInPlan) && (
                 <Button
                   variant="primary"
@@ -488,7 +497,14 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
               </ul>
             </div>
             <div className="flex flex-wrap justify-end gap-2">
-              <Button onClick={() => setPending(null)}>Choose something else</Button>
+              <Button
+                onClick={() => {
+                  countRef.current = '';
+                  setPending(null);
+                }}
+              >
+                Choose something else
+              </Button>
               <Button variant="danger" disabled={busy} onClick={() => void add(pending.candidate.code, pending.title, pending.units, pending.csu)}>
                 Add anyway
               </Button>

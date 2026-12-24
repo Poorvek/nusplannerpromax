@@ -1,4 +1,4 @@
-import { allocationCategories, suggestedCategory, requirementProgress } from '@plannerpromax/curriculum';
+import { allocationCategories, courseInfo, suggestedCategory, requirementProgress } from '@plannerpromax/curriculum';
 import {
   LETTER_GRADES,
   placeCourse,
@@ -19,6 +19,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Input } from '@/components/ui/field';
 import { categoryChoice, ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { useCurriculum } from '@/lib/curriculum';
+import { getModule } from '@/lib/nusmods';
 import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 import { GuessBadge, IssueMark, PlacementBadge, recordResult } from './plan-items';
@@ -95,9 +96,28 @@ export function ModuleSheet({
         }
       });
       setError('');
+      return true;
     } catch (e) {
       setError((e as Error).message);
+      return false;
     }
+  };
+
+  /** The new course takes this one's place: its own title and units, and no grade or S/U from the old one. */
+  const swap = async (next: string) => {
+    const year = Number(semesters.find((s) => s.id === m.sem)?.nusmodsYear.slice(0, 4) ?? plan.matricYear);
+    const known = data ? courseInfo(data, next, year) : undefined;
+    const live = await getModule(year, next).catch(() => null);
+    const csu = /satisfactory/i.test(live?.value.gradingBasisDescription ?? '');
+    const ok = await change(`Swapped ${m.code} for ${next}`, (x) => {
+      x.alternatives = [x.code, ...x.alternatives.filter((c) => c !== next)];
+      const title = live?.value.title ?? known?.t ?? '';
+      Object.assign(x, { code: next, title, units: live?.value.moduleCredit ?? known?.u ?? x.units, grade: '', final: false, predicted: '', su: false, suEligible: false });
+      if (!x.exchange) x.grading = csu ? 'CSU' : 'G';
+    });
+    if (!ok) return;
+    onMessage(`Swapped ${m.code} for ${next}.`);
+    onClose();
   };
 
   return (
@@ -194,13 +214,7 @@ export function ModuleSheet({
                   size="sm"
                   options={resultChoices.map((g) => ({ value: g, label: g || 'Not yet' }))}
                   value={m.final ? m.grade : ''}
-                  onChange={(g) =>
-                    void change(`Recorded result for ${m.code}`, (x) => {
-                      const keepSu = x.su && LETTER_GRADES.includes(g as (typeof LETTER_GRADES)[number]);
-                      recordResult(x, g);
-                      if (keepSu) x.su = true;
-                    })
-                  }
+                  onChange={(g) => void change(`Recorded result for ${m.code}`, (x) => recordResult(x, g))}
                   more={moreGrades ? { label: 'More', onClick: () => setAllGrades(true) } : undefined}
                 />
               </ChoiceField>
@@ -274,15 +288,7 @@ export function ModuleSheet({
                   size="sm"
                   options={m.alternatives.filter((c) => !plan.modules.some((x) => x.code === c)).map((c) => ({ value: c, label: c }))}
                   value={null}
-                  onChange={(next) => {
-                    void change(`Swapped ${m.code} for ${next}`, (x) => {
-                      x.alternatives = [x.code, ...x.alternatives.filter((c) => c !== next)];
-                      x.code = next;
-                      x.title = '';
-                    });
-                    onMessage(`Swapped ${m.code} for ${next}.`);
-                    onClose();
-                  }}
+                  onChange={(next) => void swap(next)}
                 />
               </ChoiceField>
             )}

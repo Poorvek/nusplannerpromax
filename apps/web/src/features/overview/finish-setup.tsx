@@ -5,6 +5,7 @@ import { ListChecks, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { useUnneededSlots } from '@/lib/unneeded';
 
 const key = (planId: string) => `plannerpromax:finish-setup-dismissed:${planId}`;
 
@@ -12,12 +13,12 @@ const key = (planId: string) => `plannerpromax:finish-setup-dismissed:${planId}`
 export function FinishSetup({ plan, semesters, checks }: { plan: Plan; semesters: Semester[]; checks: ManualCheck[] }) {
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(key(plan.id)) === '1');
   const [showChecks, setShowChecks] = useState(false);
-  const now = semesters.findIndex((s) => s.id === plan.currentSem);
-  const future = new Set(semesters.slice(Math.max(now, 0)).map((s) => s.id));
-  const open = plan.slots.filter((x) => x.sem && future.has(x.sem) && (x.kind === 'elective' || x.kind === 'basket'));
+  const unneeded = useUnneededSlots();
+  const needed = plan.slots.filter((x) => !unneeded.has(x.id));
+  const open = needed.filter((x) => x.sem && (x.kind === 'elective' || x.kind === 'basket'));
   const spaces = open.length;
   const firstOpen = semesters.find((s) => open.some((x) => x.sem === s.id));
-  const unscheduled = plan.slots.filter((x) => !x.sem).length;
+  const unscheduled = needed.filter((x) => !x.sem).length;
   if (dismissed || (spaces === 0 && unscheduled === 0 && checks.length === 0)) return null;
 
   const dismiss = () => {

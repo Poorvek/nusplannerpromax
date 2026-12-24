@@ -74,7 +74,7 @@ async function respond(request: Request, env: Env, fetchImpl: typeof fetch, limi
 
   // Only the inbox page itself may post here.
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host) return json(403, { error: 'Not allowed.' });
+  if (origin && (origin === 'null' || new URL(origin).host !== new URL(request.url).host)) return json(403, { error: 'Not allowed.' });
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
 

@@ -1,4 +1,4 @@
-import { createRootRoute, Outlet, useRouterState } from '@tanstack/react-router';
+import { createRootRoute, Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { AppShell } from '@/components/app-shell';
 import { recordVisit } from '@/lib/visits';
@@ -13,4 +13,16 @@ function Root() {
   return path === '/share' || path === '/inbox' ? <Outlet /> : <AppShell />;
 }
 
-export const Route = createRootRoute({ component: Root });
+function NotFound() {
+  return (
+    <section className="flex flex-col items-start gap-3">
+      <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Page not found</h1>
+      <p className="m-0 text-muted">The link may be old or mistyped.</p>
+      <Link to="/" className="font-semibold text-accent">
+        Go to Home
+      </Link>
+    </section>
+  );
+}
+
+export const Route = createRootRoute({ component: Root, notFoundComponent: NotFound });

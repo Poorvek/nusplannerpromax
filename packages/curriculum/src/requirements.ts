@@ -1,4 +1,4 @@
-import { buildSemesters, FAILING_RESULTS, isDeclaredSpace, isDone, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { buildSemesters, FAILING_RESULTS, isDeclaredSpace, isDone, isFailedInternship, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { additionalParts, industryCategory, partCheck, resolveDegree, type CheckStatus, type ResolvedDegree } from './resolve';
 import { basketCount } from './slots';
 import { inCourseSet, listCategory, type CurriculumData, type MajorRules, type ManualCheck, type Requirement, type RequiredGroup, type Source } from './types';
@@ -135,6 +135,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
   if (!degree) return null;
   // A failed course fills nothing: it has to be retaken (or replaced), so it is not even planned.
   const modules = plan.modules.filter((m) => !(m.final && FAILING_RESULTS.has(m.grade)));
+  const planSlots = plan.slots.filter((s) => !isFailedInternship(plan, s));
   const byCode = new Map(modules.map((m) => [m.code, m]));
   const semesters = buildSemesters(plan.matricYear, plan.durationYears);
   const isPassed = (m: PlanModule) => isDone(m, plan, semesters);
@@ -160,7 +161,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
     : [];
   const partMods = (p: (typeof parts)[number]) => {
     const codes = new Set([...p.required.flatMap((g) => g.codes), ...p.baskets.flatMap((b) => b.codes ?? [])]);
-    return modules.filter((m) => codes.has(m.code) || m.programmes.some((x) => x.includes(p.name)));
+    return modules.filter((m) => codes.has(m.code) || m.programmes.includes(`${p.kind}: ${p.name}`));
   };
 
   // Empty spaces made at setup go stale once courses fill their requirement, past ones included.
@@ -185,9 +186,9 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
   const forGroup = stillNeeded(degree.requiredCourses);
   for (const r of degree.requirements) {
     if (!r.units) continue;
-    const credit = sum(modules.filter((m) => r.categories.includes(m.category))) + sum(plan.slots.filter((s) => !open(s) && inReq(r.categories)(s)));
+    const credit = sum(modules.filter((m) => r.categories.includes(m.category))) + sum(planSlots.filter((s) => !open(s) && inReq(r.categories)(s)));
     let need = r.units - credit;
-    const spaces = plan.slots.filter((s) => open(s) && s.programme === 'Primary degree' && inReq(r.categories)(s)).sort((a, b) => covered(a) - covered(b) || order(a) - order(b));
+    const spaces = planSlots.filter((s) => open(s) && s.programme === 'Primary degree' && inReq(r.categories)(s)).sort((a, b) => covered(a) - covered(b) || order(a) - order(b));
     for (const s of spaces) {
       if (forGroup(s) || need > 0) need -= s.units;
       else unneeded.add(s.id);
@@ -200,11 +201,11 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
     Math.min(
       ...degree.requirements
         .filter((r) => r.units && inReq(r.categories)(s))
-        .map((r) => sum(modules.filter((m) => r.categories.includes(m.category))) + sum(plan.slots.filter((x) => !unneeded.has(x.id) && inReq(r.categories)(x))) - r.units!),
+        .map((r) => sum(modules.filter((m) => r.categories.includes(m.category))) + sum(planSlots.filter((x) => !unneeded.has(x.id) && inReq(r.categories)(x))) - r.units!),
     );
   for (const p of parts) {
     if (!p.units) continue;
-    const mine = plan.slots.filter((s) => s.programme === `${p.kind}: ${p.name}`);
+    const mine = planSlots.filter((s) => s.programme === `${p.kind}: ${p.name}`);
     let need = p.units - sum(partMods(p)) - sum(mine.filter((s) => s.kind !== 'internship' && slotDone(s)));
     const filled = sum(partMods(p)) >= p.units;
     const spaces = mine.filter(open).sort((a, b) => covered(a) - covered(b) || order(a) - order(b));
@@ -214,7 +215,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
       else if (filled || slack(s) >= s.units) unneeded.add(s.id);
     }
   }
-  const slots = plan.slots.filter((s) => !unneeded.has(s.id));
+  const slots = planSlots.filter((s) => !unneeded.has(s.id));
   const doneSlots = slots.filter(slotDone);
   const plannedSlots = slots.filter((s) => !slotDone(s) && s.kind === 'internship');
   const pickSlots = slots.filter((s) => !slotDone(s) && s.kind !== 'internship');

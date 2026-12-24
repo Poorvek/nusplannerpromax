@@ -24,6 +24,8 @@ describe('generateSlots', () => {
     expect(basketCount('Pass any 20 units from this list.')).toBe(5);
     expect(basketCount('Choose2: EN2274, EN3242, EN3248')).toBe(2);
     expect(basketCount('Choose 16 units from PL2131, PL3102, PL3103, PL3104, PL3105, PL3106.')).toBe(4);
+    expect(basketCount('Complete 12 units (3 courses) from this list.')).toBe(3);
+    expect(basketCount('Complete at least 20 units of AN courses overall')).toBeNull();
     expect(basketCount('At most 8 units from this list')).toBeNull();
     expect(basketCount('Either 5 courses (20 units), or 3 courses (12 units) plus a robotics capstone.')).toBeNull();
   });

@@ -73,9 +73,21 @@ function evaluate(tree: PrereqTree, earlier: readonly PlanModule[], cohort: numb
 
 function evaluateNOf(n: number, options: readonly PrereqTree[], earlier: readonly PlanModule[], cohort: number): PrereqResult {
   const parts = options.map((t) => evaluate(t, earlier, cohort));
-  const met = parts.filter((p) => p.status === 'met').length;
+  // "3 of any PS course" is one option that three courses meet, so a pattern counts each course it matches, once.
+  const matched = new Map<string, PrereqStatus>();
+  const rules: PrereqStatus[] = [];
+  options.forEach((t, i) => {
+    if (typeof t !== 'string') return rules.push(parts[i]!.status);
+    const [pattern = '', grade] = t.split(':');
+    for (const { code } of earlier.filter((m) => leafMatches(pattern, m.code))) {
+      const { status } = evaluateLeaf(grade ? `${code}:${grade}` : code, earlier);
+      if (matched.get(code) !== 'met') matched.set(code, status);
+    }
+  });
+  const count = (s: PrereqStatus) => [...rules, ...matched.values()].filter((x) => x === s).length;
+  const met = count('met');
   if (met >= n) return { status: 'met', missing: [] };
-  const unknown = parts.filter((p) => p.status === 'unknown').length;
+  const unknown = count('unknown');
   const label = n === 1 ? 'one of' : `${n} of`;
   const options_ = parts.map((p, i) => p.missing.join(' and ') || describe(options[i]!)).join(', ');
   return { status: met + unknown >= n ? 'unknown' : 'unmet', missing: [`${label}: ${options_}`] };
@@ -102,7 +114,9 @@ function evaluateLeaf(leaf: string, earlier: readonly PlanModule[]): PrereqResul
 function describe(tree: PrereqTree): string {
   if (typeof tree !== 'string') return 'a combined condition';
   const [pattern = '', grade] = tree.split(':');
-  const code = pattern.endsWith('%') ? `any ${pattern.slice(0, -1)} course` : pattern;
+  const stem = pattern.replace('%', '');
+  // "RE1707%" is RE1707 and its variants; "PS%" is any PS course.
+  const code = pattern.endsWith('%') && !/\d{4}$/.test(stem) ? `any ${stem} course` : stem;
   return grade && grade !== 'D' ? `${code} (at least ${grade})` : code;
 }
 

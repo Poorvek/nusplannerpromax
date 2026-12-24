@@ -22,6 +22,10 @@ describe('parseModuleCsv', () => {
     ]);
   });
 
+  it('finds the code column when a title column comes first', () => {
+    expect(parseModuleCsv('Module Title,Module Code,Semester\nProgramming,CS1010A,Y1S1').rows[0]).toMatchObject({ code: 'CS1010A', title: 'Programming' });
+  });
+
   it('reads tab-separated paste and reports bad rows', () => {
     const r = parseModuleCsv('Code\tSem\tGrade\nBT1101\tY1S2\tB+\nhello\tY1S2\t\nMA1521\tlater\t\nBT1101\tY2S1\t');
     expect(r.rows.map((x) => x.code)).toEqual(['BT1101']);

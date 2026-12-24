@@ -33,6 +33,9 @@ describe('timetable', () => {
     expect(parseShareUrl(url)).toEqual({ semester: 2, modules: { CS2030: { Lecture: '1', Laboratory: '08' } } });
     const indexed = parseShareUrl('https://nusmods.com/timetable/sem-1/share?IS1108=TUT:(2)');
     expect(resolveSharedChoice(lessons, indexed!.modules.IS1108!)).toEqual({ Lecture: '1', Tutorial: '02' });
+    // Special terms have their own path names
+    expect(shareUrl(3, {})).toContain('/timetable/st-i/share');
+    expect(parseShareUrl('https://nusmods.com/timetable/st-ii/share?CS1010=LEC:1')?.semester).toBe(4);
     expect(parseShareUrl('https://example.com/timetable/sem-1/share?A=1')).toBeNull();
   });
 

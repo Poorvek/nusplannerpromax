@@ -116,7 +116,7 @@ async function respondFeedback(request: Request, env: Env, fetchImpl: typeof fet
 
   // Only the app itself may post here.
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host) return json(403, { error: 'Not allowed.' });
+  if (origin && (origin === 'null' || new URL(origin).host !== new URL(request.url).host)) return json(403, { error: 'Not allowed.' });
 
   if (Number(request.headers.get('content-length') ?? 0) > LIMITS.bodyBytes) return json(413, { error: 'Too large.' });
 

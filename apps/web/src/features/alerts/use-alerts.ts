@@ -24,8 +24,10 @@ export function useAlerts(plan: Plan, semesters: Semester[]) {
     const units = unitBreakdown(plan, semesters, known, skip);
     const su = suUsage(plan, semesters);
     const missingCore = req?.compulsory.filter((g) => g.status === 'missing').length ?? 0;
+    // Part-time degrees plan fewer units every semester.
+    const partTime = !!req && loadBand(req.degree).target < 20;
     const loadFlags = semesters.filter((s) => {
-      if (s.index <= currentIndex || s.type === 3 || underloadAllowed(plan, semesters, s.id)) return false;
+      if (partTime || s.index <= currentIndex || s.type === 3 || underloadAllowed(plan, semesters, s.id)) return false;
       const u = semesterUnits(plan, s.id) + plan.slots.filter((x) => x.sem === s.id && !skip.has(x.id)).reduce((n, x) => n + x.units, 0);
       // A heavy semester is the student's call, so only light ones are flagged; the board notes heavy ones.
       return u > 0 && u < LOAD_MIN;
@@ -35,7 +37,7 @@ export function useAlerts(plan: Plan, semesters: Semester[]) {
       missingCore,
       target: known,
       skipSlots: skip,
-      minLoad: req && loadBand(req.degree).target < 20 ? 0 : undefined,
+      minLoad: partTime ? 0 : undefined,
     });
     const courseItems: FixItem[] = [...issues.entries()]
       .flatMap(([id, list]) => list.map((issue, n) => ({ id, issue, n })))

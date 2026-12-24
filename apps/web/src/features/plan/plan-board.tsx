@@ -3,7 +3,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from '@/components/toaster';
-import { allocationCategories } from '@plannerpromax/curriculum';
+import { allocationCategories, loadBand, resolveDegree } from '@plannerpromax/curriculum';
 import { useCurriculum } from '@/lib/curriculum';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -37,6 +37,11 @@ export function PlanBoard() {
   const facts = useCourseFacts(plan, semesters, open?.code);
   const curriculum = useCurriculum();
   const categoryNames = useMemo(() => allocationCategories(curriculum.status === 'ready' ? curriculum.data : null, plan), [curriculum, plan]);
+  // Part-time degrees plan fewer units every semester, so theirs are never "light".
+  const partTime = useMemo(
+    () => curriculum.status === 'ready' && !!plan.degreeId && loadBand(resolveDegree(curriculum.data, plan.degreeId, plan.matricYear)).target < 20,
+    [curriculum, plan.degreeId, plan.matricYear],
+  );
   const stored = useMeta('planView');
   const view: PlanView = stored === 'list' ? 'list' : 'blocks';
   const [picker, setPicker] = useState<{ sem?: string; slot?: Slot } | null>(null);
@@ -257,7 +262,7 @@ export function PlanBoard() {
                       const regular = s.type !== 3 && !exchange && !internship;
                       // Heavy only counts courses already picked: open slots can still move to another semester.
                       const picked = semesterUnits(plan, s.id);
-                      const light = units > 0 && units < LOAD_MIN && !underloadAllowed(plan, semesters, s.id);
+                      const light = !partTime && units > 0 && units < LOAD_MIN && !underloadAllowed(plan, semesters, s.id);
                       const heavy = picked > LOAD_MAX;
                       const loadFlag = regular && !isPast && (light || heavy);
                       if (s.type === 3 && !mods.length && !slots.length) {

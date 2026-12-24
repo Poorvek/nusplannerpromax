@@ -55,7 +55,7 @@ describe('what if', () => {
     fireEvent.change(await screen.findByRole('combobox', { name: 'Minor' }, { timeout: 10_000 }), { target: { value: 'economics' } });
     fireEvent.click(screen.getByRole('button', { name: /^Economics/ }));
     expect((await screen.findByText(/^New courses/)).parentElement!.textContent).toMatch(/EC1101E/);
-    expect(screen.getByRole('status').textContent).toBe('Fits in 8 semesters');
+    expect(screen.getByRole('status').textContent).toMatch(/^Fits in 8 semesters/);
     // the minor uses up unrestricted electives: that row is marked as changed
     expect(screen.getAllByRole('row').find((r) => r.textContent?.startsWith('Free electives'))?.textContent).toBe('Free electives (changes)40u24u');
 

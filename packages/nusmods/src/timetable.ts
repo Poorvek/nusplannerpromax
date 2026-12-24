@@ -164,6 +164,9 @@ export function solveChoices(
   return out;
 }
 
+/** NUSMods' path for each semester number. */
+const SEM_PATH: Readonly<Record<number, string>> = { 1: 'sem-1', 2: 'sem-2', 3: 'st-i', 4: 'st-ii' };
+
 /** https://nusmods.com/timetable/sem-1/share?CS2030=LEC:1,LAB:08&IS1108=TUT:3 */
 export function shareUrl(semester: number, choices: Record<string, ClassChoice>): string {
   const query = Object.entries(choices)
@@ -174,7 +177,7 @@ export function shareUrl(semester: number, choices: Record<string, ClassChoice>)
           .join(',')}`,
     )
     .join('&');
-  return `https://nusmods.com/timetable/sem-${semester}/share?${query}`;
+  return `https://nusmods.com/timetable/${SEM_PATH[semester]}/share?${query}`;
 }
 
 export interface ParsedShare {
@@ -191,7 +194,7 @@ export function parseShareUrl(text: string): ParsedShare | null {
   } catch {
     return null;
   }
-  const m = /^\/timetable\/sem-([1-4])\/share$/.exec(url.pathname);
+  const m = /^\/timetable\/(sem-([1-4])|st-i|st-ii)\/share$/.exec(url.pathname);
   if (url.protocol !== 'https:' || url.hostname !== 'nusmods.com' || !m) return null;
   const modules: Record<string, ClassChoice> = {};
   for (const [key, value] of url.searchParams.entries()) {
@@ -208,7 +211,7 @@ export function parseShareUrl(text: string): ParsedShare | null {
     }
     modules[code] = choice;
   }
-  return { semester: Number(m[1]), modules };
+  return { semester: m[2] ? Number(m[2]) : m[1] === 'st-i' ? 3 : 4, modules };
 }
 
 /** Resolves a parsed choice against real lessons, including NUSMods' newer index form. */

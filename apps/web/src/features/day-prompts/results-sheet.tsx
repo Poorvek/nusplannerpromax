@@ -26,7 +26,7 @@ export function ResultsSheet({ plan, semesters, sem, onClose }: { plan: Plan; se
         const x = d.modules.find((m) => m.id === id);
         if (x) recordResult(x, grade);
       })
-      .catch((e: Error) => toast(e.message));
+      .catch((e: Error) => toast(e.message, { undo: false }));
 
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>

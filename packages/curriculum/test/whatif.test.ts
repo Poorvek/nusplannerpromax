@@ -58,7 +58,7 @@ describe('whatIf', () => {
     for (const m of plan.modules.filter((x) => x.assumed)) expect(r.plan.modules.find((x) => x.code === m.code)?.sem).toBe(m.sem);
     expect(r.summary.before.notPlaced).toBe(0);
     expect(r.summary.fits).toBe(true);
-    expect(r.summary.verdict).toBe('Fits in 8 semesters');
+    expect(r.summary.verdict).toBe("Fits in 8 semesters. Assumes the 8u you haven't filled in for past semesters is done.");
   });
 
   it('clears an exchange semester and keeps everything else where it was', () => {
@@ -81,6 +81,9 @@ describe('whatIf', () => {
   });
 
   it('finishing early empties the last semester and says what no longer fits', () => {
+    // only a special term is left after this semester: nothing to give up, and no crash
+    const last = { ...plan, currentSem: 'Y4S2', internships: [{ id: 'i', sem: 'Y4ST', name: 'Internship', code: '', period: '', credit: '', notes: '' }] };
+    expect(whatIf(data, last, { kind: 'finishEarly' }).summary.verdict).toBe('You are already in your last semester.');
     const r = whatIf(data, plan, { kind: 'finishEarly' });
     expect(planSchema.safeParse(r.plan).success).toBe(true);
     expect(r.summary.before.graduation).toBe('Y4S2');

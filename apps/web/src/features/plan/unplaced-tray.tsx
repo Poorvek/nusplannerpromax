@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Card, CardTitle } from '@/components/ui/card';
 import { SemesterPicker } from '@/components/ui/pickers';
 import { plans } from '@/lib/plans';
+import { useUnneededSlots } from '@/lib/unneeded';
 import { Draggable, justDragged } from './board-dnd';
 import { SlotRow } from './plan-items';
 
@@ -24,7 +25,8 @@ export function UnplacedTray({
   draggable?: boolean;
 }) {
   const [placing, setPlacing] = useState<string | null>(null);
-  const slots = plan.slots.filter((s) => s.sem === null);
+  const unneeded = useUnneededSlots();
+  const slots = plan.slots.filter((s) => s.sem === null && !unneeded.has(s.id));
   if (slots.length === 0) return null;
   const units = slots.reduce((n, s) => n + s.units, 0);
   async function place(id: string, sem: string) {

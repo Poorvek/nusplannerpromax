@@ -40,7 +40,8 @@ const done = () => new Response(null, { status: 204 });
 
 export async function handleVisit(request: Request, env: Env, fetchImpl: typeof fetch = fetch, limit = allow): Promise<Response> {
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host) return json(403, { error: 'Not allowed.' });
+  // "null" is what sandboxed pages send; it is no address.
+  if (origin && (origin === 'null' || new URL(origin).host !== new URL(request.url).host)) return json(403, { error: 'Not allowed.' });
   if (Number(request.headers.get('content-length') ?? 0) > 2000) return json(413, { error: 'Too large.' });
   const agent = request.headers.get('user-agent') ?? '';
   if (BOT.test(agent)) return done();

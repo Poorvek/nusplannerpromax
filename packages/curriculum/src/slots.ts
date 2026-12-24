@@ -51,7 +51,9 @@ export function basketCount(detail: string | undefined): number | null {
   const text = (detail ?? '').trim();
   const units = new RegExp(`^(?:choose\\s*)?(?:pass\\s+)?(?:any\\s+|at least\\s*)?(\\d+)\\s*units?\\b(?=\\s*(?:from|:))`, 'i').exec(text);
   if (units) return Math.ceil(Number(units[1]) / SLOT);
-  const verb = new RegExp(`\\b(?:choose|select|take|complete)\\s*(?:any\\s+|at least\\s*)?${NUM}\\b`, 'i').exec(text);
+  const verb = new RegExp(`\\b(?:choose|select|take|complete)\\s*(?:any\\s+|at least\\s*)?${NUM}\\b(\\s*units?\\b)?([^.;]*)`, 'i').exec(text);
+  // "Complete 12 units (3 courses)" is 3 courses; a total "overall" says nothing about this list.
+  if (verb?.[2]) return /\boverall\b/i.test(verb[3]!) ? null : Math.ceil(num(verb[1]!) / SLOT);
   if (verb) return num(verb[1]!);
   const courses = new RegExp(`^(?:pass\\s+)?(?:any\\s+|at least\\s+)?${NUM}\\s+(?:more\\s+|additional\\s+)?(?:courses?|modules?)\\b`, 'i').exec(text);
   return courses ? num(courses[1]!) : null;
@@ -150,7 +152,8 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
   for (const s of slots) if (s.sem) load.set(s.sem, (load.get(s.sem) ?? 0) + s.units);
   const ahead = semesters.filter((s) => s.index >= current.index && s.type !== 3);
   const pool = () => slots.filter((s) => s.sem === null && s.kind !== 'basket');
-  // Semesters already behind the student: their elective spaces were done, so spread them over those semesters' spare room.
+  // Semesters already behind the student: electives were probably taken there, so spread the spaces over their spare room
+  // for the student to fill in. They count as to pick until then.
   const past = semesters.filter((s) => s.index < current.index && s.type !== 3 && !exchangeSems.includes(s.id));
   for (const s of pool()) {
     const fit = (cap: number) =>

@@ -1,7 +1,7 @@
 import { needsCsuGrading, newModule, suAllowed, toCsuGrading } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
 import { factsFromDetail } from '@/lib/course-facts';
-import { resultOptions } from './plan-items';
+import { recordResult, resultOptions } from './plan-items';
 
 const course = (over = {}) => newModule({ id: 'm', code: 'GESS1025', sem: 'Y2S1', units: 4, ...over });
 
@@ -25,6 +25,21 @@ describe('grade choices', () => {
     expect(suAllowed('IS2108', { su: true, prereqTree: 'CS2030' })).toBe(true);
     expect(resultOptions(course({ code: 'IS2108' }), false, false)).not.toContain('S');
     expect(resultOptions(course({ code: 'IS2108' }), false, false)).toContain('A');
+  });
+
+  it('keep a chosen S/U when the letter grade is entered', () => {
+    const m = course({ su: true, suEligible: true });
+    recordResult(m, 'C+');
+    expect(m).toMatchObject({ grade: 'C+', su: true, final: true });
+    const plain = course();
+    recordResult(plain, 'C+');
+    expect(plain.su).toBe(false);
+  });
+
+  it('leave out exam dates from another academic year', () => {
+    const detail = { moduleCode: 'CS2040', acadYear: '2025/2026', semesterData: [{ semester: 1, examDate: '2025-11-25T01:00:00.000Z', examDuration: 120 }] };
+    expect(JSON.stringify(factsFromDetail(detail as never, undefined, 2025))).toContain('2025-11-25');
+    expect(JSON.stringify(factsFromDetail(detail as never, undefined, 2026))).not.toContain('2025-11-25');
   });
 
   it('repair a CS/CU course saved as letter-graded', () => {

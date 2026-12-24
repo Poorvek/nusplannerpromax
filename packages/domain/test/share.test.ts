@@ -8,7 +8,18 @@ const sample = () =>
     exchangeSems: ['Y3S1'],
     exchangeHosts: { Y3S1: 'NTU' },
     modules: [
-      mod({ code: 'CS1010', title: 'Programming', units: 4, sem: 'Y1S1', grade: 'A', final: true, predicted: 'A', note: 'private note', category: 'Core' }),
+      mod({
+        code: 'CS1010',
+        title: 'Programming',
+        units: 4,
+        sem: 'Y1S1',
+        grade: 'A',
+        final: true,
+        predicted: 'A',
+        note: 'private note',
+        category: 'Core',
+        programmes: ['Minor: Economics'],
+      }),
       mod({ code: 'CS2030', units: 4, sem: 'Y1S2', su: true, suEligible: true, grade: 'S', final: true }),
     ],
     slots: [{ id: 'x', sem: 'Y2S1', units: 4, category: 'UE', label: 'Free elective', detail: '', programme: '', codes: [], kind: 'elective' }],
@@ -27,6 +38,7 @@ describe('share link', () => {
       ['CS1010', 'Y1S1', 4],
       ['CS2030', 'Y1S2', 4],
     ]);
+    expect(res.plan.modules[0]!.programmes).toEqual(['Minor: Economics']);
     expect(res.plan.exchangeHosts).toEqual({ Y3S1: 'NTU' });
     expect(res.plan.slots).toHaveLength(1);
   });

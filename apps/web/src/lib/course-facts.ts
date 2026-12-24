@@ -5,10 +5,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { catalogueFacts, useCurriculum } from './curriculum';
 import { getModule, getModuleList } from './nusmods';
 
-/** Merges what NUSMods says about a course over the bundled catalogue: NUSMods is newer and has exam dates. */
-export function factsFromDetail(detail: ModuleDetail, base?: CourseFacts): CourseFacts {
+/**
+ * Merges what NUSMods says about a course over the bundled catalogue: NUSMods is newer and has exam dates.
+ * `year`: the academic year the course is planned in. An older year's exam dates would be wrong for it, so they are left out.
+ */
+export function factsFromDetail(detail: ModuleDetail, base?: CourseFacts, year?: number): CourseFacts {
   const exams: Record<number, string> = {};
-  for (const s of detail.semesterData) if (s.examDate) exams[s.semester] = s.examDate;
+  const sameYear = year === undefined || !detail.acadYear || detail.acadYear.startsWith(String(year));
+  for (const s of detail.semesterData) if (sameYear && s.examDate) exams[s.semester] = s.examDate;
   const hours = Array.isArray(detail.workload) ? detail.workload.reduce((n, h) => n + h, 0) : 0;
   return {
     prereqTree: (detail.prereqTree as PrereqTree | undefined) ?? base?.prereqTree ?? null,
@@ -72,7 +76,7 @@ export function useCourseFacts(plan: Plan, semesters: readonly Semester[], open?
           try {
             const { value } = await getModule(y, code);
             const removed = await unlistedIn(year, code);
-            const facts = { ...factsFromDetail(value, data ? catalogueFacts(data, code) : undefined), unlistedIn: removed };
+            const facts = { ...factsFromDetail(value, data ? catalogueFacts(data, code) : undefined, year), unlistedIn: removed };
             if (!cancelled) setLive((prev) => ({ ...prev, [`${year}:${code}`]: facts }));
             break;
           } catch {

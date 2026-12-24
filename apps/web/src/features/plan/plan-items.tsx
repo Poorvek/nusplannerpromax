@@ -1,4 +1,4 @@
-import { gradePoint, newModule, RESULT_GRADES, type Internship, type Issue, type PlanModule, type ResultGrade, type Slot } from '@plannerpromax/domain';
+import { gradePoint, LETTER_GRADES, newModule, RESULT_GRADES, type Internship, type Issue, type PlanModule, type ResultGrade, type Slot } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { AlertCircle, AlertTriangle, ChevronDown, MoreHorizontal, Plus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
@@ -24,7 +24,8 @@ export function resultLabel(m: PlanModule, hideGrades = false): string | null {
 export function recordResult(x: PlanModule, g: ResultGrade): void {
   x.grade = g;
   x.final = g !== '';
-  x.su = g === 'S' || g === 'U';
+  // A letter grade keeps an S/U already chosen; "Keep grade" undoes it.
+  x.su = g === 'S' || g === 'U' || (x.su && LETTER_GRADES.includes(g as (typeof LETTER_GRADES)[number]));
   if (x.su) x.suEligible = true;
   if (x.exchange) x.grading = 'EXCH';
   else x.grading = g === 'CS' || g === 'CU' ? 'CSU' : 'G';

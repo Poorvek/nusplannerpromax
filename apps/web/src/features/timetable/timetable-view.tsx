@@ -23,8 +23,11 @@ import { useWhack } from '../whack/use-whack';
 import { sgt, teachingWeek } from '../overview/next-class';
 import { termOf } from '../overview/up-next';
 
-/** Today if it is a weekday, else Monday (weekends look ahead to the coming week). */
-const todayName = () => DAYS[(new Date().getDay() + 6) % 7 < 5 ? (new Date().getDay() + 6) % 7 : 0]!;
+/** Today in Singapore if it is a weekday, else Monday (weekends look ahead to the coming week). */
+const todayName = () => {
+  const { dayIndex } = sgt(new Date());
+  return DAYS[dayIndex < 5 ? dayIndex : 0]!;
+};
 const isPhone = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches;
 
 /** A weekly timetable for one semester of the plan, laid out like NUSMods, with class switching and clash checks. */

@@ -3,7 +3,7 @@ import { checkCourse, type Plan, type PlanModule, type Semester } from '@planner
 import type { CourseFacts } from '@plannerpromax/domain';
 import { abbreviate, findClashes, lessonGroups, solveChoices, type PlacedLesson } from '@plannerpromax/nusmods';
 import { ChevronDown, TriangleAlert } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { categoryFilter, filterContext } from '@/features/plan/course-filter';
@@ -42,10 +42,21 @@ export function CourseRegPanel({ plan, semesters, facts }: { plan: Plan; semeste
   const [result, setResult] = useState<Result | null>(null);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
 
-  if (!next || modules.length === 0) return null;
+  const [open, setOpen] = useState(false);
+  // Changes with anything the answers depend on, so an edit elsewhere on the page checks again.
+  const inputs = next ? JSON.stringify([next.id, modules.map((m) => [m.id, m.code, m.category]), plan.timetable[next.id] ?? null]) : '';
+  const run = useRef(0);
+  useEffect(() => {
+    run.current++; // a check still on its way is for the old courses
+    setResult(null);
+    setStatus('idle');
+    if (open) void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- opening is handled by the toggle
+  }, [inputs]);
 
   async function load() {
-    if (!next || status === 'loading') return;
+    if (!next || modules.length === 0) return;
+    const id = ++run.current;
     setStatus('loading');
     const year = Number(next.nusmodsYear.slice(0, 4));
     const type = next.type;
@@ -70,7 +81,7 @@ export function CourseRegPanel({ plan, semesters, facts }: { plan: Plan; semeste
       const inPlan = new Set(plan.modules.map((m) => m.code));
       const okFacts = async (c: string) => {
         const { value } = await getModule(year, c);
-        const merged = factsFromDetail(value, data ? catalogueFacts(data, c) : undefined);
+        const merged = factsFromDetail(value, data ? catalogueFacts(data, c) : undefined, year);
         return !checkCourse(plan, semesters, c, next.id, (x) => (x === c ? merged : facts(x))).some((i) => i.severity === 'error');
       };
 
@@ -90,12 +101,15 @@ export function CourseRegPanel({ plan, semesters, facts }: { plan: Plan; semeste
           return { module: m, offered: detail ? detail.semesterData.some((s) => s.semester === type) : null, backups: await selectBackups(pool, okFacts) };
         }),
       );
+      if (id !== run.current) return;
       setResult({ rows, clashes, acadYear: details.find(Boolean)?.acadYear ?? null });
       setStatus('idle');
     } catch {
-      setStatus('error');
+      if (id === run.current) setStatus('error');
     }
   }
+
+  if (!next || modules.length === 0) return null;
 
   const stale = result && result.acadYear && result.acadYear !== next.nusmodsYear;
   const notOffered = result?.rows.filter((r) => r.offered === false).length ?? 0;
@@ -105,7 +119,9 @@ export function CourseRegPanel({ plan, semesters, facts }: { plan: Plan; semeste
       <details
         className="group"
         onToggle={(e) => {
-          if ((e.currentTarget as HTMLDetailsElement).open && !result) void load();
+          const now = (e.currentTarget as HTMLDetailsElement).open;
+          setOpen(now);
+          if (now && !result && status !== 'loading') void load();
         }}
       >
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 [&::-webkit-details-marker]:hidden">
