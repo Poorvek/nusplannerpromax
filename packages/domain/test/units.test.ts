@@ -22,9 +22,14 @@ describe('unitBreakdown', () => {
   });
 
   // A current-semester space is only a suggestion until a course fills it, as the plan's "+ Nu suggested" shows.
-  it('counts elective spaces in past semesters as done and in the current semester as still to pick', () => {
+  it('counts a space with no course as still to pick, even in a past semester', () => {
     const u = unitBreakdown(plan({ modules, slots: [slot({ sem: 'Y1S2', units: 4 }), slot({ sem: 'Y2S1', units: 4 })] }), sems(), 100);
-    expect(u).toMatchObject({ done: 24, thisSem: 8, toPick: 4 });
+    expect(u).toMatchObject({ done: 20, thisSem: 8, toPick: 8 });
+  });
+
+  it('counts a past internship or exchange space as done', () => {
+    const u = unitBreakdown(plan({ modules, slots: [slot({ sem: 'Y1S2', kind: 'internship' }), slot({ sem: 'Y1S2', kind: 'exchange' })] }), sems(), 100);
+    expect(u).toMatchObject({ done: 28, toPick: 0 });
   });
 
   it('never goes negative when the plan is over target', () => {

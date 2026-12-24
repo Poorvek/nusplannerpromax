@@ -78,6 +78,8 @@ export function ModuleSheet({
   const resultChoices: ResultGrade[] = expanded ? RESULT_GRADES.filter((g) => (m.exchange ? ['', 'CS', 'CU'].includes(g) : true)) : fitted;
   const moreGrades = !expanded && !m.exchange;
   const letterFinal = m.final && !credited && LETTER_GRADES.includes(m.grade as (typeof LETTER_GRADES)[number]);
+  // S/U applies to a letter grade that is in, or one still to come. Degrees without S/U only see it on a course already marked.
+  const canSu = (plan.suTotal > 0 || m.su) && m.grading === 'G' && !credited && (letterFinal || !m.final);
 
   // Count towards: this course's own category, the suggested one and unrestricted electives; the rest behind More.
   const likely = [...new Set([m.category, suggested, 'UE'])].filter((id) => categories[id]);
@@ -201,24 +203,6 @@ export function ModuleSheet({
                   }
                   more={moreGrades ? { label: 'More', onClick: () => setAllGrades(true) } : undefined}
                 />
-                {letterFinal && (suOk || m.su) && (
-                  <label className="flex min-h-9 items-center gap-2 text-[13px]">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-[var(--color-accent)]"
-                      checked={m.su}
-                      onChange={(e) => {
-                        const on = e.target.checked;
-                        void change(`${on ? 'S/U' : 'Kept the grade'} for ${m.code}`, (x) => {
-                          x.su = on;
-                          if (x.su) x.suEligible = true;
-                        });
-                      }}
-                    />
-                    S/U this course
-                  </label>
-                )}
-                {letterFinal && m.su && !suOk && <span className="text-xs text-warn">NUSMods doesn’t allow S/U for {m.code}.</span>}
               </ChoiceField>
             ) : (
               <ChoiceField label="Target grade">
@@ -231,6 +215,29 @@ export function ModuleSheet({
                 />
               </ChoiceField>
             )}
+
+            {canSu &&
+              (suOk || m.su ? (
+                <ChoiceField label="S/U" hint={m.su && !suOk ? `NUSMods doesn’t allow S/U for ${m.code}.` : undefined}>
+                  <ChipGroup
+                    label={`S/U for ${m.code}`}
+                    size="sm"
+                    options={[
+                      { value: 'keep', label: letterFinal && !plan.hideGpa ? `Keep ${m.grade}` : 'Keep grade' },
+                      { value: 'su', label: letterFinal ? 'S/U it' : 'Plan to S/U' },
+                    ]}
+                    value={m.su ? 'su' : 'keep'}
+                    onChange={(v) =>
+                      void change(`${v === 'su' ? 'S/U' : 'Kept the grade'} for ${m.code}`, (x) => {
+                        x.su = v === 'su';
+                        if (x.su) x.suEligible = true;
+                      })
+                    }
+                  />
+                </ChoiceField>
+              ) : (
+                <p className="m-0 text-[13px] text-muted">{m.code} can’t be S/U’d.</p>
+              ))}
 
             <ChoiceField label="Semester">
               <SemesterPicker

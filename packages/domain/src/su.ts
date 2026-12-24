@@ -96,9 +96,20 @@ export function suAllowedByLevel(code: string, hasPrereqs: boolean): boolean {
   return level === '1' || (level === '2' && !hasPrereqs);
 }
 
+/** English placement courses and tests: not NUS prerequisites for S/U, as NUSMods' own flags show (ES2002 needs ES1000 and allows S/U). */
+const ENGLISH = /^ES1(000|103)\b/;
+/** Whether a prerequisite tree asks for an NUS course, rather than only a cohort, a programme or English placement. */
+function needsCourse(tree: unknown): boolean {
+  if (typeof tree === 'string') return !ENGLISH.test(tree);
+  if (Array.isArray(tree)) return tree.some(needsCourse);
+  if (!tree || typeof tree !== 'object') return false;
+  const { and, or, nOf } = tree as { and?: unknown; or?: unknown; nOf?: [number, unknown] };
+  return needsCourse(and) || needsCourse(or) || needsCourse(nOf?.[1]);
+}
+
 /** Whether a course can be S/U'd: NUSMods' answer when it gives one, else NUS's default by level. */
 export function suAllowed(code: string, facts?: { su?: boolean; prereqTree?: unknown }): boolean {
-  return facts?.su ?? suAllowedByLevel(code, !!facts?.prereqTree);
+  return facts?.su ?? suAllowedByLevel(code, needsCourse(facts?.prereqTree));
 }
 
 /**

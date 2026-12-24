@@ -42,7 +42,7 @@ describe('requirement progress edge cases', () => {
     expect(r.compulsory.find((g) => g.codes.includes('CS1010A'))?.status).toBe('missing');
   });
 
-  it('counts spaces wherever they are: past as done, internships as planned, the rest as to pick', () => {
+  it('counts spaces as to pick wherever they are, except internships', () => {
     const plan = base();
     const slot = (id: string, sem: string | null, kind: 'elective' | 'internship') => ({
       id,
@@ -57,7 +57,17 @@ describe('requirement progress edge cases', () => {
     });
     plan.slots = [slot('past', 'Y1S2', 'elective'), slot('later', 'Y3S1', 'elective'), slot('none', null, 'elective'), slot('intern', 'Y3S2', 'internship')];
     const r = requirementProgress(data, plan)!;
-    expect(r.total).toMatchObject({ done: 4, planned: 4, toPick: 8 });
+    expect(r.total).toMatchObject({ done: 0, planned: 4, toPick: 12 });
+  });
+
+  it('does not clear a GE pillar from a past space with no course, and drops the space once one is added', () => {
+    const plan = base();
+    plan.slots = [{ id: 'gen', sem: 'Y1S2', units: 4, category: 'GE-CN', label: 'GEN', detail: '', programme: 'Primary degree', codes: [], kind: 'elective' }];
+    const gen = () => requirementProgress(data, plan)!.units.find((u) => u.name.includes('Communities'))!;
+    expect(gen()).toMatchObject({ done: 0, planned: 0, toPick: 4 });
+    plan.modules = [newModule({ id: 'g', code: 'GEN2061X', sem: 'Y3S1', units: 4, category: 'GE-CN' })];
+    expect(gen()).toMatchObject({ done: 0, planned: 4, toPick: 0 });
+    expect(requirementProgress(data, plan)!.unneeded).toEqual(['gen']);
   });
 });
 

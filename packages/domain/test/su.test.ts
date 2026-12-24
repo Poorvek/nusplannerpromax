@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { suAllowedByLevel, suggestSu, suUsage } from '../src';
+import { suAllowed, suAllowedByLevel, suggestSu, suUsage } from '../src';
 import { mod, plan, sems } from './fixtures';
 
 // Ported from tests/su-allowance.cjs in the single-file planner.
@@ -128,6 +128,16 @@ describe('suggestSu reasons', () => {
       modules: [mod({ code: 'PAST1001', units: 4, sem: 'Y1S2', grade: 'C+', final: true, grading: 'G' }), mod({ code: 'NOW1001', units: 4, sem: 'Y2S2', grading: 'G' })],
     });
     expect(suggestSu(p, sems(2025), () => true)).toMatchObject({ picks: [], targeted: 0 });
+  });
+});
+
+describe('suAllowed', () => {
+  it('follows NUSMods, else counts only NUS courses as prerequisites', () => {
+    expect(suAllowed('ES2002', { su: true, prereqTree: 'ES1000:D' })).toBe(true);
+    expect(suAllowed('ES2002', { prereqTree: 'ES1000:D' })).toBe(true);
+    expect(suAllowed('DAO2703', { prereqTree: { cohort: { rule: 'MUST_BE_IN', years: ['S:2017'] } } })).toBe(true);
+    expect(suAllowed('MNO2705', { prereqTree: { and: [{ or: ['MNO1706%:D', 'PL3239:D'] }, { cohort: {} }] } })).toBe(false);
+    expect(suAllowed('CS2030', { su: false })).toBe(false);
   });
 });
 

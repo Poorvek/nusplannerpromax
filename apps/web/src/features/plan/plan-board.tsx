@@ -1,4 +1,4 @@
-import { BEFORE_NUS, checkPlan, semesterUnits, suAllowed, underloadAllowed, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { BEFORE_NUS, checkPlan, isDeclaredSpace, semesterUnits, suAllowed, underloadAllowed, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -32,7 +32,9 @@ export type PlanView = 'blocks' | 'list';
 
 export function PlanBoard() {
   const { plan, semesters } = usePlan();
-  const facts = useCourseFacts(plan, semesters);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = plan.modules.find((m) => m.id === openId) ?? null;
+  const facts = useCourseFacts(plan, semesters, open?.code);
   const curriculum = useCurriculum();
   const categoryNames = useMemo(() => allocationCategories(curriculum.status === 'ready' ? curriculum.data : null, plan), [curriculum, plan]);
   const stored = useMeta('planView');
@@ -40,13 +42,11 @@ export function PlanBoard() {
   const [picker, setPicker] = useState<{ sem?: string; slot?: Slot } | null>(null);
   /** Semesters whose folded elective spaces are shown one by one. */
   const [openSpaces, setOpenSpaces] = useState<string[]>([]);
-  const [openId, setOpenId] = useState<string | null>(null);
   const [exchangeSem, setExchangeSem] = useState<string | null>(null);
   // Plan changes are told in the toast at the bottom, with Undo, so they show however far down the page you are.
   const setMessage = (text: string) => toast(text, { undo: !/^(Undid|Nothing to undo)/.test(text) });
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   const issues = useMemo(() => checkPlan(plan, semesters, facts), [plan, semesters, facts]);
-  const open = plan.modules.find((m) => m.id === openId) ?? null;
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const semLabel = (id: string) => (id === BEFORE_NUS ? 'Before NUS' : (semesters.find((s) => s.id === id)?.label ?? id));
   // Exemptions such as polytechnic advanced placement credits sit before the first semester.
@@ -202,7 +202,9 @@ export function PlanBoard() {
             const done = yearSems.every((s) => s.index < currentIndex);
             const guesses = plan.modules.filter((m) => m.assumed && yearSems.some((s) => s.id === m.sem));
             const open = !done || expanded.has(year) || guesses.length > 0;
-            const yearUnits = yearSems.reduce((n, s) => n + unitsIn(s.id), 0);
+            const inYear = (sem: string | null) => yearSems.some((s) => s.id === sem);
+            const yearUnits =
+              yearSems.reduce((n, s) => n + semesterUnits(plan, s.id), 0) + plan.slots.filter((x) => inYear(x.sem) && isDeclaredSpace(x)).reduce((n, x) => n + x.units, 0);
             return (
               <Card key={year} className="p-3 sm:p-4" aria-labelledby={`year-${year}`}>
                 <div className={cn('flex items-center justify-between gap-2', open && 'mb-3')}>

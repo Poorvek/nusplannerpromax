@@ -326,7 +326,7 @@ describe('course sheet grades', () => {
     cleanup();
     const m = newModule({ id: 'c', code: 'BT1101', sem: 'Y1S2', grade: 'C+', final: true });
     open(m);
-    fireEvent.click(screen.getByRole('checkbox', { name: 'S/U this course' }));
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'S/U for BT1101' })).getByRole('radio', { name: 'S/U it' }));
     await waitFor(() => expect(m.su).toBe(true));
   });
 });

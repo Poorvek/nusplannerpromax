@@ -37,13 +37,13 @@ export function inProgressUnits(plan: Plan, semesters: readonly Semester[]): num
 /** The one set of unit buckets every page uses. They add up to `target` (or to the plan's units when there is no target). */
 export interface UnitBreakdown {
   target: number | null;
-  /** Passed, plus elective spaces in past semesters. */
+  /** Passed, plus past internships and exchange spaces. */
   done: number;
   /** In the current semester, no result yet (courses and internships). */
   thisSem: number;
   /** Courses and internships in later semesters. */
   planned: number;
-  /** Requirement spaces still to take: this semester, a later one, or with no semester yet. Only the total matters, not when. */
+  /** Requirement spaces with no course named, whichever semester they sit in. A past one is not proof that anything was taken. */
   toPick: number;
   /** Units the degree needs that no course or space in the plan covers. */
   notPlaced: number;
@@ -57,6 +57,9 @@ export const UNIT_BUCKETS = [
   { key: 'notPlaced', label: 'Not covered' },
 ] as const satisfies readonly { key: keyof Omit<UnitBreakdown, 'target'>; label: string }[];
 
+/** A space for something the student told us about, an internship or exchange. Other spaces only say a requirement is still open. */
+export const isDeclaredSpace = (s: Pick<Plan['slots'][number], 'kind'>): boolean => s.kind === 'internship' || s.kind === 'exchange';
+
 /** `skip`: ids of empty spaces the plan no longer needs (see requirementProgress); they count for nothing. */
 export function unitBreakdown(plan: Plan, semesters: readonly Semester[], target: number | null, skip: ReadonlySet<string> = new Set()): UnitBreakdown {
   const moduleDone = completedUnits(plan, semesters);
@@ -64,13 +67,14 @@ export function unitBreakdown(plan: Plan, semesters: readonly Semester[], target
   const covered = Math.max(moduleDone, coveredUnits(plan));
   const current = semesterIndex(semesters, plan.currentSem);
   const slotUnits = (pick: (s: Plan['slots'][number]) => boolean) => plan.slots.filter((s) => !skip.has(s.id) && pick(s)).reduce((n, s) => n + s.units, 0);
-  // An elective space in a past semester was taken. One in the current semester is only a suggestion until a course fills it,
-  // so it is still to pick, as the plan's "+ Nu suggested" shows; an internship there is being done.
+  // A space is only a suggestion until a course fills it, so it is still to pick, even one left in a past semester
+  // (the plan shows that as "Not filled in"). Internships and past exchange were really done.
   const at = (s: Plan['slots'][number]) => (s.sem === null ? null : semesterIndex(semesters, s.sem));
-  const pastSlots = slotUnits((s) => at(s) !== null && at(s)! < current);
+  const past = (s: Plan['slots'][number]) => at(s) !== null && at(s)! < current;
+  const pastSlots = slotUnits((s) => past(s) && isDeclaredSpace(s));
   const nowSlots = slotUnits((s) => at(s) === current && s.kind === 'internship');
   const internships = slotUnits((s) => at(s) !== null && at(s)! > current && s.kind === 'internship');
-  const toPick = slotUnits((s) => (at(s) === null || at(s)! >= current) && s.kind !== 'internship');
+  const toPick = slotUnits((s) => (past(s) ? !isDeclaredSpace(s) : s.kind !== 'internship'));
   const done = moduleDone + pastSlots;
   const thisSem = moduleNow + nowSlots;
   const planned = Math.max(0, covered - moduleDone - moduleNow) + internships;

@@ -46,7 +46,7 @@ describe('assumedHistory', () => {
 });
 
 describe('elective spaces in past semesters', () => {
-  it('counts them as done instead of leaving them unplaced for a Y3S1 student', () => {
+  it('places them there instead of leaving them unplaced for a Y3S1 student', () => {
     const assumed = assumedHistory(data, senior).map((h) => ({ ...h, grade: '' as const, assumed: true }));
     const d = buildDraftPlan(data, { ...senior, history: [...senior.history, ...assumed] })!;
     const past = ['Y1S1', 'Y1S2', 'Y2S1', 'Y2S2'];

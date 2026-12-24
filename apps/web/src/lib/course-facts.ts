@@ -42,9 +42,9 @@ const CONCURRENCY = 4;
 
 /**
  * Course facts for every module in a plan. Starts from the bundled catalogue (works offline),
- * then fills in from NUSMods, cached in IndexedDB, as responses arrive.
+ * then fills in from NUSMods, cached in IndexedDB, as responses arrive. `open`: a course being looked at, checked however old it is.
  */
-export function useCourseFacts(plan: Plan, semesters: readonly Semester[]) {
+export function useCourseFacts(plan: Plan, semesters: readonly Semester[], open?: string) {
   const curriculum = useCurriculum();
   const data: CurriculumData | null = curriculum.status === 'ready' ? curriculum.data : null;
   const [live, setLive] = useState<Record<string, CourseFacts>>({});
@@ -53,12 +53,12 @@ export function useCourseFacts(plan: Plan, semesters: readonly Semester[]) {
     const out = new Map<string, number>();
     for (const m of plan.modules) {
       // Finished courses only matter this academic year, while they can still be S/U'd.
-      if (m.final && studyYear(m.sem) < studyYear(plan.currentSem)) continue;
+      if (m.final && m.code !== open && studyYear(m.sem) < studyYear(plan.currentSem)) continue;
       const sem = semesters.find((s) => s.id === m.sem);
       out.set(m.code, Number(sem?.nusmodsYear.slice(0, 4) ?? plan.matricYear));
     }
     return out;
-  }, [plan.modules, plan.matricYear, plan.currentSem, semesters]);
+  }, [plan.modules, plan.matricYear, plan.currentSem, semesters, open]);
 
   useEffect(() => {
     let cancelled = false;

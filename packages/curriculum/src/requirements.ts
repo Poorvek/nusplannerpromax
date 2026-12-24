@@ -1,4 +1,4 @@
-import { buildSemesters, FAILING_RESULTS, isDone, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
+import { buildSemesters, FAILING_RESULTS, isDeclaredSpace, isDone, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { additionalParts, industryCategory, partCheck, resolveDegree, type CheckStatus, type ResolvedDegree } from './resolve';
 import { basketCount } from './slots';
 import { inCourseSet, listCategory, type CurriculumData, type MajorRules, type ManualCheck, type Requirement, type RequiredGroup, type Source } from './types';
@@ -138,9 +138,9 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
   const byCode = new Map(modules.map((m) => [m.code, m]));
   const semesters = buildSemesters(plan.matricYear, plan.durationYears);
   const isPassed = (m: PlanModule) => isDone(m, plan, semesters);
-  // Spaces count wherever they sit, or with no semester: past ones were taken, internships are planned, the rest are to pick.
+  // A space with no course named is to pick, wherever it sits. Past internships and exchange were done; later internships are planned.
   const now = semesterIndex(semesters, plan.currentSem);
-  const slotDone = (s: Slot) => s.sem !== null && semesterIndex(semesters, s.sem) >= 0 && semesterIndex(semesters, s.sem) < now;
+  const slotDone = (s: Slot) => isDeclaredSpace(s) && s.sem !== null && semesterIndex(semesters, s.sem) >= 0 && semesterIndex(semesters, s.sem) < now;
   // Internship credit counts toward industry experience where the degree has it, whatever older plans stored.
   const industry = industryCategory(degree);
   const catOf = (s: Slot) => (s.kind === 'internship' && industry ? industry : s.category);
@@ -163,7 +163,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
     return modules.filter((m) => codes.has(m.code) || m.programmes.some((x) => x.includes(p.name)));
   };
 
-  // Empty spaces made at setup go stale once courses fill their requirement. Past spaces stand for courses taken, so they stay.
+  // Empty spaces made at setup go stale once courses fill their requirement, past ones included.
   const unneeded = new Set<string>();
   const open = (s: Slot) => s.kind !== 'internship' && !slotDone(s);
   const order = (s: Slot) => (s.sem === null ? Infinity : semesterIndex(semesters, s.sem));
