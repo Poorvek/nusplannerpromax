@@ -344,6 +344,14 @@ npm test
 npm run typecheck
 ```
 
+### GitHub Actions CI
+
+[CI runs](https://github.com/Poorvek/nusplannerpromax/actions/workflows/ci.yml) check pull requests to `main`, pushes to `main`, and merge-queue candidates. The workflow can also be started manually from Actions.
+
+The **CI checks** job uses Node.js 24 on Linux. It caches npm downloads using `package-lock.json`, then runs `npm ci`, `npm run typecheck`, `npm test -- --maxWorkers=2`, and `npm run build`. New commits cancel older runs for the same PR or branch. The job has read-only repository access and needs no production secrets.
+
+To require CI before merging, the repository owner must configure protection for `main`, require a pull request, and add **CI checks** from **GitHub Actions** as a required status check. Require branches to be up to date before merging. Preserve any existing review requirements. Workflow configuration alone does not enforce merge protection. Vercel deployment permissions are configured separately.
+
 ## Deploy
 
 `vercel.json` is set up for [Vercel](https://vercel.com).
