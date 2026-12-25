@@ -58,14 +58,22 @@ describe('alert for a new report', () => {
     expect(m.text).toContain('Page: <b>Plan</b>');
     expect(m.text).toContain('Business Artificial Intelligence Systems');
     expect(m.text).toContain('Safari on iOS');
-    expect(sent(f, 'sendDocument')).toHaveLength(0);
+    expect(sent(f, 'sendPhoto')).toHaveLength(0);
   });
 
-  it('sends the screenshot at full size', async () => {
+  it('sends the screenshot as a picture', async () => {
     const f = vi.fn(async () => new Response(null, { status: 201 }));
     await report(f, { screenshot: PNG });
-    const [form] = sent(f, 'sendDocument') as FormData[];
-    expect(await (form!.get('document') as File).text()).toBe('fake-png');
+    const [form] = sent(f, 'sendPhoto') as FormData[];
+    expect(await (form!.get('photo') as File).text()).toBe('fake-png');
+  });
+
+  it('sends a screenshot Telegram refuses as a picture as a file instead', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const f = vi.fn(async (url: string) => new Response(null, { status: url.endsWith('/sendPhoto') ? 400 : 201 }));
+    await report(f, { screenshot: PNG });
+    expect(sent(f, 'sendDocument')).toHaveLength(1);
+    log.mockRestore();
   });
 
   it('stays inside the length Telegram takes', async () => {
@@ -127,7 +135,7 @@ describe('commands and buttons', () => {
     const f = stored();
     await update(f, tap(`o:${ID}`));
     expect(parsed(f, 'sendMessage')).toHaveLength(1);
-    expect(sent(f, 'sendDocument')).toHaveLength(1);
+    expect(sent(f, 'sendPhoto')).toHaveLength(1);
   });
 
   it('changes nothing for a button it does not know', async () => {

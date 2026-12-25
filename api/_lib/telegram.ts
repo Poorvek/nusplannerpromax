@@ -122,12 +122,15 @@ async function card(r: Report): Promise<Content> {
   };
 }
 
-/** Sent as a file, not a photo: Telegram shrinks photos until small text is hard to read. */
-function sendScreenshot(bot: Bot, file: Blob, name: string, fetchImpl: typeof fetch): Promise<boolean> {
-  const form = new FormData();
-  form.set('chat_id', bot.chat);
-  form.set('document', file, name);
-  return call(bot, 'sendDocument', form, fetchImpl);
+/** Sent as a picture. Telegram refuses some, such as very long ones, and those go as a file. */
+async function sendScreenshot(bot: Bot, file: Blob, name: string, fetchImpl: typeof fetch): Promise<void> {
+  const send = (method: string, field: string) => {
+    const form = new FormData();
+    form.set('chat_id', bot.chat);
+    form.set(field, file, name);
+    return call(bot, method, form, fetchImpl);
+  };
+  if (!(await send('sendPhoto', 'photo'))) await send('sendDocument', 'document');
 }
 
 /** Sends the card for a report that was just saved, then its screenshot. Failures are ignored: the report is safe already. */
