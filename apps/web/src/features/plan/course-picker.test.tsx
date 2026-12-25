@@ -45,12 +45,12 @@ async function choose(code: string) {
 }
 
 /** "Suggest for me" shows what the course will count towards before adding it. */
-async function confirmCountsTowards(code: string, expected: string) {
+async function confirmCountsTowards(code: string, expected: string, verb = 'Add') {
   const group = await screen.findByRole('radiogroup', { name: 'Counts towards' });
   // A chosen GE pillar shows on its folded group chip, "GE · Communities & Engagement".
   const picked = within(group).queryByRole('radio', { checked: true })?.textContent ?? within(group).getByRole('button', { name: /·/ }).textContent;
   expect(picked).toContain(expected);
-  fireEvent.click(screen.getByRole('button', { name: `Add ${code}` }));
+  fireEvent.click(screen.getByRole('button', { name: `${verb} ${code}` }));
 }
 
 describe('course category controls', () => {
@@ -390,6 +390,14 @@ describe('course sheet grades', () => {
     render(<ModuleSheet plan={p} semesters={buildSemesters(2025, 4)} module={m} issues={[]} onClose={() => {}} onMessage={() => {}} />);
   };
 
+  it('offers Replace course for a planned course, not for an exempted one', () => {
+    open(newModule({ id: 'a', code: 'IS4250', sem: 'Y4S1' }));
+    expect(screen.getByRole('button', { name: 'Replace course' })).toBeTruthy();
+    cleanup();
+    open(newModule({ id: 'e', code: 'IS1108', sem: 'Y0S1', grading: 'CSU', grade: 'EXE', final: true }));
+    expect(screen.queryByRole('button', { name: 'Replace course' })).toBeNull();
+  });
+
   it('asks for a target on a course still to come', () => {
     open(newModule({ id: 'a', code: 'IS4250', sem: 'Y4S1' }));
     expect(screen.getByRole('radiogroup', { name: 'Target grade for IS4250' })).toBeTruthy();
@@ -508,11 +516,25 @@ describe('replacing courses', () => {
     saved.plan = p;
     render(<CoursePicker plan={p} semesters={buildSemesters(2025, 4)} facts={() => undefined} open onOpenChange={() => {}} initialSem={target} replacing={original} />);
     await choose('MNO1706X');
-    await confirmCountsTowards('MNO1706X', 'Cross-disciplinary courses');
+    await confirmCountsTowards('MNO1706X', 'Cross-disciplinary courses', 'Replace with');
     await waitFor(() => expect(p.modules).toHaveLength(1));
     await waitFor(() => expect(p.modules[0]?.code).toBe('MNO1706X'));
     expect(p.modules[0]).toMatchObject({ sem: target, grade: '', final: false, su: false });
     expect(p.slots).toEqual([spare]);
+  });
+
+  it('keeps a replacement for a winter exchange course in the winter break', async () => {
+    const p = makePlan();
+    const original = newModule({ id: 'old', code: 'IS1108', sem: 'Y2S2', exchange: true, winter: true, grading: 'CSU', hostCourse: 'Media Studies' });
+    p.modules = [original];
+    saved.plan = p;
+    render(<CoursePicker plan={p} semesters={buildSemesters(2025, 4)} facts={() => undefined} open onOpenChange={() => {}} initialSem="Y2S2" replacing={original} />);
+    expect(screen.getByText('Its university mappings are cleared.')).toBeTruthy();
+    await choose('MNO1706X');
+    await confirmCountsTowards('MNO1706X', 'Cross-disciplinary courses', 'Replace with');
+    await waitFor(() => expect(p.modules[0]?.code).toBe('MNO1706X'));
+    expect(p.modules).toMatchObject([{ sem: 'Y2S2', exchange: true, winter: true }]);
+    expect(p.exchangeSems).toEqual([]);
   });
 
   it('moves an existing graded course between semesters without duplicating or resetting it', async () => {

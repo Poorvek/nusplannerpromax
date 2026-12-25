@@ -310,7 +310,7 @@ export function ModuleSheet({
               />
             </ChoiceField>
 
-            <Button onClick={() => setReplacing(true)}>Replace course</Button>
+            {m.sem !== BEFORE_NUS && <Button onClick={() => setReplacing(true)}>Replace course</Button>}
 
             {!again && failed && <p className="m-0 text-[13px] text-muted">Taking it again? Add {m.code} to a later semester.</p>}
 

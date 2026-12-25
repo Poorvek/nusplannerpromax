@@ -38,14 +38,17 @@ function History() {
   );
 }
 describe('explicit course history', () => {
-  it('moves a future suggestion into history without confirming its neighbours', async () => {
+  it('keeps the usual courses when a course is added to a semester', async () => {
     render(<History />);
     fireEvent.click(screen.getByRole('button', { name: 'Search to add a course to Y2 Sem 1' }));
     fireEvent.change(await screen.findByRole('textbox', { name: 'Search courses' }), { target: { value: 'CS2100' } });
     fireEvent.click(await screen.findByRole('button', { name: /^CS2100 / }));
     fireEvent.click(await screen.findByRole('button', { name: 'Move to Y2 Sem 1' }));
-    await waitFor(() => expect(latest.history).toHaveLength(1));
-    expect(latest.history[0]).toMatchObject({ code: 'CS2100', sem: 'Y2S1', grade: '' });
+    await waitFor(() => expect(latest.history.find((h) => h.code === 'CS2100')).toMatchObject({ sem: 'Y2S1', grade: '' }));
+    const usual = latest.assumedPool.filter((h) => h.sem === 'Y2S1' && h.code !== 'CS2100').map((h) => h.code);
+    expect(usual.length).toBeGreaterThan(0);
+    expect(latest.history.map((h) => h.code)).toEqual(expect.arrayContaining(usual));
+    expect(latest.history.every((h) => h.sem === 'Y2S1')).toBe(true);
   });
   it('imports only the courses named in a NUSMods link', async () => {
     render(<History />);
@@ -57,12 +60,13 @@ describe('explicit course history', () => {
     await waitFor(() => expect(latest.history).toHaveLength(1));
     expect(latest.history[0]).toMatchObject({ code: 'CS2100', sem: 'Y2S1' });
   });
-  it('leaves other suggestions unconfirmed when one is removed', () => {
+  it('keeps the other usual courses when one is removed', () => {
     render(<History />);
     const sem = document.getElementById('history-Y2S1')!;
     fireEvent.click(within(sem).getByRole('radio', { name: 'Some are different' }));
     fireEvent.click(within(sem).getByRole('button', { name: 'Didn’t take CS2103T' }));
-    expect(latest.history).toEqual([]);
+    expect(latest.history.length).toBeGreaterThan(0);
+    expect(latest.history.map((h) => h.code)).not.toContain('CS2103T');
     expect(latest.skipped).toContain('CS2103T');
   });
 });

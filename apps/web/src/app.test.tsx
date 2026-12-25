@@ -36,12 +36,12 @@ describe('app', () => {
     next();
 
     // Past semesters are suggested, not confirmed; one tap confirms them all.
-    // Each semester shows "Took these" highlighted until something is different.
+    // Each semester shows "I took these" highlighted until something is different.
     const groups = await screen.findAllByRole('radiogroup', { name: /^Usual courses in/ });
-    expect(screen.getAllByRole('radio', { name: 'Took these', checked: true })).toHaveLength(groups.length);
+    expect(screen.getAllByRole('radio', { name: 'I took these', checked: true })).toHaveLength(groups.length);
     fireEvent.click(screen.getByRole('button', { name: 'Took them all' }));
     expect(screen.queryByRole('button', { name: 'Took them all' })).toBeNull();
-    expect(screen.getAllByRole('radio', { name: 'Took these', checked: true })).toHaveLength(groups.length);
+    expect(screen.getAllByRole('radio', { name: 'I took these', checked: true })).toHaveLength(groups.length);
     // A confirmed semester lists its courses as rows, each with an × to mark it not taken.
     expect(screen.getByRole('button', { name: 'Didn’t take IS1108' })).toBeTruthy();
     // The last step creates the plan; picking electives waits for the board.
