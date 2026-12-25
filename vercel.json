@@ -7,9 +7,11 @@
   "crons": [{ "path": "/api/summary", "schedule": "0 1 * * 1" }],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [
+    { "source": "/feedback", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     {
       "source": "/(.*)",
       "headers": [
+    { "source": "/feedback", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "no-referrer" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
