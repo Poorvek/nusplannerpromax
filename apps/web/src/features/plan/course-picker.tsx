@@ -7,6 +7,7 @@ import {
   recordTaken,
   parseSemesterId,
   semesterId,
+  earnsNothing,
   isFailed,
   semesterIndex,
   takenOf,
@@ -139,12 +140,15 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
   // An unrestricted elective space takes any course, but a GE course there still clears its pillar.
   const categoryFor = (code: string) =>
     countRef.current || category || (defaultCategory === 'UE' || !space ? categoryInElectiveSpace(data, plan, code) : defaultCategory) || suggestedCategory(data, plan, code);
+  // A failed course met no requirement, so the course taken instead can fill any open space.
+  const replacedSpace = replacing && !earnsNothing(replacing) ? replacing : undefined;
   // What a course added on its own will count towards: a listed open space it fills decides, else the usual rules.
   const likelyCategory = (code: string, units: number | null) => {
     const filled = fillOpenSpace(
       structuredClone({ slots: plan.slots }),
       { ...newModule({ id: '', code, sem: target.id, units: units ?? 4 }), category: categoryFor(code) },
       semesters,
+      replacedSpace,
     );
     return filled?.codes.length ? filled.category : categoryFor(code);
   };
@@ -215,7 +219,9 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
 
   // The semester decides, as when a course is dragged there, not the space it was opened from, unless the student says.
   // Mapping in a semester spent at NUS is for the winter break.
-  const usual: Taken = plan.exchangeSems.includes(target.id) ? 'exchange' : slot?.kind === 'exchange' && slot.sem === target.id && target.type !== 3 ? 'winter' : 'nus';
+  // A replacement for a winter exchange course is taken in the same break.
+  const winter = (slot?.kind === 'exchange' && slot.sem === target.id) || (replacing?.winter && takenOf(replacing) === 'winter' && replacing.sem === target.id);
+  const usual: Taken = plan.exchangeSems.includes(target.id) ? 'exchange' : winter && target.type !== 3 ? 'winter' : 'nus';
   const taken = chosen ?? usual;
   const away = taken !== 'nus';
 
@@ -449,8 +455,8 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
           if (away && reserved) place(draft, added);
           draft.modules.push(added);
           // Added on its own (or from a requirement, not a saved space): it fills the open space it fits, so the same requirement isn't planned twice.
-          if (!replacing && (!slot || !draft.slots.some((x) => x.id === slot.id))) {
-            filled = fillOpenSpace(draft, added, semesters);
+          if (!slot || !draft.slots.some((x) => x.id === slot.id)) {
+            filled = fillOpenSpace(draft, added, semesters, replacedSpace);
             if (countRef.current || category) added.category = countRef.current || category;
           }
           if (away && !reserved) place(draft, added);
@@ -547,6 +553,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
     </div>
   );
   // Credit from before NUS stays where it is.
+  const addVerb = replacing ? 'Replace with' : 'Add';
   const canMove = already !== null && already.sem !== BEFORE_NUS;
   const moves = canMove && (Boolean(replacing) || already.sem !== target.id || takenOf(already) !== taken);
   const moveIssues = moves ? issuesFor(already.code) : [];
@@ -576,10 +583,13 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
         </DialogDescription>
 
         {replacing && (
-          <p className="mt-3 text-[13px] text-warn">
-            This replaces {replacing.code} in your plan. A new course starts without a grade or S/U choice. Selecting a course already in your plan keeps its existing record. Undo
-            restores the original course.
-          </p>
+          <div className="mt-3 space-y-1 text-[13px] text-warn">
+            <p>This replaces {replacing.code} in your plan.</p>
+            <p>A new course starts without a grade or S/U choice.</p>
+            <p>A course already in your plan keeps its record.</p>
+            {(replacing.hostCourse || replacing.hostExtras || replacing.hostOptions) && <p>Its university mappings are cleared.</p>}
+            <p>Undo restores the original course.</p>
+          </div>
         )}
 
         {already ? (
@@ -670,7 +680,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                   void choose(c);
                 }}
               >
-                Add {countAs.c.code}
+                {addVerb} {countAs.c.code}
               </Button>
             </div>
           </div>
@@ -698,7 +708,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                 Choose something else
               </Button>
               <Button variant={pendingBad ? 'danger' : 'primary'} disabled={busy} onClick={() => void add(pending.candidate.code, pending.title, pending.units, pending.csu)}>
-                {pendingBad ? 'Add anyway' : `Add ${pending.candidate.code}`}
+                {pendingBad ? `${replacing ? 'Replace' : 'Add'} anyway` : `${addVerb} ${pending.candidate.code}`}
               </Button>
             </div>
           </div>

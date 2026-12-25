@@ -1,4 +1,3 @@
-import { domToCanvas } from 'modern-screenshot';
 import type { Shot } from './feedback-store';
 
 const MAX_WIDTH = 1600;
@@ -44,6 +43,8 @@ export async function capturePage(page: string): Promise<Shot> {
 
 /** A JPEG of what is on screen now, without the feedback sheet. */
 async function captureScreen({ showGrades }: { showGrades: boolean }): Promise<string> {
+  // Loaded only when a screenshot is taken.
+  const { domToCanvas } = await import('modern-screenshot');
   const width = document.documentElement.clientWidth;
   const height = window.innerHeight;
   const scrolled = window.scrollY;

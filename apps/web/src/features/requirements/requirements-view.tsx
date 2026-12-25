@@ -501,7 +501,21 @@ function BasketRow({ b, onAdd }: { b: BasketLine; onAdd: () => void }) {
   );
 }
 
-function ProgrammeCard({ p, onAdd, onRemove }: { p: ProgrammeProgress; onRemove?: () => void; onAdd: (label: string, codes: string[]) => void }) {
+/** Courses counted in both this programme and the degree. The cap differs by programme, so the student checks the NUS page linked above. */
+function SharedCourses({ codes }: { codes: string[] }) {
+  const more = codes.length > 4 ? `, +${codes.length - 4} more` : '';
+  return (
+    <p className="m-0 flex flex-col text-[13px] text-muted">
+      <span>
+        {codes.length} {codes.length === 1 ? 'course also counts' : 'courses also count'} towards your degree: {codes.slice(0, 4).join(', ')}
+        {more}.
+      </span>
+      <span>Check how many your programme lets you share.</span>
+    </p>
+  );
+}
+
+export function ProgrammeCard({ p, onAdd, onRemove }: { p: ProgrammeProgress; onRemove?: () => void; onAdd: (label: string, codes: string[]) => void }) {
   const target = p.units ?? 20;
   const covered = p.doneUnits + p.plannedUnits;
   return (
@@ -521,6 +535,7 @@ function ProgrammeCard({ p, onAdd, onRemove }: { p: ProgrammeProgress; onRemove?
       )}
       <CheckBadge status={p.check} label="your intake" href={p.sources[0]?.[1]} />
       <BreakdownBar target={target} values={{ done: p.doneUnits, planned: p.plannedUnits }} />
+      {p.shared && <SharedCourses codes={p.shared} />}
       {p.groups.length > 0 && <GroupList groups={p.groups} onAdd={(g) => onAdd(g.name, g.codes)} />}
       {p.baskets.length > 0 && (
         <ul className="m-0 list-none p-0">

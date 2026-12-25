@@ -1,0 +1,43 @@
+name: Site check
+
+on:
+  schedule:
+    - cron: '7,37 * * * *' # twice an hour, away from GitHub's busiest minutes
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: site-check
+
+jobs:
+  site:
+    name: Site check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: How the last check ended
+        id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-check.yml/runs?status=completed&per_page=1" --jq '.workflow_runs[0].conclusion')" >> "$GITHUB_OUTPUT"
+
+      # Node runs the TypeScript file as it is, so nothing is installed
+      - name: Check the site and feedback storage
+        env:
+          PREVIOUS: ${{ steps.last.outputs.previous }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/check-site.ts

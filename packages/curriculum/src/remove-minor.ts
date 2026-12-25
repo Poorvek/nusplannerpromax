@@ -11,7 +11,16 @@ export function removeMinor(data: CurriculumData, plan: Plan, id: string): void 
   // release reserved minor spaces as electives in the same semesters, keeping total planned units
   for (const s of plan.slots) {
     if (s.programme !== programme) continue;
-    Object.assign(s, { programme: 'Primary degree', category: 'UE', label: 'Unrestricted electives', codes: [], detail: '', kind: 'elective' });
+    // a space set aside for exchange stays one, so the Exchange page still lists it to map
+    const away = s.kind === 'exchange';
+    Object.assign(s, {
+      programme: 'Primary degree',
+      category: 'UE',
+      label: 'Unrestricted electives',
+      codes: [],
+      detail: away ? 'Exchange, mapped to Unrestricted electives.' : '',
+      kind: away ? 'exchange' : 'elective',
+    });
     delete s.suggest;
   }
 }

@@ -17,6 +17,7 @@ import { facultyOf, recordVisit } from '@/lib/visits';
 import { AppSidebar } from './app-sidebar';
 import { MobileTabBar, MobileTopBar } from './mobile-nav';
 import { ThemeMenu } from './theme-menu';
+import { PlanProblem } from './plan-problem';
 import { Toaster } from './toaster';
 import { CategorySync } from './category-sync';
 import { PlanAlerts } from '@/features/alerts/plan-alerts';
@@ -38,7 +39,7 @@ export function AppShell() {
   // One-off repair: internships added on the Exchange page used to get no credit space, so their units never counted.
   const active = state.status === 'ready' ? state.plan : null;
   useEffect(() => {
-    if (active && internshipSlotsMissing(active)) void plans.update(active.id, 'Added internship credit', syncInternshipSlots);
+    if (active && internshipSlotsMissing(active)) void plans.update(active.id, 'Added internship credit', syncInternshipSlots).catch(() => undefined);
   }, [active]);
 
   // Count the visit. Setup reports its own steps.
@@ -76,7 +77,7 @@ export function AppShell() {
     );
   }
 
-  const { plan, semesters } = state;
+  const { plan, semesters, problems } = state;
 
   return (
     <>
@@ -107,6 +108,7 @@ export function AppShell() {
                     id="main"
                     className="mx-auto flex w-full min-w-0 max-w-[1240px] flex-col gap-5 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5 md:px-9 md:pb-7 md:pt-0"
                   >
+                    {problems && <PlanProblem plan={plan} problem={problems[0]!} />}
                     <PlanPlanningWarnings plan={plan} />
                     <SetupReminder plan={plan} />
                     {/* Each page fades in when you switch tabs; the same page with new search params stays put. */}

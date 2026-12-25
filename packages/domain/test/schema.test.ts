@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planSchema } from '../src';
+import { migratePlan, planSchema } from '../src';
 import { mod, plan } from './fixtures';
 
 describe('plan schema', () => {
@@ -42,5 +42,12 @@ describe('plan schema', () => {
     const r = planSchema.safeParse(plan({ modules }));
     expect(r.success).toBe(false);
     expect(r.error?.issues.map((i) => i.message).join(' ')).toMatch(message);
+  });
+});
+
+describe('migratePlan', () => {
+  it('leaves a current plan as it is', () => {
+    const current = plan({ modules: [mod({ code: 'CS1101S', sem: 'Y1S1' })] });
+    expect(migratePlan(structuredClone(current))).toEqual(current);
   });
 });

@@ -1,4 +1,4 @@
-import { newModule } from '@plannerpromax/domain';
+import { newModule, PLAN_SCHEMA_VERSION } from '@plannerpromax/domain';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PlannerDatabase } from './db';
 import { createPlanRepository, PlanValidationError, SNAPSHOT_LIMIT } from './plans';
@@ -57,6 +57,15 @@ describe('plan repository', () => {
     expect(imported.name).toBe('Main');
     expect(await repo.activePlanId()).toBe(imported.id);
     await expect(repo.importBackup({ hello: 'world' })).rejects.toThrow(/not an NUS PlannerProMax backup/);
+  });
+
+  it('refuses a backup from a newer version by saying the app is older, and one with no version as before', async () => {
+    const { database, repo } = fresh();
+    open.push(database);
+    const plan = await repo.create({ name: 'Main', matricYear: 2025, currentSem: 'Y2S1' });
+    await expect(repo.importBackup({ ...plan, schemaVersion: PLAN_SCHEMA_VERSION + 1 })).rejects.toThrow(/app is older than this backup/);
+    await expect(repo.importBackup({ ...plan, schemaVersion: undefined })).rejects.toThrow(/not an NUS PlannerProMax backup/);
+    expect(await database.plans.count()).toBe(1);
   });
 });
 

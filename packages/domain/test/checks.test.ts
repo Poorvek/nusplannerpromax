@@ -38,6 +38,19 @@ describe('plan checks', () => {
     expect(checkCourse(plan, semesters, 'ES2660', 'Y2S2', lookup, { exchange: true }).map((i) => i.kind)).not.toContain('exam-clash');
   });
 
+  it('flags exams that overlap, not ones back to back', () => {
+    const at = (hhmm: string, minutes?: number): CourseFacts => ({ exams: { 2: `2027-04-28T${hhmm}:00.000Z` }, examMinutes: minutes ? { 2: minutes } : undefined });
+    const clashes = (mine: CourseFacts, theirs: CourseFacts) =>
+      checkCourse(plan, semesters, 'CS3230', 'Y2S2', (c) => (c === 'CS3230' ? mine : c === 'IS2101' ? theirs : undefined)).some((i) => i.kind === 'exam-clash');
+    // 120 minutes when NUSMods gives no length.
+    expect(clashes(at('06:30'), at('05:00'))).toBe(true);
+    expect(clashes(at('05:00'), at('06:30'))).toBe(true);
+    expect(clashes(at('07:00'), at('05:00'))).toBe(false);
+    expect(clashes(at('05:00'), at('07:00'))).toBe(false);
+    expect(clashes(at('07:30'), at('05:00', 180))).toBe(true);
+    expect(clashes(at('06:00'), at('05:00', 60))).toBe(false);
+  });
+
   it('passes a candidate placed after its prerequisite', () => {
     expect(checkCourse(plan, semesters, 'CS2030', 'Y1S2', lookup)).toEqual([]);
   });

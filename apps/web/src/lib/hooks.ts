@@ -1,30 +1,33 @@
-import { buildSemesters, planSchema, type Plan, type Semester } from '@plannerpromax/domain';
+import { buildSemesters, migratePlan, planSchema, type Plan, type Semester } from '@plannerpromax/domain';
 import { useRouterState } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { db } from './db';
 import { plans } from './plans';
 
-export type ActivePlanState = { status: 'loading' } | { status: 'empty' } | { status: 'ready'; plan: Plan; semesters: Semester[] };
+export type ActivePlanState = { status: 'loading' } | { status: 'empty' } | { status: 'ready'; plan: Plan; semesters: Semester[]; problems?: string[] };
 
 /** The plan the user is working on, kept live: any write to IndexedDB re-renders its readers. */
 export function useActivePlan(): ActivePlanState {
-  const plan = useLiveQuery(async () => {
+  const stored = useLiveQuery(async () => {
     const id = await plans.activePlanId();
     const raw = id ? await db.plans.get(id) : undefined;
     if (!raw) return null;
     // Plans saved by an older version gain new fields with their defaults when read.
-    const parsed = planSchema.safeParse(raw);
-    return parsed.success ? parsed.data : raw;
+    const lifted = migratePlan(raw) as Plan;
+    const parsed = planSchema.safeParse(lifted);
+    // A plan that fails is still shown, so nothing looks lost, along with what is wrong with it.
+    return parsed.success ? { plan: parsed.data } : { plan: lifted, problems: parsed.error.issues.map((i) => i.message) };
   });
+  const plan = stored && stored.plan;
   const semesters = useMemo(() => (plan ? buildSemesters(plan.matricYear, plan.durationYears) : []), [plan]);
-  if (plan === undefined) return { status: 'loading' };
-  if (plan === null) return { status: 'empty' };
-  return { status: 'ready', plan, semesters };
+  if (stored === undefined) return { status: 'loading' };
+  if (stored === null) return { status: 'empty' };
+  return { status: 'ready', plan: stored.plan, semesters, problems: stored.problems };
 }
 
 export function useAllPlans(): Plan[] | undefined {
-  return useLiveQuery(() => db.plans.orderBy('updatedAt').reverse().toArray());
+  return useLiveQuery(async () => (await db.plans.orderBy('updatedAt').reverse().toArray()).map((p) => migratePlan(p) as Plan));
 }
 
 export function useMeta(key: 'lastExportAt' | 'backupReminderDismissedAt' | 'planView'): string | undefined {

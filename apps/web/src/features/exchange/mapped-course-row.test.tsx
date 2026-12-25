@@ -75,6 +75,46 @@ describe('mapped exchange course', () => {
   });
 });
 
+describe('several host courses', () => {
+  it('adds one, converts the sum and removes it again', () => {
+    render(<Harness init={{ hostCredits: 3 }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add another host course' }));
+    const name = screen.getByLabelText('Host course 2 for CS3230');
+    fireEvent.change(name, { target: { value: ' Graphs ' } });
+    fireEvent.blur(name);
+    const credits = screen.getByLabelText('Credits for host course 2 of CS3230');
+    fireEvent.change(credits, { target: { value: '6' } });
+    fireEvent.blur(credits);
+    expect(stored().hostExtras).toEqual([{ name: 'Graphs', credits: 6 }]);
+    expect(screen.getByText(/6u at NUS, rounded up/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove host course 2 for CS3230' }));
+    expect(stored().hostExtras).toBeUndefined();
+  });
+
+  it('stops offering more at four extras', () => {
+    render(<Harness init={{ hostExtras: Array.from({ length: 4 }, () => ({ name: '', credits: null })) }} />);
+    expect(screen.queryByRole('button', { name: 'Add another host course' })).toBeNull();
+  });
+});
+
+describe('course page link', () => {
+  it('links an https address in the note or host course', () => {
+    render(<Harness init={{ note: 'Syllabus (https://example.edu/cs101).' }} />);
+    const link = screen.getByRole('link', { name: /Course page/ });
+    expect(link.getAttribute('href')).toBe('https://example.edu/cs101');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noreferrer');
+    cleanup();
+    render(<Harness init={{ hostCourse: 'CS101 https://example.edu/a?b=1' }} />);
+    expect(screen.getByRole('link', { name: /Course page/ }).getAttribute('href')).toBe('https://example.edu/a?b=1');
+  });
+
+  it('never links other schemes', () => {
+    render(<Harness init={{ note: 'http://example.edu/?next=https://example.org javascript:alert(1) ftp://x.edu https://', hostCourse: 'www.example.edu' }} />);
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+});
+
 describe('credit systems', () => {
   it('guesses the system from the host university, defaulting to ECTS', () => {
     expect(guessSystem('KU Leuven')).toBe('ECTS');

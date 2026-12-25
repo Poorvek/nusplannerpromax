@@ -1,4 +1,4 @@
-import { parseSemesterId, type CourseFacts, type Plan, type PlanModule } from '@plannerpromax/domain';
+import { hostCourses, hostNames, parseSemesterId, totalHostCredits, type CourseFacts, type Plan, type PlanModule } from '@plannerpromax/domain';
 import { isUnlisted } from './mapped-course-row';
 
 /** A normal NUS semester, and the most that most faculties transfer from one exchange semester. */
@@ -66,7 +66,8 @@ export function exchangeCheck(
 
   for (const m of rows) if (statusOf(m) === 'rejected') warnings.push(`${nusName(m)} was rejected.`);
 
-  // The same host course, or the same NUS equivalent, mapped twice.
+  // A host course listed twice for one NUS course, or the same NUS equivalent mapped twice.
+  // Two NUS courses may share a host course: its credits are counted once.
   const twice = (key: (m: PlanModule) => string, show: (m: PlanModule) => string) => {
     const seen = new Set<string>();
     for (const m of rows) {
@@ -75,10 +76,11 @@ export function exchangeCheck(
       seen.add(k);
     }
   };
-  twice(
-    (m) => norm(m.hostCourse),
-    (m) => m.hostCourse.trim(),
-  );
+  for (const m of rows) {
+    const names = hostCourses(m).map((c) => norm(c.name));
+    const again = hostCourses(m).find((c, i) => names[i] && names.indexOf(names[i]!) < i);
+    if (again) warnings.push(`${again.name.trim()} is mapped twice.`);
+  }
   twice((m) => (unnamed(m) ? '' : norm(nusName(m))), nusName);
 
   // A mapped NUS course that is also planned, or precluded by a course, in another semester.
@@ -113,8 +115,8 @@ export function sepTable(rows: PlanModule[], systemLabel: string): string {
         isUnlisted(m) ? m.mappedAs || '' : m.mappedAs ? `${m.code} (${m.mappedAs})` : m.code,
         m.units,
         m.category,
-        m.hostCourse,
-        m.hostCredits === null ? '' : `${m.hostCredits} ${systemLabel}`,
+        hostNames(m),
+        totalHostCredits(m) === null ? '' : `${totalHostCredits(m)} ${systemLabel}`,
         m.mappingStatus || 'draft',
       ].join('\t'),
     ),

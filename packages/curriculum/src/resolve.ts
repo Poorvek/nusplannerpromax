@@ -257,13 +257,14 @@ export function additionalAvailable(entry: { startYear?: number; endYear?: numbe
 }
 
 /**
- * Add-ons open to a cohort. A second major that is already the student's degree is left out,
+ * Add-ons open to a cohort. A second major that is already the student's degree is left out, as is one NUS closes to it,
  * and a specialisation is offered only to students of a degree that has it.
  */
 export function additionalOptions(data: CurriculumData, kind: AdditionalKind, year: number, primaryDegree?: string | null): AdditionalProgramme[] {
   const primary = primaryDegree ? canonicalDegree(data, primaryDegree) : null;
   const ofPrimary = (p: AdditionalProgramme) => !!primary && (p.primaryProgrammeIds ?? []).some((id) => canonicalDegree(data, id) === primary);
-  return additionalList(data, kind).filter((p) => additionalAvailable(p, year) && (kind === 'specialisation' ? ofPrimary(p) : !(kind === 'major' && ofPrimary(p))));
+  const closed = (p: AdditionalProgramme) => !!primary && (p.excludedPrimaryIds ?? []).some((id) => canonicalDegree(data, id) === primary);
+  return additionalList(data, kind).filter((p) => additionalAvailable(p, year) && !closed(p) && (kind === 'specialisation' ? ofPrimary(p) : !(kind === 'major' && ofPrimary(p))));
 }
 
 export interface ProgrammePart {

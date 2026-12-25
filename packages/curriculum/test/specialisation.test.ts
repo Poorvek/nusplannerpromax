@@ -143,3 +143,9 @@ describe('specialisation course counts', () => {
     expect(short).toEqual([]);
   });
 });
+
+it('leaves out programmes NUS closes to the degree', () => {
+  const minors = (degree: string) => additionalOptions(data, 'minor', 2025, degree).map((p) => p.id);
+  expect(minors('soc-cs')).not.toContain('minor-computer-science');
+  expect(minors('fass-economics')).toContain('minor-computer-science');
+});

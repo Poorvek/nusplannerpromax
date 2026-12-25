@@ -54,7 +54,7 @@ describe('lookOutFor', () => {
       degreeId: 'nursing-bsc',
       internships: [{ id: 'i1', sem: 'Y3S2', name: 'Google', code: '', period: '', credit: '', notes: '' }],
     });
-    expect(lookOutFor(p, semesters).map((l) => l.title)).toEqual(['Results for Y2 Sem 2', 'Course mapping for Y3 Sem 1', 'Apply for Google']);
+    expect(lookOutFor(p, semesters).map((l) => l.title)).toEqual(['Course mapping for Y3 Sem 1', 'Results for Y3 Sem 2', 'Apply for Google']);
   });
   it('drops internships that now have dated windows', () => {
     const p = plan({ degreeId: 'soc-cs', internships: [{ id: 'i1', sem: 'Y3S1', name: 'ATAP', code: 'CP3880', period: '', credit: '', notes: '' }] });

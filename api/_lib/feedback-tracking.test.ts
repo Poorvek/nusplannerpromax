@@ -93,6 +93,42 @@ describe('private feedback tracking', () => {
     expect(db.rows.get(db.id)?.context.tracking_hash).toBe(trackingHash(db.token));
   });
 
+  it('keeps Telegram notifications working without including tracking credentials', async () => {
+    const db = feedbackTestStorage();
+    const messages: string[] = [];
+    const fetcher: typeof fetch = async (input, init) => {
+      if (String(input).startsWith('https://api.telegram.org/')) {
+        messages.push(String(init?.body));
+        return Response.json({ ok: true });
+      }
+      return db.fetcher(input, init);
+    };
+    const res = await handleFeedback(
+      post('/api/feedback', { type: 'bug', message: 'Telegram regression test' }),
+      { ...env, TELEGRAM_BOT_TOKEN: '1:fixture', TELEGRAM_CHAT_ID: '42' },
+      fetcher,
+      yes,
+    );
+    expect(res.status).toBe(201);
+    const { trackingToken } = (await res.json()) as { trackingToken: string };
+    expect(trackingToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(messages.some((m) => m.includes('Telegram regression test'))).toBe(true);
+    expect(messages.join('')).not.toContain(trackingToken);
+    expect(messages.join('')).not.toContain(trackingHash(trackingToken));
+  });
+
+  it('honours the shared rate limit before reading feedback rows', async () => {
+    const calls: string[] = [];
+    const fetcher: typeof fetch = async (input) => {
+      calls.push(String(input));
+      return Response.json(61);
+    };
+    const res = await handleFeedbackTracking(post('/api/feedback-status', { token: 'c'.repeat(64) }), env, fetcher, yes);
+    expect(res.status).toBe(429);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toContain('/rpc/count_rate_limit');
+  });
+
   it('rejects missing, guessed, altered and report-ID tokens without returning other reports', async () => {
     const db = await setup();
     for (const token of ['', 'a'.repeat(64), db.id, db.token.slice(0, -1), `${db.token}0`, 'x&select=*']) {

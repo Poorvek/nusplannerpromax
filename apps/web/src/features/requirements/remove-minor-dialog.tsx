@@ -27,9 +27,8 @@ export function RemoveMinorDialog({ data, plan, id, onClose }: { data: Curriculu
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent aria-describedby="remove-minor-description">
         <DialogTitle>Remove minor in {name}?</DialogTitle>
-        <DialogDescription id="remove-minor-description">
-          This updates {plan.name}. All courses, grades and semester placements are kept. {units} units of unfilled minor spaces become unrestricted electives. Other programme
-          requirements still apply.
+        <DialogDescription id="remove-minor-description" className="whitespace-pre-line">
+          {`This updates ${plan.name}.\nAll courses, grades and semester placements are kept.\n${units ? `${units} units of unfilled minor spaces become unrestricted electives.\n` : ''}Other programme requirements still apply.`}
         </DialogDescription>
         {error && <p role="alert">{error}</p>}
         <div className="mt-4 flex justify-end gap-2">

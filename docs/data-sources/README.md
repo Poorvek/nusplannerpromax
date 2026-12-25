@@ -7,7 +7,7 @@ Researched 7 December 2026 for AY2024/25 onward. Shared curriculum targets, prog
 - [Professional programmes](professional-degrees.md): Medicine, Dentistry, Nursing, Law, Music and Pharmacy.
 - [SCALE frameworks](scale-frameworks.md): net credit targets, APCs and current-versus-archived source conflicts.
 
-The adjacent `*-data.json` files preserve research snapshots. The maintained app data is [config/catalogue.json](../../config/catalogue.json) and [config/faculties/](../../config/faculties/). Run `npm run sync-config` after updating maintained configs; the app still runs offline without that command.
+The adjacent `*-data.json` files preserve research snapshots. The maintained app data is [config/catalogue.json](../../config/catalogue.json) and [config/faculties/](../../config/faculties/). The app reads these files directly. To rebuild the course catalogue, see [course data](course-data.md).
 
 For2027+ matriculation years the app carries forward the latest available framework and prominently says **Unverified cohort**. Earlier cohorts whose detailed version could not be confirmed also show a baseline notice. A future-support feature is not evidence that NUS has published that future cohort's rules.
 

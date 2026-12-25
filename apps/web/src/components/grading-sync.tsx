@@ -9,9 +9,12 @@ export function GradingSync({ plan, semesters }: { plan: Plan; semesters: Semest
   useEffect(() => {
     const ids = new Set(plan.modules.filter((m) => needsCsuGrading(m, facts(m.code)?.csu)).map((m) => m.id));
     if (!ids.size) return;
-    void plans.update(plan.id, 'Matched CS/CU grading to NUSMods', (d) => {
-      for (const m of d.modules) if (ids.has(m.id)) toCsuGrading(m);
-    });
+    // Quiet if the plan can't be saved: the app shell already says why.
+    plans
+      .update(plan.id, 'Matched CS/CU grading to NUSMods', (d) => {
+        for (const m of d.modules) if (ids.has(m.id)) toCsuGrading(m);
+      })
+      .catch(() => undefined);
   }, [plan, facts]);
   return null;
 }

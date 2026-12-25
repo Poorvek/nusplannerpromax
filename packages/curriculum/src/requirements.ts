@@ -101,6 +101,8 @@ export interface ProgrammeProgress {
   notes: string[];
   sources: Source[];
   check: CheckStatus;
+  /** Minors and second majors: codes that also count in the degree's own requirements. Left out when none do. */
+  shared?: string[];
 }
 
 export interface RequirementProgress {
@@ -255,6 +257,13 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
     }
   }
 
+  const compulsory = degree.requiredCourses.map((g) => groupLine(byCode, g, isPassed));
+  // What the degree itself uses: its compulsory courses and its requirements, unrestricted electives aside.
+  const ownCategories = new Set(degree.requirements.filter((r) => r.units).flatMap((r) => r.categories));
+  ownCategories.delete('UE');
+  const ownCodes = new Set(compulsory.flatMap((g) => g.matched.slice(0, g.choose)));
+  const inDegree = (m: PlanModule) => ownCategories.has(m.category) || ownCodes.has(m.code);
+
   const doneMods = sum(modules.filter(isPassed));
   const done = doneMods + sum(doneSlots);
   const combination = plan.combination;
@@ -268,7 +277,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
       toPick: sum(pickSlots),
     },
     units,
-    compulsory: degree.requiredCourses.map((g) => groupLine(byCode, g, isPassed)),
+    compulsory,
     parts: parts.map((p) => {
       const groups = p.required.map((g) => groupLine(byCode, g, isPassed));
       const baskets: BasketLine[] = p.baskets.map((b) => {
@@ -279,6 +288,13 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
       });
       const mods = partMods(p);
       const doneUnits = sum(mods.filter(isPassed));
+      const shared =
+        p.type === 'major' || p.type === 'minor'
+          ? mods
+              .filter(inDegree)
+              .map((m) => m.code)
+              .sort()
+          : [];
       return {
         key: p.key,
         kind: p.kind,
@@ -291,6 +307,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
         notes: p.notes,
         sources: p.sources,
         check: partCheck(p),
+        ...(shared.length ? { shared } : {}),
       };
     }),
     manual: degree.manualChecks,

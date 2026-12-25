@@ -5,11 +5,13 @@ import { X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
+import { usePhoneCard } from '@/features/alerts/phone-card';
 import { useFeedbackView } from '@/features/feedback/feedback-store';
 import { useTourOpen } from '@/features/tour/tour-store';
 import { linkTarget } from '@/features/plan/plan-items';
 import { db } from '@/lib/db';
 import { useOtherDialog } from '@/lib/hooks';
+import { cn } from '@/lib/utils';
 import { dayPrompts } from './day-prompts';
 import { ResultsSheet } from './results-sheet';
 
@@ -19,6 +21,7 @@ const SETTLE_MS = 1_200;
 /**
  * A card for what matters today: results out, or something that opens or closes. One at a time, each until dismissed.
  * It never blocks the page and waits while another dialog, feedback or the tour is open.
+ * On phones it also hides under the open alert list, and the page gets room to scroll clear of it.
  */
 export function DayPromptCard({ plan, semesters }: { plan: Plan; semesters: Semester[] }) {
   const navigate = useNavigate();
@@ -44,6 +47,7 @@ export function DayPromptCard({ plan, semesters }: { plan: Plan; semesters: Seme
 
   const prompts = useMemo(() => dayPrompts(plan, semesters, now), [plan, semesters, now]);
   const prompt = dismissed && prompts.find((p) => !dismissed.includes(p.key));
+  const card = usePhoneCard<HTMLDivElement>(prompt);
   const sheet = grading && <ResultsSheet plan={plan} semesters={semesters} sem={grading} onClose={() => setGrading(null)} />;
   if (!prompt || !settled || tourOpen || feedbackOpen || otherDialog || grading) return sheet;
 
@@ -58,10 +62,14 @@ export function DayPromptCard({ plan, semesters }: { plan: Plan; semesters: Seme
 
   return createPortal(
     <div
+      ref={card.ref}
       role="dialog"
       data-day-prompt
       aria-label={prompt.title}
-      className="fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[60] animate-sheet-up rounded-[var(--radius-card)] border border-line bg-surface p-4 pr-11 shadow-xl md:inset-x-auto md:bottom-6 md:right-6 md:w-80"
+      className={cn(
+        'fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[60] animate-sheet-up rounded-[var(--radius-card)] border border-line bg-surface p-4 pr-11 shadow-xl md:inset-x-auto md:bottom-6 md:right-6 md:w-80',
+        card.hidden && 'hidden',
+      )}
     >
       <button type="button" onClick={dismiss} aria-label="Dismiss" className="absolute right-1 top-1 grid size-10 place-items-center rounded-lg text-muted hover:bg-canvas">
         <X className="size-4" aria-hidden />

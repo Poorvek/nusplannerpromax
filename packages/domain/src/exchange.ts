@@ -19,9 +19,65 @@ export function convertCredits(hostCredits: number | null | undefined, rate: Cre
   return { raw, rounded: roundUpUnits(raw) };
 }
 
+type HostSide = Pick<HostOption, 'hostCourse' | 'hostCredits' | 'hostExtras'>;
+
+/** Every host course behind one NUS course, the first one first. */
+export const hostCourses = (m: HostSide): { name: string; credits: number | null }[] => [{ name: m.hostCourse, credits: m.hostCredits }, ...(m.hostExtras ?? [])];
+
+export const hostNames = (m: HostSide): string =>
+  hostCourses(m)
+    .map((c) => c.name.trim())
+    .filter(Boolean)
+    .join(' + ');
+
+/** The credits entered across one NUS course's host courses, or null when none are. */
+export function totalHostCredits(m: HostSide): number | null {
+  const entered = hostCourses(m).flatMap((c) => (c.credits === null ? [] : [c.credits]));
+  return entered.length ? entered.reduce((a, b) => a + b, 0) : null;
+}
+
+/**
+ * Each mapping's host credits towards a semester total. A host course that several NUS courses name counts once, on the
+ * first of them, at the first credits entered for it.
+ */
+function countedCredits(rows: PlanModule[]): { each: { m: PlanModule; credits: number | null }[]; shared: string[] } {
+  const key = (name: string) => name.trim().toLowerCase();
+  const first = new Map<string, number>();
+  const spelled = new Map<string, string>();
+  for (const c of rows.flatMap(hostCourses)) {
+    const k = key(c.name);
+    if (!k) continue;
+    if (!spelled.has(k)) spelled.set(k, c.name.trim());
+    if (c.credits !== null && !first.has(k)) first.set(k, c.credits);
+  }
+  const counted = new Set<string>();
+  const shared = new Set<string>();
+  const each = rows.map((m) => {
+    let sum: number | null = null;
+    const mine: string[] = [];
+    for (const c of hostCourses(m)) {
+      const k = key(c.name);
+      if (counted.has(k)) {
+        shared.add(spelled.get(k)!);
+        sum ??= 0;
+        continue;
+      }
+      const credits = c.credits ?? first.get(k) ?? null;
+      if (credits === null) continue;
+      sum = (sum ?? 0) + credits;
+      if (k) mine.push(k);
+    }
+    for (const k of mine) counted.add(k);
+    return { m, credits: sum };
+  });
+  return { each, shared: [...shared] };
+}
+
 export interface ExchangeSummary {
   /** Host credits entered across the semester's mapped courses. */
   hostCredits: number;
+  /** Host courses named by several NUS courses, whose credits are counted once. */
+  shared: string[];
   /** Mapped courses with no host credits entered yet. */
   missingCredits: number;
   /** Host credits converted at the rate, course by course (each rounded up), or null without a rate or any host credits. */
@@ -44,17 +100,19 @@ export interface ExchangeSummary {
 export function semesterExchangeSummary(plan: Plan, sem: string, rate?: CreditRate | null): ExchangeSummary {
   // A rejected mapping brings no credit.
   const rows = plan.modules.filter((m) => m.sem === sem && m.exchange && !isRejected(m));
-  const withCredits = rows.filter((m) => m.hostCredits !== null);
-  const hostCredits = withCredits.reduce((n, m) => n + (m.hostCredits ?? 0), 0);
+  const counted = countedCredits(rows);
+  const withCredits = counted.each.filter((x) => x.credits !== null);
+  const hostCredits = withCredits.reduce((n, x) => n + x.credits!, 0);
   const plannedUnits = rows.reduce((n, m) => n + m.units, 0);
-  const comparedUnits = withCredits.reduce((n, m) => n + m.units, 0);
+  const comparedUnits = withCredits.reduce((n, x) => n + x.m.units, 0);
   const r = rate === undefined ? plan.exchangeCredit?.[sem] : rate;
   // Each course rounds up on its own and the semester total is their sum, as in the NUS SEP calculator.
-  const each = withCredits.map((m) => convertCredits(m.hostCredits, r));
+  const each = withCredits.map((x) => convertCredits(x.credits, r));
   const converted = each.length && each.every(Boolean) ? { raw: each.reduce((n, c) => n + c!.raw, 0), rounded: each.reduce((n, c) => n + c!.rounded, 0) } : null;
   const spaces = plan.slots.filter((s) => s.sem === sem).reduce((n, s) => n + s.units, 0);
   return {
     hostCredits,
+    shared: counted.shared,
     missingCredits: rows.length - withCredits.length,
     converted,
     plannedUnits,
@@ -118,6 +176,7 @@ function setTaken(m: PlanModule, taken: Taken): void {
     m.hostCourse = '';
     m.hostCredits = null;
     m.hostCreditSystem = '';
+    delete m.hostExtras;
     m.hostFallback = '';
     m.mappingStatus = '';
     delete m.mappedAs;
@@ -131,12 +190,13 @@ function setTaken(m: PlanModule, taken: Taken): void {
  */
 function switchHost(m: PlanModule, from: string, to: string): void {
   if (m.final || from === to) return;
-  const { hostCourse, hostCredits, hostFallback, mappingStatus, units } = m;
-  const entered = hostCourse || hostCredits !== null || hostFallback || !['', 'draft'].includes(mappingStatus);
+  const { hostCourse, hostCredits, hostExtras, hostFallback, mappingStatus, units } = m;
+  const entered = hostCourse || hostCredits !== null || hostExtras || hostFallback || !['', 'draft'].includes(mappingStatus);
   // Details typed before any university was chosen belong to the first one chosen.
   if (!from && entered) return;
   const kept: Record<string, HostOption> = { ...m.hostOptions };
-  if (entered) kept[from] = { hostCourse, hostCredits, hostFallback, mappingStatus, units };
+  if (entered) kept[from] = { hostCourse, hostCredits, hostFallback, mappingStatus, units, ...(hostExtras ? { hostExtras } : {}) };
+  delete m.hostExtras;
   Object.assign(m, { hostCourse: '', hostCredits: null, hostFallback: '', mappingStatus: 'draft' }, kept[to]);
   delete kept[to];
   if (Object.keys(kept).length) m.hostOptions = kept;
@@ -168,6 +228,7 @@ export const mappingAt = (plan: Plan, m: PlanModule, university: string): HostOp
 /** Tries the backup host course after a rejection. Its credits and approval are its own, so both start again. */
 export function switchToBackup(m: PlanModule): void {
   if (!m.hostFallback) return;
+  delete m.hostExtras;
   Object.assign(m, { hostCourse: m.hostFallback, hostFallback: '', hostCredits: null, mappingStatus: 'draft' });
 }
 

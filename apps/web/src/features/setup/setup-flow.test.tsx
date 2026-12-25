@@ -62,37 +62,37 @@ describe('setup history step', () => {
     const usual = (id: string) => within(section(id)!).getByRole('radiogroup', { name: /^Usual courses in/ });
     const checked = (id: string, name: string) => within(usual(id)).getByRole('radio', { name }).getAttribute('aria-checked');
     const snapshot = (id: string) => section(id)!.textContent;
-    // "Took these" is highlighted until something is different.
-    expect(checked(from, 'Took these')).toBe('true');
+    // "I took these" is highlighted until something is different.
+    expect(checked(from, 'I took these')).toBe('true');
     expect(checked(from, 'Some are different')).toBe('false');
     expect(screen.queryByRole('button', { name: /^Move / })).toBeNull();
 
     // Some are different and straight back changes nothing: still unanswered, so still a guess.
     const before = snapshot(from);
     fireEvent.click(within(usual(from)).getByRole('radio', { name: 'Some are different' }));
-    expect(checked(from, 'Took these')).toBe('false');
+    expect(checked(from, 'I took these')).toBe('false');
     expect(checked(from, 'Some are different')).toBe('true');
     expect(screen.queryByRole('button', { name: 'Add IS1108' })).toBeNull();
-    fireEvent.click(within(usual(from)).getByRole('radio', { name: 'Took these' }));
-    expect(checked(from, 'Took these')).toBe('true');
+    fireEvent.click(within(usual(from)).getByRole('radio', { name: 'I took these' }));
+    expect(checked(from, 'I took these')).toBe('true');
     expect(snapshot(from)).toBe(before);
     expect(section(from)!.querySelector('[data-looks-right]')).toBeTruthy();
 
-    // × then Took these keeps the course removed.
+    // × then I took these keeps the course removed.
     fireEvent.click(within(usual(from)).getByRole('radio', { name: 'Some are different' }));
     fireEvent.click(screen.getByRole('button', { name: 'Didn’t take IS1108' }));
-    fireEvent.click(within(usual(from)).getByRole('radio', { name: 'Took these' }));
+    fireEvent.click(within(usual(from)).getByRole('radio', { name: 'I took these' }));
     expect(screen.getByRole('button', { name: 'Add IS1108' })).toBeTruthy();
     expect(checked(from, 'Some are different')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Add IS1108' }));
     expect(screen.getByRole('button', { name: 'Didn’t take IS1108' })).toBeTruthy();
-    expect(checked(from, 'Some are different')).toBe('true');
+    expect(checked(from, 'I took these')).toBe('true');
 
     // Other semesters have nothing confirmed: creating the plan asks first, and one tap confirms a whole semester.
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
     expect(await screen.findByText(/^Nothing ticked in/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tick them now' }));
-    expect(document.activeElement?.textContent).toBe('Took these');
+    expect(document.activeElement?.textContent).toBe('I took these');
     const ticked = (document.activeElement as HTMLElement).closest('section')!.id.replace('history-', '');
     fireEvent.click(document.activeElement as HTMLElement);
     expect(within(section(ticked)!).queryAllByRole('button', { name: /^Add / })).toHaveLength(0);
@@ -100,12 +100,12 @@ describe('setup history step', () => {
     // × marks a usual course not taken; Add takes it back.
     const dropOne = within(section(ticked)!).getAllByRole('button', { name: /^Didn’t take / })[0]!;
     const code = dropOne.getAttribute('aria-label')!.replace('Didn’t take ', '');
-    expect(checked(ticked, 'Took these')).toBe('true');
+    expect(checked(ticked, 'I took these')).toBe('true');
     fireEvent.click(dropOne);
     expect(checked(ticked, 'Some are different')).toBe('true');
-    expect(checked(ticked, 'Took these')).toBe('false');
+    expect(checked(ticked, 'I took these')).toBe('false');
     fireEvent.click(within(section(ticked)!).getByRole('button', { name: `Add ${code}` }));
-    expect(checked(ticked, 'Took these')).toBe('true');
+    expect(checked(ticked, 'I took these')).toBe('true');
     expect(checked(ticked, 'Some are different')).toBe('false');
 
     // Any course can be added from the search box.

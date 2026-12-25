@@ -1,7 +1,7 @@
 import { buildSemesters, emptyPlan, newModule } from '@plannerpromax/domain';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useCourseFacts } from './course-facts';
+import { factsFromDetail, useCourseFacts } from './course-facts';
 
 vi.mock('./curriculum', () => ({ useCurriculum: () => ({ status: 'loading' }) }));
 // NUSMods has published up to AY2026/27. GONE1000 was dropped that year; MD1000 has a page but was never on the list.
@@ -31,6 +31,14 @@ describe('course facts syncing', () => {
     await waitFor(() => expect(result.current('CS1010')?.exams?.[1]).toContain('2025-11-20'));
     rerender({ p: { ...plan, modules: [{ ...plan.modules[0]!, sem: 'Y2S1' }] } });
     await waitFor(() => expect(result.current('CS1010')?.exams?.[1]).toContain('2026-11-20'));
+  });
+});
+
+describe('exam length', () => {
+  it('is kept with the exam time, and left out with another year', () => {
+    const detail = { moduleCode: 'CS1010', acadYear: '2026/2027', semesterData: [{ semester: 1, examDate: '2026-11-25T01:00:00.000Z', examDuration: 150 }] };
+    expect(factsFromDetail(detail as never, undefined, 2026).examMinutes).toEqual({ 1: 150 });
+    expect(factsFromDetail(detail as never, undefined, 2027).examMinutes).toEqual({});
   });
 });
 

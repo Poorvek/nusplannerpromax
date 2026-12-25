@@ -11,8 +11,13 @@ import { getModule, getModuleList } from './nusmods';
  */
 export function factsFromDetail(detail: ModuleDetail, base?: CourseFacts, year?: number): CourseFacts {
   const exams: Record<number, string> = {};
+  const examMinutes: Record<number, number> = {};
   const sameYear = year === undefined || !detail.acadYear || detail.acadYear.startsWith(String(year));
-  for (const s of detail.semesterData) if (sameYear && s.examDate) exams[s.semester] = s.examDate;
+  for (const s of detail.semesterData) {
+    if (!sameYear || !s.examDate) continue;
+    exams[s.semester] = s.examDate;
+    if (s.examDuration) examMinutes[s.semester] = s.examDuration;
+  }
   const hours = Array.isArray(detail.workload) ? detail.workload.reduce((n, h) => n + h, 0) : 0;
   return {
     prereqTree: (detail.prereqTree as PrereqTree | undefined) ?? base?.prereqTree ?? null,
@@ -21,6 +26,7 @@ export function factsFromDetail(detail: ModuleDetail, base?: CourseFacts, year?:
     offered: detail.semesterData.length ? detail.semesterData.map((s) => s.semester) : base?.offered,
     preclusions: detail.preclusion ? codesInText(detail.preclusion, detail.moduleCode) : base?.preclusions,
     exams,
+    examMinutes,
     su: detail.attributes ? detail.attributes.su === true : undefined,
     csu: detail.gradingBasisDescription ? /satisfactory/i.test(detail.gradingBasisDescription) : undefined,
     weeklyHours: hours > 0 ? hours : undefined,

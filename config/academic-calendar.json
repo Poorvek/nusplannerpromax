@@ -1,7 +1,7 @@
 {
   "notes": [
     "Copied by hand from the NUS Registrar academic calendars (version dated 30/07/2026) and the CourseReg schedule for Semester 2 AY2026/27 (UG and CPE).",
-    "Results day is from the FASS list of important events. The S/U window is from the Registrar's notice to undergraduates, which leaves out Dentistry, Law and Medicine (Nursing is included), so the app hides both dates for them.",
+    "Results days are from the FASS lists of important events. The Semester 1 S/U window is from the Registrar's notice to undergraduates, which leaves out Dentistry, Law and Medicine (Nursing is included), so the app hides both dates for them. The Semester 2 window is from the FASS list.",
     "Dates are inclusive, ISO yyyy-mm-dd, Singapore time. Times are 24h Singapore time. Add a new year when NUS publishes it; anything missing is simply not shown."
   ],
   "sources": [
@@ -9,6 +9,7 @@
     ["Academic calendar AY2027/28", "https://nus.edu.sg/registrar/docs/default-source/calendar/ay2027-2028.pdf"],
     ["CourseReg schedule, Semester 2 AY2026/27", "https://www.nus.edu.sg/coursereg/docs/UGCPE_CourseRegSchedule.pdf"],
     ["FASS important events, Semester 1 AY2026/27", "https://fass.nus.edu.sg/wp-content/uploads/2026/04/AY2026-2027-Sem-1-List-of-Impt-Events-for-New-Students_21apr26.pdf"],
+    ["FASS important events, Semester 2 AY2026/27", "https://fass.nus.edu.sg/wp-content/uploads/2026/10/AY2026-2027-Sem-2-List-of-Impt-Events-for-All-Students_19oct2026.pdf"],
     ["S/U declaration notice, Semester 1 AY2026/27", "https://canvas.nus.edu.sg/courses/64249/discussion_topics"]
   ],
   "years": {
@@ -33,6 +34,8 @@
         "vacation": ["2027-05-09", "2027-08-01"],
         "wGrade": ["2027-01-25", "2027-02-28"],
         "fGradeFrom": "2027-03-01",
+        "results": "2027-06-01",
+        "suDeclaration": ["2027-06-01", "2027-06-03T18:00"],
         "tutorialsStart": [
           ["GE and writing course tutorials start", "2027-01-18"],
           ["Other tutorials start", "2027-01-25"]

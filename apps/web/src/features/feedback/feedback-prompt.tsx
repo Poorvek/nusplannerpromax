@@ -2,9 +2,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { usePhoneCard } from '@/features/alerts/phone-card';
 import { useTourOpen } from '@/features/tour/tour-store';
 import { db } from '@/lib/db';
 import { useOtherDialog } from '@/lib/hooks';
+import { cn } from '@/lib/utils';
 import { openFeedback, useFeedbackView } from './feedback-store';
 import { feedbackPromptDue } from './prompt-rules';
 
@@ -18,6 +20,7 @@ const SETTLE_MS = 15_000;
 export function FeedbackPrompt() {
   const tourOpen = useTourOpen();
   const sheetOpen = useFeedbackView() !== 'closed';
+  const card = usePhoneCard<HTMLElement>();
   const [settled, setSettled] = useState(false);
   const due = useLiveQuery(async () => {
     const [sent, dismissed] = await db.meta.bulkGet(['feedbackSentAt', 'feedbackPromptDismissedAt']);
@@ -44,9 +47,13 @@ export function FeedbackPrompt() {
 
   return (
     <aside
+      ref={card.ref}
       data-feedback-ui
       aria-label="Feedback"
-      className="fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[60] animate-sheet-up rounded-[var(--radius-card)] border border-line bg-surface p-4 pr-11 shadow-xl md:inset-x-auto md:bottom-6 md:right-6 md:w-72"
+      className={cn(
+        'fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[60] animate-sheet-up rounded-[var(--radius-card)] border border-line bg-surface p-4 pr-11 shadow-xl md:inset-x-auto md:bottom-6 md:right-6 md:w-72',
+        card.hidden && 'hidden',
+      )}
     >
       <button type="button" onClick={later} aria-label="Dismiss" className="absolute right-1 top-1 grid size-10 place-items-center rounded-lg text-muted hover:bg-canvas">
         <X className="size-4" aria-hidden />

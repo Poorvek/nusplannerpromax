@@ -182,6 +182,8 @@ export interface AdditionalProgramme {
   startYear?: number;
   endYear?: number;
   primaryProgrammeIds?: string[];
+  /** Degrees whose students cannot take this programme. */
+  excludedPrimaryIds?: string[];
   /** A track inside an umbrella programme, e.g. one language of the Language Studies minor. */
   parentId?: string;
   track?: string;

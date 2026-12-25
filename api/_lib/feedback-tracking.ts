@@ -1,3 +1,4 @@
+import { countShared } from './rate-limit.js';
 import { TRACKING_TOKEN, trackingHash } from './tracking-token.js';
 import { json, rateLimiter, supabaseHeaders, type Env } from './feedback.js';
 import { requestStorage, storageRows } from './storage.js';
@@ -32,6 +33,8 @@ async function readTracking(request: Request, env: Env, fetchImpl: typeof fetch,
   const url = env.SUPABASE_URL?.trim().replace(/\/+$/, '');
   const key = env.SUPABASE_SECRET_KEY;
   if (!url || !key) return json(503, { error: 'Feedback tracking is temporarily unavailable.' });
+  const count = await countShared({ url, key }, { route: 'feedback-tracking', address: ip, seconds: 60 }, fetchImpl);
+  if (count !== null && count > 60) return json(429, { error: 'Too many checks. Please wait a minute.' });
   const query = new URLSearchParams({ 'context->>tracking_hash': `eq.${trackingHash(token)}`, select: 'status,created_at,resolution_note:context->>resolution_note', limit: '1' });
   const res = await requestStorage(`${url}/rest/v1/feedback?${query}`, { headers: supabaseHeaders(key) }, fetchImpl);
   if (!res.ok) return json(502, { error: 'Could not load this update. Please try again.' });

@@ -4,6 +4,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { packCourses } from './src/lib/course-pack';
 
 // Each build gets an id. The app compares it with /version.json to spot an old copy a browser keeps serving.
 const BUILD_ID = process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now());
@@ -11,6 +12,13 @@ process.env.VITE_BUILD_ID = BUILD_ID;
 
 export default defineConfig({
   plugins: [
+    {
+      name: 'pack-course-catalogue',
+      enforce: 'pre',
+      transform(code, id) {
+        if (id.endsWith('/config/course-catalogue.json')) return { code: JSON.stringify(packCourses(JSON.parse(code))), map: null };
+      },
+    },
     {
       name: 'build-id',
       apply: 'build',
@@ -24,7 +32,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'NUS PlannerProMax: degree planner',
         short_name: 'PlannerProMax',
@@ -33,7 +41,12 @@ export default defineConfig({
         background_color: '#f6f6f3',
         display: 'standalone',
         start_url: '/',
-        icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        icons: [
+          { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
       workbox: {
         navigateFallback: '/index.html',

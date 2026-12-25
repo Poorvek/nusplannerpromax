@@ -45,4 +45,20 @@ describe('removeMinor', () => {
     expect(planSchema.parse(plan).id).toBe(plan.id);
     expect(() => removeMinor(data, plan, 'minor-mathematics')).toThrow('no longer');
   });
+  it('keeps a minor space set aside for exchange as an exchange space', () => {
+    const plan = emptyPlan({ id: 'p', name: 'My plan', matricYear: 2026, degreeId: 'soc-ai', currentSem: 'Y2S2' });
+    plan.combination = { secondDegree: null, secondMajors: [], minors: ['minor-mathematics'], totalUnits: null };
+    plan.exchangeSems = ['Y3S1'];
+    plan.slots = [
+      { id: 's', sem: 'Y3S1', units: 4, category: 'UE', programme: 'Minor: Mathematics', label: 'Math', detail: 'Exchange, mapped to Math.', codes: [], kind: 'exchange' },
+    ];
+    removeMinor(data, plan, 'minor-mathematics');
+    expect(plan.slots[0]).toMatchObject({
+      sem: 'Y3S1',
+      kind: 'exchange',
+      programme: 'Primary degree',
+      label: 'Unrestricted electives',
+      detail: 'Exchange, mapped to Unrestricted electives.',
+    });
+  });
 });

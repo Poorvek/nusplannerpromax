@@ -1,8 +1,8 @@
 import type { Plan } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { CalendarDays, Sparkles } from 'lucide-react';
+import { savePlan } from '@/components/toaster';
 import { usePlan } from '@/lib/plan-context';
-import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 import { KeyDates } from './key-dates-view';
 import { WhatIf } from './what-if';
@@ -18,7 +18,7 @@ export function ExploreView() {
   const search = useSearch({ strict: false }) as { tab?: string };
   const navigate = useNavigate();
   const tab = search.tab === 'whatif' ? 'whatif' : 'dates';
-  const update = (reason: string, fn: (d: Plan) => void) => void plans.update(plan.id, reason, fn);
+  const update = (reason: string, fn: (d: Plan) => void) => void savePlan(plan.id, reason, fn);
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-3">

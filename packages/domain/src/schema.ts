@@ -6,6 +6,12 @@ const moduleCodeSchema = z.string().regex(/^[A-Z][A-Z0-9-]{1,23}$/, 'Module code
 
 export const gradingBasisSchema = z.enum(['G', 'CSU', 'EXCH']);
 
+/** Host courses beyond the first, for one NUS course that needs several. */
+const hostExtrasSchema = z
+  .array(z.object({ name: z.string().max(1000), credits: z.number().min(0).nullable() }))
+  .max(4)
+  .optional();
+
 /** What a mapping looks like at a university the student is not mapping for right now. */
 export const hostOptionSchema = z.object({
   hostCourse: z.string().max(1000),
@@ -13,6 +19,7 @@ export const hostOptionSchema = z.object({
   hostFallback: z.string().max(1000),
   mappingStatus: z.enum(['', 'draft', 'submitted', 'approved', 'rejected']),
   units: z.number().min(0).max(100),
+  hostExtras: hostExtrasSchema,
 });
 export type HostOption = z.infer<typeof hostOptionSchema>;
 
@@ -36,6 +43,7 @@ export const planModuleSchema = z.object({
   hostCourse: z.string().max(1000),
   hostCredits: z.number().min(0).nullable(),
   hostCreditSystem: z.string().max(40),
+  hostExtras: hostExtrasSchema,
   note: z.string().max(10000),
   /** Year-long modules: units per semester. Must sum to `units` and include `sem`. */
   split: z.record(semesterIdSchema, z.number().min(0)).nullable(),
@@ -118,6 +126,14 @@ export const exchangeCreditSchema = z.object({
 export type ExchangeCredit = z.infer<typeof exchangeCreditSchema>;
 
 export const PLAN_SCHEMA_VERSION = 2 as const;
+
+/**
+ * Lifts a saved plan or backup to the current version; run it before parsing one.
+ * Nothing to lift yet. Never change PLAN_SCHEMA_VERSION without adding the step from the old version here.
+ */
+export function migratePlan(raw: unknown): unknown {
+  return raw;
+}
 
 export const planSchema = z
   .object({

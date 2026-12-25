@@ -30,7 +30,7 @@ describe('exchange check', () => {
     ]);
   });
 
-  it('warns about too many units, a host course mapped twice, and a course planned elsewhere', () => {
+  it('warns about too many units, and a course planned elsewhere', () => {
     const c = exchangeCheck(
       plan([
         ex({ id: 'a', code: 'CS3230', units: 8, hostCourse: 'Algorithms' }),
@@ -43,12 +43,19 @@ describe('exchange check', () => {
       'Y3S1',
       { ...opts, facts: (code) => (code === 'CS2030' ? { preclusions: ['CS2030S'] } : undefined) },
     );
-    expect(c.warnings).toEqual([
-      '26u is more than the 24u most faculties transfer.',
-      'algorithms is mapped twice.',
-      'CS2040 is also in Y2 Sem 1.',
-      'CS2030 overlaps CS2030S in Y2 Sem 1.',
-    ]);
+    expect(c.warnings).toEqual(['26u is more than the 24u most faculties transfer.', 'CS2040 is also in Y2 Sem 1.', 'CS2030 overlaps CS2030S in Y2 Sem 1.']);
+  });
+
+  it('warns about a host course listed twice for one NUS course, but not one shared by two', () => {
+    const c = exchangeCheck(
+      plan([
+        ex({ id: 'a', code: 'CS3230', units: 10, hostCourse: 'Algorithms', hostExtras: [{ name: ' algorithms ', credits: 3 }] }),
+        ex({ id: 'b', code: 'CS3231', units: 10, hostCourse: 'Algorithms' }),
+      ]),
+      'Y3S1',
+      opts,
+    );
+    expect(c.warnings).toEqual(['algorithms is mapped twice.']);
   });
 
   it('has no warnings for a full, clean semester', () => {
@@ -71,5 +78,12 @@ describe('SEP form table', () => {
       'IS3251\t4\tUE\tEconomics of New Tech\t6 ECTS\tapproved',
       'CS4xxx\t2\tUE\tDutch\t\tdraft',
     ]);
+  });
+});
+
+describe('several host courses in the SEP form table', () => {
+  it('lists every name and the credits added up', () => {
+    const rows = [ex({ id: 'a', code: 'CS3230', hostCourse: 'Sorting', hostCredits: 3, hostExtras: [{ name: 'Graphs', credits: 4.5 }] })];
+    expect(sepTable(rows, 'ECTS').split('\n')[1]).toBe('CS3230\t4\tUE\tSorting + Graphs\t7.5 ECTS\tdraft');
   });
 });

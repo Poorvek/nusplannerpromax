@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { plans } from '@/lib/plans';
+import { PlanValidationError, plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 
 type Toast = { id: number; text: string; undo: boolean };
@@ -9,6 +9,21 @@ let next = 0;
 /** Shows a short note at the bottom of the screen, with Undo for the last plan change. */
 export function toast(text: string, { undo = true }: { undo?: boolean } = {}): void {
   listener?.({ id: ++next, text, undo });
+}
+
+const notSaved = (e: unknown) => toast(`Not saved. ${(e as Error).message}`, { undo: false });
+
+/** `plans.update` for callers with nowhere of their own to show an error. Resolves to whether it saved. */
+export function savePlan(...args: Parameters<typeof plans.update>): Promise<boolean> {
+  return plans.update(...args).then(
+    () => true,
+    (e) => (notSaved(e), false),
+  );
+}
+
+/** For a save nothing caught. Only an invalid plan is reported: other failures, such as the network, are not about saving. */
+export function toastInvalidPlan(e: PromiseRejectionEvent): void {
+  if (e.reason instanceof PlanValidationError) notSaved(e.reason);
 }
 
 export function Toaster({ planId }: { planId: string }) {

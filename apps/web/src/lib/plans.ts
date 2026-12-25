@@ -1,4 +1,4 @@
-import { emptyPlan, planSchema, PLAN_SCHEMA_VERSION, type Plan } from '@plannerpromax/domain';
+import { emptyPlan, migratePlan, planSchema, PLAN_SCHEMA_VERSION, type Plan } from '@plannerpromax/domain';
 import { db, type PlannerDatabase } from './db';
 import { newId } from './utils';
 
@@ -50,7 +50,7 @@ export function createPlanRepository(database: PlannerDatabase = db) {
       return database.transaction('rw', database.plans, database.snapshots, async () => {
         const current = await database.plans.get(id);
         if (!current) throw new Error('That plan no longer exists.');
-        const draft = structuredClone(current);
+        const draft = structuredClone(migratePlan(current) as Plan);
         change(draft);
         draft.updatedAt = new Date().toISOString();
         const next = validate(draft);
@@ -71,7 +71,7 @@ export function createPlanRepository(database: PlannerDatabase = db) {
       return database.transaction('rw', database.plans, database.snapshots, async () => {
         const [latest] = await database.snapshots.where('planId').equals(id).reverse().sortBy('createdAt');
         if (!latest?.id) return null;
-        await database.plans.put(latest.plan);
+        await database.plans.put(migratePlan(latest.plan) as Plan);
         await database.snapshots.delete(latest.id);
         return latest.reason;
       });
@@ -88,9 +88,12 @@ export function createPlanRepository(database: PlannerDatabase = db) {
 
     /** Import a backup file exported from this app. Always adds a new plan. */
     async importBackup(raw: unknown, fallbackName = 'Imported plan'): Promise<Plan> {
-      const ok = typeof raw === 'object' && raw !== null && (raw as { schemaVersion?: unknown }).schemaVersion === PLAN_SCHEMA_VERSION;
-      if (!ok) throw new PlanValidationError(['This file is not an NUS PlannerProMax backup.']);
-      const plan = validate({ ...(raw as Plan), id: newId(), name: (raw as Plan).name || fallbackName, updatedAt: new Date().toISOString() });
+      const file = migratePlan(raw) as Plan | null;
+      const version: unknown = file?.schemaVersion;
+      if (typeof version === 'number' && version > PLAN_SCHEMA_VERSION)
+        throw new PlanValidationError(['This app is older than this backup. Reload the page, then import it again.']);
+      if (version !== PLAN_SCHEMA_VERSION) throw new PlanValidationError(['This file is not an NUS PlannerProMax backup.']);
+      const plan = validate({ ...file!, id: newId(), name: file!.name || fallbackName, updatedAt: new Date().toISOString() });
       await database.transaction('rw', database.plans, database.meta, async () => {
         await database.plans.add(plan);
         await setActive(plan.id);

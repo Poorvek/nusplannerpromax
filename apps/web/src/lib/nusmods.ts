@@ -58,8 +58,33 @@ async function withYearFallback<T>(startYear: number, load: (ay: string) => Prom
   throw failure ?? new NusmodsError('NUSMods has no data for this academic year or the three before it.', 'not-found');
 }
 
+/** One year's course list. NUSMods saying a year isn't there yet is remembered as long as a list is, across reloads. */
+function yearList(ay: string) {
+  return cached(`list:${ay}`, LIST_TTL, async () => {
+    const key = `unpublished:${ay}`;
+    const miss = await db.cache.get(key);
+    if (miss && Date.now() - miss.fetchedAt < LIST_TTL) throw new NusmodsError('NUSMods has not published this academic year.', 'not-found');
+    try {
+      return await nusmods.moduleList(ay);
+    } catch (error) {
+      // Only NUSMods' own "not found": being offline says nothing about the year.
+      if (error instanceof NusmodsError && error.kind === 'not-found') await db.cache.put({ key, fetchedAt: Date.now(), value: null });
+      throw error;
+    }
+  });
+}
+
+/** Whether a year after the current one is known to be missing, so its courses needn't be asked for one by one. */
+async function unpublished(ay: string): Promise<boolean> {
+  if (ay <= academicYear(currentAcademicYearStart())) return false;
+  return yearList(ay).then(
+    () => false,
+    (error) => error instanceof NusmodsError && error.kind === 'not-found',
+  );
+}
+
 export function getModuleList(startYear: number) {
-  return withYearFallback(startYear, (ay) => cached(`list:${ay}`, LIST_TTL, () => nusmods.moduleList(ay)));
+  return withYearFallback(startYear, yearList);
 }
 
 export interface DroppedModule extends ModuleSummary {
@@ -90,7 +115,10 @@ export async function getDroppedModules(startYear: number): Promise<DroppedModul
 }
 
 export function getModule(startYear: number, code: string) {
-  return withYearFallback(startYear, (ay) => cached(`module:${ay}:${code}`, DETAIL_TTL, () => nusmods.module(ay, code)));
+  return withYearFallback(startYear, async (ay) => {
+    if (await unpublished(ay)) throw new NusmodsError('NUSMods has not published this academic year.', 'not-found');
+    return cached(`module:${ay}:${code}`, DETAIL_TTL, () => nusmods.module(ay, code));
+  });
 }
 
 /** How NUSMods grades a course: CS/CU only, or letters with S/U when allowed. Null when offline or unknown. */

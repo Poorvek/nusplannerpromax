@@ -8919,6 +8919,8 @@
       "source": "https://www.science.nus.edu.sg/undergraduates/special-programmes/second-major-and-minor-in-computing/",
       "type": "Restricted",
       "minimumUnits": 20,
+      "excludedPrimaryIds": ["soc-cs", "soc-infosec", "soc-bza", "soc-is", "soc-bais", "soc-ai", "soc-ceg"],
+      "eligibilitySource": "https://www.science.nus.edu.sg/undergraduates/special-programmes/second-major-and-minor-in-computing/",
       "versions": [
         {
           "fromYear": 2024,

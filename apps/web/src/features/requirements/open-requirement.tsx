@@ -3,9 +3,9 @@ import { isFailed, newModule, type Plan, type Slot } from '@plannerpromax/domain
 import type { ModuleSummary } from '@plannerpromax/nusmods';
 import { ChevronDown, Plus } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { savePlan } from '@/components/toaster';
 import { Button } from '@/components/ui/button';
 import { filterModules, type CategoryFilter } from '@/features/plan/course-filter';
-import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
 
 /** A requirement that still needs courses, with what is needed to offer some. */
@@ -67,7 +67,7 @@ function RequirementOptions({ req, ctx }: { req: OpenRequirement; ctx: Context }
   const shown = all.slice(0, SHOWN);
 
   const add = (code: string, title: string, units: number, space?: Slot) =>
-    void plans.update(plan.id, `Added ${code} for ${req.name}`, (d) => {
+    void savePlan(plan.id, `Added ${code} for ${req.name}`, (d) => {
       const fill = space ?? req.spaces.find((s) => !s.suggest && (s.codes.length === 0 || s.codes.includes(code)));
       d.modules.push(
         newModule({

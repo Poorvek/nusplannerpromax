@@ -240,6 +240,7 @@ Internships have their own tab.
 - A small card in the corner asks once a week, from three days after setup, until you send feedback.
 - Feedback goes to a small Vercel function and is stored in Supabase.
   Setup: run `supabase/feedback.sql` in the Supabase SQL editor, then set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in Vercel.
+  Also run `supabase/rate-limits.sql`, so the flood limits hold across server instances.
 - New submissions receive a private tracking link at `/feedback#<token>`, including submissions without an email address.
   Save or bookmark the link. Anyone holding it can read only the report's status and resolution note.
   The token stays in the URL fragment and is sent in a POST body when checking updates. Only its SHA-256 hash is stored.
@@ -251,6 +252,14 @@ Internships have their own tab.
 - We read reports at `/inbox`, which is private.
   Set `FEEDBACK_INBOX_PASSWORD` in Vercel to open it.
   Changing the password signs everyone out.
+- Optional: a Telegram message for each new report.
+  Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Vercel, then redeploy.
+  It shows the whole report and its screenshot, with buttons to mark it seen or done.
+  Send the bot `/reports` for open reports or `/stats` for visitor numbers.
+  It sends a summary every Monday morning, or when you send `/summary`.
+- `.github/workflows/site-check.yml` checks the site and feedback storage twice an hour.
+  Add the same two values as GitHub Actions secrets to get a Telegram message when something goes down or comes back.
+  Run it by hand from the Actions tab to check that messages arrive.
 
 ### Analytics
 
@@ -348,7 +357,7 @@ Then open the URL Vite prints (usually http://localhost:5173).
 - The web app has component and flow tests for setup, the board, exchange, key dates and alerts.
 
 ```bash
-npm test
+npm test                      # on a slower laptop: npm test -- --maxWorkers=2
 npm run typecheck
 ```
 
@@ -382,7 +391,9 @@ Import the repository and deploy with the defaults.
 - Feedback is opt-in.
   When you send it, your message is stored so we can read it, along with the app version, page, browser, screen size, degree and intake.
   A screenshot, your email and your plan (without grades) are sent only if you add them.
+  We also get it as a Telegram message, so it passes through Telegram.
   Grades in a page screenshot are blurred unless you choose to show them.
+  To stop floods, sending feedback or signing in to the inbox stores a scrambled form of your IP address for a short time, never the address itself.
 
 ## Creators
 

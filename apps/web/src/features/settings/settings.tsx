@@ -30,6 +30,14 @@ const TABS = [
   { id: 'extras', label: 'Extras' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
+/** Name, what the app takes from it, link. */
+const SOURCES = [
+  ['NUSMods', 'courses, timetables, exam dates', 'https://nusmods.com'],
+  ['NUS Registrar', 'academic calendar, CourseReg', 'https://www.nus.edu.sg/registrar'],
+  ['NUS faculty pages', 'degree requirements', 'https://www.nus.edu.sg/education/undergraduate-programme'],
+  ['Graduate Employment Survey', 'graduate outcomes', 'https://data.gov.sg/datasets/d_3c55210de27fcccda2ed0c63fdd2b352/view'],
+  ['Ministry of Manpower', 'public holidays', 'https://www.mom.gov.sg/employment-practices/public-holidays'],
+] as const;
 const tabFromHash = (): Tab => TABS.find((t) => `#${t.id}` === window.location.hash)?.id ?? 'plan';
 
 const persistenceText: Record<PersistenceState, string> = {
@@ -326,21 +334,45 @@ export function SettingsPage() {
         <CardTitle id="about-creators">About the creators</CardTitle>
         <div className="flex flex-col gap-2 text-[13px] text-muted">
           <p className="m-0">
-            Created by <span className="font-medium text-ink">Shounak Mirji</span> and{' '}
-            <span className="font-medium text-ink">Devireddy Poorvek Reddy</span>.
+            Created by <span className="font-medium text-ink">Shounak Mirji</span> and <span className="font-medium text-ink">Devireddy Poorvek Reddy</span>.
           </p>
           <p className="m-0">We are Year 2 Business Artificial Intelligence Systems (BAIS) students at the NUS School of Computing.</p>
           <p className="m-0">
-            Have a question? Contact us on Telegram:{' '}
-            <a href="https://t.me/miirji" target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
-              Shounak (@miirji)
-            </a>{' '}
-            or{' '}
-            <a href="https://t.me/Poorvek" target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
-              Poorvek (@Poorvek)
-            </a>.
+            Have a question? Contact us on Telegram: {/* Their own line on phones, so the two tap areas never overlap. */}
+            <span className="max-sm:mt-1.5 max-sm:block">
+              <a href="https://t.me/miirji" target="_blank" rel="noreferrer" className="-my-2.5 inline-block py-2.5 text-accent underline underline-offset-2">
+                Shounak (@miirji)
+              </a>{' '}
+              or{' '}
+              <a href="https://t.me/Poorvek" target="_blank" rel="noreferrer" className="-my-2.5 inline-block py-2.5 text-accent underline underline-offset-2">
+                Poorvek (@Poorvek)
+              </a>
+              .
+            </span>
           </p>
         </div>
+      </Card>
+
+      <Card aria-labelledby="data-sources" className="flex flex-col gap-2">
+        <CardTitle id="data-sources">Data from</CardTitle>
+        <ul className="m-0 flex list-none flex-col p-0 text-[13px]">
+          {SOURCES.map(([name, what, url]) => (
+            <li key={url} className="text-muted">
+              <a href={url} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-accent underline underline-offset-2 md:min-h-8">
+                {name}
+              </a>
+              : {what}
+            </li>
+          ))}
+        </ul>
+        {/* The notice the licence asks for. Update the date when the figures are refreshed. */}
+        <p className="m-0 text-xs text-muted">
+          Survey and holiday data from data.gov.sg, accessed December 2026, under the{' '}
+          <a href="https://data.gov.sg/open-data-licence" target="_blank" rel="noreferrer" className="-my-2.5 inline-block py-2.5 text-accent underline underline-offset-2">
+            Singapore Open Data Licence 1.0
+          </a>
+          .
+        </p>
       </Card>
     </div>
   );
