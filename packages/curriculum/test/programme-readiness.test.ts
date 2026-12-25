@@ -239,6 +239,7 @@ const KNOWN: [cause: RegExp, label: RegExp, why: string][] = [
   [/^course the draft could not place/, / \+\S+ \+\S+/, 'A specialisation, a minor and a second major together can need more than eight semesters.'],
 ];
 
+// the full curriculum audit takes about nine seconds on a GitHub-hosted runner
 it('every in-scope degree, cohort and add-on drafts a complete plan', () => {
   const { failures, plans } = runAll();
   const used = new Set<number>();
@@ -255,4 +256,4 @@ it('every in-scope degree, cohort and add-on drafts a complete plan', () => {
   expect(report, `${plans} plans checked`).toEqual([]);
   expect(KNOWN.filter((_, k) => !used.has(k)).map(([, , why]) => why)).toEqual([]);
   expect(plans).toBeGreaterThan(1500);
-});
+}, 30_000);
