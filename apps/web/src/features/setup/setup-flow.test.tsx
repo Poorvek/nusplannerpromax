@@ -86,7 +86,7 @@ describe('setup history step', () => {
     expect(checked(from, 'Some are different')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Add IS1108' }));
     expect(screen.getByRole('button', { name: 'Didn’t take IS1108' })).toBeTruthy();
-    expect(checked(from, 'Took these')).toBe('true');
+    expect(checked(from, 'Some are different')).toBe('true');
 
     // Other semesters have nothing confirmed: creating the plan asks first, and one tap confirms a whole semester.
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));

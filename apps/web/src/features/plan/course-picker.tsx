@@ -57,6 +57,8 @@ interface CoursePickerProps {
   slot?: Slot | null;
   /** Requirement being filled: limits the search to what counts, and decides the category the course is tagged with. */
   filters?: CategoryFilter[];
+  /** Replaces this course in one undoable edit. */
+  replacing?: PlanModule;
   /** Takes the pick instead of saving it to the plan, e.g. during setup before the plan exists. */
   onAdd?: (pick: { code: string; title: string; units: number; sem: string; category: string; programmes: string[]; taken: Taken }) => void;
   /** Takes the student to a course already in the plan, highlighted. */
@@ -68,7 +70,9 @@ interface CoursePickerProps {
  * prerequisites, offering in that semester, preclusions and exam clashes. Problems are shown, never hidden,
  * and the student can still add with one more tap when they know better (for example a waiver).
  */
-export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initialSem, slot, filters, onAdd, onShowInPlan }: CoursePickerProps) {
+export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenChange, initialSem, slot, filters, onAdd, onShowInPlan, replacing }: CoursePickerProps) {
+  // check the replacement against the remaining courses, including prerequisites and preclusions
+  const plan = useMemo(() => (replacing ? { ...sourcePlan, modules: sourcePlan.modules.filter((m) => m.id !== replacing.id) } : sourcePlan), [sourcePlan, replacing]);
   const curriculum = useCurriculum();
   const data = curriculum.status === 'ready' ? curriculum.data : null;
   const [sem, setSem] = useState(initialSem ?? plan.currentSem);
@@ -173,6 +177,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     return target.type === 3 && Boolean(offered?.length) && !offered!.some((x) => x > 2);
   };
   function pick(c: Candidate) {
+    if (replacing?.code === c.code) return setStatus('Choose a different course to replace this one.');
     if (summerOnly(c.code)) setChosen('exchange');
     const existing = !movable(c.code) && planned(c.code);
     if (existing) return setAlready(existing);
@@ -345,6 +350,12 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     }
   }
 
+  function removeReplaced(draft: Plan) {
+    if (!replacing) return;
+    if (!draft.modules.some((m) => m.id === replacing.id && m.code === replacing.code)) throw new Error('The original course changed. Close this window and try again.');
+    draft.modules = draft.modules.filter((m) => m.id !== replacing.id);
+  }
+
   /** Puts a course in the chosen semester, taken where the student said. */
   function place(d: Plan, x: PlanModule) {
     recordTaken(d, x, taken, target.id);
@@ -359,9 +370,10 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     }
     setBusy(true);
     try {
-      await plans.update(plan.id, `Moved ${m.code} to ${target.label}`, (d) => {
+      await plans.update(plan.id, replacing ? `Replaced ${replacing.code} with ${m.code}` : `Moved ${m.code} to ${target.label}`, (d) => {
+        removeReplaced(d);
         const x = d.modules.find((y) => y.id === m.id);
-        if (!x) return;
+        if (!x) throw new Error('That course changed. Close this window and try again.');
         const from = x.sem;
         place(d, x);
         // The space it was picked for trades places with it, so neither semester loses units.
@@ -369,7 +381,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
         if (own?.sem === target.id && from !== target.id && semesterIndex(semesters, from) >= semesterIndex(semesters, plan.currentSem)) own.sem = from;
       });
       onOpenChange(false);
-      toast(m.sem === target.id ? `Updated ${m.code}.` : `Moved ${m.code} to ${target.label}.`);
+      toast(replacing ? `Replaced ${replacing.code} with ${m.code}.` : m.sem === target.id ? `Updated ${m.code}.` : `Moved ${m.code} to ${target.label}.`);
     } catch (e) {
       setStatus((e as Error).message);
     } finally {
@@ -417,44 +429,49 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
     setBusy(true);
     let filled: Slot | null = null;
     try {
-      await plans.update(plan.id, slot ? `Picked ${code} for ${space?.label ?? slot.label}` : `Added ${code} to ${target.label}`, (draft) => {
-        const added = newModule({
-          id: newId(),
-          code,
-          title,
-          units,
-          sem: target.id,
-          category: categoryFor(code),
-          programmes: space?.programme ? [space.programme] : [],
-          grading: csu ? 'CSU' : 'G',
-        });
-        // Spaces kept for exchange are filled from the Exchange page; anywhere else a course clears the space it fits first.
-        const reserved = draft.slots.some((x) => x.kind === 'exchange' && x.sem === target.id);
-        if (away && reserved) place(draft, added);
-        draft.modules.push(added);
-        // Added on its own (or from a requirement, not a saved space): it fills the open space it fits, so the same requirement isn't planned twice.
-        if (!slot || !draft.slots.some((x) => x.id === slot.id)) {
-          filled = fillOpenSpace(draft, added, semesters);
-          if (countRef.current || category) added.category = countRef.current || category;
-        }
-        if (away && !reserved) place(draft, added);
-        if (slot) {
-          const own = draft.slots.find((x) => x.id === slot.id);
-          const fill = spaceFor === 'any' ? null : other ? draft.slots.find((x) => x.id === other.id) : own;
-          // Used for something else: this space's requirement takes the other one's semester, or waits with no semester.
-          if (own && fill !== own) own.sem = fill ? fill.sem : null;
-          // A later requirement cleared on exchange: the exchange space it uses up takes its old semester, so neither loses units.
-          const spare =
-            slot.kind === 'exchange' && own && own.sem !== target.id ? draft.slots.find((x) => x.kind === 'exchange' && x.sem === target.id && x.id !== own.id) : undefined;
-          if (spare && own?.sem) Object.assign(spare, { sem: own.sem, kind: 'elective', detail: '' });
-          if (fill && fill.units > units) fill.units -= units;
-          else if (fill) draft.slots = draft.slots.filter((x) => x.id !== fill.id);
-        }
-      });
+      await plans.update(
+        plan.id,
+        replacing ? `Replaced ${replacing.code} with ${code}` : slot ? `Picked ${code} for ${space?.label ?? slot.label}` : `Added ${code} to ${target.label}`,
+        (draft) => {
+          removeReplaced(draft);
+          const added = newModule({
+            id: newId(),
+            code,
+            title,
+            units,
+            sem: target.id,
+            category: categoryFor(code),
+            programmes: space?.programme ? [space.programme] : [],
+            grading: csu ? 'CSU' : 'G',
+          });
+          // Spaces kept for exchange are filled from the Exchange page; anywhere else a course clears the space it fits first.
+          const reserved = draft.slots.some((x) => x.kind === 'exchange' && x.sem === target.id);
+          if (away && reserved) place(draft, added);
+          draft.modules.push(added);
+          // Added on its own (or from a requirement, not a saved space): it fills the open space it fits, so the same requirement isn't planned twice.
+          if (!replacing && (!slot || !draft.slots.some((x) => x.id === slot.id))) {
+            filled = fillOpenSpace(draft, added, semesters);
+            if (countRef.current || category) added.category = countRef.current || category;
+          }
+          if (away && !reserved) place(draft, added);
+          if (slot) {
+            const own = draft.slots.find((x) => x.id === slot.id);
+            const fill = spaceFor === 'any' ? null : other ? draft.slots.find((x) => x.id === other.id) : own;
+            // Used for something else: this space's requirement takes the other one's semester, or waits with no semester.
+            if (own && fill !== own) own.sem = fill ? fill.sem : null;
+            // A later requirement cleared on exchange: the exchange space it uses up takes its old semester, so neither loses units.
+            const spare =
+              slot.kind === 'exchange' && own && own.sem !== target.id ? draft.slots.find((x) => x.kind === 'exchange' && x.sem === target.id && x.id !== own.id) : undefined;
+            if (spare && own?.sem) Object.assign(spare, { sem: own.sem, kind: 'elective', detail: '' });
+            if (fill && fill.units > units) fill.units -= units;
+            else if (fill) draft.slots = draft.slots.filter((x) => x.id !== fill.id);
+          }
+        },
+      );
       setPending(null);
       onOpenChange(false);
       const took = filled as Slot | null;
-      toast(`Added ${code} to ${target.label}${took ? `, for ${took.label}` : ''}.`);
+      toast(replacing ? `Replaced ${replacing.code} with ${code}.` : `Added ${code} to ${target.label}${took ? `, for ${took.label}` : ''}.`);
     } catch (e) {
       setStatus((e as Error).message);
     } finally {
@@ -531,7 +548,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
   );
   // Credit from before NUS stays where it is.
   const canMove = already !== null && already.sem !== BEFORE_NUS;
-  const moves = canMove && (already.sem !== target.id || takenOf(already) !== taken);
+  const moves = canMove && (Boolean(replacing) || already.sem !== target.id || takenOf(already) !== taken);
   const moveIssues = moves ? issuesFor(already.code) : [];
   const pendingIssues = pending?.check(taken) ?? [];
   const pendingBad = pendingIssues.some((i) => i.severity === 'error');
@@ -551,10 +568,19 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
           (e.currentTarget as HTMLElement).focus();
         }}
       >
-        <DialogTitle className={cn(focused && 'sr-only', phone && 'pr-10')}>{slot ? (space ? `Pick: ${space.label}` : 'Pick any course') : 'Add a course'}</DialogTitle>
+        <DialogTitle className={cn(focused && 'sr-only', phone && 'pr-10')}>
+          {slot ? (space ? `Pick: ${space.label}` : 'Pick any course') : replacing ? `Replace ${replacing.code}` : 'Add a course'}
+        </DialogTitle>
         <DialogDescription id="picker-desc" className={cn((focused || (phone && listing && !space?.detail)) && 'sr-only')}>
           {space?.detail || (limited ? 'Choose from this programme’s courses.' : 'Search NUSMods by code or title.')} Each option is checked against your plan.
         </DialogDescription>
+
+        {replacing && (
+          <p className="mt-3 text-[13px] text-warn">
+            This replaces {replacing.code} in your plan. A new course starts without a grade or S/U choice. Selecting a course already in your plan keeps its existing record. Undo
+            restores the original course.
+          </p>
+        )}
 
         {already ? (
           <div className="mt-4 flex flex-col gap-3">
@@ -591,7 +617,7 @@ export function CoursePicker({ plan, semesters, facts, open, onOpenChange, initi
               )}
               {moves && (
                 <Button variant="primary" disabled={busy} onClick={() => void moveHere(already)}>
-                  {already.sem === target.id ? 'Save' : `Move to ${target.label}`}
+                  {replacing ? `Replace with ${already.code}` : already.sem === target.id ? 'Save' : `Move to ${target.label}`}
                 </Button>
               )}
             </div>

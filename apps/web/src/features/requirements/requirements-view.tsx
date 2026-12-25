@@ -4,6 +4,8 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import { CheckCircle2, ChevronDown, ChevronRight, Circle, CircleDashed, ExternalLink, Plus } from 'lucide-react';
 import type { ModuleSummary } from '@plannerpromax/nusmods';
 import { useEffect, useMemo, useState } from 'react';
+import { RemoveMinorDialog } from './remove-minor-dialog';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CourseLink, useCourseInPlan } from '@/components/course-link';
 import { Card, CardTitle } from '@/components/ui/card';
@@ -58,6 +60,7 @@ export function RequirementsView() {
   const { plan, semesters } = usePlan();
   const facts = useCourseFacts(plan, semesters);
   const curriculum = useCurriculum();
+  const [removingMinor, setRemovingMinor] = useState<string | null>(null);
   const [picking, setPicking] = useState<{ slot: Slot; filters?: CategoryFilter[] } | null>(null);
   const setPick = (slot: Slot) => setPicking({ slot });
   const ctx = useMemo(() => filterContext(curriculum.status === 'ready' ? curriculum.data : null, plan), [curriculum, plan]);
@@ -298,7 +301,12 @@ export function RequirementsView() {
       </div>
 
       {progress.parts.map((p) => (
-        <ProgrammeCard key={p.key} p={p} onAdd={(label, codes) => setPick(pickFor(label, codes, `${p.kind}: ${p.name}`))} />
+        <ProgrammeCard
+          key={p.key}
+          p={p}
+          onRemove={plan.combination?.minors.some((id) => p.key === `minor-${id}`) ? () => setRemovingMinor(p.key.slice('minor-'.length)) : undefined}
+          onAdd={(label, codes) => setPick(pickFor(label, codes, `${p.kind}: ${p.name}`))}
+        />
       ))}
 
       {progress.manual.length > 0 && (
@@ -329,6 +337,7 @@ export function RequirementsView() {
 
       <p className="m-0 text-xs text-muted">Unofficial: confirm on EduRec before you register.</p>
 
+      {removingMinor && curriculum.status === 'ready' && <RemoveMinorDialog data={curriculum.data} plan={plan} id={removingMinor} onClose={() => setRemovingMinor(null)} />}
       <CoursePicker
         plan={plan}
         semesters={semesters}
@@ -492,7 +501,7 @@ function BasketRow({ b, onAdd }: { b: BasketLine; onAdd: () => void }) {
   );
 }
 
-function ProgrammeCard({ p, onAdd }: { p: ProgrammeProgress; onAdd: (label: string, codes: string[]) => void }) {
+function ProgrammeCard({ p, onAdd, onRemove }: { p: ProgrammeProgress; onRemove?: () => void; onAdd: (label: string, codes: string[]) => void }) {
   const target = p.units ?? 20;
   const covered = p.doneUnits + p.plannedUnits;
   return (
@@ -505,6 +514,11 @@ function ProgrammeCard({ p, onAdd }: { p: ProgrammeProgress; onAdd: (label: stri
           {covered}/{target}u
         </span>
       </div>
+      {onRemove && (
+        <Button className="self-end" variant="ghost" onClick={onRemove}>
+          Remove minor
+        </Button>
+      )}
       <CheckBadge status={p.check} label="your intake" href={p.sources[0]?.[1]} />
       <BreakdownBar target={target} values={{ done: p.doneUnits, planned: p.plannedUnits }} />
       {p.groups.length > 0 && <GroupList groups={p.groups} onAdd={(g) => onAdd(g.name, g.codes)} />}

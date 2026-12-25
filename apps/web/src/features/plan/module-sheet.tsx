@@ -9,7 +9,6 @@ import {
   isFailed,
   isSpecialResult,
   semesterIndex,
-  studyYear,
   takenOf,
   type Issue,
   type Plan,
@@ -26,9 +25,11 @@ import { Input } from '@/components/ui/field';
 import { categoryChoice, ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { useCurriculum } from '@/lib/curriculum';
 import { getModule } from '@/lib/nusmods';
+import { useCourseFacts } from '@/lib/course-facts';
 import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 import { TakenAt } from './course-picker';
+import { CoursePicker } from './course-picker';
 import { GuessBadge, IssueMark, PlacementBadge, recordResult } from './plan-items';
 
 /** Everything about one module in one place: why it is here, problems, and the edits students make most. */
@@ -53,6 +54,8 @@ export function ModuleSheet({
   /** The course can be S/U'd. */
   suOk?: boolean;
 }) {
+  const facts = useCourseFacts(plan, semesters, m?.code);
+  const [replacing, setReplacing] = useState(false);
   const [error, setError] = useState('');
   const [allCategories, setAllCategories] = useState(false);
   const [allGrades, setAllGrades] = useState(false);
@@ -128,6 +131,8 @@ export function ModuleSheet({
     onMessage(`Swapped ${m.code} for ${next}.`);
     onClose();
   };
+
+  if (replacing) return <CoursePicker plan={plan} semesters={semesters} facts={facts} open initialSem={m.sem} replacing={m} onOpenChange={(open) => !open && onClose()} />;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -269,7 +274,6 @@ export function ModuleSheet({
                 label={`Semester for ${m.code}`}
                 semesters={semesters}
                 value={m.split ? null : m.sem}
-                fromYear={Math.min(studyYear(plan.currentSem), studyYear(m.sem) || 1)}
                 beforeNus
                 onChange={(id) => void change(`Moved ${m.code}`, (x) => placeCourse(x, id, plan.exchangeSems, plan.exchangeHosts))}
               />
@@ -305,6 +309,8 @@ export function ModuleSheet({
                 more={categoryChoices.length < Object.keys(categories).length ? { label: 'More', onClick: () => setAllCategories(true) } : undefined}
               />
             </ChoiceField>
+
+            <Button onClick={() => setReplacing(true)}>Replace course</Button>
 
             {!again && failed && <p className="m-0 text-[13px] text-muted">Taking it again? Add {m.code} to a later semester.</p>}
 

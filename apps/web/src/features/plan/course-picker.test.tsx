@@ -497,3 +497,45 @@ describe('courses not offered this year', () => {
     expect(p.slots).toEqual([expect.objectContaining({ id: 'ex', sem: 'Y3S1', kind: 'elective' })]);
   });
 });
+
+describe('replacing courses', () => {
+  it.each(['Y1S1', 'Y2S2'])('replaces a graded course into %s without copying its grade or consuming another slot', async (target) => {
+    const p = makePlan();
+    const original = newModule({ id: 'old', code: 'IS1108', sem: 'Y1S1', final: true, grade: 'A', su: true });
+    p.modules = [original];
+    const spare: Slot = { id: 's', sem: 'Y1S1', units: 4, category: 'UE', programme: 'Primary degree', label: 'Pick', detail: '', kind: 'elective', codes: [] };
+    p.slots = [spare];
+    saved.plan = p;
+    render(<CoursePicker plan={p} semesters={buildSemesters(2025, 4)} facts={() => undefined} open onOpenChange={() => {}} initialSem={target} replacing={original} />);
+    await choose('MNO1706X');
+    await confirmCountsTowards('MNO1706X', 'Cross-disciplinary courses');
+    await waitFor(() => expect(p.modules).toHaveLength(1));
+    await waitFor(() => expect(p.modules[0]?.code).toBe('MNO1706X'));
+    expect(p.modules[0]).toMatchObject({ sem: target, grade: '', final: false, su: false });
+    expect(p.slots).toEqual([spare]);
+  });
+
+  it('moves an existing graded course between semesters without duplicating or resetting it', async () => {
+    const p = makePlan();
+    const m = newModule({ id: 'm', code: 'MNO1706X', sem: 'Y3S2', grade: 'A-', final: true, su: true });
+    p.modules = [m];
+    picker(p);
+    await choose('MNO1706X');
+    fireEvent.click(await screen.findByRole('button', { name: 'Move to Y2 Sem 2' }));
+    await waitFor(() => expect(p.modules).toMatchObject([{ id: 'm', sem: 'Y2S2', grade: 'A-', final: true, su: true }]));
+    expect(p.modules).toHaveLength(1);
+  });
+});
+
+it('replaces with an existing course in the same semester while retaining its record', async () => {
+  const p = makePlan();
+  const old = newModule({ id: 'old', code: 'IS1108', sem: 'Y2S2', grade: 'B', final: true });
+  const keep = newModule({ id: 'keep', code: 'MNO1706X', sem: 'Y2S2', grade: 'A', final: true });
+  p.modules = [old, keep];
+  saved.plan = p;
+  render(<CoursePicker plan={p} semesters={buildSemesters(2025, 4)} facts={() => undefined} open onOpenChange={() => {}} initialSem="Y2S2" replacing={old} />);
+  await choose('MNO1706X');
+  fireEvent.click(await screen.findByRole('button', { name: 'Replace with MNO1706X' }));
+  await waitFor(() => expect(p.modules).toHaveLength(1));
+  expect(p.modules[0]).toMatchObject({ id: 'keep', sem: 'Y2S2', grade: 'A', final: true });
+});
