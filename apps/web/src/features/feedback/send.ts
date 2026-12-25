@@ -1,4 +1,5 @@
 import { encodePlanForShare, type Plan } from '@plannerpromax/domain';
+import { trackingLink, validTrackingToken } from './tracking-link';
 import { db } from '@/lib/db';
 import type { Draft } from './feedback-store';
 
@@ -22,7 +23,7 @@ export function feedbackContext(plan: Plan, page: string) {
   };
 }
 
-export type SendResult = { ok: true } | { ok: false; error: string };
+export type SendResult = { ok: true; trackingUrl?: string } | { ok: false; error: string };
 
 export async function sendFeedback(plan: Plan, page: string, f: Outgoing): Promise<SendResult> {
   if (!navigator.onLine) return { ok: false, error: "You're offline." };
@@ -44,8 +45,10 @@ export async function sendFeedback(plan: Plan, page: string, f: Outgoing): Promi
       const body = (await res.json().catch(() => null)) as { error?: string } | null;
       return { ok: false, error: body?.error ?? 'Could not send. Try again later.' };
     }
-    await db.meta.put({ key: 'feedbackSentAt', value: new Date().toISOString() });
-    return { ok: true };
+    const receipt = (await res.json().catch(() => null)) as { trackingToken?: unknown } | null;
+    // a local-storage failure must not hide the receipt for feedback already accepted by the server
+    await db.meta.put({ key: 'feedbackSentAt', value: new Date().toISOString() }).catch(() => {});
+    return validTrackingToken(receipt?.trackingToken) ? { ok: true, trackingUrl: trackingLink(receipt.trackingToken) } : { ok: true };
   } catch {
     return { ok: false, error: 'Could not send. Check your connection.' };
   }

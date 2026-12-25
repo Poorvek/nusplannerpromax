@@ -10,10 +10,11 @@ export interface Report {
   type: FeedbackKind;
   message: string;
   email: string | null;
-  context: Partial<Record<'version' | 'page' | 'browser' | 'screen' | 'degree' | 'intake', string>>;
+  context: Partial<Record<'version' | 'page' | 'browser' | 'screen' | 'degree' | 'intake' | 'resolution_note' | 'resolution_revision', string>>;
   screenshot_path: string | null;
   status: Status;
   has_plan: boolean;
+  has_tracking?: boolean;
 }
 
 export const STATUS_LABEL: Record<Status, string> = { new: 'New', seen: 'Seen', done: 'Done' };
@@ -43,6 +44,7 @@ export const loadStats = (days: number) => call<Stats>(`?stats=${days}`);
 export const signIn = (password: string) => call('', { action: 'sign-in', password });
 export const signOut = () => call('', { action: 'sign-out' });
 export const saveStatus = (id: string, status: Status) => call('', { action: 'status', id, status });
+export const saveResolution = (id: string, note: string, revision: string | null) => call<{ note: string; revision: string }>('', { action: 'resolution', id, note, revision });
 export const screenshotUrl = (path: string) => `/api/inbox?shot=${path}`;
 
 /** Reports for the chosen chips. The open one stays in view when its status changes, until you open another. */

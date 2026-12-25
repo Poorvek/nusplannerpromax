@@ -3,6 +3,7 @@
  * The password stays here on the server. The browser gets a signed cookie that scripts cannot read.
  */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { RESOLUTION_LIMIT } from './feedback-tracking.js';
 import { BUCKET, json, rateLimiter, supabaseHeaders, type Env } from './feedback.js';
 import { requestStorage, storageRows, StorageError } from './storage.js';
 
@@ -94,6 +95,38 @@ async function respond(request: Request, env: Env, fetchImpl: typeof fetch, limi
   }
 
   if (!signedIn(request, secrets, now)) return json(401, { error: 'Sign in first.' });
+  if (body?.action === 'resolution') {
+    const { id, note, revision } = body;
+    if (
+      typeof id !== 'string' ||
+      !UUID.test(id) ||
+      typeof note !== 'string' ||
+      note.length > RESOLUTION_LIMIT ||
+      (revision !== null && (typeof revision !== 'string' || !UUID.test(revision)))
+    )
+      return json(400, { error: 'Bad request.' });
+    const read = await requestStorage(`${url}/rest/v1/feedback?id=eq.${id}&select=context`, { headers: supabaseHeaders(key) }, fetchImpl);
+    if (!read.ok) return json(502, { error: 'Could not load the report.' });
+    const [row] = await storageRows(read);
+    if (!row) return json(404, { error: 'Report not found.' });
+    const context = row.context && typeof row.context === 'object' && !Array.isArray(row.context) ? (row.context as Record<string, unknown>) : {};
+    if ((context.resolution_revision ?? null) !== revision) return json(409, { error: 'The note changed. Refresh the inbox before saving again.' });
+    const nextRevision = crypto.randomUUID();
+    // compare the revision atomically so another admin's note cannot be overwritten
+    const guard = revision === null ? 'is.null' : `eq.${revision}`;
+    const patch = await requestStorage(
+      `${url}/rest/v1/feedback?id=eq.${id}&context->>resolution_revision=${guard}&select=id`,
+      {
+        method: 'PATCH',
+        headers: { ...supabaseHeaders(key), 'content-type': 'application/json', prefer: 'return=representation' },
+        body: JSON.stringify({ context: { ...context, resolution_note: note.trim(), resolution_revision: nextRevision } }),
+      },
+      fetchImpl,
+    );
+    if (!patch.ok) return json(502, { error: 'Could not save the note.' });
+    if ((await storageRows(patch)).length !== 1) return json(409, { error: 'The note changed. Refresh the inbox before saving again.' });
+    return json(200, { note: note.trim(), revision: nextRevision });
+  }
   if (body?.action === 'status') {
     const { id, status } = body;
     if (typeof id !== 'string' || !UUID.test(id) || !STATUSES.includes(status as (typeof STATUSES)[number])) return json(400, { error: 'Bad request.' });
@@ -117,7 +150,12 @@ async function list({ url, key }: Secrets, fetchImpl: typeof fetch): Promise<Res
   const [rows, withPlan] = await Promise.all([get('select=id,created_at,type,message,email,context,screenshot_path,status'), get('select=id&plan_code=not.is.null')]);
   if (!rows.ok || !withPlan.ok) return json(502, { error: 'Could not load the reports.' });
   const plans = new Set((await storageRows(withPlan)).map((r) => r.id));
-  const reports = (await storageRows(rows)).map((r) => ({ ...r, has_plan: plans.has(r.id) }));
+  const reports = (await storageRows(rows)).map((r) => {
+    const context = r.context && typeof r.context === 'object' && !Array.isArray(r.context) ? { ...(r.context as Record<string, unknown>) } : {};
+    const has_tracking = typeof context.tracking_hash === 'string' && /^[a-f0-9]{64}$/.test(context.tracking_hash);
+    delete context.tracking_hash;
+    return { ...r, context, has_tracking, has_plan: plans.has(r.id) };
+  });
   return json(200, { reports, limit: LIST_LIMIT });
 }
 

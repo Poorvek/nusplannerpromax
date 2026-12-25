@@ -1,3 +1,4 @@
+import { newTrackingToken, trackingHash } from './tracking-token.js';
 import { requestStorage, StorageError } from './storage.js';
 
 /**
@@ -105,7 +106,9 @@ const allow = rateLimiter();
 
 export async function handleFeedback(request: Request, env: Env, fetchImpl: typeof fetch = fetch, limit = allow): Promise<Response> {
   try {
-    return await respondFeedback(request, env, fetchImpl, limit);
+    const response = await respondFeedback(request, env, fetchImpl, limit);
+    response.headers.set('cache-control', 'no-store');
+    return response;
   } catch (error) {
     return json(502, { error: error instanceof StorageError ? error.message : 'Could not save your feedback. Please try again.' });
   }
@@ -138,6 +141,7 @@ async function respondFeedback(request: Request, env: Env, fetchImpl: typeof fet
   const f = checked.value;
 
   const id = crypto.randomUUID();
+  const trackingToken = newTrackingToken();
   const headers = supabaseHeaders(key);
   let screenshotPath: string | null = null;
 
@@ -160,11 +164,19 @@ async function respondFeedback(request: Request, env: Env, fetchImpl: typeof fet
     {
       method: 'POST',
       headers: { ...headers, 'content-type': 'application/json', prefer: 'return=minimal' },
-      body: JSON.stringify({ id, type: f.type, message: f.message, email: f.email, context: f.context, plan_code: f.plan, screenshot_path: screenshotPath }),
+      body: JSON.stringify({
+        id,
+        type: f.type,
+        message: f.message,
+        email: f.email,
+        context: { ...f.context, tracking_hash: trackingHash(trackingToken) },
+        plan_code: f.plan,
+        screenshot_path: screenshotPath,
+      }),
     },
     fetchImpl,
   );
   if (!res.ok) return json(502, { error: 'Could not save your feedback.' });
 
-  return json(201, { ok: true });
+  return json(201, { ok: true, trackingToken });
 }

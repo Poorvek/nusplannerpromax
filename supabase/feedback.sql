@@ -7,6 +7,7 @@ create table if not exists public.feedback (
   message text not null check (char_length(message) between 1 and 4000),
   email text,
   -- App version, page, browser, screen size, degree and intake.
+  -- Server-only tracking_hash, admin-authored resolution_note and resolution_revision also live here.
   context jsonb not null default '{}'::jsonb,
   -- The plan without grades, in share-link form. Open https://nusplannerpromax.vercel.app/share#<plan_code> to view it.
   plan_code text,

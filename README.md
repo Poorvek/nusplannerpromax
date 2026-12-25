@@ -240,6 +240,14 @@ Internships have their own tab.
 - A small card in the corner asks once a week, from three days after setup, until you send feedback.
 - Feedback goes to a small Vercel function and is stored in Supabase.
   Setup: run `supabase/feedback.sql` in the Supabase SQL editor, then set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in Vercel.
+- New submissions receive a private tracking link at `/feedback#<token>`, including submissions without an email address.
+  Save or bookmark the link. Anyone holding it can read only the report's status and resolution note.
+  The token stays in the URL fragment and is sent in a POST body when checking updates. Only its SHA-256 hash is stored.
+- In the private inbox, **Save resolution note** publishes a plain-text update for that report's tracking link. Status changes remain separate.
+  Concurrent note edits are rejected with a refresh prompt, and clearing a note removes it from the tracking page.
+- Existing reports have no tracking links. Lost links cannot be recovered from stored hashes.
+- Tracking uses reserved `tracking_hash`, `resolution_note`, and `resolution_revision` fields in the existing feedback `context` JSON.
+  No database migration or new environment variables are required. The existing Supabase row-level security remains unchanged.
 - We read reports at `/inbox`, which is private.
   Set `FEEDBACK_INBOX_PASSWORD` in Vercel to open it.
   Changing the password signs everyone out.
