@@ -248,9 +248,10 @@ Internships have their own tab.
   Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Vercel, then redeploy.
   It shows the whole report and its screenshot, with buttons to mark it seen or done.
   Send the bot `/reports` for open reports or `/stats` for visitor numbers.
-  It sends a summary every Monday morning.
+  It sends a summary every Monday morning, or when you send `/summary`.
 - `.github/workflows/site-check.yml` checks the site and feedback storage twice an hour.
   Add the same two values as GitHub Actions secrets to get a Telegram message when something goes down or comes back.
+  Run it by hand from the Actions tab to check that messages arrive.
 
 ### Analytics
 

@@ -30,13 +30,16 @@ async function look(fetchImpl: typeof fetch): Promise<string | null> {
   }
 }
 
-/** What to say, if anything: only when it goes down or comes back. */
-export const message = (problem: string | null, wasDown: boolean): string | null =>
-  problem ? (wasDown ? null : `🔴 ${problem}`) : wasDown ? '🟢 Everything is working again.' : null;
+/** What to say, if anything: only when it goes down or comes back, or when someone started the check by hand. */
+export function message(problem: string | null, wasDown: boolean, byHand = false): string | null {
+  if (problem) return wasDown && !byHand ? null : `🔴 ${problem}`;
+  if (wasDown) return '🟢 Everything is working again.';
+  return byHand ? '🟢 Everything is working. Outage warnings will arrive here.' : null;
+}
 
 if (import.meta.main) {
   const problem = await findProblem();
-  const text = message(problem, process.env.PREVIOUS === 'failure');
+  const text = message(problem, process.env.PREVIOUS === 'failure', process.env.GITHUB_EVENT_NAME === 'workflow_dispatch');
   console.log(problem ?? 'Everything is working.');
   const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chat } = process.env;
   if (text && token && chat) {

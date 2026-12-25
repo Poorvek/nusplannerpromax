@@ -179,6 +179,12 @@ describe('weekly summary', () => {
     expect(parsed(f, 'sendMessage').map((m) => m.text)).toEqual([expect.stringContaining('Visitors: <b>20</b>'), expect.stringContaining('Open reports')]);
   });
 
+  it('sends any time when asked with /summary', async () => {
+    const f = server(2);
+    await update(f, say('/summary'));
+    expect(parsed(f, 'sendMessage').map((m) => m.text)).toEqual([expect.stringContaining('Your week'), expect.stringContaining('Open reports')]);
+  });
+
   it('sends once, and nothing at any other time or when it cannot tell', async () => {
     const again = server(2);
     await run(again, '2026-12-28T09:20:00+08:00');

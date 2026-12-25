@@ -12,6 +12,7 @@ const COLUMNS = 'id,created_at,type,message,email,context,screenshot_path,status
 const COMMANDS = [
   { command: 'reports', description: 'Reports still open' },
   { command: 'stats', description: 'Visitors and plans made' },
+  { command: 'summary', description: 'The Monday summary, now' },
   { command: 'help', description: 'What this bot does' },
 ];
 const KIND: Record<string, [icon: string, name: string]> = { bug: ['🐞', 'Bug'], idea: ['💡', 'Idea'], data: ['📚', 'Data is wrong'], other: ['💬', 'Message'] };
@@ -213,7 +214,7 @@ async function stats(bot: Bot, days: number, fetchImpl: typeof fetch): Promise<C
 }
 
 const HELP: Content = {
-  text: ['You get a card here for each new report.', '', '/reports: reports still open', '/stats: visitors and plans made'].join('\n'),
+  text: ['You get a card here for each new report.', '', '/reports: reports still open', '/stats: visitors and plans made', '/summary: the Monday summary, now'].join('\n'),
   buttons: [],
 };
 
@@ -234,6 +235,11 @@ export async function handleSummary(env: Env, fetchImpl: typeof fetch = fetch, n
   if (!bot || !summaryHour(now)) return json(200, { ok: true });
   // Without a shared count there is no telling whether it was sent already, so storage is down or not set up.
   if ((await countShared(bot, { route: 'summary', seconds: 7200 }, fetchImpl)) !== 1) return json(200, { ok: true });
+  await sendSummary(bot, fetchImpl);
+  return json(200, { ok: true });
+}
+
+async function sendSummary(bot: Bot, fetchImpl: typeof fetch): Promise<void> {
   try {
     const [week, open] = await Promise.all([stats(bot, 7, fetchImpl), openReports(bot, fetchImpl)]);
     await call(bot, 'sendMessage', { chat_id: bot.chat, ...content({ ...week, text: `<b>Your week on PlannerProMax</b>\n\n${week.text}` }) }, fetchImpl);
@@ -241,7 +247,6 @@ export async function handleSummary(env: Env, fetchImpl: typeof fetch = fetch, n
   } catch {
     await call(bot, 'sendMessage', { chat_id: bot.chat, text: 'The weekly summary could not be loaded. Try /stats.' }, fetchImpl);
   }
-  return json(200, { ok: true });
 }
 
 /** Tells the owners that a student's report was lost, at most once every 30 minutes for each server instance. */
@@ -281,6 +286,10 @@ export async function handleTelegram(request: Request, env: Env, fetchImpl: type
   if (!tap) {
     const command = /^\/([a-z]+)(@\w+)?(\s|$)/.exec(update?.message?.text ?? '')?.[1];
     if (!command) return ok();
+    if (command === 'summary') {
+      await sendSummary(bot, fetchImpl);
+      return ok();
+    }
     try {
       await send(command === 'reports' ? await openReports(bot, fetchImpl) : command === 'stats' ? await stats(bot, 7, fetchImpl) : HELP);
     } catch {

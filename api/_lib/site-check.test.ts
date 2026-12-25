@@ -49,6 +49,11 @@ describe('outage check', () => {
     expect(message(null, false)).toBeNull();
   });
 
+  it('always answers a check started by hand', () => {
+    expect(message(null, false, true)).toContain('Everything is working');
+    expect(message('Down.', true, true)).toBe('🔴 Down.');
+  });
+
   it('reports storage without giving anything else away', async () => {
     const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_test' };
     const up = await handleHealth(env, vi.fn(async () => Response.json([{ id: 'private' }])) as unknown as typeof fetch);
