@@ -246,7 +246,11 @@ Internships have their own tab.
   Changing the password signs everyone out.
 - Optional: a Telegram message for each new report.
   Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Vercel, then redeploy.
-  It gives the kind of report, the page and a link to the inbox, never what the student wrote.
+  It shows the whole report and its screenshot, with buttons to mark it seen or done.
+  Send the bot `/reports` for open reports or `/stats` for visitor numbers.
+  It sends a summary every Monday morning.
+- `.github/workflows/site-check.yml` checks the site and feedback storage twice an hour.
+  Add the same two values as GitHub Actions secrets to get a Telegram message when something goes down or comes back.
 
 ### Analytics
 
@@ -378,6 +382,7 @@ Import the repository and deploy with the defaults.
 - Feedback is opt-in.
   When you send it, your message is stored so we can read it, along with the app version, page, browser, screen size, degree and intake.
   A screenshot, your email and your plan (without grades) are sent only if you add them.
+  We also get it as a Telegram message, so it passes through Telegram.
   Grades in a page screenshot are blurred unless you choose to show them.
   To stop floods, sending feedback or signing in to the inbox stores a scrambled form of your IP address for a short time, never the address itself.
 

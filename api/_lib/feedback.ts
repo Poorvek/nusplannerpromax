@@ -1,6 +1,6 @@
 import { countShared } from './rate-limit.js';
 import { requestStorage, StorageError } from './storage.js';
-import { alertTelegram } from './telegram.js';
+import { alertNotSaved, alertTelegram } from './telegram.js';
 
 /**
  * Feedback from the app: checks it, stores the screenshot in a private Supabase bucket and the rest in a table.
@@ -110,15 +110,21 @@ export function supabaseHeaders(key: string): Record<string, string> {
 
 const allow = rateLimiter();
 
-export async function handleFeedback(request: Request, env: Env, fetchImpl: typeof fetch = fetch, limit = allow): Promise<Response> {
+/** Runs work after the reply is sent, so an alert never keeps the student waiting. Without one, the reply waits for it. */
+type Later = (work: Promise<void>) => void | Promise<void>;
+
+export async function handleFeedback(request: Request, env: Env, fetchImpl: typeof fetch = fetch, limit = allow, later: Later = (work) => work): Promise<Response> {
+  let res: Response;
   try {
-    return await respondFeedback(request, env, fetchImpl, limit);
+    res = await respondFeedback(request, env, fetchImpl, limit, later);
   } catch (error) {
-    return json(502, { error: error instanceof StorageError ? error.message : 'Could not save your feedback. Please try again.' });
+    res = json(502, { error: error instanceof StorageError ? error.message : 'Could not save your feedback. Please try again.' });
   }
+  if (res.status === 502) await later(alertNotSaved(env, fetchImpl));
+  return res;
 }
 
-async function respondFeedback(request: Request, env: Env, fetchImpl: typeof fetch, limit: (key: string) => boolean): Promise<Response> {
+async function respondFeedback(request: Request, env: Env, fetchImpl: typeof fetch, limit: (key: string) => boolean, later: Later): Promise<Response> {
   if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
 
   // Only the app itself may post here.
@@ -178,6 +184,8 @@ async function respondFeedback(request: Request, env: Env, fetchImpl: typeof fet
   );
   if (!res.ok) return json(502, { error: 'Could not save your feedback.' });
 
-  await alertTelegram(f, new URL('/inbox', request.url).href, env, fetchImpl);
+  const { type, message, email, context } = f;
+  const report = { id, created_at: new Date().toISOString(), type, message, email, context, screenshot_path: screenshotPath, status: 'new' };
+  await later(alertTelegram(report, f.image && new Blob([f.image.bytes], { type: f.image.mime }), env, fetchImpl));
   return json(201, { ok: true });
 }
