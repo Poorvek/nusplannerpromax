@@ -18,10 +18,10 @@ import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { AlertCircle, AlertTriangle, ChevronDown, MoreHorizontal, Plus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { savePlan } from '@/components/toaster';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlanContext } from '@/lib/plan-context';
-import { plans } from '@/lib/plans';
 import { useUnneededSlots } from '@/lib/unneeded';
 import { cn, newId } from '@/lib/utils';
 
@@ -120,7 +120,7 @@ export function GradeButton({ m, csu, su }: { m: PlanModule; csu?: boolean; su?:
       code={m.code}
       options={resultOptions(m, csu, su)}
       onPick={(g) =>
-        void plans.update(planId, `Recorded result for ${m.code}`, (d) => {
+        void savePlan(planId, `Recorded result for ${m.code}`, (d) => {
           const x = d.modules.find((y) => y.id === m.id);
           if (x) recordResult(x, g as ResultGrade);
         })
@@ -378,7 +378,7 @@ export function SpaceMenu({ slot, laterSem, onPick }: { slot: Slot; laterSem: { 
   if (!planId) return null;
   const act = (reason: string, fn: (x: Slot, slots: Slot[]) => Slot[] | void) => {
     setOpen(false);
-    void plans.update(planId, reason, (d) => {
+    void savePlan(planId, reason, (d) => {
       const x = d.slots.find((y) => y.id === slot.id);
       if (!x) return;
       const next = fn(x, d.slots);
@@ -435,7 +435,7 @@ export function SlotRow({ slot, onPick, internship, gradeDue }: { slot: Slot; on
           variant="ghost"
           onClick={(e) => {
             e.stopPropagation();
-            void plans.update(planId, `Removed a space for ${slot.label}`, (d) => {
+            void savePlan(planId, `Removed a space for ${slot.label}`, (d) => {
               d.slots = d.slots.filter((x) => x.id !== slot.id);
             });
           }}
@@ -460,7 +460,7 @@ export function SlotRow({ slot, onPick, internship, gradeDue }: { slot: Slot; on
             value={internship.grade}
             options={INTERNSHIP_RESULTS}
             onPick={(g) =>
-              void plans.update(planId, `Recorded result for ${label}`, (d) => {
+              void savePlan(planId, `Recorded result for ${label}`, (d) => {
                 const x = d.internships.find((y) => y.id === internship.id);
                 if (x) x.grade = g;
               })
@@ -485,7 +485,7 @@ export function SlotRow({ slot, onPick, internship, gradeDue }: { slot: Slot; on
           aria-label={`Add ${suggest.code} for ${slot.label}`}
           onClick={(e) => {
             e.stopPropagation();
-            void plans.update(planId, `Added ${suggest.code} for ${slot.label}`, (d) => {
+            void savePlan(planId, `Added ${suggest.code} for ${slot.label}`, (d) => {
               d.modules.push(
                 newModule({
                   id: newId(),

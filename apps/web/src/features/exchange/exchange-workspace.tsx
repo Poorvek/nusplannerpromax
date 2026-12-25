@@ -1,4 +1,4 @@
-import { addExchangeSem, chooseHost, parseSemesterId, winterSem, type Plan, type PlanModule } from '@plannerpromax/domain';
+import { addExchangeSem, chooseHost, hostNames, parseSemesterId, totalHostCredits, winterSem, type Plan, type PlanModule } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ArrowRight, Check, ChevronDown, Columns3, Plus, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -515,6 +515,7 @@ function Ideas({ ideas, mapping, onIdea }: { ideas: MapIdea[]; mapping: Mapping;
 
 function MappingLine({ m, mapping, unit, open, focusHost, onToggle }: { m: PlanModule; mapping: Mapping; unit: string; open: boolean; focusHost: boolean; onToggle: () => void }) {
   const props = mapping.rowProps(m);
+  const credits = totalHostCredits(m);
   const also = (props.programmes ?? []).filter((p) => m.programmes.includes(p));
   const countsAs = [props.names?.[m.category] ?? categoryLabel(m.category), ...also].join(' · ');
   return (
@@ -528,8 +529,8 @@ function MappingLine({ m, mapping, unit, open, focusHost, onToggle }: { m: PlanM
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
           <span className="min-w-0 sm:flex-1">
-            <b className="block truncate font-semibold">{m.hostCourse || 'No host course yet'}</b>
-            <span className="text-xs text-muted">{m.hostCredits === null ? 'No credits yet' : `${fmt(m.hostCredits)} ${unit}`}</span>
+            <b className="block truncate font-semibold">{hostNames(m) || 'No host course yet'}</b>
+            <span className="text-xs text-muted">{credits === null ? 'No credits yet' : `${fmt(credits)} ${unit}`}</span>
           </span>
           <ArrowRight className="hidden size-4 shrink-0 text-muted sm:block" aria-hidden />
           <span className="min-w-0 sm:flex-1">

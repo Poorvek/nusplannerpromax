@@ -22,12 +22,19 @@ AND/OR trees retain minimum-grade suffixes such as `CS2040:C`. Earlier completed
 
 ## Refreshing metadata
 
-Maintainers download `https://api.nusmods.com/v2/<AY>/moduleInfo.json` for each supported AY into a scratch folder named `<AY>.json`. For courses with prerequisites, download individual course JSON and save the `prereqTree`, `prerequisiteRule` and `preclusionRule` fields to `details/<AY>--<CODE>.json`. Include the transitive prerequisite references from the bulk snapshot. Then run:
+One command rebuilds one academic year from the public NUSMods v2 API:
 
 ```sh
-node scripts/build-course-catalogue.cjs /path/to/scratch/course-metadata
-npm run sync-config
-npm test
+npm run data:catalogue -- --year 2026 --cache /path/to/scratch --out /path/to/scratch/course-catalogue.json
 ```
 
-The builder uses local snapshots; it never fetches during app startup. Record changed sources/cohorts and review manual conditions before committing. `index.html` remains self-contained and works offline.
+- It writes the whole catalogue with that year replaced to `--out`; other years are kept.
+- It covers the courses already bundled for that year (or the newest earlier one), every compulsory course in `config/`, and their prerequisites.
+- About 5 requests run at a time. Rerun with the same `--cache` to resume. Use a new cache folder to fetch fresh data.
+- A course NUSMods has no page for in that year is left out and listed at the end.
+- `--codes CS2040,MA1521` writes only those courses, to compare a sample with what is committed.
+- `manualPrerequisite` is true unless the registry's rule is only lists of exact course codes.
+
+To use the result, copy it to `config/course-catalogue.json`, run `npx prettier --write config/course-catalogue.json`, review the diff, then run `npm test`.
+
+The script runs by hand only, never at build time or app startup.

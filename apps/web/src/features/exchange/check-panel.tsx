@@ -82,6 +82,12 @@ export function CheckPanel({
             {fmt(summary.hostCredits)} {unitLabel} = {fmt(summary.converted.rounded)}u at NUS
           </p>
         )}
+        {summary.converted &&
+          summary.shared.map((name) => (
+            <p key={name} className="m-0 text-xs text-muted">
+              {name} is counted once.
+            </p>
+          ))}
       </div>
 
       {warnings.length > 0 ? (

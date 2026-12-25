@@ -16,7 +16,7 @@ import {
 import { Link, useRouterState } from '@tanstack/react-router';
 import { ArrowRight, ChevronDown, Minus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { toast } from '@/components/toaster';
+import { savePlan, toast } from '@/components/toaster';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/field';
@@ -95,7 +95,7 @@ export function Overview() {
   const [gpaRef, gpaSeen] = useRevealOnce();
   const setTarget = (raw: number) => {
     const v = Math.max(0, Math.min(5, Number(raw.toFixed(2)) || 0));
-    if (v !== plan.targetGpa) void plans.update(plan.id, 'Set target GPA', (d) => void (d.targetGpa = v));
+    if (v !== plan.targetGpa) void savePlan(plan.id, 'Set target GPA', (d) => void (d.targetGpa = v));
   };
   // The same projection the graph ends on: results so far, then target grades to graduation.
   const projected = trend.at(-1)?.projected ? trend.at(-1)!.cumulative : null;
@@ -301,7 +301,7 @@ export function Overview() {
                           size="sm"
                           className="self-start"
                           onClick={() =>
-                            void plans.update(plan.id, 'S/U for the best projected GPA', (d) => {
+                            void savePlan(plan.id, 'S/U for the best projected GPA', (d) => {
                               for (const m of d.modules)
                                 if (suBest.picks.some((p) => p.id === m.id)) {
                                   m.su = true;

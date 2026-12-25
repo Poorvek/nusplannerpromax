@@ -162,3 +162,33 @@ describe('a fresh plan from setup', () => {
     expect(r.unneeded).not.toContain(space.id);
   });
 });
+
+describe('courses that count in both the degree and a minor or second major', () => {
+  const mod = (id: string, code: string, category: string) => newModule({ id, code, sem: 'Y1S1', units: 4, category });
+  const planWith = (combination: Partial<Combination>, modules: ReturnType<typeof mod>[]) => {
+    const plan = emptyPlan({ id: 'p', name: 'P', matricYear: 2025, degreeId: 'soc-bais' });
+    plan.combination = { secondDegree: null, secondMajors: [], minors: [], totalUnits: null, ...combination };
+    plan.modules = modules;
+    return plan;
+  };
+  const minor = { minors: ['minor-entrepreneurship'] };
+
+  it('names those that fill the degree’s own requirements, not unrestricted electives', () => {
+    // IS1108 is compulsory, BSP1702 is in the minor's list: UE alone is not shared.
+    const tagged = { ...mod('t', 'IS1108', 'ETH'), programmes: ['Minor: Entrepreneurship'] };
+    const r = requirementProgress(data, planWith(minor, [tagged, mod('b', 'BSP1702', 'UE')]))!;
+    expect(r.parts[0]!.shared).toEqual(['IS1108']);
+  });
+
+  it('leaves the field out when nothing is shared', () => {
+    const r = requirementProgress(data, planWith(minor, [mod('b', 'BSP1702', 'UE')]))!;
+    expect(r.parts[0]).not.toHaveProperty('shared');
+  });
+
+  it('works for a second major, and ignores a failed course', () => {
+    const tag = (m: ReturnType<typeof mod>) => ({ ...m, programmes: ['Second major: Economics'] });
+    const failed = tag({ ...mod('f', 'EC1101E', 'CORE'), final: true, grade: 'F' });
+    const r = requirementProgress(data, planWith({ secondMajors: ['second-economics'] }, [tag(mod('b', 'BT2102', 'CORE')), tag(mod('a', 'BT1101', 'CORE')), failed]))!;
+    expect(r.parts[0]!.shared).toEqual(['BT1101', 'BT2102']);
+  });
+});

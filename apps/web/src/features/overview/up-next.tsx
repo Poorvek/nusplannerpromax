@@ -64,7 +64,7 @@ export function UpNext({ plan, semester, semesters, className }: { plan: Plan; s
           <span className="min-w-0 flex-1">
             {key.title} · {shortDate(key.date)} · {inDays(key.inDays)}
           </span>
-          <Link to="/explore" className="shrink-0 font-medium text-accent">
+          <Link to="/explore" className="-my-2.5 shrink-0 py-2.5 font-medium text-accent">
             All dates
           </Link>
         </p>

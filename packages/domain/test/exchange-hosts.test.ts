@@ -6,6 +6,9 @@ import {
   chooseHost,
   completedUnits,
   coveredUnits,
+  decodeSharedPlan,
+  encodePlanForShare,
+  semesterExchangeSummary,
   emptyPlan,
   isDone,
   mappingAt,
@@ -89,5 +92,64 @@ describe('rejected mappings', () => {
     const m = { ...rejected };
     switchToBackup(m);
     expect(m).toMatchObject({ hostCourse: 'Logic', hostFallback: '', hostCredits: null, mappingStatus: 'draft' });
+  });
+});
+
+describe('several host courses', () => {
+  const rate = { hostCredits: 30, nusUnits: 20 };
+  const two = () => ex({ hostCourse: 'Sorting', hostCredits: 3, hostExtras: [{ name: 'Graphs', credits: 3 }] });
+
+  it('adds up the credits of one NUS course before converting', () => {
+    const p = planSchema.parse(plan({ modules: [two()] }));
+    expect(semesterExchangeSummary(p, 'Y3S1', rate)).toMatchObject({ hostCredits: 6, missingCredits: 0, converted: { rounded: 4 }, mismatch: false, shared: [] });
+  });
+
+  it('gives a plan without the new field the same totals as before', () => {
+    const p = plan({ modules: [ex({ hostCourse: 'Algorithms', hostCredits: 5 }), ex({ id: 'b', code: 'CS3231', hostCredits: 6 })] });
+    expect(planSchema.parse(p).modules.every((m) => !('hostExtras' in m))).toBe(true);
+    expect(semesterExchangeSummary(p, 'Y3S1', rate)).toMatchObject({ hostCredits: 11, converted: { rounded: 8 }, comparedUnits: 8, shared: [] });
+  });
+
+  it('counts a host course named by two NUS courses once, with the first credits', () => {
+    const p = plan({ modules: [ex({ hostCourse: 'Algorithms', hostCredits: 12 }), ex({ id: 'b', code: 'CS3231', hostCourse: ' algorithms ', hostCredits: 6 })] });
+    expect(semesterExchangeSummary(p, 'Y3S1', rate)).toMatchObject({ hostCredits: 12, missingCredits: 0, converted: { rounded: 8 }, comparedUnits: 8, shared: ['Algorithms'] });
+  });
+
+  it('counts an extra host course shared with another NUS course once, and uses credits entered on either', () => {
+    const p = plan({
+      modules: [ex({ hostCourse: 'Algorithms' }), ex({ id: 'b', code: 'CS3231', hostCourse: 'Logic', hostCredits: 3, hostExtras: [{ name: 'Algorithms', credits: 6 }] })],
+    });
+    expect(semesterExchangeSummary(p, 'Y3S1', rate)).toMatchObject({ hostCredits: 9, missingCredits: 0, shared: ['Algorithms'] });
+  });
+
+  it('counts nothing from a rejected mapping', () => {
+    const p = plan({ modules: [{ ...two(), mappingStatus: 'rejected' }, ex({ id: 'b', code: 'CS3231', hostCourse: 'Sorting', hostCredits: 6 })] });
+    expect(semesterExchangeSummary(p, 'Y3S1', rate)).toMatchObject({ hostCredits: 6, shared: [] });
+  });
+
+  it('keeps extras with their university, and clears them with the other host details', () => {
+    const p = plan({ modules: [two()] });
+    chooseHost(p, 'Y3S1', 'Melbourne');
+    expect(p.modules[0]!.hostExtras).toBeUndefined();
+    expect(planSchema.parse(p).modules[0]!.hostOptions?.KTH?.hostExtras).toEqual([{ name: 'Graphs', credits: 3 }]);
+    chooseHost(p, 'Y3S1', 'KTH');
+    expect(p.modules[0]!.hostExtras).toEqual([{ name: 'Graphs', credits: 3 }]);
+
+    const backup = { ...two(), hostFallback: 'Logic' };
+    switchToBackup(backup);
+    expect(backup.hostExtras).toBeUndefined();
+    const home = two();
+    placeCourse(home, 'Y4S1', ['Y3S1']);
+    expect(home.hostExtras).toBeUndefined();
+  });
+
+  it('allows at most four extras', () => {
+    const extras = Array.from({ length: 5 }, () => ({ name: 'x', credits: 1 }));
+    expect(planSchema.safeParse(plan({ modules: [ex({ hostExtras: extras })] })).success).toBe(false);
+  });
+
+  it('names every host course in a share link, leaving credits out like the first one', async () => {
+    const out = await decodeSharedPlan(await encodePlanForShare(plan({ modules: [two()] })));
+    expect(out.ok && out.plan.modules[0]).toMatchObject({ hostCourse: 'Sorting', hostCredits: null, hostExtras: [{ name: 'Graphs', credits: null }] });
   });
 });

@@ -265,7 +265,8 @@
             "codes": ["PR1150"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr1152",
@@ -273,7 +274,8 @@
             "codes": ["PR1152"],
             "units": 6,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr1153",
@@ -281,7 +283,8 @@
             "codes": ["PR1153"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr1154",
@@ -289,7 +292,8 @@
             "codes": ["PR1154"],
             "units": 6,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr2156",
@@ -297,7 +301,8 @@
             "codes": ["PR2156"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr2150",
@@ -305,7 +310,8 @@
             "codes": ["PR2150"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr2152",
@@ -313,7 +319,8 @@
             "codes": ["PR2152"],
             "units": 6,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr2153",
@@ -321,7 +328,8 @@
             "codes": ["PR2153"],
             "units": 6,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr2154",
@@ -329,7 +337,8 @@
             "codes": ["PR2154"],
             "units": 6,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr2155",
@@ -337,7 +346,8 @@
             "codes": ["PR2155"],
             "units": 6,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr3150",
@@ -345,7 +355,8 @@
             "codes": ["PR3150"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr3151",
@@ -353,7 +364,8 @@
             "codes": ["PR3151"],
             "units": 6,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr3152",
@@ -361,7 +373,8 @@
             "codes": ["PR3152"],
             "units": 6,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr3153",
@@ -369,7 +382,8 @@
             "codes": ["PR3153"],
             "units": 6,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr3154",
@@ -377,15 +391,17 @@
             "codes": ["PR3154"],
             "units": 6,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
-            "id": "pr4191",
-            "name": "SCI-PhI Project",
-            "codes": ["PR4191"],
+            "id": "pr4196",
+            "name": "Pharmacy Research Project and Scientific Communication",
+            "codes": ["PR4196"],
             "units": 8,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr4150",
@@ -393,7 +409,8 @@
             "codes": ["PR4150"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr4151",
@@ -401,7 +418,8 @@
             "codes": ["PR4151"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "pr4152",
@@ -409,23 +427,26 @@
             "codes": ["PR4152"],
             "units": 4,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
-            "id": "pr4192",
-            "name": "Direct Patient Care Internship",
-            "codes": ["PR4192"],
+            "id": "pr4170",
+            "name": "Pharmacy Practice Internship I",
+            "codes": ["PR4170"],
             "units": 8,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
-            "id": "pr4193",
-            "name": "Indirect and Specialty Patient Care Internship",
-            "codes": ["PR4193"],
+            "id": "internship-ii",
+            "name": "Pharmacy Practice Internship II: choose approved route",
+            "codes": ["PR4271A", "PR4271B"],
             "units": 8,
             "choose": 1,
-            "category": "CORE"
+            "category": "CORE",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "sph1901",
@@ -433,7 +454,8 @@
             "codes": ["SPH1901"],
             "units": 4,
             "choose": 1,
-            "category": "COMMON"
+            "category": "COMMON",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "md1902",
@@ -441,7 +463,8 @@
             "codes": ["MD1902"],
             "units": 4,
             "choose": 1,
-            "category": "COMMON"
+            "category": "COMMON",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "sph1904",
@@ -449,7 +472,8 @@
             "codes": ["SPH1904"],
             "units": 4,
             "choose": 1,
-            "category": "COMMON"
+            "category": "COMMON",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
             "id": "md1903",
@@ -457,18 +481,20 @@
             "codes": ["MD1903"],
             "units": 4,
             "choose": 1,
-            "category": "COMMON"
+            "category": "COMMON",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           },
           {
-            "id": "bmi1101",
+            "id": "bmi1101a",
             "name": "Digital Literacy for Healthcare",
-            "codes": ["BMI1101"],
+            "codes": ["BMI1101A"],
             "units": 4,
             "choose": 1,
-            "category": "COMMON"
+            "category": "COMMON",
+            "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"
           }
         ],
-        "sources": [["Pharmacy 2024 cohort curriculum", "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2024/09/Cohort-2023-24_BPharm-Prog-Grad-Reqts-20Sep2024.pdf"]],
+        "sources": [["Explicit cohort2023/24 and2024/25 curriculum", "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2025/12/BPharm-Website_Dec25_23_24_25.pdf"]],
         "prerequisites": {},
         "manual": [
           {
@@ -477,7 +503,7 @@
             "source": "https://pharmacy.nus.edu.sg/wp-content/uploads/sites/6/2024/09/Cohort-2023-24_BPharm-Prog-Grad-Reqts-20Sep2024.pdf"
           }
         ],
-        "notes": [],
+        "notes": ["The official sheet covers cohorts 2023/24 and 2024/25 together: PR4196, PR4170, PR4271A or PR4271B, and BMI1101A."],
         "coverage": "partial"
       },
       {

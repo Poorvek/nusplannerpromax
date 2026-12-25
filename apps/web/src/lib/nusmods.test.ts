@@ -38,3 +38,56 @@ describe('NUSMods course list', () => {
     expect((await getModuleList(year)).value[0]?.moduleCode).toBe('OLD1000');
   });
 });
+
+describe('a year NUSMods has not published', () => {
+  const next = year + 1;
+  const nextAy = academicYear(next);
+  const detail = (acadYear: string, code: string) => ({ acadYear, moduleCode: code, title: code, moduleCredit: 4 });
+  /** NUSMods with everything up to this year: lists, and every course but NEW1000. */
+  const published = async (url: string) => {
+    const [, ay, , file] = /v2\/([^/]+)\/(modules\/)?(.+)\.json/.exec(url)!;
+    if (ay === nextAy) return reply({}, 404);
+    if (file === 'moduleList') return reply([course('CS1010')]);
+    return file === 'NEW1000' && ay === academicYear(year) ? reply({}, 404) : reply(detail(ay!, file!));
+  };
+  const asked = (spy: { mock: { calls: unknown[][] } }) => spy.mock.calls.map(([url]) => String(url).split('/v2/')[1]);
+
+  it('is asked about once, however many courses and reloads', async () => {
+    const first = await load(published);
+    const got = await Promise.all(['CS1010', 'CS2030'].map((c) => first.getModule(next, c)));
+    expect(got.map((g) => g.acadYear)).toEqual([ay, ay]);
+    expect(asked(first.spy).filter((u) => u!.startsWith(nextAy))).toEqual([`${nextAy}/moduleList.json`]);
+    const reload = await load(published);
+    expect((await reload.getModule(next, 'CS2040')).acadYear).toBe(ay);
+    expect((await reload.getModuleList(next)).acadYear).toBe(ay);
+    expect(asked(reload.spy).filter((u) => u!.startsWith(nextAy))).toEqual([]);
+  });
+
+  it('is asked about again a day later', async () => {
+    await (await load(published)).getModule(next, 'CS1010');
+    const miss = (await db.cache.get(`unpublished:${nextAy}`))!;
+    await db.cache.put({ ...miss, fetchedAt: Date.now() - 25 * HOUR });
+    const { getModule } = await load(async (url) => reply(url.endsWith('moduleList.json') ? [course('CS1010')] : detail(nextAy, 'CS1010')));
+    expect((await getModule(next, 'CS1010')).acadYear).toBe(nextAy);
+  });
+
+  it('is not assumed when NUSMods cannot be reached', async () => {
+    const offline = await load(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    await expect(offline.getModule(next, 'CS1010')).rejects.toMatchObject({ kind: 'network' });
+    expect(await db.cache.count()).toBe(0);
+  });
+
+  it('leaves a course missing from a published year to the years before it', async () => {
+    const { getModule } = await load(published);
+    expect((await getModule(next, 'NEW1000')).acadYear).toBe(academicYear(year - 1));
+    expect((await getModule(next, 'CS1010')).acadYear).toBe(ay);
+    expect(await db.cache.get(`unpublished:${ay}`)).toBeUndefined();
+  });
+
+  it('still shows the courses dropped before the latest year', async () => {
+    const { getDroppedModules } = await load(async (url) => (url.includes(nextAy) ? reply({}, 404) : reply([course(url.includes(`/${ay}/`) ? 'CS1010' : 'OLD1000')])));
+    expect(await getDroppedModules(next)).toMatchObject([{ moduleCode: 'OLD1000' }]);
+  });
+});

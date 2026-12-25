@@ -1,6 +1,7 @@
 import { allocationCategories, courseInfo, suggestedCategory, requirementProgress } from '@plannerpromax/curriculum';
 import {
   BEFORE_NUS,
+  fillOpenSpace,
   LETTER_GRADES,
   placeCourse,
   recordTaken,
@@ -18,6 +19,7 @@ import {
 } from '@plannerpromax/domain';
 import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { savePlan } from '@/components/toaster';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -121,11 +123,15 @@ export function ModuleSheet({
     const known = data ? courseInfo(data, next, year) : undefined;
     const live = await getModule(year, next).catch(() => null);
     const csu = /satisfactory/i.test(live?.value.gradingBasisDescription ?? '');
-    const ok = await change(`Swapped ${m.code} for ${next}`, (x) => {
+    const ok = await change(`Swapped ${m.code} for ${next}`, (x, d) => {
+      const replaced = { code: x.code, category: x.category };
       x.alternatives = [x.code, ...x.alternatives.filter((c) => c !== next)];
       const title = live?.value.title ?? known?.t ?? '';
       Object.assign(x, { code: next, title, units: live?.value.moduleCredit ?? known?.u ?? x.units, grade: '', final: false, predicted: '', su: false, suEligible: false });
       if (!x.exchange) x.grading = csu ? 'CSU' : 'G';
+      // a space the new course now fills goes, as when adding it; the course stays in the same requirement
+      fillOpenSpace(d, x, semesters, replaced);
+      x.category = replaced.category;
     });
     if (!ok) return;
     onMessage(`Swapped ${m.code} for ${next}.`);
@@ -337,14 +343,13 @@ export function ModuleSheet({
             <Button
               variant="danger"
               onClick={() =>
-                void plans
-                  .update(plan.id, `Removed ${m.code}`, (draft) => {
-                    draft.modules = draft.modules.filter((x) => x.id !== m.id);
-                  })
-                  .then(() => {
-                    onMessage(`Removed ${m.code}.`);
-                    onClose();
-                  })
+                void savePlan(plan.id, `Removed ${m.code}`, (draft) => {
+                  draft.modules = draft.modules.filter((x) => x.id !== m.id);
+                }).then((saved) => {
+                  if (!saved) return;
+                  onMessage(`Removed ${m.code}.`);
+                  onClose();
+                })
               }
             >
               <Trash2 aria-hidden /> Remove

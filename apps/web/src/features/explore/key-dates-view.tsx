@@ -118,7 +118,10 @@ export function KeyDates({ plan, semesters, update }: { plan: Plan; semesters: S
             aria-pressed={d.done}
             aria-label={`Mark ${d.title} ${d.done ? 'not done' : 'done'}`}
             onClick={() => update(d.done ? 'Reopened task' : 'Completed task', (p) => void (p.tasks.find((x) => x.id === d.id)!.done = !d.done))}
-            className={cn('flex size-6 shrink-0 items-center justify-center rounded-md border', d.done ? 'border-good bg-good text-inverse' : 'border-line-strong')}
+            className={cn(
+              'relative flex size-6 shrink-0 items-center justify-center rounded-md border after:absolute after:-inset-1.5',
+              d.done ? 'border-good bg-good text-inverse' : 'border-line-strong',
+            )}
           >
             {d.done && <Check className="size-3.5" aria-hidden />}
           </button>
@@ -258,10 +261,10 @@ export function KeyDates({ plan, semesters, update }: { plan: Plan; semesters: S
         )}
       </div>
 
-      <p className="m-0 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+      <p className="m-0 flex flex-wrap items-center gap-x-3 text-xs text-muted">
         From NUS Registrar calendars. Check NUS for changes.
         {academicCalendar.sources.map(([name, url]) => (
-          <a key={url} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent">
+          <a key={url} href={url} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 text-accent md:min-h-8">
             {name} <ExternalLink className="size-3" aria-hidden />
           </a>
         ))}

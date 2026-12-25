@@ -4,6 +4,7 @@
  */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { BUCKET, json, rateLimiter, supabaseHeaders, type Env } from './feedback.js';
+import { countShared } from './rate-limit.js';
 import { requestStorage, storageRows, StorageError } from './storage.js';
 
 export const STATUSES = ['new', 'seen', 'done'] as const;
@@ -11,6 +12,8 @@ const COOKIE = 'feedback_inbox';
 const SESSION_SECONDS = 30 * 24 * 60 * 60;
 /** Reports sent to the page at once, newest first. */
 export const LIST_LIMIT = 500;
+/** Failed sign-ins per address in 10 minutes, across all server instances. */
+const SHARED_FAILURES = 10;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const SHOT = /^[0-9a-f-]{36}\.(png|jpg)$/;
 
@@ -80,8 +83,14 @@ async function respond(request: Request, env: Env, fetchImpl: typeof fetch, limi
 
   if (body?.action === 'sign-in') {
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-    if (!limit(ip)) return json(429, { error: 'Too many tries. Wait 10 minutes.' });
+    const tooMany = () => json(429, { error: 'Too many tries. Wait 10 minutes.' });
+    if (!limit(ip)) return tooMany();
+    // Counted before the password is checked, so guesses sent at once cannot slip past. A right password is given back.
+    const attempt = { route: 'inbox', address: ip, seconds: 600 };
+    const tries = await countShared(secrets, attempt, fetchImpl);
+    if (tries !== null && tries > SHARED_FAILURES) return tooMany();
     if (typeof body.password !== 'string' || !same(body.password, password)) return json(401, { error: 'Wrong password.' });
+    if (tries !== null) await countShared(secrets, { ...attempt, add: -1 }, fetchImpl);
     const expires = String(now + SESSION_SECONDS * 1000);
     const res = json(200, { ok: true });
     res.headers.set('set-cookie', cookie(`${expires}.${sign(expires, secrets)}`, SESSION_SECONDS));

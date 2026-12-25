@@ -48,14 +48,15 @@ describe('handleFeedback', () => {
     const body = await res.text();
     expect(JSON.parse(body)).toEqual({ error: 'Could not reach feedback storage (ENOTFOUND). Please try again.' });
     expect(body).not.toContain('x.supabase.co');
-    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    // One try at the shared count, one at the write.
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
   it('stores the screenshot, then the row, with the secret key on the server only', async () => {
     const fetchImpl = vi.fn(async () => new Response(null, { status: 201 }));
     const res = await handleFeedback(post({ type: 'bug', message: 'Broken', screenshot: PNG }), env, fetchImpl, () => true);
     expect(res.status).toBe(201);
-    const calls = fetchImpl.mock.calls as unknown as [string, RequestInit][];
+    const calls = (fetchImpl.mock.calls as unknown as [string, RequestInit][]).filter(([url]) => !url.includes('/rpc/'));
     expect(calls[0]![0]).toMatch(/^https:\/\/x\.supabase\.co\/storage\/v1\/object\/feedback-screenshots\/[0-9a-f-]+\.png$/);
     expect(calls[1]![0]).toBe('https://x.supabase.co/rest/v1/feedback');
     const row = JSON.parse(calls[1]![1].body as string);

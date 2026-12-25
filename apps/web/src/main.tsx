@@ -2,6 +2,7 @@ import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
+import { toastInvalidPlan } from './components/toaster';
 import { db } from './lib/db';
 import { ensureLatest } from './lib/freshness';
 import { requestPersistentStorage } from './lib/persistence';
@@ -22,6 +23,8 @@ registerSW({ immediate: true });
 // Safari can keep an old service worker. If the server has a newer build, drop it and reload.
 void ensureLatest();
 document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void ensureLatest());
+
+window.addEventListener('unhandledrejection', toastInvalidPlan);
 
 // ask early so the browser keeps plans across restarts; harmless if refused
 void requestPersistentStorage();

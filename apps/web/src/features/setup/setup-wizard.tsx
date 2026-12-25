@@ -170,7 +170,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
       ref={mainRef}
       className="flex min-h-dvh flex-col items-center gap-6 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-5 sm:pt-10"
     >
-      <div className={cn('flex w-full max-w-2xl items-center justify-between gap-3', wide && 'lg:max-w-4xl')}>
+      <div className={cn('flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-3 gap-y-2', wide && 'lg:max-w-4xl')}>
         <div className="flex items-center gap-2.5">
           <div aria-hidden className="flex size-7 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-inverse">
             P

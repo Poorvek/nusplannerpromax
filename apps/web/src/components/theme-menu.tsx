@@ -15,7 +15,7 @@ export function ThemeMenu({ className, labels = false }: { className?: string; l
     <div
       role="radiogroup"
       aria-label="Theme"
-      className={cn('relative grid shrink-0 grid-cols-3 rounded-full border border-line bg-canvas p-0.5', labels ? 'w-full max-w-xs' : 'w-[78px] sm:w-[90px]', className)}
+      className={cn('relative grid shrink-0 grid-cols-3 rounded-full border border-line bg-canvas p-0.5', labels ? 'w-full max-w-xs' : 'w-[102px]', className)}
     >
       <span
         aria-hidden
@@ -35,8 +35,7 @@ export function ThemeMenu({ className, labels = false }: { className?: string; l
             title={o.label}
             onClick={() => setTheme(o.value)}
             className={cn(
-              'relative z-10 flex h-6 items-center sm:h-7 justify-center gap-1.5 rounded-full text-[13px] transition-colors duration-300 motion-reduce:transition-none',
-              labels && 'h-8',
+              'relative z-10 flex h-9 items-center justify-center gap-1.5 rounded-full text-[13px] transition-colors duration-300 md:h-8 motion-reduce:transition-none',
               on ? 'text-ink' : 'text-muted hover:text-ink',
             )}
           >

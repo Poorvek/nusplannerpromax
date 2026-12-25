@@ -21,13 +21,12 @@ import { loadConfig } from './load';
  * specialisation, minor and second major, and checks what a student would see. Known research gaps are listed in KNOWN.
  */
 const data = loadConfig();
-const COHORTS = [2023, 2024, 2025];
+const COHORTS = [2023, 2024, 2025, 2026];
 
-/** Medicine, Dentistry, Nursing and Pharmacy have their own professional curricula and are out of scope. */
-const OUT_OF_SCOPE_FACULTIES = new Set(['medicine', 'dentistry', 'nursing']);
-const OUT_OF_SCOPE_FAMILIES = new Set(['pharmacy']);
+/** Medicine and Dentistry are not planned by units, so there is nothing to draft. */
+const OUT_OF_SCOPE_FACULTIES = new Set(['medicine', 'dentistry']);
 
-const degrees = data.catalogue.faculties.filter((f) => !OUT_OF_SCOPE_FACULTIES.has(f.id)).flatMap((f) => f.degrees.filter((d) => !OUT_OF_SCOPE_FAMILIES.has(d.family)));
+const degrees = data.catalogue.faculties.filter((f) => !OUT_OF_SCOPE_FACULTIES.has(f.id)).flatMap((f) => f.degrees);
 
 const DOUBLE_DEGREES: [string, string][] = [
   ['soc-cs', 'biz-bba'],
@@ -171,7 +170,7 @@ function runAll() {
     for (const d of available) {
       record(`${d.id} ${year}`, freshPlan(d.id, year));
       // A semester on exchange with a summer internship, a semester-long internship, and a student starting setup in Y2 Sem 1.
-      if (year === 2024) {
+      if (year === 2024 || year === 2026) {
         const exchange = { exchangeSems: ['Y3S1'], internships: [{ sem: 'Y2ST', name: 'Summer internship', units: 4 }] };
         record(`${d.id} ${year} exchange`, freshPlan(d.id, year, {}, exchange));
         record(`${d.id} ${year} internship`, freshPlan(d.id, year, {}, { internships: [{ sem: 'Y3S2', name: 'Internship', units: 12 }] }));
@@ -185,8 +184,9 @@ function runAll() {
       const specs = additionalOptions(data, 'specialisation', year, d.id);
       for (const s of specs) record(`${d.id} ${year} +${s.id}`, freshPlan(d.id, year, { specialisations: [s.id] }));
       // Everything at once: a specialisation, a minor and a second major.
-      if (year === 2025) {
-        const minor = minors[i++ % minors.length]!.id;
+      if (year === 2025 || year === 2026) {
+        const open = additionalOptions(data, 'minor', year, d.id);
+        const minor = open[i++ % open.length]!.id;
         const major = additionalOptions(data, 'major', year, d.id)[i % 40]?.id;
         const combo = { specialisations: specs.slice(0, 1).map((s) => s.id), minors: [minor], secondMajors: major ? [major] : [] };
         record(`${d.id} ${year} +${[...combo.specialisations, minor, ...combo.secondMajors].join(' +')}`, freshPlan(d.id, year, combo));
@@ -194,7 +194,8 @@ function runAll() {
     }
     // Every minor and second major at least once per cohort, spread over the degrees.
     for (const m of minors) {
-      const d = available[i++ % available.length]!;
+      const open = available.filter((x) => additionalOptions(data, 'minor', year, x.id).some((o) => o.id === m.id));
+      const d = open[i++ % open.length]!;
       record(`${d.id} ${year} +${m.id}`, freshPlan(d.id, year, { minors: [m.id] }));
     }
     for (const m of majors) {
@@ -216,7 +217,7 @@ const KNOWN: [cause: RegExp, label: RegExp, why: string][] = [
   // Needs research: compulsory courses add up to more than the requirement they count for.
   [
     /^compulsory courses exceed major/,
-    /^music-(audio 2023|voice 202[345])/,
+    /^music-(audio 2023|voice 202[3456])/,
     'Unit mismatches: the 2023 Audio rows add to 70u under a 68u heading, and NUSMods gives MUA4191 10u (MUA3191 6u in 2024) where the researched Voice list gives 8u (4u).',
   ],
   [/^compulsory courses exceed major/, /^cde-architecture 2024/, 'Architecture 2024 lists 72u of compulsory courses (8u design studios) against a 60u major.'],
@@ -231,11 +232,32 @@ const KNOWN: [cause: RegExp, label: RegExp, why: string][] = [
   // Real limits, not bugs: the courses do not fit, and the app says so and leaves them for the student to place.
   [
     /^course the draft could not place/,
-    /^music-[a-z-]+ 2024 (exchange|internship)/,
+    /^music-[a-z-]+ (2024|2026) (exchange|internship)/,
     'These majors fill every semester, and MUA4161 runs only in Sem 2 from 2026/27; a semester away leaves no room.',
   ],
-  [/^course the draft could not place/, /^cde-industrial-design 2024 exchange/, 'Its Sem 1 studio sequence leaves no Sem 1 to spare for a Y3 exchange.'],
-  [/^course the draft could not place/, /^scale-btech-software-engineering 2024 \+minor-/, 'A 20u minor does not fit the part-time load.'],
+  [/^course the draft could not place/, /^cde-industrial-design 2026 exchange/, 'Its Sem 1 studio sequence leaves no Sem 1 to spare for a Y3 exchange.'],
+  [
+    /^course the draft could not place/,
+    /^(chs-)?fass-global-studies 2026 exchange/,
+    'GL2104 needs three courses that each run once a year, so a Y3 Sem 1 exchange moves it to Y4 Sem 1, level with GL4101. Taking SC2101 instead avoids it.',
+  ],
+  [
+    /^course the draft could not place/,
+    /^cde-chemical-engineering 2026 internship/,
+    'CN2109, CN2110 and CN3106 follow each other and the last two run only in Sem 2, so a Y3 Sem 2 internship moves CN3106 to the last semester, before courses that need it.',
+  ],
+  // Nursing: every semester is prescribed, and the official table adds up to 121u against a stated 120u.
+  [/^compulsory courses exceed major/, /^nursing-bsc(-hons)? /, 'The official Nursing table adds up to 1u more than its stated total; the app tells the student.'],
+  [
+    /^more units than the degree needs/,
+    /^nursing-(bsc|bsc-hons|practice) \d+ (\+minor-|exchange|internship|poly)/,
+    'Nursing leaves 0 to 12u of electives, so a minor, an exchange or an internship adds units.',
+  ],
+  [
+    /^course the draft could not place/,
+    /^nursing-(bsc|bsc-hons|practice) \d+ (\+|exchange|internship)/,
+    'Nursing is full in every semester, so time away or another programme leaves no room.',
+  ],
   [/^course the draft could not place/, / \+\S+ \+\S+/, 'A specialisation, a minor and a second major together can need more than eight semesters.'],
 ];
 

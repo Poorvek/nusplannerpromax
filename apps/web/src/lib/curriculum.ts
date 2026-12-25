@@ -1,6 +1,7 @@
 import type { CatalogueCourse, CourseBundle, CurriculumData, FacultyFramework } from '@plannerpromax/curriculum';
 import { codesInText, coreqTree, programmeEntry, type CourseFacts, type PrereqTree } from '@plannerpromax/domain';
 import { useEffect, useState } from 'react';
+import { unpackCourses } from './course-pack';
 
 /**
  * The researched degree data lives in the repository's config/ folder, shared with the original planner.
@@ -19,7 +20,7 @@ export function loadCurriculum(): Promise<CurriculumData> {
       import('../../../../config/catalogue.json').then((m) => m.default),
       import('../../../../config/additional-programmes.json').then((m) => m.default),
       import('../../../../config/study-guidance.json').then((m) => m.default),
-      import('../../../../config/course-catalogue.json').then((m) => m.default),
+      import('../../../../config/course-catalogue.json').then((m) => unpackCourses(m.default)),
       Promise.all(Object.values(faculties).map((load) => load())),
       Promise.all(Object.values(research).map((load) => load())),
     ]);

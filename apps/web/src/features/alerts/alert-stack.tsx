@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { AlertCircle, AlertTriangle, CalendarClock, CalendarDays, GraduationCap, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { UpNextItem } from '@/features/overview/up-next';
 import { FixButton, type FixItem } from '@/features/plan/plan-items';
 import { cn } from '@/lib/utils';
@@ -46,6 +46,19 @@ function Pill({ item, onDismiss, onFix }: { item: FixItem; onDismiss: () => void
   );
 }
 
+// Whether the list is dropped down, so floating cards elsewhere can step aside.
+let listOpen = false;
+const listeners = new Set<() => void>();
+const setListOpen = (next: boolean) => {
+  listOpen = next;
+  listeners.forEach((l) => l());
+};
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+export const useAlertListOpen = () => useSyncExternalStore(subscribe, () => listOpen);
+
 const INFO_ICON = { class: CalendarClock, date: CalendarDays, exam: GraduationCap } as const;
 /** How long each line shows in the island before the next one slides in. */
 const SLIDE_MS = 5000;
@@ -79,6 +92,11 @@ export function AlertStack({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    setListOpen(true);
+    return () => setListOpen(false);
+  }, [open]);
   // A tap outside or Escape folds it away. The phone bell toggles it itself.
   useEffect(() => {
     if (!open) return;
@@ -184,7 +202,7 @@ export function AlertStack({
                   </li>
                 ))}
                 <li>
-                  <Link to="/explore" onClick={() => onOpenChange(false)} className="text-xs font-medium text-accent">
+                  <Link to="/explore" onClick={() => onOpenChange(false)} className="-my-2.5 inline-block py-2.5 text-xs font-medium text-accent">
                     All dates
                   </Link>
                 </li>

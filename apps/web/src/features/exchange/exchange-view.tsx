@@ -1,8 +1,8 @@
 import type { Plan } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Briefcase, Globe2 } from 'lucide-react';
+import { savePlan } from '@/components/toaster';
 import { usePlan } from '@/lib/plan-context';
-import { plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 import { ExchangeWorkspace } from './exchange-workspace';
 import { InternshipsCard } from './internships-card';
@@ -18,7 +18,7 @@ export function ExchangeView() {
   const search = useSearch({ strict: false }) as { tab?: string; sem?: string };
   const navigate = useNavigate();
   const tab = search.tab === 'internships' ? 'internships' : 'exchange';
-  const update = (reason: string, fn: (d: Plan) => void) => void plans.update(plan.id, reason, fn);
+  const update = (reason: string, fn: (d: Plan) => void) => void savePlan(plan.id, reason, fn);
 
   return (
     <div className="flex flex-col gap-5">

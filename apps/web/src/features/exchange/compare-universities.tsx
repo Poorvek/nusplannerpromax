@@ -1,4 +1,4 @@
-import { mappingAt, type Plan, type PlanModule } from '@plannerpromax/domain';
+import { hostNames, mappingAt, type Plan, type PlanModule } from '@plannerpromax/domain';
 import { Check, Minus, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,8 @@ export function compareUniversities(plan: Plan, sem: string, names: readonly str
     const rows = courses.map((m) => {
       const at = mappingAt(plan, m, name);
       const status = (at?.mappingStatus || 'draft') as MappingStatus;
-      return { m, hostCourse: at?.hostCourse ?? '', status, units: at?.units ?? m.units, mapped: status !== 'rejected' && (Boolean(at?.hostCourse) || status !== 'draft') };
+      const hostCourse = at ? hostNames(at) : '';
+      return { m, hostCourse, status, units: at?.units ?? m.units, mapped: status !== 'rejected' && (Boolean(hostCourse) || status !== 'draft') };
     });
     const ok = rows.filter((r) => r.mapped);
     return {

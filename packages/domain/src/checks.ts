@@ -17,6 +17,8 @@ export interface CourseFacts {
   preclusions?: readonly string[];
   /** Exam start time (ISO) by NUSMods semester number. */
   exams?: Readonly<Record<number, string>>;
+  /** Exam length in minutes by NUSMods semester number, when NUSMods gives it. */
+  examMinutes?: Readonly<Record<number, number>>;
   /** Whether the course can be S/U'd, when NUSMods says. */
   su?: boolean;
   /** Graded Completed Satisfactory / Unsatisfactory only, when NUSMods says. */
@@ -139,8 +141,13 @@ export function checkCourse(
   // Exchange courses sit the partner university's exams, not NUS's.
   const exam = opts.exchange ? undefined : f?.exams?.[type];
   if (exam) {
+    const start = Date.parse(exam);
+    const end = (from: number, x?: CourseFacts) => from + (x?.examMinutes?.[type] ?? 120) * 60_000;
     for (const m of others.filter((x) => x.sem === sem)) {
-      if (facts(m.code)?.exams?.[type] === exam)
+      const other = facts(m.code);
+      const theirs = Date.parse(other?.exams?.[type] ?? '');
+      // Overlapping times clash; one starting as the other ends does not.
+      if (theirs < end(start, f) && start < end(theirs, other))
         add(
           'exam-clash',
           'error',

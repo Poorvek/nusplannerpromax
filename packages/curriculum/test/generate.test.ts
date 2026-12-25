@@ -49,6 +49,27 @@ function checkInvariants(modules: DraftModule[], semesters: ReturnType<typeof bu
 }
 
 describe('generatePlan', () => {
+  it('places every course of a full programme, moving suggested ones to make room', () => {
+    const { modules, semesters } = draft('nursing-practice', 2026);
+    expect(modules.filter((m) => !m.sem).map((m) => m.code)).toEqual([]);
+    checkInvariants(modules, semesters, [], 2026);
+  });
+
+  it('schedules prerequisites early enough for a course that runs in one semester only', () => {
+    // BSP4701 runs in Sem 1 and needs nearly every core course; with Y3S1 away, Y4S1 is its only chance.
+    const { modules, semesters } = draft('biz-finance', 2026, { blocked: ['Y3S1'] });
+    expect(modules.find((m) => m.code === 'BSP4701')?.sem).toBe('Y4S1');
+    checkInvariants(modules, semesters, ['Y3S1'], 2026);
+  });
+
+  it('follows the official Nursing and Pharmacy schedules', () => {
+    const nursing = draft('nursing-bsc', 2026).modules;
+    expect(nursing.find((m) => m.code === 'NUR3116C')).toMatchObject({ sem: 'Y3S2', placement: 'official' });
+    expect(nursing.filter((m) => !m.sem)).toEqual([]);
+    // PR4196 was 16 units before AY2025/26; a 2024 intake takes it in Year 3 at 8.
+    expect(draft('fos-pharmacy', 2024).modules.find((m) => m.code === 'PR4196')).toMatchObject({ sem: 'Y3S2', units: 8 });
+  });
+
   it('allocates a Management minor course to CD when the primary curriculum lists it', () => {
     const { modules } = draft('soc-bais', 2025, { minors: ['minor-management'] });
     expect(modules.find((m) => m.code === 'MNO1706X')).toMatchObject({ category: 'CD', programmes: ['Minor: Management'] });

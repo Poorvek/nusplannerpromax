@@ -1,6 +1,18 @@
-import { newModule, parseSemesterId, recordTaken, type Plan, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
+import {
+  hostCourses,
+  hostNames,
+  newModule,
+  parseSemesterId,
+  recordTaken,
+  semesterExchangeSummary,
+  type Plan,
+  type PlanModule,
+  type Semester,
+  type Slot,
+} from '@plannerpromax/domain';
 import { allocationCategories, requirementProgress } from '@plannerpromax/curriculum';
 import { useMemo, useState } from 'react';
+import { savePlan } from '@/components/toaster';
 import { useCurriculum } from '@/lib/curriculum';
 import { plans } from '@/lib/plans';
 import { newId } from '@/lib/utils';
@@ -24,7 +36,7 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
   };
   const faculty = sepFacultyOf(plan);
 
-  const update = (reason: string, fn: Parameters<typeof plans.update>[2]) => void plans.update(plan.id, reason, fn);
+  const update = (reason: string, fn: Parameters<typeof plans.update>[2]) => void savePlan(plan.id, reason, fn);
   const editModule = (id: string, reason: string, fn: (m: PlanModule) => void) =>
     update(reason, (d) => {
       const m = d.modules.find((x) => x.id === id);
@@ -67,7 +79,7 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
       sem: m.sem,
       units: m.units,
       category: m.category,
-      label: `NUS course for ${m.hostCourse || m.mappedAs || m.code}`,
+      label: `NUS course for ${hostNames(m) || m.mappedAs || m.code}`,
       detail: '',
       programme: '',
       codes: [],
@@ -90,6 +102,7 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
           hostCourse: old.hostCourse,
           hostCredits: old.hostCredits,
           hostCreditSystem: old.hostCreditSystem,
+          hostExtras: old.hostExtras,
           hostFallback: old.hostFallback,
           hostOptions: old.hostOptions,
           mappingStatus: old.mappingStatus,
@@ -158,6 +171,7 @@ export function useExchangeMapping(plan: Plan, semesters: Semester[]) {
       categories,
       names,
       programmes,
+      sharesHost: semesterExchangeSummary(plan, m.sem).shared.some((name) => hostCourses(m).some((c) => c.name.trim().toLowerCase() === name.toLowerCase())),
       edit: (reason: string, fn: (x: PlanModule) => void) => editModule(m.id, reason, fn),
       onRemove: () => update(`Removed ${m.mappedAs || m.code}`, (d) => void (d.modules = d.modules.filter((x) => x.id !== m.id))),
       onChangeCourse: () => changeCourse(m),

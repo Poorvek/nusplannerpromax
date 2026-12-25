@@ -7,6 +7,7 @@ import {
   recordTaken,
   parseSemesterId,
   semesterId,
+  earnsNothing,
   isFailed,
   semesterIndex,
   takenOf,
@@ -139,12 +140,15 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
   // An unrestricted elective space takes any course, but a GE course there still clears its pillar.
   const categoryFor = (code: string) =>
     countRef.current || category || (defaultCategory === 'UE' || !space ? categoryInElectiveSpace(data, plan, code) : defaultCategory) || suggestedCategory(data, plan, code);
+  // A failed course met no requirement, so the course taken instead can fill any open space.
+  const replacedSpace = replacing && !earnsNothing(replacing) ? replacing : undefined;
   // What a course added on its own will count towards: a listed open space it fills decides, else the usual rules.
   const likelyCategory = (code: string, units: number | null) => {
     const filled = fillOpenSpace(
       structuredClone({ slots: plan.slots }),
       { ...newModule({ id: '', code, sem: target.id, units: units ?? 4 }), category: categoryFor(code) },
       semesters,
+      replacedSpace,
     );
     return filled?.codes.length ? filled.category : categoryFor(code);
   };
@@ -451,8 +455,8 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
           if (away && reserved) place(draft, added);
           draft.modules.push(added);
           // Added on its own (or from a requirement, not a saved space): it fills the open space it fits, so the same requirement isn't planned twice.
-          if (!replacing && (!slot || !draft.slots.some((x) => x.id === slot.id))) {
-            filled = fillOpenSpace(draft, added, semesters);
+          if (!slot || !draft.slots.some((x) => x.id === slot.id)) {
+            filled = fillOpenSpace(draft, added, semesters, replacedSpace);
             if (countRef.current || category) added.category = countRef.current || category;
           }
           if (away && !reserved) place(draft, added);
@@ -583,7 +587,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
             <p>This replaces {replacing.code} in your plan.</p>
             <p>A new course starts without a grade or S/U choice.</p>
             <p>A course already in your plan keeps its record.</p>
-            {(replacing.hostCourse || replacing.hostOptions) && <p>Its university mappings are cleared.</p>}
+            {(replacing.hostCourse || replacing.hostExtras || replacing.hostOptions) && <p>Its university mappings are cleared.</p>}
             <p>Undo restores the original course.</p>
           </div>
         )}

@@ -1,5 +1,5 @@
-import { convertCredits, isRejected, switchToBackup, type CreditRate, type PlanModule } from '@plannerpromax/domain';
-import { ChevronDown, Replace, Trash2 } from 'lucide-react';
+import { convertCredits, hostCourses, isRejected, switchToBackup, totalHostCredits, type CreditRate, type PlanModule } from '@plannerpromax/domain';
+import { ChevronDown, ExternalLink, Replace, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
@@ -19,6 +19,24 @@ export const categoryLabel = (c: string) => CATEGORY_LABELS[c] ?? c.replace(/^GE
 export const UNLISTED_PREFIX = 'UNLISTED-';
 export const isUnlisted = (m: PlanModule) => m.code.startsWith(UNLISTED_PREFIX);
 const fmt = (n: number) => String(Math.round(n * 100) / 100);
+const MAX_EXTRAS = 4;
+const toCredits = (v: string) => (v === '' ? null : Math.max(0, Number(v)));
+
+/** The first https address in the texts. Nothing else is ever made into a link. */
+function courseLink(texts: string[]): string | null {
+  for (const text of texts) {
+    for (const [, found] of text.matchAll(/(?:^|[\s(<[])(https:\/\/[^\s<>"]+)/gi)) {
+      // Punctuation that ends a sentence or closes a bracket is not part of the address.
+      const trimmed = found!.replace(found!.includes('(') ? /[.,;:!?'\]]+$/ : /[.,;:!?'\])]+$/, '');
+      try {
+        return new URL(trimmed).href;
+      } catch {
+        // Not an address after all.
+      }
+    }
+  }
+  return null;
+}
 
 /** One mapped exchange course: the host side, its converted value, and the NUS side the student can change. */
 export function MappedCourseRow({
@@ -33,11 +51,14 @@ export function MappedCourseRow({
   onChangeCourse,
   focusHost,
   inline,
+  sharesHost,
 }: {
   m: PlanModule;
   /** The semester's conversion rate, or null when none is entered yet. */
   rate: CreditRate | null;
   systemLabel: string;
+  /** Another NUS course names the same host course, so this one doesn't need all of its units. */
+  sharesHost?: boolean;
   /** Put the cursor in the host course field, e.g. right after the course was added. */
   focusHost?: boolean;
   /** Inside a row that already names the course: no border and no title. */
@@ -53,7 +74,16 @@ export function MappedCourseRow({
   onChangeCourse: () => void;
 }) {
   const name = m.mappedAs || m.code;
-  const converted = convertCredits(m.hostCredits, rate);
+  const converted = convertCredits(totalHostCredits(m), rate);
+  const extras = m.hostExtras ?? [];
+  const link = courseLink([m.note, ...hostCourses(m).map((c) => c.name)]);
+  const editExtras = (reason: string, fn: (list: NonNullable<PlanModule['hostExtras']>) => void) =>
+    edit(reason, (x) => {
+      const list = [...(x.hostExtras ?? [])];
+      fn(list);
+      if (list.length) x.hostExtras = list;
+      else delete x.hostExtras;
+    });
   const suggestion = converted && converted.rounded > 0 && !COMMON_UNITS.includes(converted.rounded) ? converted.rounded : null;
   const unitValues = [...COMMON_UNITS, ...(suggestion === null ? [] : [suggestion])].sort((a, b) => a - b);
   const [otherPicked, setOther] = useState(false);
@@ -103,16 +133,71 @@ export function MappedCourseRow({
             key={m.hostCredits ?? ''}
             defaultValue={m.hostCredits ?? ''}
             onBlur={(e) => {
-              const v = e.target.value === '' ? null : Math.max(0, Number(e.target.value));
+              const v = toCredits(e.target.value);
               if (v !== m.hostCredits) edit(`Set host credits for ${name}`, (x) => void (x.hostCredits = v));
             }}
           />
         </Field>
       </div>
+      {extras.map((extra, i) => (
+        <div key={i} className="grid grid-cols-[minmax(0,1fr)_84px_auto] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_140px_auto]">
+          <Input
+            key={`name-${extra.name}`}
+            aria-label={`Host course ${i + 2} for ${name}`}
+            defaultValue={extra.name}
+            placeholder="Code and title"
+            maxLength={1000}
+            onBlur={(e) => {
+              const v = e.target.value.trim();
+              if (v !== extra.name) editExtras(`Set host course for ${name}`, (list) => void (list[i] = { ...list[i]!, name: v }));
+            }}
+          />
+          <Input
+            key={`credits-${extra.credits}`}
+            type="number"
+            min={0}
+            step={0.5}
+            inputMode="decimal"
+            aria-label={`Credits for host course ${i + 2} of ${name}`}
+            defaultValue={extra.credits ?? ''}
+            placeholder="Credits"
+            onBlur={(e) => {
+              const v = toCredits(e.target.value);
+              if (v !== extra.credits) editExtras(`Set host credits for ${name}`, (list) => void (list[i] = { ...list[i]!, credits: v }));
+            }}
+          />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Remove host course ${i + 2} for ${name}`}
+            onClick={() => editExtras(`Removed a host course for ${name}`, (list) => void list.splice(i, 1))}
+          >
+            <X aria-hidden />
+          </Button>
+        </div>
+      ))}
+      {(extras.length < MAX_EXTRAS || link) && (
+        <div className="-my-1 flex flex-wrap items-center justify-between gap-x-4 text-[13px]">
+          {extras.length < MAX_EXTRAS && (
+            <button
+              type="button"
+              onClick={() => editExtras(`Added a host course for ${name}`, (list) => void list.push({ name: '', credits: null }))}
+              className="min-h-9 text-muted underline-offset-2 hover:text-accent hover:underline"
+            >
+              Add another host course
+            </button>
+          )}
+          {link && (
+            <a href={link} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 font-medium text-accent underline-offset-2 hover:underline">
+              Course page <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+          )}
+        </div>
+      )}
       {converted && (
         <div className="-mt-1 text-[13px] text-muted">
           <p className="m-0">{fmt(converted.rounded)}u at NUS, rounded up</p>
-          {converted.rounded !== m.units && (
+          {converted.rounded !== m.units && !sharesHost && (
             <button type="button" onClick={() => setUnits(converted.rounded)} className="min-h-9 font-medium text-warn underline underline-offset-2">
               You have {m.units}u. Use {fmt(converted.rounded)}u
             </button>

@@ -21,6 +21,7 @@ const sharedModule = planModuleSchema
     exchange: true,
     winter: true,
     hostCourse: true,
+    hostExtras: true,
     minor: true,
     minorSlot: true,
     split: true,
@@ -84,6 +85,8 @@ function toPayload(plan: Plan): Payload {
         exchange: m.exchange,
         ...(m.winter ? { winter: true } : {}),
         hostCourse: m.hostCourse,
+        // Names only: the link leaves host credits out.
+        ...(m.hostExtras ? { hostExtras: m.hostExtras.map((e) => ({ name: e.name, credits: null })) } : {}),
         minor: m.minor,
         minorSlot: m.minorSlot,
         split: m.split,
