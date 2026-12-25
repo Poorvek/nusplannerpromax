@@ -571,17 +571,6 @@ export function StepHistory({ data, a, set }: StepProps) {
     }
   };
 
-  /** Before a course is added to a semester not answered yet: the usual courses listed there count as taken, except any the new one replaces. */
-  const keepUsual = (d: WizardState, sem: string, added: { code: string; title: string; units: number }[]) => {
-    if (d.reviewedSems.includes(sem) || d.history.some((h) => h.sem === sem)) return;
-    // Another option of a requirement takes the suggested one's place.
-    for (const c of added) {
-      const p = d.assumedPool.find((x) => x.sem === sem && x.code !== c.code && x.options?.includes(c.code));
-      if (p && !d.assumedPool.some((x) => x.code === c.code)) swapUsual(d, p.code, { code: c.code, title: c.title, units: c.units });
-    }
-    tickAllUsual(d, [sem], cleared(new Set([...d.history.map((h) => h.code), ...added.map((c) => c.code)])).out);
-  };
-
   /** Adds courses as entered by the student. An assumed copy elsewhere moves to the chosen semester. */
   const addCourses = async (codes: string[], s: string) => {
     const fresh = codes.filter((c) => !a.history.some((h) => h.code === c && !h.assumed));
@@ -589,11 +578,6 @@ export function StepHistory({ data, a, set }: StepProps) {
     setMessage(`Adding ${fresh.join(', ')}...`);
     const found = await Promise.all(fresh.map((c) => lookup(c, s)));
     set((d) => {
-      keepUsual(
-        d,
-        s,
-        fresh.map((code, i) => ({ code, title: found[i]!.title, units: found[i]!.units })),
-      );
       d.history = d.history.filter((h) => !fresh.includes(h.code));
       markReviewed(d, s);
       fresh.forEach((c, i) => d.history.push({ code: c, title: found[i]!.title, units: found[i]!.units, sem: s, grade: '' }));
@@ -628,11 +612,10 @@ export function StepHistory({ data, a, set }: StepProps) {
       if (!d.history.some((x) => x.code === h.code)) d.history.push({ code: h.code, title: h.title, units: h.units, sem: h.sem, grade: '' });
       markReviewed(d, h.sem);
     });
-  /** Removes a course. A usual one is left for later; in a semester not answered yet, the rest count as taken. */
-  const drop = (code: string, sem: string, own: boolean, answered: boolean) => {
+  /** Removes a course. A usual one is left for later; other suggestions stay unconfirmed. */
+  const drop = (code: string, sem: string, own: boolean) => {
     set((d) => {
       if (!own) d.skipped = [...new Set([...(d.skipped ?? []), code])];
-      if (!answered) tickAllUsual(d, [sem], gone);
       d.history = d.history.filter((x) => x.code !== code);
       markReviewed(d, sem);
     });
@@ -929,7 +912,7 @@ export function StepHistory({ data, a, set }: StepProps) {
                             <button
                               type="button"
                               aria-label={own ? `Remove ${h.code}` : `Didn’t take ${h.code}`}
-                              onClick={() => drop(h.code, s.id, own, answered)}
+                              onClick={() => drop(h.code, s.id, own)}
                               className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink"
                             >
                               <X className="size-4" aria-hidden />
@@ -992,7 +975,6 @@ export function StepHistory({ data, a, set }: StepProps) {
               onClose={() => setPicking('')}
               onAdd={(p) => {
                 set((d) => {
-                  keepUsual(d, p.sem, [p]);
                   d.history = d.history.filter((h) => h.code !== p.code);
                   d.history.push({ code: p.code, title: p.title, units: p.units, sem: p.sem, grade: '', ...(p.taken !== 'nus' ? { taken: p.taken } : {}) });
                   markReviewed(d, p.sem);

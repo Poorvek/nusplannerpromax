@@ -110,7 +110,8 @@ A short guided setup builds your first plan.
 - Empty elective spaces show where a course is still needed.
   Add a course directly and it fills its programme's space.
 - A suggestion tray holds unplaced courses until you put them in a semester.
-- Tap a past course to edit it.
+- Tap a course to edit its semester or choose **Replace course**.
+  Moves between NUS semesters keep its recorded result. A different course starts with its own grade record, and Undo restores the original.
 - Plan tags show what each course counts towards.
 
 ### Course checks
@@ -144,6 +145,8 @@ The course picker helps you choose.
 - General Education pillars, with a named pillar course dropping out once another clears the pillar.
 - Compulsory courses and choice groups.
 - Specialisation, minor and second-major lists with an "N of M picked" count.
+- Remove a minor directly from its Degree card with a preview and Undo.
+  Courses and grades stay in place, and unfilled minor spaces become unrestricted electives.
 - Units beyond a requirement count as electives.
 - Taken GE, ID/CD and elective courses count towards their requirements.
 - School of Computing Interdisciplinary (ID) and Cross-disciplinary (CD) rules are checked against the [official lists](https://www.comp.nus.edu.sg/cug/soc-22-23).
