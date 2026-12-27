@@ -7,7 +7,7 @@ All in one place, and all in your browser.
 
 Live app: https://nusplannerpromax.vercel.app
 
-![Home: the top pill showing the next class and plan health, above this week's timetable](docs/screenshots/home.png)
+![Home: search and the top pill with plan health, above this week's timetable](docs/screenshots/home.png)
 
 ## Contents
 
@@ -133,14 +133,14 @@ The course picker helps you choose.
 
 - Browse lists appear before you type.
 - Search by code or title.
-- The search at the top also finds venues, with a map and the classes held there.
+- The search at the top also finds venues, with a map, bus stops and the classes held there.
 - Progress rings show how far each requirement has come.
 - A course shows which requirements it counts for.
 - Courses already in your plan are marked.
 
 ### Degree requirements
 
-![Degree page: unit targets by category and a specialisation list with N of 5 picked](docs/screenshots/degree.png)
+![Degree page: total units and General Education pillars with courses that count](docs/screenshots/degree.png)
 
 - Unit targets by category: General Education, core, electives and unrestricted electives.
 - General Education pillars, with a named pillar course dropping out once another clears the pillar.
@@ -178,7 +178,7 @@ Each programme shows a badge for how well it is verified.
 
 ### Key dates
 
-![Key dates list with internship and exchange application windows](docs/screenshots/explore.png)
+![Key dates list with exchange applications, holidays and exams](docs/screenshots/explore.png)
 
 - Official NUS dates: term start, recess, reading and exam weeks, and holidays.
 - CourseReg rounds.
@@ -202,7 +202,8 @@ Each programme shows a badge for how well it is verified.
 - Weekly timetable built from NUSMods lesson data.
 - Vertical or horizontal layout, with 24-hour times.
 - A two-row header on phones.
-- Tap a lesson to switch classes or find its room on a map.
+- Hover over or tap a lesson for **Switch class** and **Directions**.
+- Directions shows the room on a map with the nearest bus stops and their buses.
 - Hide a course from the timetable without removing it from your plan.
 - Teaching a course? **TA** lets you pick every class you teach. It adds no units.
 - NUSMods links carry hidden and TA courses both ways.
@@ -327,9 +328,9 @@ Updating them needs no code change.
 ## Data sources
 
 - Courses, timetables, exam dates and the classes in each venue: [NUSMods API](https://api.nusmods.com/v2).
-- Venue names, floors and locations: [NUSMods](https://github.com/nusmodifications/nusmods) (MIT License, Copyright (c) 2014 - Present, NUSModifications).
+- Venue names, floors and locations, bus stops and their buses: [NUSMods](https://github.com/nusmodifications/nusmods) (MIT License, Copyright (c) 2014 - Present, NUSModifications).
   Refresh them with `node scripts/build-venues.mjs`.
-- Venue maps: [OneMap](https://www.onemap.gov.sg), Singapore Land Authority.
+- Venue maps: [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 - Academic calendar: NUS Registrar's Office ([AY2026/27](https://nus.edu.sg/registrar/docs/default-source/calendar/ay2026-2027.pdf), [AY2027/28](https://nus.edu.sg/registrar/docs/default-source/calendar/ay2027-2028.pdf)).
 - CourseReg rounds: [CourseReg schedule](https://www.nus.edu.sg/coursereg/docs/UGCPE_CourseRegSchedule.pdf).
 - Degree requirements, minors and second majors: faculty pages and the NUS Bulletin.
@@ -391,7 +392,7 @@ Import the repository and deploy with the defaults.
   Each visit stores a random browser ID kept in a cookie, the time, the pages opened, how far you got in setup, whether you have a plan, your faculty, phone or computer, and the site that linked you here.
   It does not store your name, email, IP address, degree, courses or grades.
 - Course data comes from the public NUSMods API.
-- Opening a venue loads its map from OneMap, which sees the area shown but nothing about your plan.
+- Opening a venue loads its map from OpenStreetMap, which sees the area shown and this site's address but nothing about your plan.
 - A share link carries the plan in the link itself, after the `#`, so it is never sent to a server.
   It leaves out grades.
   Anyone with the link can read it, so share it with care.

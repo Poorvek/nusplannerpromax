@@ -9,9 +9,7 @@ import { destinations } from './navigation';
 export function MobileTopBar({ plan, onSearch, bell }: { plan: Plan; onSearch: () => void; bell?: ReactNode }) {
   return (
     <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-sidebar/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
-      <div aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-inverse max-[380px]:hidden">
-        P
-      </div>
+      <img src="/favicon.svg" alt="" className="size-7 shrink-0 max-[380px]:hidden" />
       <PlanSwitcher plan={plan} compact />
       <span className="ml-auto flex shrink-0 items-center">
         {bell}

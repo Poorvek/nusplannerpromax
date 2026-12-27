@@ -3,8 +3,9 @@ import { courseUrl } from '@plannerpromax/nusmods';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { Link } from '@tanstack/react-router';
 import { ExternalLink, LayoutGrid } from 'lucide-react';
-import { useContext, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { PlanContext } from '@/lib/plan-context';
+import { useHoverMenu } from '@/lib/use-hover-menu';
 import { cn } from '@/lib/utils';
 
 /** The plan's course for a code, matching a course taken in place of it (e.g. on exchange) too. */
@@ -14,13 +15,9 @@ export function useCourseInPlan(code: string | undefined) {
   return found.find((m) => !isFailed(m)) ?? found[0];
 }
 
-/** Short enough to feel instant, long enough that passing over a list opens nothing. */
-const OPEN_MS = 110;
-/** Time to move from the code to the buttons. */
-const CLOSE_MS = 160;
-
 const LINK = 'rounded-sm underline decoration-line-strong underline-offset-2 hover:text-accent hover:decoration-accent';
-const ACTION = 'inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold no-underline motion-safe:animate-slide-out sm:min-h-7';
+export const ACTION =
+  'inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold no-underline motion-safe:animate-slide-out sm:min-h-7';
 
 /**
  * A course mention offering "Plan" (scrolled to it and highlighted) and "NUSMods". Opens on hover, tap or Enter.
@@ -40,11 +37,7 @@ export function CourseLink({
   onOpenChange?: (open: boolean) => void;
 }) {
   const m = useCourseInPlan(code);
-  const [open, setOpenState] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const byKeyboard = useRef(false);
-  const pressedWith = useRef('');
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const { open, setOpen, trigger, content } = useHoverMenu(onOpenChange);
 
   if (!m) return <>{children ?? code}</>;
   const url = courseUrl(code);
@@ -56,43 +49,9 @@ export function CourseLink({
       </Link>
     );
 
-  const setOpen = (o: boolean) => {
-    clearTimeout(timer.current);
-    if (o === open) return;
-    setOpenState(o);
-    onOpenChange?.(o);
-  };
-  const later = (o: boolean, ms: number) => (e: PointerEvent) => {
-    if (e.pointerType === 'touch') return;
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setOpen(o), ms);
-  };
-
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
-      <PopoverPrimitive.Trigger
-        type="button"
-        aria-haspopup={undefined}
-        className={cn(LINK, open && 'text-accent decoration-accent', className)}
-        onPointerEnter={(e) => {
-          byKeyboard.current = false;
-          later(true, OPEN_MS)(e);
-        }}
-        onPointerLeave={later(false, CLOSE_MS)}
-        onPointerDown={(e) => {
-          // Hovering already opened it, so a mouse click must not close it again.
-          pressedWith.current = e.pointerType;
-          clearTimeout(timer.current);
-        }}
-        onClick={(e) => {
-          byKeyboard.current = pressedWith.current === '';
-          if (pressedWith.current === 'mouse') {
-            e.preventDefault();
-            setOpen(true);
-          }
-          pressedWith.current = '';
-        }}
-      >
+      <PopoverPrimitive.Trigger type="button" aria-haspopup={undefined} className={cn(LINK, open && 'text-accent decoration-accent', className)} {...trigger}>
         {children ?? code}
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
@@ -101,19 +60,8 @@ export function CourseLink({
           align={beside ? 'center' : 'start'}
           sideOffset={beside ? 8 : 4}
           collisionPadding={12}
-          // Not a dialog: prompts that wait for dialogs to close should stay put.
-          role="group"
           aria-label={`Open ${code}`}
-          // Only the keyboard moves focus; hovering must not take it from a field.
-          onOpenAutoFocus={(e) => {
-            e.preventDefault();
-            if (byKeyboard.current) (e.currentTarget as HTMLElement).querySelector('a')?.focus();
-          }}
-          onCloseAutoFocus={(e) => !byKeyboard.current && e.preventDefault()}
-          onPointerEnter={() => clearTimeout(timer.current)}
-          onPointerLeave={later(false, CLOSE_MS)}
-          // The page around the code may react to clicks too.
-          onClick={(e) => e.stopPropagation()}
+          {...content}
           className={cn('z-[45] flex gap-1.5 outline-none', !beside && 'rounded-full border border-line bg-surface p-1 shadow-lg')}
         >
           <Link to="/plan" search={{ show: m.id }} onClick={() => setOpen(false)} className={cn(ACTION, 'border-accent bg-accent text-inverse')}>

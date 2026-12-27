@@ -606,7 +606,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
         </DialogTitle>
         <DialogDescription id="picker-desc" className={cn((focused || (phone && listing && !space?.detail)) && 'sr-only')}>
           {venues
-            ? 'Find a room, see it on the map and what’s on there.'
+            ? 'Find a room, its nearest bus stops and what’s on there.'
             : `${space?.detail || (limited ? 'Choose from this programme’s courses.' : 'Search NUSMods by code or title.')} Each option is checked against your plan.`}
         </DialogDescription>
 

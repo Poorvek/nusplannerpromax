@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 export interface VenueBook {
   buildings: Record<string, number[]>;
   venues: Record<string, (string | number)[]>;
+  /** [latitude, longitude, ...buses]. */
+  stops: Record<string, (string | number)[]>;
 }
 
 let book: Promise<VenueBook> | undefined;
@@ -48,6 +50,38 @@ export function venueNote({ code, name, floor }: Venue): string {
   const level = floor && (/^-?\d+$/.test(floor) ? (Number(floor) < 0 ? `Basement ${-Number(floor)}` : `Level ${floor}`) : `Level ${floor}`);
   return [name !== code && name, level].filter(Boolean).join(' · ');
 }
+
+export interface BusStop {
+  name: string;
+  at: [number, number];
+  /** NUS shuttles, then public buses. */
+  buses: string[];
+  /** Straight-line distance from the room, to the nearest 10 m. */
+  metres: number;
+}
+
+/** Every bus stop, nearest first. */
+export function stopsNear(book: VenueBook, [lat, lng]: [number, number]): BusStop[] {
+  return Object.entries(book.stops)
+    .map(([name, [y, x, ...buses]]) => {
+      const at: [number, number] = [Number(y), Number(x)];
+      return { name, at, buses: buses.map(String), metres: Math.round(Math.hypot((at[0] - lat) * 110_600, (at[1] - lng) * 111_300) / 10) * 10 };
+    })
+    .sort((a, b) => a.metres - b.metres);
+}
+
+/** Colours painted on each shuttle's sign: background, text. */
+const SHUTTLES: Record<string, [string, string]> = {
+  A1: ['#c10000', '#fff'],
+  A2: ['#ffcf09', '#000'],
+  D1: ['#f9b3fe', '#000'],
+  D2: ['#732172', '#fff'],
+  K: ['#305597', '#fff'],
+  P: ['#d9d9d9', '#000'],
+  R1: ['#ff9a00', '#000'],
+  R2: ['#008000', '#fff'],
+};
+export const busColours = (bus: string): [string, string] => SHUTTLES[bus] ?? ['#eee', '#000'];
 
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 

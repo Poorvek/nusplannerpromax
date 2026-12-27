@@ -108,9 +108,7 @@ export function AppSidebar({ plan, collapsed, onToggle }: { plan: Plan; collapse
       )}
     >
       <div className={cn('flex items-center gap-2.5', !collapsed && 'px-1')}>
-        <div aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-inverse">
-          P
-        </div>
+        <img src="/favicon.svg" alt="" className="size-7 shrink-0" />
         {!collapsed && <b className="text-[15px]">NUS PlannerProMax</b>}
       </div>
 

@@ -99,24 +99,24 @@ export function AppShell() {
                 <MobileTopBar plan={plan} onSearch={() => setSearchOpen(true)} bell={bell} />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <FestiveDecor />
-                  <div className="relative">
-                    {/* Slim desktop bar: search on the left, the alert pill centred over it, and the theme control. */}
-                    <div className="hidden h-13 items-center justify-between pl-9 pr-4 md:flex">
-                      <button
-                        type="button"
-                        onClick={() => setSearchOpen(true)}
-                        aria-label="Search courses and venues"
-                        className="flex h-9 w-28 items-center gap-2 rounded-full border border-line-strong bg-surface px-3 text-[13px] text-muted shadow-[0_1px_2px_rgb(0_0_0/.06)] hover:border-accent hover:text-ink lg:w-[200px] xl:w-64"
-                      >
-                        <Search className="size-4 shrink-0 text-accent" aria-hidden />
-                        <span className="min-w-0 flex-1 truncate text-left">
-                          Search<span className="hidden lg:inline"> courses, venues</span>
-                        </span>
-                        <kbd className="hidden shrink-0 text-xs xl:inline">{shortcutLabel('K')}</kbd>
-                      </button>
+                  {/* Slim desktop bar: the alert pill, a wide search and the theme control. On phones only the pill's list shows, over the page. */}
+                  <div className="md:flex md:h-13 md:items-center md:gap-3 md:pl-9 md:pr-4">
+                    {stack}
+                    <button
+                      type="button"
+                      onClick={() => setSearchOpen(true)}
+                      aria-label="Search courses and venues"
+                      className="hidden h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-line-strong bg-surface px-3.5 text-[13px] text-muted shadow-[0_1px_2px_rgb(0_0_0/.06)] hover:border-accent hover:text-ink md:flex"
+                    >
+                      <Search className="size-4 shrink-0 text-accent" aria-hidden />
+                      <span className="min-w-0 flex-1 truncate text-left">
+                        Search<span className="hidden lg:inline"> courses, venues</span>
+                      </span>
+                      <kbd className="hidden shrink-0 text-xs lg:inline">{shortcutLabel('K')}</kbd>
+                    </button>
+                    <div className="hidden shrink-0 md:block">
                       <ThemeMenu />
                     </div>
-                    {stack}
                   </div>
                   <main
                     id="main"

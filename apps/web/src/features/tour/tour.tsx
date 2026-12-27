@@ -18,7 +18,7 @@ interface TourStep {
 export const TOUR_STEPS: TourStep[] = [
   {
     title: 'Home',
-    body: 'Your timetable for this semester and what to do next.\nTap a lesson to switch classes or find its room.\nPoint at or tap a course code to open it in Plan or NUSMods.',
+    body: 'Your timetable for this semester and what to do next.\nTap a lesson to switch classes or get directions.\nPoint at or tap a course code to open it in Plan or NUSMods.',
     anchors: ['[role="radiogroup"][aria-label="Timetable semester"]', 'a[href="/"]'],
   },
   {
@@ -44,7 +44,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: 'Search',
-    body: 'Find any NUS course and add it to a semester.\nFind a venue to see it on the map and what’s on there.\nShortcut: Ctrl K or ⌘K.',
+    body: 'Find any NUS course and add it to a semester.\nFind a venue to see its map, bus stops and classes.\nShortcut: Ctrl K or ⌘K.',
     anchors: ['button[aria-label="Search courses and venues"]'],
   },
   {

@@ -33,8 +33,8 @@ const TABS = [
 type Tab = (typeof TABS)[number]['id'];
 /** Name, what the app takes from it, link. */
 const SOURCES = [
-  ['NUSMods', 'courses, timetables, exam dates, venues', 'https://nusmods.com'],
-  ['OneMap', 'venue maps, Singapore Land Authority', 'https://www.onemap.gov.sg'],
+  ['NUSMods', 'courses, timetables, exam dates, venues, bus stops', 'https://nusmods.com'],
+  ['OpenStreetMap', 'venue maps', 'https://www.openstreetmap.org/copyright'],
   ['NUS Registrar', 'academic calendar, CourseReg', 'https://www.nus.edu.sg/registrar'],
   ['NUS faculty pages', 'degree requirements', 'https://www.nus.edu.sg/education/undergraduate-programme'],
   ['Graduate Employment Survey', 'graduate outcomes', 'https://data.gov.sg/datasets/d_3c55210de27fcccda2ed0c63fdd2b352/view'],

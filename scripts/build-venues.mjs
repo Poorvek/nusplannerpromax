@@ -1,13 +1,16 @@
-// Rebuilds config/venues.json from NUSMods' room list: `node scripts/build-venues.mjs`.
+// Rebuilds config/venues.json from NUSMods' rooms and bus stops: `node scripts/build-venues.mjs`.
 import { writeFileSync } from 'node:fs';
 
-const SOURCE = 'https://raw.githubusercontent.com/nusmodifications/nusmods/master/website/src/data/venues.json';
+const SOURCE = 'https://raw.githubusercontent.com/nusmodifications/nusmods/master/website/src/data';
 /** A room further than this from the middle of its building has a wrong pin, so its building's is used instead. */
 const MAX_METRES = 250;
 
-const res = await fetch(SOURCE);
-if (!res.ok) throw new Error(`NUSMods returned ${res.status}`);
-const rooms = await res.json();
+const get = async (file) => {
+  const res = await fetch(`${SOURCE}/${file}`);
+  if (!res.ok) throw new Error(`NUSMods returned ${res.status} for ${file}`);
+  return res.json();
+};
+const [rooms, stops] = await Promise.all([get('venues.json'), get('bus-stops.json')]);
 
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 const metres = (a, b) => Math.hypot((a[0] - b[0]) * 110_600, (a[1] - b[1]) * 111_300);
@@ -28,6 +31,13 @@ for (const [code, r] of Object.entries(rooms).sort(([a], [b]) => a.localeCompare
   }
   venues[code] = [r.roomName ?? '', r.floor == null ? '' : String(r.floor), ...at];
 }
+// [latitude, longitude, ...buses], shuttles first. Public buses are plain numbers.
+const busStops = Object.fromEntries(
+  stops.map((s) => {
+    const buses = s.shuttles.map((b) => b.name.replace('PUB:', ''));
+    return [s.caption, [round(s.latitude), round(s.longitude), ...buses.sort((a, b) => /^\d/.test(a) - /^\d/.test(b) || a.localeCompare(b, 'en', { numeric: true }))]];
+  }),
+);
 const out = {
   source: 'NUSMods (https://github.com/nusmodifications/nusmods), MIT License, Copyright (c) 2014 - Present, NUSModifications',
   fetchedOn: new Date().toISOString().slice(0, 10),
@@ -41,6 +51,6 @@ const lines = (o) =>
     .join(',\n');
 writeFileSync(
   new URL('../config/venues.json', import.meta.url),
-  `{\n  "source": ${JSON.stringify(out.source)},\n  "fetchedOn": "${out.fetchedOn}",\n  "buildings": {\n${lines(buildings)}\n  },\n  "venues": {\n${lines(venues)}\n  }\n}\n`,
+  `{\n  "source": ${JSON.stringify(out.source)},\n  "fetchedOn": "${out.fetchedOn}",\n  "buildings": {\n${lines(buildings)}\n  },\n  "venues": {\n${lines(venues)}\n  },\n  "stops": {\n${lines(busStops)}\n  }\n}\n`,
 );
-console.log(`${Object.keys(venues).length} rooms, ${Object.keys(buildings).length} buildings, ${moved} wrong pins dropped.`);
+console.log(`${Object.keys(venues).length} rooms, ${Object.keys(buildings).length} buildings, ${moved} wrong pins dropped, ${Object.keys(busStops).length} bus stops.`);

@@ -51,6 +51,7 @@ describe.each([
               settled={null}
               clashing={new Set()}
               ghostClash={new Set()}
+              onDirections={() => {}}
               onLesson={(p) => {
                 if (p.selected) pick(!picking);
                 else {
@@ -64,6 +65,7 @@ describe.each([
         const { container } = render(<Timetable />);
         for (const classNo of ['31', '32', '30', '32', '31']) {
           fireEvent.click(screen.getAllByRole('button')[0]!);
+          fireEvent.click(screen.getByRole('button', { name: 'Switch class' }));
           expect(screen.getAllByRole('button')).toHaveLength(6);
           fireEvent.click(screen.getAllByRole('button', { name: new RegExp(`ST2334 ${type} ${classNo},.*swap to this class`) })[0]!);
           const blocks = screen.getAllByRole('button');
@@ -78,4 +80,29 @@ describe.each([
       }
     },
   );
+
+  it('offers directions to the room without switching', () => {
+    const onLesson = vi.fn();
+    const onDirections = vi.fn();
+    const [lesson] = lessons('Tutorial', 'weeks and room');
+    render(
+      <Grid
+        days={['Friday']}
+        firstHour={8}
+        hours={[8, 9, 10, 11, 12, 13, 14, 15, 16]}
+        lessons={[{ ...lesson!, selected: true }]}
+        picking={null}
+        settled={null}
+        clashing={new Set()}
+        ghostClash={new Set()}
+        onLesson={onLesson}
+        onDirections={onDirections}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^ST2334/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Directions' }));
+    expect(onDirections).toHaveBeenCalledOnce();
+    expect(onLesson).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Directions' })).toBeNull();
+  });
 });

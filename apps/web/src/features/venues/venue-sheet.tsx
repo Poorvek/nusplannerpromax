@@ -1,7 +1,8 @@
 import type { Semester } from '@plannerpromax/domain';
 import { abbreviate, courseUrl, formatWeeks, type VenueInfo } from '@plannerpromax/nusmods';
 import { ExternalLink } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { BusBadges } from './bus-badges';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { ChipGroup } from '@/components/ui/pickers';
@@ -13,7 +14,10 @@ import { clock, sgt } from '../overview/next-class';
 import { DAYS } from '../timetable/layout';
 import { nusmodsSem } from '../timetable/use-semester-lessons';
 import { openVenue, useOpenVenue, type VenueRef } from './venue-store';
-import { dayBlocks, useVenueBook, venueNote, venueOf } from './venues';
+import { dayBlocks, stopsNear, useVenueBook, venueNote, venueOf } from './venues';
+
+/** Bus stops listed under the map; the rest are on it. */
+const NEAREST = 3;
 
 const VenueMap = lazy(() => import('./venue-map'));
 
@@ -40,6 +44,8 @@ export function VenueSheet() {
 function Details({ code, sem }: { code: string; sem: Semester }) {
   const book = useVenueBook(true);
   const venue = book && venueOf(book, code);
+  const [stop, setStop] = useState<string | null>(null);
+  const stops = useMemo(() => (book && venue?.at ? stopsNear(book, venue.at) : []), [book, venue?.at?.[0], venue?.at?.[1]]);
   return (
     <div className="flex flex-col gap-4">
       <div className="pr-10">
@@ -49,14 +55,14 @@ function Details({ code, sem }: { code: string; sem: Semester }) {
       {venue &&
         (venue.at ? (
           <div className="flex flex-col gap-2">
-            <Suspense fallback={<div className="h-56 rounded-xl border border-line bg-canvas" />}>
-              <VenueMap at={venue.at} label={code} />
+            <Suspense fallback={<div className="h-72 rounded-xl border border-line bg-canvas" />}>
+              <VenueMap at={venue.at} label={code} stops={stops} stop={stop} />
             </Suspense>
             <div className="flex items-center justify-between gap-3">
               <p className="m-0 text-xs text-muted">{venue.building ? 'The pin is the building, not the room.' : ''}</p>
               <Button asChild size="sm" className="shrink-0">
-                <a href={`https://www.google.com/maps/search/?api=1&query=${venue.at.join(',')}`} target="_blank" rel="noreferrer">
-                  Google Maps <ExternalLink aria-hidden />
+                <a href={`https://www.google.com/maps/dir/?api=1&destination=${venue.at.join(',')}`} target="_blank" rel="noreferrer">
+                  Directions in Google Maps <ExternalLink aria-hidden />
                   <span className="sr-only">(new tab)</span>
                 </a>
               </Button>
@@ -65,6 +71,31 @@ function Details({ code, sem }: { code: string; sem: Semester }) {
         ) : (
           <p className="m-0 rounded-xl bg-canvas px-3 py-2.5 text-[13px] text-muted">No map location for this room yet.</p>
         ))}
+      {stops.length > 0 && (
+        <section aria-labelledby="venue-stops" className="flex flex-col gap-2">
+          <h3 id="venue-stops" className="m-0 text-sm font-semibold">
+            Nearest bus stops
+          </h3>
+          <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px]">
+            {stops.slice(0, NEAREST).map((s) => (
+              <li key={s.name}>
+                <button
+                  type="button"
+                  onClick={() => setStop(s.name)}
+                  aria-pressed={stop === s.name}
+                  className="flex min-h-11 w-full items-center gap-3 rounded-lg bg-canvas px-3 py-1.5 text-left hover:text-accent"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{s.name}</span>
+                    <span className="block text-xs text-muted">{s.metres < 1000 ? `${s.metres} m` : `${(s.metres / 1000).toFixed(1)} km`} away</span>
+                  </span>
+                  <BusBadges buses={s.buses} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <Classes code={code} sem={sem} />
     </div>
   );

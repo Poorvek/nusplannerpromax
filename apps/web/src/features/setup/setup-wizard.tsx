@@ -172,9 +172,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
     >
       <div className={cn('flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-3 gap-y-2', wide && 'lg:max-w-4xl')}>
         <div className="flex items-center gap-2.5">
-          <div aria-hidden className="flex size-7 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-inverse">
-            P
-          </div>
+          <img src="/favicon.svg" alt="" className="size-7 shrink-0" />
           <b className="whitespace-nowrap text-[15px]">NUS PlannerProMax</b>
         </div>
         <div className="flex items-center gap-2">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import data from '../../../../../config/venues.json';
-import { dayBlocks, searchVenues, venueNote, venueOf, type VenueBook } from './venues';
+import { dayBlocks, searchVenues, stopsNear, venueNote, venueOf, type VenueBook } from './venues';
 
 const book = data as unknown as VenueBook;
 const codes = Object.keys(book.venues);
@@ -21,6 +21,14 @@ describe('venues', () => {
     expect(venueOf(book, 'COM1-9999').at).not.toBeNull();
     expect(venueOf(book, 'NOWHERE').at).toBeNull();
     expect(venueNote(venueOf(book, 'LT17'))).toBe('Lecture Theatre 17 · Level 1');
+  });
+
+  it('lists the nearest bus stops first, shuttles before public buses', () => {
+    const [first, second] = stopsNear(book, venueOf(book, 'LT27').at!);
+    expect(first).toMatchObject({ name: 'LT 27' });
+    expect(first!.buses[0]).toMatch(/^[A-Z]/);
+    expect(first!.metres).toBeLessThanOrEqual(second!.metres);
+    expect(first!.metres).toBeLessThan(200);
   });
 
   it('keeps every pin on an NUS campus', () => {

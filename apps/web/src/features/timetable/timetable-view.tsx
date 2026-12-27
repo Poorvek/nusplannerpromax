@@ -14,7 +14,7 @@ import {
 } from '@plannerpromax/nusmods';
 import { activeInSemester, fillOpenSpace, newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Eye, EyeOff, Link2, MapPin, Plus, Rows3, Share2, Upload, X } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Eye, EyeOff, Link2, Plus, Rows3, Share2, Upload, X } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -85,8 +85,7 @@ function SemesterTimetable({
   const { codes, taught, hidden, loaded, choices, startYear } = useSemesterLessons(plan, sem);
   const all = [...codes, ...taught];
   const taughtOf = (code: string): TaughtClasses => (taught.includes(code) ? (plan.timetable[semId]?.ta?.[code] ?? {}) : {});
-  // `venue` is the room of the lesson that was tapped.
-  const [picking, setPicking] = useState<{ code: string; type: string; venue?: string } | null>(null);
+  const [picking, setPicking] = useState<{ code: string; type: string } | null>(null);
   const pickSem = (id: string) => {
     setSemId(id);
     setPicking(null);
@@ -516,18 +515,13 @@ function SemesterTimetable({
                         ? `Switching ${pickingInfo.code} ${pickingInfo.lessonType} · ${pickingInfo.options} options${ghostClash.size > 0 ? ` · ${ghostClash.size} clash` : ''}`
                         : `${pickingInfo.code} ${pickingInfo.lessonType} · only class`}
                   </span>
-                  {picking.venue && (
-                    <Button size="sm" className="shrink-0" onClick={() => openVenue({ code: picking.venue!, sem: semId })} aria-label={`Find ${picking.venue}`}>
-                      <MapPin aria-hidden /> {picking.venue}
-                    </Button>
-                  )}
                   <Button size="sm" variant="primary" onClick={() => setPicking(null)}>
                     Done
                   </Button>
                 </>
               ) : (
                 <span role="status" aria-live="polite" className="text-muted">
-                  Tap a lesson to switch classes or find its room.
+                  Tap a lesson to switch classes or get directions.
                 </span>
               )}
             </div>
@@ -552,8 +546,9 @@ function SemesterTimetable({
                         const active = picking?.code === p.code && picking.type === p.lessonType;
                         if (p.ta && active) void toggleTaught(p.code, p.lessonType, p.classNo);
                         else if (!p.selected) void choose(p.code, p.lessonType, p.classNo);
-                        else setPicking(active ? null : { code: p.code, type: p.lessonType, venue: p.venue });
+                        else setPicking(active ? null : { code: p.code, type: p.lessonType });
                       }}
+                      onDirections={(p) => openVenue({ code: p.venue, sem: semId })}
                     />
                   );
                 })()}

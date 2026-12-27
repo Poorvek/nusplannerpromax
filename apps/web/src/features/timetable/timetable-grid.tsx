@@ -1,5 +1,9 @@
 import { abbreviate, formatWeeks, type PlacedLesson } from '@plannerpromax/nusmods';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
+import { ArrowLeftRight, Navigation } from 'lucide-react';
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { ACTION } from '@/components/course-link';
+import { useHoverMenu } from '@/lib/use-hover-menu';
 import { cn } from '@/lib/utils';
 import { assignLanes, spoken, timeSpan } from './layout';
 import './timetable.css';
@@ -19,7 +23,9 @@ export interface GridProps {
   settled: { code: string; type: string; classNo: string } | null;
   /** The course pointed at in the lists below: its blocks stand out and the rest fade. */
   lit?: string | null;
+  /** Switches classes: starts, picks one, or finishes. */
   onLesson: (p: GridLesson) => void;
+  onDirections: (p: GridLesson) => void;
   /** Today and the minute of the day in Singapore, only on a teaching day of this semester. */
   now?: { day: string; minute: number } | null;
 }
@@ -51,7 +57,10 @@ const LABEL_W = 52; // horizontal: day label column
 
 const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
 
-/** One tappable lesson. In switching mode: the current class is raised, alternatives are ghost cards, other courses fade. */
+/** Online classes have no room to walk to. */
+const hasRoom = (p: GridLesson) => Boolean(p.venue) && !/^e-/i.test(p.venue);
+
+/** One lesson. Hover or tap offers another class or directions to its room. In switching mode: the current class is raised, alternatives are ghost cards, other courses fade. */
 function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSSProperties }) {
   const isClash = p.selected && grid.clashing.has(p);
   const { picking, settled } = grid;
@@ -64,6 +73,8 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
   useEffect(() => {
     if (justSwapped) ref.current?.focus({ preventScroll: true });
   }, [justSwapped]);
+  const menu = useHoverMenu();
+  const canSwitch = p.options > 1 || Boolean(p.ta);
   const weeks = formatWeeks(p.weeks);
   const name = `${p.code} ${p.lessonType} ${p.classNo}, ${p.day} ${spoken(p.startTime)} to ${spoken(p.endTime)}`;
   const action =
@@ -73,12 +84,12 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
         ? p.ta
           ? ', picked. Tap to remove'
           : ', selected. Tap to finish'
-        : `${p.ta ? ', teaching' : ''}${p.venue ? `, ${p.venue}` : ''}. ${p.options > 1 || p.ta ? 'Switch class' : 'Find the room'}`;
-  return (
+        : `${p.ta ? ', teaching' : ''}${p.venue ? `, ${p.venue}` : ''}`;
+  const block = (
     <button
       ref={ref}
       type="button"
-      onClick={() => grid.onLesson(p)}
+      {...(state === 'normal' ? menu.trigger : { onClick: () => grid.onLesson(p) })}
       data-state={state}
       data-lit={grid.lit ? (grid.lit === p.code ? 'on' : 'off') : undefined}
       data-settle={justSwapped ? '' : undefined}
@@ -103,6 +114,45 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
         </span>
       )}
     </button>
+  );
+  const act = (run: (p: GridLesson) => void) => () => {
+    menu.setOpen(false);
+    run(p);
+  };
+  // The same wrapper in every state, so the block keeps focus when switching starts.
+  return (
+    <PopoverPrimitive.Root open={state === 'normal' && menu.open} onOpenChange={(o) => menu.setOpen(o && state === 'normal')}>
+      <PopoverPrimitive.Trigger asChild aria-haspopup={undefined}>
+        {block}
+      </PopoverPrimitive.Trigger>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content
+          side="top"
+          sideOffset={4}
+          collisionPadding={12}
+          aria-label={`${p.code} ${p.lessonType} options`}
+          {...menu.content}
+          className="z-[45] flex items-center gap-1.5 rounded-full border border-line bg-surface p-1 shadow-lg outline-none"
+        >
+          {canSwitch ? (
+            <button type="button" onClick={act(grid.onLesson)} className={cn(ACTION, 'border-accent bg-accent text-inverse')}>
+              <ArrowLeftRight className="size-3.5" aria-hidden /> {p.ta ? 'Change classes' : 'Switch class'}
+            </button>
+          ) : (
+            <span className="px-3 text-xs text-muted">Only class</span>
+          )}
+          {hasRoom(p) && (
+            <button
+              type="button"
+              onClick={act(grid.onDirections)}
+              className={cn(ACTION, 'border-line-strong bg-surface text-ink [animation-delay:45ms] hover:border-accent hover:text-accent')}
+            >
+              <Navigation className="size-3.5" aria-hidden /> Directions
+            </button>
+          )}
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
   );
 }
 

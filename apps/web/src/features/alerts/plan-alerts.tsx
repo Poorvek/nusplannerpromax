@@ -11,7 +11,7 @@ const PEEK_MS = 4000;
 
 /**
  * The plan's alerts, worked out once for the whole app. Gives the shell a bell for the phone top bar
- * and the slim pill centred in the empty strip at the top on desktop, so neither covers or moves anything.
+ * and the slim pill at the start of the strip at the top on desktop, so neither covers or moves anything.
  * A new alert opens the list for a moment, like a phone notification; ones already seen stay folded.
  * On Home it is a dynamic island: it also cycles through the next class, key date and exam.
  */
@@ -75,7 +75,7 @@ export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; se
       onOpenChange={setOpen}
       onDismiss={(i) => dismiss(alertId(i))}
       onRestore={restore}
-      className="md:absolute md:left-1/2 md:top-2.5 md:-translate-x-1/2"
+      className="md:relative md:shrink-0"
     />
   );
   return <>{children(bell, stack)}</>;
