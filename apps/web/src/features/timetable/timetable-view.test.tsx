@@ -167,8 +167,17 @@ describe('TimetableView layout', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /ST2334 Tutorial 30,.*Tap to remove/ })[0]!);
     await waitFor(async () => expect((await saved()).timetable.Y1S1?.ta).toEqual({ ST2334: { Tutorial: ['32'] } }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove ST2334 from the timetable' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove ST2334 from your timetable' }));
     expect(await screen.findByText(/No courses in Y1 Sem 1 yet/)).toBeTruthy();
+  });
+
+  it('removes a course from the plan', async () => {
+    const saved = await live(['CS1010', 'ST2334'], { Y1S1: { modules: { ST2334: { Tutorial: '31' } }, hidden: ['ST2334'] } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove ST2334 from your plan' }));
+    await waitFor(async () => expect((await saved()).modules.map((m) => m.code)).toEqual(['CS1010']));
+    expect((await saved()).timetable.Y1S1).toEqual({ modules: {}, hidden: [] });
+    await plans.undo((await saved()).id);
+    expect((await saved()).modules).toHaveLength(2);
   });
 
   it('goes back to taking a course, just as it was in the plan', async () => {

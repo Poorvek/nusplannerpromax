@@ -14,7 +14,7 @@ import {
 } from '@plannerpromax/nusmods';
 import { activeInSemester, fillOpenSpace, newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Eye, EyeOff, Link2, Plus, Rows3, Share2, Upload, X } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Eye, EyeOff, Link2, Plus, Rows3, Share2, Trash2, Upload } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -260,15 +260,18 @@ function SemesterTimetable({
     if (saved) toast(`You’re taking ${code}. It counts in your plan.`);
   }
 
-  async function stopTeaching(code: string) {
+  /** A course being taken leaves the plan too, as Remove does there. */
+  async function remove(code: string) {
     setPicking(null);
-    const saved = await change(`Removed ${code} from the timetable`, (entry) => {
+    const from = taught.includes(code) ? 'timetable' : 'plan';
+    const saved = await change(`Removed ${code}`, (entry, draft) => {
+      if (from === 'plan') draft.modules = draft.modules.filter((m) => !(m.code === code && !m.exchange && activeInSemester(m, semId)));
       delete entry.ta?.[code];
       delete entry.taken?.[code];
       delete entry.modules[code];
       entry.hidden = entry.hidden?.filter((c) => c !== code);
     });
-    if (saved) toast(`Removed ${code} from your timetable.`);
+    if (saved) toast(`Removed ${code} from your ${from}.`);
   }
 
   // The settle animation and the focus run once, as the swapped block mounts.
@@ -624,17 +627,15 @@ function SemesterTimetable({
                           >
                             {off ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
                           </button>
-                          {ta && (
-                            <button
-                              type="button"
-                              className={ROW_BUTTON}
-                              onClick={() => void stopTeaching(code)}
-                              aria-label={`Remove ${code} from the timetable`}
-                              title="Remove from the timetable"
-                            >
-                              <X className="size-4" aria-hidden />
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            className={ROW_BUTTON}
+                            onClick={() => void remove(code)}
+                            aria-label={`Remove ${code} from your ${ta ? 'timetable' : 'plan'}`}
+                            title={`Remove from your ${ta ? 'timetable' : 'plan'}`}
+                          >
+                            <Trash2 className="size-4" aria-hidden />
+                          </button>
                         </>
                       }
                       below={
