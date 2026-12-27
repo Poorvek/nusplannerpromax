@@ -39,6 +39,7 @@ import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
 import { browseModules, filterModules, type CategoryFilter } from './course-filter';
 import { ProgressRings, ringTakes, useRings } from './progress-rings';
+import { VenueResults } from '../venues/venue-results';
 
 interface Candidate {
   code: string;
@@ -64,6 +65,8 @@ interface CoursePickerProps {
   onAdd?: (pick: { code: string; title: string; units: number; sem: string; category: string; programmes: string[]; taken: Taken }) => void;
   /** Takes the student to a course already in the plan, highlighted. */
   onShowInPlan?: (moduleId: string) => void;
+  /** Also searches rooms, and opens the one picked. */
+  onVenue?: (code: string, sem: string) => void;
 }
 
 /**
@@ -71,13 +74,14 @@ interface CoursePickerProps {
  * prerequisites, offering in that semester, preclusions and exam clashes. Problems are shown, never hidden,
  * and the student can still add with one more tap when they know better (for example a waiver).
  */
-export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenChange, initialSem, slot, filters, onAdd, onShowInPlan, replacing }: CoursePickerProps) {
+export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenChange, initialSem, slot, filters, onAdd, onShowInPlan, onVenue, replacing }: CoursePickerProps) {
   // check the replacement against the remaining courses, including prerequisites and preclusions
   const plan = useMemo(() => (replacing ? { ...sourcePlan, modules: sourcePlan.modules.filter((m) => m.id !== replacing.id) } : sourcePlan), [sourcePlan, replacing]);
   const curriculum = useCurriculum();
   const data = curriculum.status === 'ready' ? curriculum.data : null;
   const [sem, setSem] = useState(initialSem ?? plan.currentSem);
   const [query, setQuery] = useState('');
+  const [scope, setScope] = useState<'courses' | 'venues'>('courses');
   const [list, setList] = useState<ModuleSummary[] | null>(null);
   const [status, setStatus] = useState('');
   const [pending, setPending] = useState<{ candidate: Candidate; check: (taken: Taken) => Issue[]; units: number; title: string; csu: boolean } | null>(null);
@@ -199,6 +203,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
     if (!open) return;
     setSem(slot?.sem ?? initialSem ?? plan.currentSem);
     setQuery('');
+    setScope('courses');
     setStatus('');
     setPending(null);
     setFilterIndex(0);
@@ -395,6 +400,24 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
     }
   }
 
+  /** On the timetable as a course the student teaches. It carries no units, so the plan stays as it is. */
+  async function teach(m: PlanModule) {
+    setBusy(true);
+    try {
+      await plans.update(plan.id, `Teaching ${m.code} in ${target.label}`, (d) => {
+        const entry = (d.timetable[target.id] ??= { modules: {} });
+        entry.ta = { ...entry.ta, [m.code]: entry.ta?.[m.code] ?? {} };
+      });
+      onOpenChange(false);
+      void router?.navigate({ to: '/', hash: `timetable-${target.id}` });
+      toast(`Teaching ${m.code}. Pick your classes under the timetable.`);
+    } catch (e) {
+      setStatus((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function choose(candidate: Candidate) {
     const moving = movable(candidate.code);
     if (moving) return moveToExchange(moving);
@@ -487,7 +510,10 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
 
   /** Choosing from the list, rather than answering a question about a course already picked. */
   const listing = !already && !countAs && !pending && !confirm;
+  const venues = listing && scope === 'venues';
   const focused = phone && listing && searching;
+  // The main search keeps to results once something is typed: what a course counts towards is asked after picking it.
+  const typed = Boolean(onVenue && query.trim());
   const allocates = !space && !slot;
   const ringsRow = !limited && (
     <ProgressRings
@@ -576,11 +602,30 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
         }}
       >
         <DialogTitle className={cn(focused && 'sr-only', phone && 'pr-10')}>
-          {slot ? (space ? `Pick: ${space.label}` : 'Pick any course') : replacing ? `Replace ${replacing.code}` : 'Add a course'}
+          {slot ? (space ? `Pick: ${space.label}` : 'Pick any course') : replacing ? `Replace ${replacing.code}` : onVenue ? 'Search' : 'Add a course'}
         </DialogTitle>
         <DialogDescription id="picker-desc" className={cn((focused || (phone && listing && !space?.detail)) && 'sr-only')}>
-          {space?.detail || (limited ? 'Choose from this programme’s courses.' : 'Search NUSMods by code or title.')} Each option is checked against your plan.
+          {venues
+            ? 'Find a room, see it on the map and what’s on there.'
+            : `${space?.detail || (limited ? 'Choose from this programme’s courses.' : 'Search NUSMods by code or title.')} Each option is checked against your plan.`}
         </DialogDescription>
+
+        {onVenue && listing && !focused && (
+          <ChipGroup
+            label="Search for"
+            size="sm"
+            className="mt-3"
+            options={[
+              { value: 'courses', label: 'Courses' },
+              { value: 'venues', label: 'Venues' },
+            ]}
+            value={scope}
+            onChange={(v) => {
+              setScope(v);
+              if (!phone) inputRef.current?.focus();
+            }}
+          />
+        )}
 
         {replacing && (
           <div className="mt-3 space-y-1 text-[13px] text-warn">
@@ -623,6 +668,11 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                   }}
                 >
                   Show in plan
+                </Button>
+              )}
+              {onVenue && already.sem !== target.id && (
+                <Button disabled={busy} onClick={() => void teach(already)} title="I’m a TA for this course">
+                  Teach it in {target.label}
                 </Button>
               )}
               {moves && (
@@ -714,7 +764,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
           </div>
         ) : (
           <div className={cn('flex flex-col gap-3', focused ? 'mt-0' : 'mt-4 max-sm:mt-3', phone && listing && 'min-h-0 flex-1')}>
-            {!(phone && listing) && semesterRow('Adding to')}
+            {!(phone && listing) && semesterRow(venues ? 'Classes in' : 'Adding to')}
             {confirm && slot && (
               <div className="flex flex-col gap-3 rounded-xl border border-line p-3 text-[13px]">
                 <p className="m-0">
@@ -762,7 +812,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
             )}
             {!confirm && (
               <>
-                {!phone && ringsRow}
+                {!phone && !venues && !typed && ringsRow}
                 {!focused && filters && filters.length > 1 && (
                   <ChipGroup
                     label="Counts towards"
@@ -783,12 +833,12 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                     </button>
                   </p>
                 )}
-                {!phone && allocates && (
+                {!phone && allocates && !venues && !typed && (
                   <ChoiceField label="Count towards" hint={countHint}>
                     {countChips}
                   </ChoiceField>
                 )}
-                <div className="flex items-center gap-3">
+                <div className={cn('flex items-center gap-3', onVenue && 'order-first')}>
                   <div className="relative min-w-0 flex-1">
                     <Input
                       ref={inputRef}
@@ -797,15 +847,17 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                       onFocus={() => setSearching(true)}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder={
-                        limited
-                          ? `Filter ${slot!.codes.length} courses`
-                          : list
-                            ? phone
-                              ? 'Search code or title'
-                              : 'For example IS3150 or digital marketing'
-                            : 'Loading the NUSMods course list...'
+                        venues
+                          ? 'For example LT17 or COM1'
+                          : limited
+                            ? `Filter ${slot!.codes.length} courses`
+                            : list
+                              ? phone
+                                ? 'Search code or title'
+                                : 'For example IS3150 or digital marketing'
+                              : 'Loading the NUSMods course list...'
                       }
-                      aria-label="Search courses"
+                      aria-label={venues ? 'Search venues' : 'Search courses'}
                       className="max-sm:min-h-11 max-sm:pr-11"
                     />
                     {phone && query && (
@@ -841,7 +893,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                     <PanelButton label="Semester to add to" onClick={() => setSemOpen(true)}>
                       {target.label}
                     </PanelButton>
-                    {allocates ? (
+                    {venues ? null : allocates ? (
                       <PanelButton label="Count towards" onClick={() => setCountOpen(true)}>
                         Counts towards: {category ? (categories[category] ?? category) : 'Suggest'}
                       </PanelButton>
@@ -850,7 +902,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                     )}
                   </div>
                 )}
-                {phone && ring && allocates && (
+                {phone && ring && allocates && !venues && (
                   <p className="m-0 flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
                     <span>Showing {ring.name.replace(/^Specialisation: /, '')} courses.</span>
                     <button type="button" onClick={() => setRingKey(null)} className="min-h-9 font-medium text-accent">
@@ -863,10 +915,24 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                     {spaceFor === 'any' ? `Only ${slot.label} courses` : 'Search all courses'}
                   </button>
                 )}
-                {!query.trim() && !space && !chosenFilter && !ring && ranked.length > 0 && (
+                {onVenue && (venues || query.trim()) && (
+                  <VenueResults
+                    key={scope}
+                    brief={!venues}
+                    query={query}
+                    startYear={startYear}
+                    semester={target.type}
+                    onPick={(code) => {
+                      onOpenChange(false);
+                      onVenue(code, target.id);
+                    }}
+                  />
+                )}
+                {!venues && !query.trim() && !space && !chosenFilter && !ring && ranked.length > 0 && (
                   <p className="m-0 text-[13px] text-muted">{category ? `${categories[category] ?? category} courses` : 'Still needed in your plan'}</p>
                 )}
                 <ul
+                  hidden={venues}
                   className="m-0 list-none overflow-y-auto p-0 max-sm:-mx-2 max-sm:min-h-0 max-sm:flex-1 max-sm:pb-[max(12px,env(safe-area-inset-bottom))] sm:max-h-[45vh]"
                   aria-label="Results"
                 >
@@ -908,7 +974,11 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                   {!query && ranked.length === 0 && !limited && list && (
                     <li className="p-3 text-sm text-muted">{activeFilter?.hint ? `${activeFilter.hint}. ` : ''}Type a code or title.</li>
                   )}
-                  {query && ranked.length === 0 && <li className="p-3 text-sm text-muted">Nothing matches “{query}”.</li>}
+                  {query && ranked.length === 0 && (
+                    <li className="p-3 text-sm text-muted">
+                      {onVenue ? 'No course matches' : 'Nothing matches'} “{query}”.
+                    </li>
+                  )}
                 </ul>
               </>
             )}

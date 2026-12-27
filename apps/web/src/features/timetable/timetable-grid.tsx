@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { assignLanes, spoken, timeSpan } from './layout';
 import './timetable.css';
 
-export type GridLesson = PlacedLesson & { colour: string; selected: boolean; options: number };
+export type GridLesson = PlacedLesson & { colour: string; selected: boolean; options: number; /** A class the student teaches: any number can be picked. */ ta?: boolean };
 
 export interface GridProps {
   days: string[];
@@ -68,10 +68,12 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
   const name = `${p.code} ${p.lessonType} ${p.classNo}, ${p.day} ${spoken(p.startTime)} to ${spoken(p.endTime)}`;
   const action =
     state === 'ghost'
-      ? `, swap to this class${wouldClash ? '. Clashes with another class' : ''}`
+      ? `, ${p.ta ? 'add' : 'swap to'} this class${wouldClash ? '. Clashes with another class' : ''}`
       : state === 'current'
-        ? ', selected. Tap to finish'
-        : `${p.venue ? `, ${p.venue}` : ''}. Switch class`;
+        ? p.ta
+          ? ', picked. Tap to remove'
+          : ', selected. Tap to finish'
+        : `${p.ta ? ', teaching' : ''}${p.venue ? `, ${p.venue}` : ''}. ${p.options > 1 || p.ta ? 'Switch class' : 'Find the room'}`;
   return (
     <button
       ref={ref}
@@ -86,7 +88,10 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
       style={{ ...style, '--c': p.colour } as CSSProperties}
     >
       {/* One line each, cut with an ellipsis rather than wrapping out of the block. Smaller blocks drop venue and weeks. */}
-      <b className="l-code truncate">{p.code}</b>
+      <b className="l-code truncate">
+        {p.code}
+        {p.ta && ' (TA)'}
+      </b>
       <span className="l-type truncate">
         {abbreviate(p.lessonType)} [{p.classNo}]
       </span>
@@ -94,7 +99,7 @@ function Lesson({ p, grid, style }: { p: GridLesson; grid: GridProps; style: CSS
       {weeks && <span className="l-weeks truncate">{weeks}</span>}
       {state === 'ghost' && (
         <span className="l-swap" aria-hidden>
-          {wouldClash ? 'Clash' : 'Swap'}
+          {wouldClash ? 'Clash' : p.ta ? 'Add' : 'Swap'}
         </span>
       )}
     </button>

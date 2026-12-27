@@ -75,7 +75,7 @@ export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; se
       onOpenChange={setOpen}
       onDismiss={(i) => dismiss(alertId(i))}
       onRestore={restore}
-      className="md:absolute md:left-1/2 md:top-1.5 md:-translate-x-1/2"
+      className="md:absolute md:left-1/2 md:top-2.5 md:-translate-x-1/2"
     />
   );
   return <>{children(bell, stack)}</>;

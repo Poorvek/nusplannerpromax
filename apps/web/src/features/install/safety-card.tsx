@@ -1,4 +1,5 @@
 import type { Plan } from '@plannerpromax/domain';
+import { Link } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { DownloadCloud, ShieldCheck, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -6,7 +7,7 @@ import { Card } from '@/components/ui/card';
 import { lastTermMilestone } from '@/lib/academic-calendar';
 import { exportPlanFile } from '@/lib/backup';
 import { db, type MetaEntry } from '@/lib/db';
-import { INSTALL_TEXT, promptInstall, useInstallKind } from './install';
+import { promptInstall, useInstallKind } from './install';
 
 const DAY = 86_400_000;
 const BACKUP_AFTER_DAYS = 30;
@@ -55,7 +56,7 @@ export function SafetyCard({ plan }: { plan: Plan }) {
         <div className="flex flex-col gap-1 text-[13px]">
           <b className="text-sm">Keep your plan safe</b>
           <span>Your plan is only stored in this browser.</span>
-          {showInstall && <span>{kind === 'prompt' ? 'Install the app so the browser keeps it.' : INSTALL_TEXT[kind as 'ios' | 'mac-safari']}</span>}
+          {showInstall && <span>Install the app so it is kept.</span>}
           {showBackup && <span>{!meta.lastExportAt ? 'You have no backup yet.' : newTerm ? 'New term since your last backup.' : 'Last backup was over a month ago.'}</span>}
         </div>
       </div>
@@ -65,8 +66,15 @@ export function SafetyCard({ plan }: { plan: Plan }) {
             <DownloadCloud aria-hidden /> Install app
           </Button>
         )}
+        {showInstall && kind !== 'prompt' && (
+          <Button asChild variant="primary">
+            <Link to="/settings" hash="data">
+              <DownloadCloud aria-hidden /> How to install
+            </Link>
+          </Button>
+        )}
         {showBackup && (
-          <Button variant={showInstall && kind === 'prompt' ? 'outline' : 'primary'} onClick={() => void exportPlanFile(plan)}>
+          <Button variant={showInstall ? 'outline' : 'primary'} onClick={() => void exportPlanFile(plan)}>
             Back up your plan
           </Button>
         )}

@@ -1,4 +1,5 @@
-import { moduleDetailSchema, moduleListSchema, type ModuleDetail, type ModuleSummary } from './schemas';
+import { z } from 'zod';
+import { moduleDetailSchema, moduleListSchema, venueInfoSchema, type ModuleDetail, type ModuleSummary, type VenueInfo } from './schemas';
 
 export const NUSMODS_API = 'https://api.nusmods.com/v2';
 
@@ -39,8 +40,8 @@ export function createNusmodsClient(options: NusmodsClientOptions = {}) {
   const base = options.baseUrl ?? NUSMODS_API;
   const timeoutMs = options.timeoutMs ?? 10_000;
 
-  async function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
-    const timeout = AbortSignal.timeout(timeoutMs);
+  async function getJson(path: string, signal?: AbortSignal, wait = timeoutMs): Promise<unknown> {
+    const timeout = AbortSignal.timeout(wait);
     const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
     let response: Response;
     try {
@@ -66,6 +67,20 @@ export function createNusmodsClient(options: NusmodsClientOptions = {}) {
       if (!MODULE_CODE.test(normalised)) throw new NusmodsError(`${code} is not a valid module code.`, 'invalid');
       const parsed = moduleDetailSchema.safeParse(await getJson(`/${acadYear}/modules/${normalised}.json`, signal));
       if (!parsed.success || parsed.data.moduleCode !== normalised) throw new NusmodsError(`NUSMods sent unexpected details for ${normalised}.`, 'invalid');
+      return parsed.data;
+    },
+
+    /** Names of the rooms with classes that semester. */
+    async venueList(acadYear: string, semester: number, signal?: AbortSignal): Promise<string[]> {
+      const parsed = z.array(z.string()).safeParse(await getJson(`/${acadYear}/semesters/${semester}/venues.json`, signal));
+      if (!parsed.success) throw new NusmodsError('NUSMods sent a room list in an unexpected format.', 'invalid');
+      return parsed.data;
+    },
+
+    /** Every room's classes that semester. About 2 MB, so it gets longer to arrive. */
+    async venueInfo(acadYear: string, semester: number, signal?: AbortSignal): Promise<VenueInfo> {
+      const parsed = venueInfoSchema.safeParse(await getJson(`/${acadYear}/semesters/${semester}/venueInformation.json`, signal, timeoutMs * 4));
+      if (!parsed.success) throw new NusmodsError('NUSMods sent room details in an unexpected format.', 'invalid');
       return parsed.data;
     },
   };

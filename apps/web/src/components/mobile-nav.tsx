@@ -15,7 +15,12 @@ export function MobileTopBar({ plan, onSearch, bell }: { plan: Plan; onSearch: (
       <PlanSwitcher plan={plan} compact />
       <span className="ml-auto flex shrink-0 items-center">
         {bell}
-        <button type="button" onClick={onSearch} aria-label="Search courses" className="flex size-11 items-center justify-center rounded-[9px] text-ink hover:bg-line/60">
+        <button
+          type="button"
+          onClick={onSearch}
+          aria-label="Search courses and venues"
+          className="flex size-11 items-center justify-center rounded-[9px] text-ink hover:bg-line/60"
+        >
           <Search className="size-5" aria-hidden />
         </button>
         <Link to="/settings" aria-label="Settings and data" className="flex size-11 items-center justify-center rounded-[9px] text-ink hover:bg-line/60 [&.active]:text-accent">

@@ -1,0 +1,150 @@
+import type { Semester } from '@plannerpromax/domain';
+import { abbreviate, courseUrl, formatWeeks, type VenueInfo } from '@plannerpromax/nusmods';
+import { ExternalLink } from 'lucide-react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { ChipGroup } from '@/components/ui/pickers';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { getVenueInfo } from '@/lib/nusmods';
+import { usePlan } from '@/lib/plan-context';
+import { cn } from '@/lib/utils';
+import { clock, sgt } from '../overview/next-class';
+import { DAYS } from '../timetable/layout';
+import { nusmodsSem } from '../timetable/use-semester-lessons';
+import { openVenue, useOpenVenue, type VenueRef } from './venue-store';
+import { dayBlocks, useVenueBook, venueNote, venueOf } from './venues';
+
+const VenueMap = lazy(() => import('./venue-map'));
+
+/** A room: where it is on the map, and what is on there. Mounted once in the app shell. */
+export function VenueSheet() {
+  const { semesters } = usePlan();
+  const venue = useOpenVenue();
+  // Kept while the sheet slides away.
+  const [shown, setShown] = useState<VenueRef | null>(null);
+  useEffect(() => {
+    if (venue) setShown(venue);
+  }, [venue]);
+  // Leaving the app shell (a new plan) closes it.
+  useEffect(() => () => openVenue(null), []);
+  const ref = venue ?? shown;
+  const sem = semesters.find((s) => s.id === ref?.sem) ?? semesters[0]!;
+  return (
+    <Sheet open={venue !== null} onOpenChange={(o) => !o && openVenue(null)}>
+      <SheetContent aria-describedby="venue-note">{ref && <Details key={`${ref.code} ${sem.id}`} code={ref.code} sem={sem} />}</SheetContent>
+    </Sheet>
+  );
+}
+
+function Details({ code, sem }: { code: string; sem: Semester }) {
+  const book = useVenueBook(true);
+  const venue = book && venueOf(book, code);
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="pr-10">
+        <DialogTitle>{code}</DialogTitle>
+        <DialogDescription id="venue-note">{(venue && venueNote(venue)) || 'Room'}</DialogDescription>
+      </div>
+      {venue &&
+        (venue.at ? (
+          <div className="flex flex-col gap-2">
+            <Suspense fallback={<div className="h-56 rounded-xl border border-line bg-canvas" />}>
+              <VenueMap at={venue.at} label={code} />
+            </Suspense>
+            <div className="flex items-center justify-between gap-3">
+              <p className="m-0 text-xs text-muted">{venue.building ? 'The pin is the building, not the room.' : ''}</p>
+              <Button asChild size="sm" className="shrink-0">
+                <a href={`https://www.google.com/maps/search/?api=1&query=${venue.at.join(',')}`} target="_blank" rel="noreferrer">
+                  Google Maps <ExternalLink aria-hidden />
+                  <span className="sr-only">(new tab)</span>
+                </a>
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <p className="m-0 rounded-xl bg-canvas px-3 py-2.5 text-[13px] text-muted">No map location for this room yet.</p>
+        ))}
+      <Classes code={code} sem={sem} />
+    </div>
+  );
+}
+
+/** Every class NUSMods lists in the room, one day at a time, with the gaps between them. */
+function Classes({ code, sem }: { code: string; sem: Semester }) {
+  const [info, setInfo] = useState<{ days: VenueInfo[string]; acadYear: string } | null>(null);
+  const [error, setError] = useState('');
+  const today = sgt(new Date()).dayIndex;
+  const [day, setDay] = useState<string>(DAYS[today < 6 ? today : 0]!);
+  useEffect(() => {
+    let cancelled = false;
+    getVenueInfo(Number(sem.nusmodsYear.slice(0, 4)), nusmodsSem(sem))
+      .then(({ value, acadYear }) => !cancelled && setInfo({ days: value[code] ?? [], acadYear }))
+      .catch((e: Error) => !cancelled && setError(e.message));
+    return () => {
+      cancelled = true;
+    };
+  }, [code, sem]);
+
+  const days = DAYS.filter((d, i) => i < 5 || d === day || info?.days.some((x) => x.day === d));
+  return (
+    <section aria-labelledby="venue-classes" className="flex flex-col gap-2.5">
+      <div>
+        <h3 id="venue-classes" className="m-0 text-sm font-semibold">
+          Classes in {sem.label}
+        </h3>
+        {info && info.acadYear !== sem.nusmodsYear && <p className="m-0 text-xs text-muted">From AY{info.acadYear}, the latest on NUSMods.</p>}
+      </div>
+      {error ? (
+        <p role="alert" className="m-0 text-[13px] text-bad">
+          {error}
+        </p>
+      ) : !info ? (
+        <p role="status" className="m-0 text-[13px] text-muted">
+          Loading classes...
+        </p>
+      ) : info.days.length === 0 ? (
+        <p className="m-0 text-[13px] text-muted">No classes listed here this semester.</p>
+      ) : (
+        <>
+          <ChipGroup label="Day" size="sm" options={days.map((d) => ({ value: d, label: d.slice(0, 3), hint: d }))} value={day} onChange={setDay} />
+          <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[13px]">
+            {dayBlocks(info.days, day).map(({ start, end, item }) => {
+              const url = item && courseUrl(item.moduleCode);
+              return (
+                <li
+                  key={`${start} ${end} ${item?.moduleCode} ${item?.classNo} ${item && JSON.stringify(item.weeks)}`}
+                  className={cn('flex items-center gap-3 rounded-lg px-3', item ? 'min-h-10 bg-canvas' : 'min-h-8 text-muted')}
+                >
+                  <span className="w-[92px] shrink-0 tabular-nums text-muted">
+                    {clock(start)}–{clock(end)}
+                  </span>
+                  {item ? (
+                    <>
+                      <span className="min-w-0 flex-1 truncate">
+                        {url ? (
+                          <a href={url} target="_blank" rel="noreferrer" className="font-semibold">
+                            {item.moduleCode}
+                          </a>
+                        ) : (
+                          <b>{item.moduleCode}</b>
+                        )}{' '}
+                        <span className="text-muted">
+                          {abbreviate(item.lessonType)} [{item.classNo}]
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-xs text-muted">{formatWeeks(item.weeks)}</span>
+                    </>
+                  ) : (
+                    <span className="text-good">Free</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="m-0 text-xs text-muted">Free means no class is listed. The room may still be booked or locked.</p>
+        </>
+      )}
+    </section>
+  );
+}

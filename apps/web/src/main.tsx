@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import { toastInvalidPlan } from './components/toaster';
+import './features/install/install'; // catches the browser's install offer, which comes once and early
 import { db } from './lib/db';
 import { ensureLatest } from './lib/freshness';
 import { requestPersistentStorage } from './lib/persistence';

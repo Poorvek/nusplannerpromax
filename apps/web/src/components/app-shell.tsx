@@ -1,6 +1,7 @@
 import { PlanPlanningWarnings } from './planning-warnings';
 import { Outlet, useRouterState } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { internshipSlotsMissing, syncInternshipSlots } from '@/features/exchange/internships';
 import { GlobalPicker } from '@/features/plan/global-picker';
@@ -14,7 +15,7 @@ import { setNewPlanOpen, useNewPlanOpen } from '@/lib/new-plan';
 import { PlanContext } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
 import { facultyOf, recordVisit } from '@/lib/visits';
-import { AppSidebar } from './app-sidebar';
+import { AppSidebar, shortcutLabel } from './app-sidebar';
 import { MobileTabBar, MobileTopBar } from './mobile-nav';
 import { ThemeMenu } from './theme-menu';
 import { PlanProblem } from './plan-problem';
@@ -24,6 +25,7 @@ import { PlanAlerts } from '@/features/alerts/plan-alerts';
 import { FestiveDecor } from '@/features/festive/festive-decor';
 import { DayPromptCard } from '@/features/day-prompts/day-prompt-card';
 import { FeedbackPrompt } from '@/features/feedback/feedback-prompt';
+import { VenueSheet } from '@/features/venues/venue-sheet';
 import { FeedbackSheet } from '@/features/feedback/feedback-sheet';
 
 export function AppShell() {
@@ -90,7 +92,7 @@ export function AppShell() {
           Skip to content
         </a>
         <div className="min-h-dvh md:flex">
-          <AppSidebar plan={plan} onSearch={() => setSearchOpen(true)} collapsed={collapsed} onToggle={toggleSidebar} />
+          <AppSidebar plan={plan} collapsed={collapsed} onToggle={toggleSidebar} />
           <PlanAlerts plan={plan} semesters={semesters} home={pathname === '/'}>
             {(bell, stack) => (
               <>
@@ -98,8 +100,20 @@ export function AppShell() {
                 <div className="flex min-w-0 flex-1 flex-col">
                   <FestiveDecor />
                   <div className="relative">
-                    {/* Slim desktop bar so the theme control never sits on top of a page header. */}
-                    <div className="hidden h-11 items-center justify-end px-4 md:flex">
+                    {/* Slim desktop bar: search on the left, the alert pill centred over it, and the theme control. */}
+                    <div className="hidden h-13 items-center justify-between pl-9 pr-4 md:flex">
+                      <button
+                        type="button"
+                        onClick={() => setSearchOpen(true)}
+                        aria-label="Search courses and venues"
+                        className="flex h-9 w-28 items-center gap-2 rounded-full border border-line-strong bg-surface px-3 text-[13px] text-muted shadow-[0_1px_2px_rgb(0_0_0/.06)] hover:border-accent hover:text-ink lg:w-[200px] xl:w-64"
+                      >
+                        <Search className="size-4 shrink-0 text-accent" aria-hidden />
+                        <span className="min-w-0 flex-1 truncate text-left">
+                          Search<span className="hidden lg:inline"> courses, venues</span>
+                        </span>
+                        <kbd className="hidden shrink-0 text-xs xl:inline">{shortcutLabel('K')}</kbd>
+                      </button>
                       <ThemeMenu />
                     </div>
                     {stack}
@@ -124,6 +138,7 @@ export function AppShell() {
         </div>
         <GlobalPicker plan={plan} semesters={semesters} open={searchOpen} onOpenChange={setSearchOpen} />
         <Tour />
+        <VenueSheet />
         <FeedbackSheet plan={plan} />
         <DayPromptCard plan={plan} semesters={semesters} />
         <FeedbackPrompt />

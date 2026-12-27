@@ -1,7 +1,7 @@
 import { requirementProgress } from '@plannerpromax/curriculum';
 import { unitBreakdown, type Plan } from '@plannerpromax/domain';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { CalendarDays, GitCompare, MessageSquare, PanelLeftClose, PanelLeftOpen, Search, Settings } from 'lucide-react';
+import { CalendarDays, GitCompare, MessageSquare, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { nextKeyDate, shortDate } from '@/features/explore/key-dates';
 import { BreakdownBar } from '@/features/overview/unit-breakdown';
@@ -95,7 +95,7 @@ export function PlanSwitcher({ plan, compact = false, rail = false }: { plan: Pl
 }
 
 /** Desktop navigation (md and up). Collapses to an icon rail. Phones use MobileTopBar and MobileTabBar instead. */
-export function AppSidebar({ plan, onSearch, collapsed, onToggle }: { plan: Plan; onSearch: () => void; collapsed: boolean; onToggle: () => void }) {
+export function AppSidebar({ plan, collapsed, onToggle }: { plan: Plan; collapsed: boolean; onToggle: () => void }) {
   const planCount = useAllPlans()?.length ?? 0;
   const link = cn(linkClass, collapsed && 'size-10 justify-center px-0');
   const toggleLabel = `${collapsed ? 'Expand' : 'Collapse'} sidebar (${shortcutLabel('B')})`;
@@ -130,19 +130,6 @@ export function AppSidebar({ plan, onSearch, collapsed, onToggle }: { plan: Plan
       {!collapsed && <ThisSemester />}
 
       <div className={cn('mt-auto flex flex-col gap-0.5', collapsed && 'items-center')}>
-        {collapsed ? (
-          <button type="button" onClick={onSearch} aria-label="Search courses" title={`Search courses (${shortcutLabel('K')})`} className={cn(link, 'hover:bg-line/60')}>
-            <Search className="size-4" aria-hidden />
-          </button>
-        ) : (
-          <button type="button" onClick={onSearch} className="flex min-h-9 items-center justify-between rounded-[9px] border border-line-strong bg-surface px-3 text-[13px]">
-            <span className="flex items-center gap-2">
-              <Search className="size-4" aria-hidden />
-              Search courses
-            </span>
-            <kbd className="text-xs text-muted">{shortcutLabel('K')}</kbd>
-          </button>
-        )}
         {planCount >= 2 && (
           <Link to="/compare" className={link} aria-label={collapsed ? 'Compare plans' : undefined} title={collapsed ? 'Compare plans' : undefined}>
             <GitCompare className="size-4 shrink-0" aria-hidden />
@@ -223,6 +210,6 @@ function ThisSemester() {
   );
 }
 
-function shortcutLabel(key: string) {
+export function shortcutLabel(key: string) {
   return typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? `⌘${key}` : `Ctrl ${key}`;
 }

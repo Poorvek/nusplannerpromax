@@ -141,7 +141,8 @@ export function AlertStack({
           onClick={toggle}
           aria-expanded={open}
           className={cn(
-            'hidden h-8 max-w-[460px] items-center gap-2 overflow-hidden rounded-full border px-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/.06)] transition-colors duration-300 md:flex',
+            // Leaves room for the search on its left.
+            'hidden h-8 max-w-[200px] items-center gap-2 overflow-hidden rounded-full border px-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/.06)] transition-colors duration-300 md:flex lg:max-w-[270px] xl:max-w-[400px] 2xl:max-w-[460px]',
             'alert' in current ? (current.alert.severity === 'error' ? 'border-bad/30 bg-bad-soft' : 'border-warn/30 bg-warn-soft') : 'border-line bg-surface',
           )}
         >

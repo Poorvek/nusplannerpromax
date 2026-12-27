@@ -5,7 +5,7 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-// Registered when this module is first imported (Home imports it). Chromium fires the event once, early,
+// Registered when this module is first imported (main.tsx imports it). Chromium fires the event once, early,
 // so anything that fired before the import is missed.
 let deferred: InstallPromptEvent | null = null;
 const listeners = new Set<() => void>();
@@ -41,9 +41,9 @@ export function installKind(): InstallKind {
   return null;
 }
 
-export const INSTALL_TEXT: Record<'ios' | 'mac-safari', string> = {
-  ios: 'To install: tap Share, then Add to Home Screen.',
-  'mac-safari': 'To install: in Safari, choose File, then Add to Dock.',
+export const INSTALL_STEP: Record<'ios' | 'mac-safari', string> = {
+  ios: 'Tap Share, then Add to Home Screen.',
+  'mac-safari': 'In Safari, choose File, then Add to Dock.',
 };
 
 export async function promptInstall(): Promise<void> {

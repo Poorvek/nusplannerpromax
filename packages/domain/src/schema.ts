@@ -115,7 +115,16 @@ export const combinationSchema = z.object({
 export type PlanCombination = z.infer<typeof combinationSchema>;
 
 /** Timetable choices per semester: module code to lesson type to class number. */
-export const timetableSchema = z.record(semesterIdSchema, z.object({ modules: z.record(moduleCodeSchema, z.record(z.string(), z.string())) }));
+export const timetableSchema = z.record(
+  semesterIdSchema,
+  z.object({
+    modules: z.record(moduleCodeSchema, z.record(z.string(), z.string())),
+    /** Courses left off the timetable. They stay in the plan. */
+    hidden: z.array(moduleCodeSchema).max(100).optional(),
+    /** Courses the student teaches, with every class they take for each lesson type. Never in the plan, so they carry no units. */
+    ta: z.record(moduleCodeSchema, z.record(z.string(), z.array(z.string()).max(200))).optional(),
+  }),
+);
 
 /** "hostCredits host credits = nusUnits NUS units". Zero on either side means the student has not entered a rate yet. */
 export const exchangeCreditSchema = z.object({

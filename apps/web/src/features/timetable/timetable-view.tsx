@@ -1,14 +1,26 @@
 import { categoryInElectiveSpace } from '@plannerpromax/curriculum';
 import { isFailed, type Plan, type Semester } from '@plannerpromax/domain';
-import { abbreviate, clashingClasses, findClashes, lessonGroups, parseShareUrl, resolveSharedChoice, shareUrl, type ClassChoice } from '@plannerpromax/nusmods';
+import {
+  abbreviate,
+  clashingClasses,
+  findClashes,
+  lessonGroups,
+  parseShareUrl,
+  resolveSharedChoice,
+  resolveTaught,
+  shareUrl,
+  type ClassChoice,
+  type TaughtClasses,
+} from '@plannerpromax/nusmods';
 import { activeInSemester, fillOpenSpace, newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Link2, Plus, Rows3, Share2, Upload } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Eye, EyeOff, Link2, MapPin, Plus, Rows3, Share2, Upload, X } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CourseLink } from '@/components/course-link';
+import { savePlan, toast } from '@/components/toaster';
 import { Input } from '@/components/ui/field';
 import { ChipGroup } from '@/components/ui/pickers';
 import { getModule } from '@/lib/nusmods';
@@ -20,6 +32,7 @@ import { DAYS, hourRange, readLayout, saveLayout, type Layout } from './layout';
 import { useTimetableColours } from './palettes';
 import { HorizontalGrid, VerticalGrid, type GridLesson } from './timetable-grid';
 import { useWhack } from '../whack/use-whack';
+import { openVenue } from '../venues/venue-store';
 import { sgt, teachingWeek } from '../overview/next-class';
 import { termOf } from '../overview/up-next';
 
@@ -69,8 +82,11 @@ function SemesterTimetable({
   // A shorter plan or a newly selected exchange semester can invalidate the old choice.
   const sem = choosable.find((s) => s.id === selectedSem) ?? fallback;
   const semId = sem.id;
-  const { codes, loaded, choices, startYear } = useSemesterLessons(plan, sem);
-  const [picking, setPicking] = useState<{ code: string; type: string } | null>(null);
+  const { codes, taught, hidden, loaded, choices, startYear } = useSemesterLessons(plan, sem);
+  const all = [...codes, ...taught];
+  const taughtOf = (code: string): TaughtClasses => (taught.includes(code) ? (plan.timetable[semId]?.ta?.[code] ?? {}) : {});
+  // `venue` is the room of the lesson that was tapped.
+  const [picking, setPicking] = useState<{ code: string; type: string; venue?: string } | null>(null);
   const pickSem = (id: string) => {
     setSemId(id);
     setPicking(null);
@@ -83,6 +99,7 @@ function SemesterTimetable({
   const [importText, setImportText] = useState('');
   const [shareOpen, setShareOpen] = useState(false);
   // On phones the week is too wide: start on one day and let the student switch to the full week.
+  const gridTop = useRef<HTMLDivElement>(null);
   const [oneDay, setOneDay] = useState(isPhone);
   const [day, setDay] = useState(todayName);
   const [layout, setLayout] = useState<Layout>(readLayout);
@@ -93,18 +110,20 @@ function SemesterTimetable({
   };
 
   const placed: GridLesson[] = [];
-  codes.forEach((code, i) => {
+  all.forEach((code, i) => {
     const l = loaded[code];
-    if (l?.status !== 'ready' || l.lessons.length === 0) return;
-    const choice = choices[code]!;
+    if (l?.status !== 'ready' || l.lessons.length === 0 || hidden.has(code)) return;
+    const ta = taught.includes(code);
+    const choice = choices[code] ?? {};
+    const teaching = taughtOf(code);
     const groups = lessonGroups(l.lessons);
     for (const [type, classes] of Object.entries(groups)) {
       const options = Object.keys(classes).length;
       for (const [cls, ls] of Object.entries(classes)) {
-        const selected = choice[type] === cls;
+        const selected = ta ? Boolean(teaching[type]?.includes(cls)) : choice[type] === cls;
         const showGhost = picking?.code === code && picking.type === type;
         if (!selected && !showGhost) continue;
-        for (const lesson of ls) placed.push({ ...lesson, code, colour: COLOURS[i % COLOURS.length]!, selected, options });
+        for (const lesson of ls) placed.push({ ...lesson, code, colour: COLOURS[i % COLOURS.length]!, selected, options, ta });
       }
     }
   });
@@ -121,7 +140,16 @@ function SemesterTimetable({
         chosen,
       )
     : new Set<string>();
-  const clashPairs = [...new Set(clashes.map(([a, b]) => `${a.code} ${abbreviate(a.lessonType)} and ${b.code} ${abbreviate(b.lessonType)}`))];
+  const clashNotes = [
+    ...new Set(
+      clashes.map(([a, b]) => {
+        // Taught classes are picked by hand, so there may well be another option.
+        if (taught.includes(a.code) || taught.includes(b.code))
+          return `${a.code} ${abbreviate(a.lessonType)} ${a.classNo} and ${b.code} ${abbreviate(b.lessonType)} ${b.classNo} clash.`;
+        return `No clash-free option for ${a.code} ${abbreviate(a.lessonType)} and ${b.code} ${abbreviate(b.lessonType)}.`;
+      }),
+    ),
+  ];
 
   const exams = codes
     .map((code) => {
@@ -137,7 +165,7 @@ function SemesterTimetable({
     );
 
   const noExam = codes.filter((c) => loaded[c]?.status === 'ready' && !exams.some((e) => e.code === c));
-  const colourOf = (code: string) => COLOURS[codes.indexOf(code) % COLOURS.length]!;
+  const colourOf = (code: string) => COLOURS[all.indexOf(code) % COLOURS.length]!;
 
   // The course pointed at in the lists. A row only clears its own, so moving to the next row doesn't blink.
   const [lit, setLit] = useState<string | null>(null);
@@ -157,7 +185,7 @@ function SemesterTimetable({
     days,
     hours,
     layout,
-    colourOf: (code) => (codes.includes(code) ? COLOURS[codes.indexOf(code) % COLOURS.length] : undefined),
+    colourOf: (code) => (all.includes(code) ? colourOf(code) : undefined),
     fallbackColours: COLOURS,
     onStart: () => setPicking(null),
   });
@@ -169,6 +197,48 @@ function SemesterTimetable({
     });
     setSettled({ code, type, classNo: cls });
     setPicking(null);
+  }
+
+  type Entry = Plan['timetable'][string];
+  /** Changes this semester's timetable entry. */
+  const change = (reason: string, edit: (entry: Entry, draft: Plan) => void) => savePlan(plan.id, reason, (draft) => edit((draft.timetable[semId] ??= { modules: {} }), draft));
+
+  function toggleHidden(code: string) {
+    setPicking(null);
+    void change(`${hidden.has(code) ? 'Showed' : 'Hid'} ${code} on the timetable`, (entry) => {
+      const rest = (entry.hidden ?? []).filter((c) => c !== code);
+      entry.hidden = hidden.has(code) ? rest : [...rest, code];
+    });
+  }
+
+  /** Adds or removes one class of a taught course. */
+  const toggleTaught = (code: string, type: string, cls: string) =>
+    change(`Changed the ${code} classes you teach`, (entry) => {
+      const course = entry.ta?.[code];
+      if (!course) return;
+      const now = course[type] ?? [];
+      course[type] = now.includes(cls) ? now.filter((c) => c !== cls) : [...now, cls];
+    });
+
+  /** From taking a course to teaching it: it leaves the plan, and keeps its classes other than lectures. */
+  async function teach(code: string) {
+    setPicking(null);
+    const saved = await change(`Switched ${code} to teaching`, (entry, draft) => {
+      draft.modules = draft.modules.filter((m) => !(m.code === code && activeInSemester(m, semId)));
+      const classes = Object.entries(choices[code] ?? {}).filter(([type]) => type !== 'Lecture');
+      entry.ta = { ...entry.ta, [code]: Object.fromEntries(classes.map(([type, cls]) => [type, [cls]])) };
+      delete entry.modules[code];
+    });
+    if (saved) toast(`You’re teaching ${code}. It no longer counts in your plan.`);
+  }
+
+  async function stopTeaching(code: string) {
+    setPicking(null);
+    const saved = await change(`Stopped teaching ${code}`, (entry) => {
+      delete entry.ta?.[code];
+      entry.hidden = entry.hidden?.filter((c) => c !== code);
+    });
+    if (saved) toast(`Removed ${code} from your timetable.`);
   }
 
   // The settle animation and the focus run once, as the swapped block mounts.
@@ -208,6 +278,18 @@ function SemesterTimetable({
         problems.push(`${code}: ${(e as Error).message}`);
       }
     }
+    const teaching: Record<string, TaughtClasses> = {};
+    for (const [code, pairs] of Object.entries(parsed.ta)) {
+      if (codes.includes(code)) {
+        problems.push(`${code} is in your plan this semester, so it was not added as a course you teach`);
+        continue;
+      }
+      try {
+        teaching[code] = resolveTaught(termData((await getModule(startYear, code)).value, sem)?.timetable ?? [], pairs);
+      } catch (e) {
+        problems.push(`${code}: ${(e as Error).message}`);
+      }
+    }
     let imported = 0;
     await plans.update(plan.id, 'Imported a NUSMods timetable', (draft) => {
       const entry = (draft.timetable[semId] ??= { modules: {} });
@@ -230,12 +312,18 @@ function SemesterTimetable({
         imported++;
         entry.modules[code] = choice;
       }
+      if (Object.keys(teaching).length) entry.ta = { ...entry.ta, ...teaching };
+      // Only courses on this timetable can be hidden.
+      const here = (code: string) => code in teaching || draft.modules.some((m) => m.code === code && activeInSemester(m, semId) && !m.exchange);
+      const hide = parsed.hidden.filter(here);
+      if (hide.length) entry.hidden = [...new Set([...(entry.hidden ?? []), ...hide])];
     });
     setImportText('');
     setMessage(
       [
         `Imported ${imported} course(s).`,
         added.length ? `Added to your plan: ${added.join(', ')}.` : '',
+        Object.keys(teaching).length ? `Teaching: ${Object.keys(teaching).join(', ')}.` : '',
         parsed.semester !== nusmodsSem(sem) ? `The link was for Semester ${parsed.semester}; it was applied to ${sem.label}.` : '',
         ...problems,
       ]
@@ -245,7 +333,15 @@ function SemesterTimetable({
   }
 
   async function copyLink() {
-    const url = shareUrl(nusmodsSem(sem), choices);
+    const url = shareUrl(nusmodsSem(sem), choices, {
+      hidden: all.filter((c) => hidden.has(c)),
+      ta: Object.fromEntries(
+        taught.flatMap((code) => {
+          const l = loaded[code];
+          return l?.status === 'ready' ? [[code, { lessons: l.lessons, taught: taughtOf(code) }]] : [];
+        }),
+      ),
+    });
     try {
       await navigator.clipboard.writeText(url);
       setMessage('Link copied.');
@@ -335,7 +431,7 @@ function SemesterTimetable({
                 collisionPadding={12}
                 className="z-[60] flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-xl border border-line bg-surface p-3 shadow-lg data-[state=open]:animate-pop-in"
               >
-                <Button onClick={() => void copyLink()} disabled={Object.keys(choices).length === 0}>
+                <Button onClick={() => void copyLink()} disabled={Object.keys(choices).length === 0 && taught.length === 0}>
                   <Link2 aria-hidden /> Copy NUSMods link
                 </Button>
                 <form
@@ -355,7 +451,7 @@ function SemesterTimetable({
           </PopoverPrimitive.Root>
         </div>
         {/* On phones: one day at a time, or the whole week as the last chip. */}
-        {codes.length > 0 && !horizontal && (
+        {all.length > 0 && !horizontal && (
           <ChipGroup
             label="Day"
             size="sm"
@@ -381,14 +477,14 @@ function SemesterTimetable({
         <div role="alert" className="flex items-start gap-2 rounded-xl bg-bad-soft px-4 py-3 text-[13px] text-bad">
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <ul className="m-0 flex flex-col gap-0.5 p-0 [list-style:none]">
-            {clashPairs.map((pair) => (
-              <li key={pair}>No clash-free option for {pair}.</li>
+            {clashNotes.map((note) => (
+              <li key={note}>{note}</li>
             ))}
           </ul>
         </div>
       )}
 
-      {codes.length === 0 ? (
+      {all.length === 0 ? (
         <Card className="flex flex-col items-start gap-3 p-4">
           <div>
             <h2 className="m-0 text-sm font-semibold">No courses in {sem.label} yet</h2>
@@ -410,19 +506,28 @@ function SemesterTimetable({
           {/* Scroll inside the padding: with the padding inside the scroll area, Safari let lessons show beside the pinned day names. */}
           <Card className={cn('p-2 sm:p-3', whack.playing && 'relative', whack.cardClass)} data-layout={layout}>
             {/* One row for both states, so the grid does not jump when switching starts. */}
-            <div className="mb-2 flex h-10 items-center justify-between gap-2 rounded-lg px-2 text-[13px]">
-              {pickingInfo ? (
+            <div ref={gridTop} className="mb-2 flex h-10 scroll-mt-20 items-center justify-between gap-2 rounded-lg px-2 text-[13px]">
+              {picking && pickingInfo ? (
                 <>
-                  <span role="status" aria-live="polite" className="min-w-0 truncate font-semibold">
-                    Switching {pickingInfo.code} {pickingInfo.lessonType} · {pickingInfo.options} options{ghostClash.size > 0 && ` · ${ghostClash.size} clash`}
+                  <span role="status" aria-live="polite" className="min-w-0 flex-1 truncate font-semibold">
+                    {pickingInfo.ta
+                      ? `Tap every ${pickingInfo.code} ${pickingInfo.lessonType.toLowerCase()} you teach`
+                      : pickingInfo.options > 1
+                        ? `Switching ${pickingInfo.code} ${pickingInfo.lessonType} · ${pickingInfo.options} options${ghostClash.size > 0 ? ` · ${ghostClash.size} clash` : ''}`
+                        : `${pickingInfo.code} ${pickingInfo.lessonType} · only class`}
                   </span>
+                  {picking.venue && (
+                    <Button size="sm" className="shrink-0" onClick={() => openVenue({ code: picking.venue!, sem: semId })} aria-label={`Find ${picking.venue}`}>
+                      <MapPin aria-hidden /> {picking.venue}
+                    </Button>
+                  )}
                   <Button size="sm" variant="primary" onClick={() => setPicking(null)}>
                     Done
                   </Button>
                 </>
               ) : (
                 <span role="status" aria-live="polite" className="text-muted">
-                  Tap a lesson to switch classes.
+                  Tap a lesson to switch classes or find its room.
                 </span>
               )}
             </div>
@@ -443,11 +548,12 @@ function SemesterTimetable({
                       settled={settled}
                       now={nowInTerm}
                       lit={!picking && !whack.playing && placed.some((p) => p.code === lit && days.includes(p.day)) ? lit : null}
-                      onLesson={(p) =>
-                        p.selected
-                          ? setPicking(picking?.code === p.code && picking.type === p.lessonType ? null : p.options > 1 ? { code: p.code, type: p.lessonType } : null)
-                          : void choose(p.code, p.lessonType, p.classNo)
-                      }
+                      onLesson={(p) => {
+                        const active = picking?.code === p.code && picking.type === p.lessonType;
+                        if (p.ta && active) void toggleTaught(p.code, p.lessonType, p.classNo);
+                        else if (!p.selected) void choose(p.code, p.lessonType, p.classNo);
+                        else setPicking(active ? null : { code: p.code, type: p.lessonType, venue: p.venue });
+                      }}
                     />
                   );
                 })()}
@@ -461,10 +567,66 @@ function SemesterTimetable({
             <Card className="flex flex-col gap-2 p-3 sm:p-4">
               <h2 className="m-0 text-sm font-semibold">Courses this semester</h2>
               <ul className="m-0 flex list-none flex-col p-0 text-[13px]">
-                {codes.map((code) => {
+                {all.map((code) => {
                   const l = loaded[code];
+                  const ta = taught.includes(code);
+                  const off = hidden.has(code);
+                  // A graded or year-long course can't also be one the student teaches.
+                  const canTeach = !ta && !plan.modules.some((m) => m.code === code && activeInSemester(m, semId) && (m.final || m.split));
+                  const types = ta && !off && l?.status === 'ready' ? Object.keys(lessonGroups(l.lessons)) : [];
                   return (
-                    <CourseRow key={code} code={code} colour={colourOf(code)} lit={lit === code} onLit={onLit} bold>
+                    <CourseRow
+                      key={code}
+                      code={code}
+                      colour={colourOf(code)}
+                      lit={lit === code}
+                      onLit={onLit}
+                      bold
+                      off={off}
+                      actions={
+                        <>
+                          {canTeach && (
+                            <button type="button" className={ROW_BUTTON} onClick={() => void teach(code)} aria-label={`Teach ${code} instead`} title="I’m a TA for this course">
+                              TA
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className={ROW_BUTTON}
+                            onClick={() => toggleHidden(code)}
+                            aria-pressed={off}
+                            aria-label={`Hide ${code}`}
+                            title={off ? 'Show on the timetable' : 'Hide from the timetable'}
+                          >
+                            {off ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+                          </button>
+                          {ta && (
+                            <button type="button" className={ROW_BUTTON} onClick={() => void stopTeaching(code)} aria-label={`Stop teaching ${code}`} title="Stop teaching">
+                              <X className="size-4" aria-hidden />
+                            </button>
+                          )}
+                        </>
+                      }
+                      below={
+                        types.length > 0 && (
+                          <ChipGroup
+                            label={`${code} classes you teach`}
+                            size="sm"
+                            className="pb-2 pl-5"
+                            options={types.map((t) => ({ value: t, label: `${t} · ${taughtOf(code)[t]?.length ?? 0}` }))}
+                            value={picking?.code === code ? picking.type : null}
+                            onChange={(t) => {
+                              setPicking(picking?.code === code && picking.type === t ? null : { code, type: t });
+                              // The classes are picked on the timetable above. One day at a time, open on a day that has some.
+                              const on = l?.status === 'ready' ? l.lessons.filter((x) => x.lessonType === t).map((x) => x.day) : [];
+                              if (!on.includes(day)) setDay(DAYS.find((d) => on.includes(d)) ?? day);
+                              gridTop.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+                            }}
+                          />
+                        )
+                      }
+                    >
+                      {ta && <Badge tone="accent">TA</Badge>}
                       <span className="min-w-0 truncate text-muted">
                         {l?.status === 'loading' && 'Loading classes...'}
                         {l?.status === 'error' && l.message}
@@ -510,6 +672,8 @@ function SemesterTimetable({
   );
 }
 
+const ROW_BUTTON = 'inline-flex size-11 items-center justify-center rounded-lg text-xs font-semibold text-muted hover:bg-ink/5 hover:text-ink aria-pressed:text-accent sm:size-8';
+
 /** A course in the lists under the timetable. Pointing at it lights up its classes; its name or date makes way for the buttons. */
 function CourseRow({
   code,
@@ -517,6 +681,9 @@ function CourseRow({
   lit,
   onLit,
   bold,
+  off,
+  actions,
+  below,
   className,
   children,
 }: {
@@ -525,6 +692,10 @@ function CourseRow({
   lit: boolean;
   onLit: (code: string, on: boolean) => void;
   bold?: boolean;
+  /** Hidden from the timetable. */
+  off?: boolean;
+  actions?: ReactNode;
+  below?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
@@ -533,21 +704,27 @@ function CourseRow({
     <li
       onPointerEnter={(e) => e.pointerType !== 'touch' && onLit(code, true)}
       onPointerLeave={(e) => e.pointerType !== 'touch' && onLit(code, false)}
-      className={cn('-mx-1.5 flex min-h-11 items-center gap-2 rounded-lg px-1.5 transition-colors sm:min-h-8', className)}
+      className={cn('-mx-1.5 rounded-lg px-1.5 transition-colors', className)}
       style={lit ? { background: `color-mix(in srgb, ${colour} 10%, transparent)` } : undefined}
     >
-      {/* Same colour as the course in the timetable. */}
-      <span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: colour }} />
-      <CourseLink
-        code={code}
-        beside
-        className={cn('min-h-[inherit] shrink-0', bold && 'font-bold')}
-        onOpenChange={(o) => {
-          setOpen(o);
-          onLit(code, o);
-        }}
-      />
-      <span className={cn('flex min-w-0 flex-1 items-center gap-2 motion-safe:transition motion-safe:duration-150', open && 'translate-x-3 opacity-0')}>{children}</span>
+      <div className="flex min-h-11 items-center gap-2 sm:min-h-8">
+        {/* Same colour as the course in the timetable; an outline when it is hidden there. */}
+        <span aria-hidden className="size-3 shrink-0 rounded-sm" style={off ? { border: `1.5px solid ${colour}` } : { background: colour }} />
+        <CourseLink
+          code={code}
+          beside
+          className={cn('min-h-11 shrink-0 sm:min-h-8', bold && 'font-bold', off && 'text-muted')}
+          onOpenChange={(o) => {
+            setOpen(o);
+            onLit(code, o);
+          }}
+        />
+        <span className={cn('flex min-w-0 flex-1 items-center gap-2 motion-safe:transition motion-safe:duration-150', open && 'translate-x-3 opacity-0', off && 'opacity-60')}>
+          {children}
+        </span>
+        {actions && <span className="-mr-1.5 flex shrink-0 items-center">{actions}</span>}
+      </div>
+      {below}
     </li>
   );
 }

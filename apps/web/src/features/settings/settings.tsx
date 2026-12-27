@@ -8,6 +8,7 @@ import { Card, CardTitle } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { openFeedback } from '@/features/feedback/feedback-store';
+import { InstallCard } from '@/features/install/install-card';
 import { openTour } from '@/features/tour/tour-store';
 import { exportPlanFile, readJsonFile } from '@/lib/backup';
 import { useCurriculum } from '@/lib/curriculum';
@@ -32,7 +33,8 @@ const TABS = [
 type Tab = (typeof TABS)[number]['id'];
 /** Name, what the app takes from it, link. */
 const SOURCES = [
-  ['NUSMods', 'courses, timetables, exam dates', 'https://nusmods.com'],
+  ['NUSMods', 'courses, timetables, exam dates, venues', 'https://nusmods.com'],
+  ['OneMap', 'venue maps, Singapore Land Authority', 'https://www.onemap.gov.sg'],
   ['NUS Registrar', 'academic calendar, CourseReg', 'https://www.nus.edu.sg/registrar'],
   ['NUS faculty pages', 'degree requirements', 'https://www.nus.edu.sg/education/undergraduate-programme'],
   ['Graduate Employment Survey', 'graduate outcomes', 'https://data.gov.sg/datasets/d_3c55210de27fcccda2ed0c63fdd2b352/view'],
@@ -246,6 +248,8 @@ export function SettingsPage() {
 
         {tab === 'data' && (
           <>
+            <InstallCard plan={plan} onMessage={setMessage} />
+
             <SpreadsheetImport onMessage={setMessage} />
 
             <Card aria-labelledby="data-settings" className="flex flex-col gap-4">

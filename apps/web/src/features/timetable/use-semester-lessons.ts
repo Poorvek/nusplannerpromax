@@ -1,5 +1,5 @@
 import { activeInSemester, type Plan, type Semester } from '@plannerpromax/domain';
-import { lessonGroups, solveChoices, type Lesson, type ModuleDetail, type PlacedLesson, type SemesterData } from '@plannerpromax/nusmods';
+import { lessonGroups, solveChoices, taughtLessons, type Lesson, type ModuleDetail, type PlacedLesson, type SemesterData } from '@plannerpromax/nusmods';
 import { useEffect, useMemo, useState } from 'react';
 import { getModule } from '@/lib/nusmods';
 
@@ -18,16 +18,24 @@ export const examOf = (l: Loaded | undefined, sem: Semester) => {
   return d?.examDate ? { date: d.examDate, duration: d.examDuration ?? 120 } : undefined;
 };
 
-/** Loads NUSMods data (cached by getModule) for the courses planned in one semester. */
+/**
+ * Loads NUSMods data (cached by getModule) for one semester's courses.
+ * `codes` are the ones being taken. `taught` are ones the student teaches: on the timetable, never in the plan.
+ */
 export function useSemesterLessons(plan: Plan, sem: Semester) {
   const startYear = Number(sem.nusmodsYear.slice(0, 4));
   const codes = useMemo(() => plan.modules.filter((m) => activeInSemester(m, sem.id) && !m.exchange).map((m) => m.code), [plan.modules, sem.id]);
+  const entry = plan.timetable[sem.id];
+  // A course that is also being taken this semester counts as taken.
+  const taught = useMemo(() => Object.keys(entry?.ta ?? {}).filter((c) => !codes.includes(c)), [entry?.ta, codes]);
+  const hidden = useMemo(() => new Set(entry?.hidden), [entry?.hidden]);
+  const all = [...codes, ...taught];
   const [loaded, setLoaded] = useState<Record<string, Loaded>>({});
 
   useEffect(() => {
     let cancelled = false;
-    setLoaded(Object.fromEntries(codes.map((c) => [c, { status: 'loading' } as Loaded])));
-    for (const code of codes) {
+    setLoaded(Object.fromEntries(all.map((c) => [c, { status: 'loading' } as Loaded])));
+    for (const code of all) {
       getModule(startYear, code)
         .then(({ value, acadYear }) => {
           const lessons = termData(value, sem)?.timetable ?? [];
@@ -39,20 +47,34 @@ export function useSemesterLessons(plan: Plan, sem: Semester) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [codes.join(','), startYear, sem.id]);
+  }, [all.join(','), startYear, sem.id]);
 
-  const saved = plan.timetable[sem.id]?.modules ?? {};
-  const ready = codes.flatMap((code) => {
-    const l = loaded[code];
-    return l?.status === 'ready' && l.lessons.length > 0 ? [{ code, lessons: l.lessons }] : [];
-  });
+  const saved = entry?.modules ?? {};
+  const withLessons = (list: readonly string[]) =>
+    list.flatMap((code) => {
+      const l = loaded[code];
+      return l?.status === 'ready' && l.lessons.length > 0 ? [{ code, lessons: l.lessons }] : [];
+    });
+  /** Classes the student teaches, less any hidden course. */
+  const teaching = useMemo(
+    () => withLessons(taught.filter((c) => !hidden.has(c))).flatMap(({ code, lessons }) => taughtLessons(lessons, entry!.ta![code]!).map((l) => ({ ...l, code }))),
+    [loaded, taught, hidden, entry], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   // Classes the student has not picked are chosen so that nothing clashes, when that is possible.
-  const choices = useMemo(() => solveChoices(ready, saved), [loaded, saved, codes.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Hidden courses take no time in the week, but keep their classes for when they are shown again.
+  const choices = useMemo(
+    () => ({
+      ...solveChoices(withLessons(codes.filter((c) => hidden.has(c))), saved),
+      ...solveChoices(withLessons(codes.filter((c) => !hidden.has(c))), saved, undefined, teaching),
+    }),
+    [loaded, saved, codes.join(','), hidden, teaching], // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
-  /** The lessons the student attends: one class per lesson type of each course. */
+  /** The lessons on the timetable: one class per lesson type of each course taken, and the classes taught. */
   const chosen = useMemo(() => {
-    const out: (PlacedLesson & { code: string })[] = [];
+    const out: (PlacedLesson & { code: string })[] = [...teaching];
     for (const code of codes) {
+      if (hidden.has(code)) continue;
       const l = loaded[code];
       const choice = choices[code];
       if (l?.status !== 'ready' || !choice) continue;
@@ -61,7 +83,7 @@ export function useSemesterLessons(plan: Plan, sem: Semester) {
       }
     }
     return out;
-  }, [codes, loaded, choices]);
+  }, [codes, loaded, choices, hidden, teaching]);
 
-  return { codes, loaded, saved, choices, startYear, chosen };
+  return { codes, taught, hidden, loaded, choices, startYear, chosen };
 }

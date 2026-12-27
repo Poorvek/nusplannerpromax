@@ -133,6 +133,7 @@ The course picker helps you choose.
 
 - Browse lists appear before you type.
 - Search by code or title.
+- The search at the top also finds venues, with a map and the classes held there.
 - Progress rings show how far each requirement has come.
 - A course shows which requirements it counts for.
 - Courses already in your plan are marked.
@@ -201,6 +202,10 @@ Each programme shows a badge for how well it is verified.
 - Weekly timetable built from NUSMods lesson data.
 - Vertical or horizontal layout, with 24-hour times.
 - A two-row header on phones.
+- Tap a lesson to switch classes or find its room on a map.
+- Hide a course from the timetable without removing it from your plan.
+- Teaching a course? **TA** lets you pick every class you teach. It adds no units.
+- NUSMods links carry hidden and TA courses both ways.
 - **Up next** on Home shows your next class.
 
 ### Exchange and internships
@@ -276,7 +281,7 @@ Internships have their own tab.
 - Light, dark and system themes.
 - A phone layout with a bottom tab bar.
 - Installable as an app on supported browsers.
-  iOS and Safari get install instructions.
+  **Install app** in Settings has the steps, including moving your plan across on iPhone.
 - Basic offline support through a service worker.
 
 ![Semester board in dark mode with an alert in the top pill](docs/screenshots/plan-dark.png)
@@ -313,7 +318,10 @@ Updating them needs no code change.
 
 ## Data sources
 
-- Courses, timetables and exam dates: [NUSMods API](https://api.nusmods.com/v2).
+- Courses, timetables, exam dates and the classes in each venue: [NUSMods API](https://api.nusmods.com/v2).
+- Venue names, floors and locations: [NUSMods](https://github.com/nusmodifications/nusmods) (MIT License, Copyright (c) 2014 - Present, NUSModifications).
+  Refresh them with `node scripts/build-venues.mjs`.
+- Venue maps: [OneMap](https://www.onemap.gov.sg), Singapore Land Authority.
 - Academic calendar: NUS Registrar's Office ([AY2026/27](https://nus.edu.sg/registrar/docs/default-source/calendar/ay2026-2027.pdf), [AY2027/28](https://nus.edu.sg/registrar/docs/default-source/calendar/ay2027-2028.pdf)).
 - CourseReg rounds: [CourseReg schedule](https://www.nus.edu.sg/coursereg/docs/UGCPE_CourseRegSchedule.pdf).
 - Degree requirements, minors and second majors: faculty pages and the NUS Bulletin.
@@ -375,6 +383,7 @@ Import the repository and deploy with the defaults.
   Each visit stores a random browser ID kept in a cookie, the time, the pages opened, how far you got in setup, whether you have a plan, your faculty, phone or computer, and the site that linked you here.
   It does not store your name, email, IP address, degree, courses or grades.
 - Course data comes from the public NUSMods API.
+- Opening a venue loads its map from OneMap, which sees the area shown but nothing about your plan.
 - A share link carries the plan in the link itself, after the `#`, so it is never sent to a server.
   It leaves out grades.
   Anyone with the link can read it, so share it with care.

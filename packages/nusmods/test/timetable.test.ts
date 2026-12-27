@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { formatWeeks, completeChoice, defaultChoice, findClashes, clashingClasses, parseShareUrl, solveChoices, resolveSharedChoice, shareUrl, type PlacedLesson } from '../src';
+import {
+  formatWeeks,
+  completeChoice,
+  defaultChoice,
+  findClashes,
+  clashingClasses,
+  parseShareUrl,
+  solveChoices,
+  resolveSharedChoice,
+  resolveTaught,
+  shareUrl,
+  type PlacedLesson,
+} from '../src';
 import type { Lesson } from '../src';
 
 const lesson = (lessonType: string, classNo: string, day: string, startTime: string, endTime: string, weeks: number[] = [1, 2, 3]): Lesson => ({
@@ -30,7 +42,7 @@ describe('timetable', () => {
   it('round-trips share links, including the index form', () => {
     const url = shareUrl(2, { CS2030: { Lecture: '1', Laboratory: '08' } });
     expect(url).toBe('https://nusmods.com/timetable/sem-2/share?CS2030=LEC:1,LAB:08');
-    expect(parseShareUrl(url)).toEqual({ semester: 2, modules: { CS2030: { Lecture: '1', Laboratory: '08' } } });
+    expect(parseShareUrl(url)).toEqual({ semester: 2, modules: { CS2030: { Lecture: '1', Laboratory: '08' } }, hidden: [], ta: {} });
     const indexed = parseShareUrl('https://nusmods.com/timetable/sem-1/share?IS1108=TUT:(2)');
     expect(resolveSharedChoice(lessons, indexed!.modules.IS1108!)).toEqual({ Lecture: '1', Tutorial: '02' });
     // Special terms have their own path names
@@ -95,6 +107,33 @@ describe('timetable', () => {
       const mods = [{ code: 'A', lessons: [tut('01', 'Monday', '0900', '1000'), tut('02', 'Tuesday', '0900', '1000')] }];
       expect(solveChoices(mods, {}, 0)).toEqual({ A: { Tutorial: '01' } });
     });
+  });
+});
+
+describe('hidden and taught courses in share links', () => {
+  const l = (lessonType: string, classNo: string, day = 'Monday') => ({ lessonType, classNo, day, startTime: '1000', endTime: '1100', venue: 'LT1', weeks: [1] });
+  const taught = [l('Lecture', '1'), l('Tutorial', '01'), l('Tutorial', '02'), l('Tutorial', '02', 'Friday'), l('Laboratory', 'B1')];
+
+  it('writes them the way NUSMods does, and reads them back', () => {
+    const url = shareUrl(1, { CS2030: { Lecture: '1' } }, { hidden: ['CS2030'], ta: { CS1010S: { lessons: taught, taught: { Tutorial: ['01', '02'], Laboratory: ['B1'] } } } });
+    expect(url).toBe('https://nusmods.com/timetable/sem-1/share?CS2030=LEC:1&CS1010S=TUT:(1,2,3);LAB:(4)&hidden=CS2030&ta=CS1010S');
+    const parsed = parseShareUrl(url)!;
+    expect(parsed.hidden).toEqual(['CS2030']);
+    // Not a course being taken.
+    expect(Object.keys(parsed.modules)).toEqual(['CS2030']);
+    expect(resolveTaught(taught, parsed.ta.CS1010S!)).toEqual({ Tutorial: ['01', '02'], Laboratory: ['B1'] });
+  });
+
+  it('reads the older and newer forms, and drops classes that no longer exist', () => {
+    const read = (query: string) => resolveTaught(taught, parseShareUrl(`https://nusmods.com/timetable/sem-1/share?${query}`)!.ta.CS1010S!);
+    expect(read('ta=CS1010S(TUT:01,TUT:99,LAB:B1),CS2107(TUT:8)')).toEqual({ Tutorial: ['01'], Laboratory: ['B1'] });
+    expect(read('CS1010S=TUT:(02|MON|1000|1100|LT1|1);LAB:(B1|MON|1000|1100|LT1|1)&ta=CS1010S')).toEqual({ Tutorial: ['02'], Laboratory: ['B1'] });
+    expect(read('CS1010S=&ta=CS1010S')).toEqual({});
+  });
+
+  it('plans the other courses around classes the student teaches', () => {
+    const lessons = [l('Tutorial', '1'), l('Tutorial', '2', 'Friday')];
+    expect(solveChoices([{ code: 'A', lessons }], {}, 20_000, [{ ...l('Tutorial', '9'), code: 'TA' }]).A).toEqual({ Tutorial: '2' });
   });
 });
 

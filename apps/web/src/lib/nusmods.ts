@@ -121,6 +121,20 @@ export function getModule(startYear: number, code: string) {
   });
 }
 
+/** Data for one semester of a year, falling back to the last year NUSMods has. */
+function semesterFile<T>(kind: string, startYear: number, semester: number, load: (ay: string) => Promise<T>) {
+  return withYearFallback(startYear, async (ay) => {
+    if (await unpublished(ay)) throw new NusmodsError('NUSMods has not published this academic year.', 'not-found');
+    return cached(`${kind}:${ay}:${semester}`, DETAIL_TTL, () => load(ay));
+  });
+}
+
+/** Names of the rooms with classes in a semester (NUSMods' semester number). */
+export const getVenueList = (startYear: number, semester: number) => semesterFile('venues', startYear, semester, (ay) => nusmods.venueList(ay, semester));
+
+/** Every room's classes in a semester. Large, so ask only when a room is opened. */
+export const getVenueInfo = (startYear: number, semester: number) => semesterFile('venueInfo', startYear, semester, (ay) => nusmods.venueInfo(ay, semester));
+
 /** How NUSMods grades a course: CS/CU only, or letters with S/U when allowed. Null when offline or unknown. */
 export async function gradingBasis(startYear: number, code: string): Promise<{ csu: boolean; su: boolean } | null> {
   try {

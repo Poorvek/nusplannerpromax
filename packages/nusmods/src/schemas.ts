@@ -32,6 +32,14 @@ export const semesterDataSchema = z.object({
 });
 export type SemesterData = z.infer<typeof semesterDataSchema>;
 
+/** /v2/{acadYear}/semesters/{n}/venueInformation.json: every room's classes, by day. Half-hour availability is left out. */
+export const venueInfoSchema = z.record(
+  z.string(),
+  z.array(z.object({ day: z.string(), classes: z.array(lessonSchema.omit({ venue: true, size: true }).extend({ moduleCode: z.string() })) })),
+);
+export type VenueInfo = z.infer<typeof venueInfoSchema>;
+export type VenueClass = VenueInfo[string][number]['classes'][number];
+
 /**
  * Prerequisite trees mix course rules (and / or / nOf / "CODE:GRADE") with cohort and programme
  * conditions, and NUSMods adds new kinds over time. They are kept as-is and interpreted by the domain package,

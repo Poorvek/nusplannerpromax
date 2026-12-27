@@ -115,8 +115,71 @@ describe('TimetableView layout', () => {
     expect(lit()).toEqual([null, null]);
     fireEvent.pointerLeave(rows[2]!, { pointerType: 'mouse' });
 
-    expect(rows[2]!.textContent).toBe('CFG1002Test courseNo classes');
+    expect(rows[2]!.textContent).toContain('CFG1002Test courseNo classes');
     expect(await screen.findByText('No exam date: CS1010, CFG1002')).toBeTruthy();
+  });
+
+  /** A saved plan, shown live. */
+  async function live(modules: string[], timetable = {}) {
+    const stored = await plans.create({
+      name: 'Live',
+      matricYear: 2025,
+      currentSem: 'Y1S1',
+      modules: modules.map((code) => newModule({ id: code, code, sem: 'Y1S1' })),
+      timetable,
+    });
+    function Live() {
+      const current = useLiveQuery(() => db.plans.get(stored.id), [stored.id]);
+      return current ? <TimetableView plan={current} semesters={semesters} /> : null;
+    }
+    render(<Live />);
+    return async () => (await db.plans.get(stored.id))!;
+  }
+
+  it('hides a course from the timetable but keeps it in the plan and its exam', async () => {
+    const saved = await live(['CS1010', 'ST2334']);
+    await screen.findByRole('button', { name: /CS1010 Lecture 1/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Hide ST2334' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: /ST2334 Tutorial/ })).toBeNull());
+    expect(screen.getByRole('button', { name: /CS1010 Lecture 1/ })).toBeTruthy();
+    expect((await saved()).modules).toHaveLength(2);
+    expect((await saved()).timetable.Y1S1?.hidden).toEqual(['ST2334']);
+    expect(within(screen.getByRole('heading', { name: 'Exams' }).parentElement!).getByText('ST2334')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide ST2334' }));
+    expect((await screen.findAllByRole('button', { name: /ST2334 Tutorial/ })).length).toBeGreaterThan(0);
+    expect((await saved()).timetable.Y1S1?.hidden).toEqual([]);
+  });
+
+  it('teaches any number of classes, outside the plan', async () => {
+    const saved = await live(['ST2334']);
+    await screen.findAllByRole('button', { name: /ST2334 Tutorial 30,/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Teach ST2334 instead' }));
+    await waitFor(async () => expect((await saved()).modules).toHaveLength(0));
+    expect((await saved()).timetable.Y1S1?.ta).toEqual({ ST2334: { Tutorial: ['30'] } });
+    // No exam to sit for a course being taught.
+    expect(await screen.findByText('No exam dates listed for these courses.')).toBeTruthy();
+
+    fireEvent.click(await screen.findByRole('radio', { name: 'Tutorial · 1' }));
+    fireEvent.click(screen.getAllByRole('button', { name: /ST2334 Tutorial 32,.*add this class/ })[0]!);
+    expect(await screen.findByRole('radio', { name: 'Tutorial · 2' })).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: /ST2334 Tutorial 30,.*Tap to remove/ })[0]!);
+    await waitFor(async () => expect((await saved()).timetable.Y1S1?.ta).toEqual({ ST2334: { Tutorial: ['32'] } }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stop teaching ST2334' }));
+    expect(await screen.findByText(/No courses in Y1 Sem 1 yet/)).toBeTruthy();
+  });
+
+  it('imports hidden and taught courses from a NUSMods link', async () => {
+    const saved = await live(['CS1010']);
+    fireEvent.click(await screen.findByRole('button', { name: 'Share / import' }));
+    fireEvent.change(screen.getByLabelText('NUSMods share link'), {
+      target: { value: 'https://nusmods.com/timetable/sem-1/share?CS1010=LEC:1&ST2334=TUT:(0,2)&hidden=CS1010,MA1521&ta=ST2334' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Import$/ }));
+    await screen.findByText(/Imported 1 course.*Teaching: ST2334/);
+    expect((await saved()).timetable.Y1S1).toMatchObject({ hidden: ['CS1010'], ta: { ST2334: { Tutorial: ['30', '31'] } } });
+    expect((await saved()).modules.map((m) => m.code)).toEqual(['CS1010']);
   });
 
   it('follows a shorter plan without keeping a missing semester selected', async () => {

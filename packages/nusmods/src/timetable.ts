@@ -111,9 +111,11 @@ export function solveChoices(
   modules: readonly { code: string; lessons: readonly Lesson[] }[],
   manual: Record<string, ClassChoice | undefined> = {},
   nodeLimit = 20_000,
+  /** Lessons already settled elsewhere, such as classes the student teaches. */
+  busy: readonly PlacedLesson[] = [],
 ): Record<string, ClassChoice> {
   const out: Record<string, ClassChoice> = {};
-  const fixed: PlacedLesson[] = [];
+  const fixed: PlacedLesson[] = [...busy];
   const free: Slot[] = [];
   for (const { code, lessons } of modules) {
     out[code] = {};
@@ -167,14 +169,39 @@ export function solveChoices(
 /** NUSMods' path for each semester number. */
 const SEM_PATH: Readonly<Record<number, string>> = { 1: 'sem-1', 2: 'sem-2', 3: 'st-i', 4: 'st-ii' };
 
-/** https://nusmods.com/timetable/sem-1/share?CS2030=LEC:1,LAB:08&IS1108=TUT:3 */
-export function shareUrl(semester: number, choices: Record<string, ClassChoice>): string {
+/** Classes a student teaches: every class number they take, per lesson type. */
+export type TaughtClasses = Record<string, string[]>;
+
+/** The lessons of the classes a student teaches. */
+export const taughtLessons = (lessons: readonly Lesson[], taught: TaughtClasses): Lesson[] => lessons.filter((l) => taught[l.lessonType]?.includes(l.classNo));
+
+/**
+ * https://nusmods.com/timetable/sem-1/share?CS2030=LEC:1,LAB:08&IS1108=TUT:3
+ * Taught courses use NUSMods' own form, "CS1010=TUT:(4,5)&ta=CS1010": the numbers are places in the course's lesson list.
+ */
+export function shareUrl(
+  semester: number,
+  choices: Record<string, ClassChoice>,
+  extra: { hidden?: readonly string[]; ta?: Record<string, { lessons: readonly Lesson[]; taught: TaughtClasses }> } = {},
+): string {
+  const ta = Object.entries(extra.ta ?? {});
   const query = Object.entries(choices)
     .map(
       ([code, c]) =>
         `${code}=${Object.entries(c)
           .map(([type, cls]) => `${abbreviate(type)}:${cls}`)
           .join(',')}`,
+    )
+    .concat(
+      ta.map(([code, { lessons, taught }]) => {
+        const places = Object.keys(taught).flatMap((type) => {
+          const at = lessons.flatMap((l, i) => (l.lessonType === type && taught[type]!.includes(l.classNo) ? [i] : []));
+          return at.length ? [`${abbreviate(type)}:(${at.join(',')})`] : [];
+        });
+        return `${code}=${places.join(';')}`;
+      }),
+      extra.hidden?.length ? `hidden=${extra.hidden.join(',')}` : [],
+      ta.length ? `ta=${ta.map(([code]) => code).join(',')}` : [],
     )
     .join('&');
   return `https://nusmods.com/timetable/${SEM_PATH[semester]}/share?${query}`;
@@ -184,6 +211,23 @@ export interface ParsedShare {
   semester: number;
   /** Lesson types are full names; class numbers as written. Index form "(0,1)" is kept as "#0" for the caller to resolve. */
   modules: Record<string, ClassChoice>;
+  hidden: string[];
+  /** Taught courses, each with its classes as written: [lesson type, class]. Resolve them with `resolveTaught`. */
+  ta: Record<string, [type: string, cls: string][]>;
+}
+
+const CODE = /^[A-Z]{2,4}\d{4}[A-Z]{0,3}$/;
+
+/** "TUT:(4,5);LAB:(2|TUE|1600|...)" as pairs. A number in brackets is a place in the lesson list, kept as "#4". */
+function taughtPairs(value: string): [string, string][] {
+  return value.split(/[;,](?![^(]*\))/).flatMap((part) => {
+    const i = part.indexOf(':');
+    if (i < 0) return [];
+    const type = ABBR_LESSON[part.slice(0, i)] ?? part.slice(0, i);
+    const list = /^\((.*)\)$/.exec(part.slice(i + 1))?.[1];
+    if (list === undefined) return [[type, part.slice(i + 1)] as [string, string]];
+    return list.split(',').map((x): [string, string] => [type, /^\d+$/.test(x) ? `#${x}` : x.split('|')[0]!]);
+  });
 }
 
 /** Reads a NUSMods share link. Returns null when it is not one. */
@@ -197,9 +241,17 @@ export function parseShareUrl(text: string): ParsedShare | null {
   const m = /^\/timetable\/(sem-([1-4])|st-i|st-ii)\/share$/.exec(url.pathname);
   if (url.protocol !== 'https:' || url.hostname !== 'nusmods.com' || !m) return null;
   const modules: Record<string, ClassChoice> = {};
+  const hidden = url.searchParams.getAll('hidden').flatMap((v) => v.split(','));
+  const ta: ParsedShare['ta'] = {};
+  // "ta=CS1010,CS2030", or in older links "ta=CS1010(TUT:2,TUT:3)".
+  for (const [, code, classes] of url.searchParams
+    .getAll('ta')
+    .join(',')
+    .matchAll(/([A-Z0-9]+)(?:\(([^)]*)\))?/g))
+    if (CODE.test(code!)) ta[code!] = taughtPairs(classes ?? url.searchParams.get(code!) ?? '');
   for (const [key, value] of url.searchParams.entries()) {
     const code = key.toUpperCase();
-    if (!/^[A-Z]{2,4}\d{4}[A-Z]{0,3}$/.test(code)) continue;
+    if (!CODE.test(code) || ta[code]) continue;
     const choice: ClassChoice = {};
     for (const part of value.split(/[;,](?![^(]*\))/)) {
       const i = part.indexOf(':');
@@ -211,7 +263,17 @@ export function parseShareUrl(text: string): ParsedShare | null {
     }
     modules[code] = choice;
   }
-  return { semester: m[2] ? Number(m[2]) : m[1] === 'st-i' ? 3 : 4, modules };
+  return { semester: m[2] ? Number(m[2]) : m[1] === 'st-i' ? 3 : 4, modules, hidden: hidden.filter((c) => CODE.test(c)), ta };
+}
+
+/** The classes of a taught course that really exist, from a parsed link. */
+export function resolveTaught(lessons: readonly Lesson[], pairs: readonly [string, string][]): TaughtClasses {
+  const out: TaughtClasses = {};
+  for (const [type, cls] of pairs) {
+    const l = cls.startsWith('#') ? lessons[Number(cls.slice(1))] : lessons.find((x) => x.lessonType === type && x.classNo === cls);
+    if (l && l.lessonType === type && !out[type]?.includes(l.classNo)) (out[type] ??= []).push(l.classNo);
+  }
+  return out;
 }
 
 /** Resolves a parsed choice against real lessons, including NUSMods' newer index form. */

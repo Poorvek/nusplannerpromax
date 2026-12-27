@@ -1,7 +1,7 @@
 import { resolveDegree } from '@plannerpromax/curriculum';
 import { isFailed, checkCourse, type Plan, type PlanModule, type Semester } from '@plannerpromax/domain';
 import type { CourseFacts } from '@plannerpromax/domain';
-import { abbreviate, findClashes, lessonGroups, solveChoices, type PlacedLesson } from '@plannerpromax/nusmods';
+import { abbreviate, findClashes, lessonGroups, solveChoices, taughtLessons, type PlacedLesson } from '@plannerpromax/nusmods';
 import { ChevronDown, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -65,15 +65,27 @@ export function CourseRegPanel({ plan, semesters, facts }: { plan: Plan; semeste
       const lessonsOf = details.map((d) => d?.value.semesterData.find((s) => s.semester === type)?.timetable ?? []);
 
       const manual = plan.timetable[next.id]?.modules ?? {};
+      // Classes the student teaches take up time too.
+      const ta = Object.entries(plan.timetable[next.id]?.ta ?? {}).filter(([code]) => !modules.some((m) => m.code === code));
+      const teaching: PlacedLesson[] = (
+        await Promise.all(
+          ta.map(async ([code, taught]) => {
+            const d = await getModule(year, code).catch(() => null);
+            return taughtLessons(d?.value.semesterData.find((s) => s.semester === type)?.timetable ?? [], taught).map((l) => ({ ...l, code }));
+          }),
+        )
+      ).flat();
       const choices = solveChoices(
         modules.map((m, i) => ({ code: m.code, lessons: lessonsOf[i]! })),
         manual,
+        undefined,
+        teaching,
       );
-      const placed: PlacedLesson[] = modules.flatMap((m, i) => {
+      const taking: PlacedLesson[] = modules.flatMap((m, i) => {
         const groups = lessonGroups(lessonsOf[i]!);
         return Object.entries(choices[m.code] ?? {}).flatMap(([lessonType, cls]) => (groups[lessonType]?.[cls] ?? []).map((l) => ({ ...l, code: m.code })));
       });
-      const clashes = [...new Set(findClashes(placed).map(([a, b]) => `${when(a)} and ${when(b)}`))];
+      const clashes = [...new Set(findClashes([...taking, ...teaching]).map(([a, b]) => `${when(a)} and ${when(b)}`))];
 
       const list = await getModuleList(year).catch(() => null);
       const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear) : null;
