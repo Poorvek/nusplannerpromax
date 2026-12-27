@@ -101,8 +101,8 @@ describe('reports', () => {
     const res = await handleInbox(get('', await signIn()), env, fetchImpl as unknown as typeof fetch, yes);
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(((await res.json()) as { reports: unknown }).reports).toEqual([
-      { id: 'a', has_plan: true },
-      { id: 'b', has_plan: false },
+      { id: 'a', context: {}, has_tracking: false, has_plan: true },
+      { id: 'b', context: {}, has_tracking: false, has_plan: false },
     ]);
   });
 

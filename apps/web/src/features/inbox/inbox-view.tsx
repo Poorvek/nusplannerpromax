@@ -8,6 +8,7 @@ import { ChipGroup } from '@/components/ui/pickers';
 import type { FeedbackKind } from '@/features/feedback/feedback-store';
 import { cn } from '@/lib/utils';
 import { skipOwnVisits } from '@/lib/visits';
+import { ResolutionEditor } from './resolution-editor';
 import { AnalyticsView } from './analytics-view';
 import {
   fullTime,
@@ -64,6 +65,13 @@ export function InboxView() {
       limit={state.limit}
       onReload={load}
       onSignedOut={() => setState({ view: 'sign-in' })}
+      onResolution={(id, note, revision) =>
+        setState((s) =>
+          s.view === 'ready'
+            ? { ...s, reports: s.reports.map((r) => (r.id === id ? { ...r, context: { ...r.context, resolution_note: note, resolution_revision: revision } } : r)) }
+            : s,
+        )
+      }
       onStatus={(id, status) => setState((s) => (s.view === 'ready' ? { ...s, reports: s.reports.map((r) => (r.id === id ? { ...r, status } : r)) } : s))}
     />
   );
@@ -113,12 +121,14 @@ function Inbox({
   onReload,
   onSignedOut,
   onStatus,
+  onResolution,
 }: {
   reports: Report[];
   limit: number;
   onReload: () => Promise<void>;
   onSignedOut: () => void;
   onStatus: (id: string, status: Status) => void;
+  onResolution: (id: string, note: string, revision: string) => void;
 }) {
   const { id, tab } = useSearch({ from: '/inbox' });
   const navigate = useNavigate({ from: '/inbox' });
@@ -242,7 +252,13 @@ function Inbox({
 
         <section aria-label="Report" className={cn('min-w-0 flex-1 overflow-y-auto', !open && 'max-md:hidden')}>
           {open ? (
-            <ReportDetail key={open.id} report={open} onClose={close} onMove={(next) => void move(open, next)} />
+            <ReportDetail
+              key={open.id}
+              onResolution={(note, revision) => onResolution(open.id, note, revision)}
+              report={open}
+              onClose={close}
+              onMove={(next) => void move(open, next)}
+            />
           ) : (
             shown.length > 0 && <p className="m-0 px-4 py-16 text-center text-muted">Pick a report to read it.</p>
           )}
@@ -268,7 +284,17 @@ function InboxTab({ active, search, children }: { active: boolean; search: { tab
   );
 }
 
-function ReportDetail({ report, onClose, onMove }: { report: Report; onClose: () => void; onMove: (next: Status) => void }) {
+function ReportDetail({
+  report,
+  onClose,
+  onMove,
+  onResolution,
+}: {
+  onResolution: (note: string, revision: string) => void;
+  report: Report;
+  onClose: () => void;
+  onMove: (next: Status) => void;
+}) {
   const { context } = report;
   const degree = useDegreeName(context.degree);
   const planCode = usePlanCode(report);
@@ -313,6 +339,7 @@ function ReportDetail({ report, onClose, onMove }: { report: Report; onClose: ()
         )}
       </dl>
 
+      <ResolutionEditor report={report} onSaved={onResolution} />
       <div className="flex flex-wrap gap-2">
         {report.status === 'done' ? (
           <Button onClick={() => onMove('seen')}>Undo done</Button>

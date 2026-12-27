@@ -9,6 +9,7 @@ import { ChipGroup } from '@/components/ui/pickers';
 import { cn } from '@/lib/utils';
 import { capturePage, shrinkImage } from './capture';
 import { closeFeedback, donePicking, EMPTY_DRAFT, keptForm, loadDraft, pickPage, saveDraft, useFeedbackView, type Draft, type FeedbackKind, type Shot } from './feedback-store';
+import { TrackingReceipt } from './tracking-receipt';
 import { sendFeedback } from './send';
 
 const TYPES: { value: FeedbackKind; label: string }[] = [
@@ -118,6 +119,7 @@ function FeedbackForm({ plan }: { plan: Plan }) {
   const [attachPlan, setAttachPlan] = useState(() => keptForm().attachPlan ?? draft.type === 'data');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [trackingUrl, setTrackingUrl] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
   const update = (patch: Partial<Draft>) => {
@@ -146,6 +148,7 @@ function FeedbackForm({ plan }: { plan: Plan }) {
     if (!result.ok) return setError(result.error);
     saveDraft(null);
     setDraft(EMPTY_DRAFT);
+    setTrackingUrl(result.trackingUrl ?? null);
     setSent(true);
   }
 
@@ -155,6 +158,7 @@ function FeedbackForm({ plan }: { plan: Plan }) {
         <CheckCircle2 className="mb-1 size-7 text-good" aria-hidden />
         <DialogPrimitive.Title className="m-0 text-base font-semibold">Thanks, we got it.</DialogPrimitive.Title>
         <p className="m-0 text-[13px] text-muted">We read every message.</p>
+        {trackingUrl && <TrackingReceipt url={trackingUrl} />}
         <DialogPrimitive.Close asChild>
           <Button className="mt-4">Close</Button>
         </DialogPrimitive.Close>

@@ -1,3 +1,4 @@
+import { newTrackingToken, trackingHash } from './tracking-token.js';
 import { countShared } from './rate-limit.js';
 import { requestStorage, StorageError } from './storage.js';
 import { alertNotSaved, alertTelegram } from './telegram.js';
@@ -121,6 +122,7 @@ export async function handleFeedback(request: Request, env: Env, fetchImpl: type
     res = json(502, { error: error instanceof StorageError ? error.message : 'Could not save your feedback. Please try again.' });
   }
   if (res.status === 502) await later(alertNotSaved(env, fetchImpl));
+  res.headers.set('cache-control', 'no-store');
   return res;
 }
 
@@ -154,6 +156,7 @@ async function respondFeedback(request: Request, env: Env, fetchImpl: typeof fet
   if (sent !== null && sent > SHARED.perAddressHourly) return json(429, { error: 'Too many messages. Try again later.' });
 
   const id = crypto.randomUUID();
+  const trackingToken = newTrackingToken();
   const headers = supabaseHeaders(key);
   let screenshotPath: string | null = null;
 
@@ -178,7 +181,15 @@ async function respondFeedback(request: Request, env: Env, fetchImpl: typeof fet
     {
       method: 'POST',
       headers: { ...headers, 'content-type': 'application/json', prefer: 'return=minimal' },
-      body: JSON.stringify({ id, type: f.type, message: f.message, email: f.email, context: f.context, plan_code: f.plan, screenshot_path: screenshotPath }),
+      body: JSON.stringify({
+        id,
+        type: f.type,
+        message: f.message,
+        email: f.email,
+        context: { ...f.context, tracking_hash: trackingHash(trackingToken) },
+        plan_code: f.plan,
+        screenshot_path: screenshotPath,
+      }),
     },
     fetchImpl,
   );
@@ -187,5 +198,5 @@ async function respondFeedback(request: Request, env: Env, fetchImpl: typeof fet
   const { type, message, email, context } = f;
   const report = { id, created_at: new Date().toISOString(), type, message, email, context, screenshot_path: screenshotPath, status: 'new' };
   await later(alertTelegram(report, f.image && new Blob([f.image.bytes], { type: f.image.mime }), env, fetchImpl));
-  return json(201, { ok: true });
+  return json(201, { ok: true, trackingToken });
 }
