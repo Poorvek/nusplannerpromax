@@ -2,6 +2,7 @@ import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { BEFORE_NUS, type Semester } from '@plannerpromax/domain';
 import { Check, ChevronDown, ChevronRight, Search } from 'lucide-react';
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { isHover } from '@/lib/hover';
 import { cn } from '@/lib/utils';
 import { abbreviations } from '@/lib/abbreviations';
 
@@ -175,7 +176,7 @@ export function ChipGroup<T extends string | number>({
       role="radiogroup"
       aria-label={label}
       className={cn('flex flex-wrap gap-1.5', className)}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && !held.current && setUnfolded(null)}
+      onPointerLeave={(e) => isHover(e) && !held.current && setUnfolded(null)}
       onKeyDown={radioKeys}
     >
       {/* Folded groups (GE) go last, so unfolding one adds chips at the end instead of pushing the rest along. */}
@@ -194,7 +195,7 @@ export function ChipGroup<T extends string | number>({
                 held.current = !(open && held.current);
                 setUnfolded(held.current ? o.group! : null);
               }}
-              onPointerEnter={(e) => e.pointerType === 'mouse' && setUnfolded(o.group!)}
+              onPointerEnter={(e) => isHover(e) && setUnfolded(o.group!)}
               className={chip(Boolean(chosen) && !open, size)}
             >
               {chosen && !open ? (

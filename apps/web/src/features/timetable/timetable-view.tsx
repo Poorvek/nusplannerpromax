@@ -23,6 +23,7 @@ import { CourseLink } from '@/components/course-link';
 import { savePlan, toast } from '@/components/toaster';
 import { Input } from '@/components/ui/field';
 import { ChipGroup } from '@/components/ui/pickers';
+import { isHover } from '@/lib/hover';
 import { getModule } from '@/lib/nusmods';
 import { useCurriculum } from '@/lib/curriculum';
 import { examOf, nusmodsSem, termData, useSemesterLessons } from './use-semester-lessons';
@@ -733,8 +734,8 @@ function CourseRow({
   const [open, setOpen] = useState(false);
   return (
     <li
-      onPointerEnter={(e) => e.pointerType !== 'touch' && onLit(code, true)}
-      onPointerLeave={(e) => e.pointerType !== 'touch' && onLit(code, false)}
+      onPointerEnter={(e) => isHover(e) && onLit(code, true)}
+      onPointerLeave={(e) => isHover(e) && onLit(code, false)}
       className={cn('-mx-1.5 rounded-lg px-1.5 transition-colors', className)}
       style={lit ? { background: `color-mix(in srgb, ${colour} 10%, transparent)` } : undefined}
     >

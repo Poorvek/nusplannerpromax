@@ -101,6 +101,21 @@ describe('TimetableView layout', () => {
     expect(screen.queryByRole('button', { name: /ST2334 Tutorial 32,/ })).toBeNull();
   });
 
+  it('does not light up a course after a tap on a phone, which also reports a mouse', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(hover: none)', addEventListener: () => {}, removeEventListener: () => {} }));
+    try {
+      render(<TimetableView plan={{ ...plan, modules: [newModule({ id: 'a', code: 'CS1010', sem: 'Y1S1' })] }} semesters={semesters} />);
+      const lecture = await screen.findByRole('button', { name: /CS1010 Lecture 1/ });
+      const row = within(screen.getByRole('heading', { name: 'Courses this semester' }).parentElement!).getByRole('listitem');
+      fireEvent.pointerEnter(row, { pointerType: 'touch' });
+      fireEvent.pointerLeave(row, { pointerType: 'touch' });
+      fireEvent.pointerEnter(row, { pointerType: 'mouse' });
+      expect(lecture.getAttribute('data-lit')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('lights up a course pointed at in the lists, and names courses without classes or exams', async () => {
     const modules = ['CS1010', 'ST2334', 'CFG1002'].map((code) => newModule({ id: code, code, sem: 'Y1S1' }));
     render(<TimetableView plan={{ ...plan, modules }} semesters={semesters} />);

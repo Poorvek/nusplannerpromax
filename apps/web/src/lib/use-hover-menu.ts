@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { isHover } from './hover';
 
 /** Short enough to feel instant, long enough that passing over a list opens nothing. */
 const OPEN_MS = 110;
@@ -20,7 +21,7 @@ export function useHoverMenu(onOpenChange?: (open: boolean) => void) {
     onOpenChange?.(o);
   };
   const later = (o: boolean, ms: number) => (e: PointerEvent) => {
-    if (e.pointerType === 'touch') return;
+    if (!isHover(e)) return;
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setOpen(o), ms);
   };
