@@ -17,6 +17,7 @@ import { recordVisit } from '@/lib/visits';
 import { startTourAfterSetup } from '@/features/tour/tour-store';
 import { fillAssumedHistory, initialAnswers, unreviewedSems, type Update, type WizardState } from './answers';
 import { StepAway, StepDegree, StepHistory, StepNow, StepProgrammes } from './steps';
+import { Logo } from '@/components/logo';
 
 const STEPS = [
   { title: 'Your degree', lead: '' },
@@ -172,7 +173,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
     >
       <div className={cn('flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-3 gap-y-2', wide && 'lg:max-w-4xl')}>
         <div className="flex items-center gap-2.5">
-          <img src="/favicon.svg" alt="" className="size-7 shrink-0" />
+          <Logo className="size-7 shrink-0" />
           <b className="whitespace-nowrap text-[15px]">NUS PlannerProMax</b>
         </div>
         <div className="flex items-center gap-2">

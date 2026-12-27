@@ -14,6 +14,7 @@ import { plans } from '@/lib/plans';
 import { copyShareLink } from '@/features/share/share-link';
 import { openFeedback } from '@/features/feedback/feedback-store';
 import { destinations } from './navigation';
+import { Logo } from './logo';
 
 const linkClass = 'flex items-center gap-2.5 rounded-[9px] px-3 py-2 text-sm font-medium text-ink/80 hover:bg-line/60 hover:text-ink [&.active]:bg-ink [&.active]:text-inverse';
 
@@ -108,7 +109,7 @@ export function AppSidebar({ plan, collapsed, onToggle }: { plan: Plan; collapse
       )}
     >
       <div className={cn('flex items-center gap-2.5', !collapsed && 'px-1')}>
-        <img src="/favicon.svg" alt="" className="size-7 shrink-0" />
+        <Logo className="size-7 shrink-0" />
         {!collapsed && <b className="text-[15px]">NUS PlannerProMax</b>}
       </div>
 

@@ -4,12 +4,13 @@ import { Search, Settings } from 'lucide-react';
 import type { Plan } from '@plannerpromax/domain';
 import { PlanSwitcher } from './app-sidebar';
 import { destinations } from './navigation';
+import { Logo } from './logo';
 
 /** Phone header: brand, plan switcher, search and settings. Hidden from md up. */
 export function MobileTopBar({ plan, onSearch, bell }: { plan: Plan; onSearch: () => void; bell?: ReactNode }) {
   return (
     <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-sidebar/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
-      <img src="/favicon.svg" alt="" className="size-7 shrink-0 max-[380px]:hidden" />
+      <Logo className="size-7 shrink-0 max-[380px]:hidden" />
       <PlanSwitcher plan={plan} compact />
       <span className="ml-auto flex shrink-0 items-center">
         {bell}
