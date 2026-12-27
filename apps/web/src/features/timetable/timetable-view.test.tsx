@@ -167,8 +167,26 @@ describe('TimetableView layout', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /ST2334 Tutorial 30,.*Tap to remove/ })[0]!);
     await waitFor(async () => expect((await saved()).timetable.Y1S1?.ta).toEqual({ ST2334: { Tutorial: ['32'] } }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Stop teaching ST2334' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove ST2334 from the timetable' }));
     expect(await screen.findByText(/No courses in Y1 Sem 1 yet/)).toBeTruthy();
+  });
+
+  it('goes back to taking a course, just as it was in the plan', async () => {
+    const saved = await live(['ST2334'], { Y1S1: { modules: { ST2334: { Tutorial: '31' } } } });
+    await screen.findAllByRole('button', { name: /ST2334 Tutorial 31,/ });
+    const before = (await saved()).modules;
+    fireEvent.click(screen.getByRole('button', { name: 'Teach ST2334 instead' }));
+    await waitFor(async () => expect((await saved()).modules).toHaveLength(0));
+    fireEvent.click(await screen.findByRole('button', { name: 'Take ST2334 instead' }));
+    await waitFor(async () => expect((await saved()).modules).toEqual(before));
+    expect((await saved()).timetable.Y1S1).toEqual({ modules: { ST2334: { Tutorial: '31' } }, ta: {}, taken: {} });
+    expect(await screen.findByRole('button', { name: 'Teach ST2334 instead' })).toBeTruthy();
+  });
+
+  it('takes a course that was only ever taught, by adding it to the plan', async () => {
+    const saved = await live([], { Y1S1: { modules: {}, ta: { ST2334: { Tutorial: ['30'] } } } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Take ST2334 instead' }));
+    await waitFor(async () => expect((await saved()).modules).toMatchObject([{ code: 'ST2334', sem: 'Y1S1' }]));
   });
 
   it('imports hidden and taught courses from a NUSMods link', async () => {

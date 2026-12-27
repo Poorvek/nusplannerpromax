@@ -205,7 +205,7 @@ Each programme shows a badge for how well it is verified.
 - Hover over or tap a lesson for **Switch class** and **Directions**.
 - Directions shows the room on a map with the nearest bus stops and their buses.
 - Hide a course from the timetable without removing it from your plan.
-- Teaching a course? **TA** lets you pick every class you teach. It adds no units.
+- Teaching a course? **TA** lets you pick every class you teach. It adds no units. **Take** switches it back, just as it was in your plan.
 - NUSMods links carry hidden and TA courses both ways.
 - **Up next** on Home shows your next class.
 

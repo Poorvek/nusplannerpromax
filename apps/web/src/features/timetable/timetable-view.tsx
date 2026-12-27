@@ -202,6 +202,19 @@ function SemesterTimetable({
   /** Changes this semester's timetable entry. */
   const change = (reason: string, edit: (entry: Entry, draft: Plan) => void) => savePlan(plan.id, reason, (draft) => edit((draft.timetable[semId] ??= { modules: {} }), draft));
 
+  function addCourse(draft: Plan, code: string, title: string, units: number) {
+    const m = newModule({
+      id: newId(),
+      code,
+      sem: semId,
+      title,
+      units,
+      category: categoryInElectiveSpace(curriculum.status === 'ready' ? curriculum.data : null, draft, code),
+    });
+    draft.modules.push(m);
+    fillOpenSpace(draft, m, semesters);
+  }
+
   function toggleHidden(code: string) {
     setPicking(null);
     void change(`${hidden.has(code) ? 'Showed' : 'Hid'} ${code} on the timetable`, (entry) => {
@@ -223,18 +236,36 @@ function SemesterTimetable({
   async function teach(code: string) {
     setPicking(null);
     const saved = await change(`Switched ${code} to teaching`, (entry, draft) => {
-      draft.modules = draft.modules.filter((m) => !(m.code === code && activeInSemester(m, semId)));
+      const m = draft.modules.find((x) => x.code === code && activeInSemester(x, semId));
+      if (m) entry.taken = { ...entry.taken, [code]: m };
+      draft.modules = draft.modules.filter((x) => x !== m);
       const classes = Object.entries(choices[code] ?? {}).filter(([type]) => type !== 'Lecture');
       entry.ta = { ...entry.ta, [code]: Object.fromEntries(classes.map(([type, cls]) => [type, [cls]])) };
-      delete entry.modules[code];
     });
     if (saved) toast(`You’re teaching ${code}. It no longer counts in your plan.`);
   }
 
+  /** From teaching a course to taking it: back in the plan just as it was, or added like any other course. */
+  async function take(code: string) {
+    setPicking(null);
+    const l = loaded[code];
+    const saved = await change(`Switched ${code} to taking`, (entry, draft) => {
+      const before = entry.taken?.[code];
+      if (before) draft.modules.push(before);
+      else if (l?.status === 'ready') addCourse(draft, code, l.detail.title, l.detail.moduleCredit);
+      else return;
+      delete entry.ta?.[code];
+      delete entry.taken?.[code];
+    });
+    if (saved) toast(`You’re taking ${code}. It counts in your plan.`);
+  }
+
   async function stopTeaching(code: string) {
     setPicking(null);
-    const saved = await change(`Stopped teaching ${code}`, (entry) => {
+    const saved = await change(`Removed ${code} from the timetable`, (entry) => {
       delete entry.ta?.[code];
+      delete entry.taken?.[code];
+      delete entry.modules[code];
       entry.hidden = entry.hidden?.filter((c) => c !== code);
     });
     if (saved) toast(`Removed ${code} from your timetable.`);
@@ -296,16 +327,7 @@ function SemesterTimetable({
         const existing = draft.modules.find((m) => m.code === code && (!isFailed(m) || m.sem === semId));
         if (existing && (!activeInSemester(existing, semId) || existing.exchange)) continue;
         if (!existing) {
-          const m = newModule({
-            id: newId(),
-            code,
-            sem: semId,
-            title,
-            units,
-            category: categoryInElectiveSpace(curriculum.status === 'ready' ? curriculum.data : null, draft, code),
-          });
-          draft.modules.push(m);
-          fillOpenSpace(draft, m, semesters);
+          addCourse(draft, code, title, units);
           added.push(code);
         }
         imported++;
@@ -568,6 +590,8 @@ function SemesterTimetable({
                   const off = hidden.has(code);
                   // A graded or year-long course can't also be one the student teaches.
                   const canTeach = !ta && !plan.modules.some((m) => m.code === code && activeInSemester(m, semId) && (m.final || m.split));
+                  // Not one passed or planned in another semester, as many TAs' courses are.
+                  const canTake = ta && (l?.status === 'ready' || plan.timetable[semId]?.taken?.[code]) && !plan.modules.some((m) => m.code === code && !isFailed(m));
                   const types = ta && !off && l?.status === 'ready' ? Object.keys(lessonGroups(l.lessons)) : [];
                   return (
                     <CourseRow
@@ -585,6 +609,11 @@ function SemesterTimetable({
                               TA
                             </button>
                           )}
+                          {canTake && (
+                            <button type="button" className={ROW_BUTTON} onClick={() => void take(code)} aria-label={`Take ${code} instead`} title="I’m taking this course">
+                              Take
+                            </button>
+                          )}
                           <button
                             type="button"
                             className={ROW_BUTTON}
@@ -596,7 +625,13 @@ function SemesterTimetable({
                             {off ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
                           </button>
                           {ta && (
-                            <button type="button" className={ROW_BUTTON} onClick={() => void stopTeaching(code)} aria-label={`Stop teaching ${code}`} title="Stop teaching">
+                            <button
+                              type="button"
+                              className={ROW_BUTTON}
+                              onClick={() => void stopTeaching(code)}
+                              aria-label={`Remove ${code} from the timetable`}
+                              title="Remove from the timetable"
+                            >
                               <X className="size-4" aria-hidden />
                             </button>
                           )}

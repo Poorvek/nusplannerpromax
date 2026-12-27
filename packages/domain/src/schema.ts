@@ -123,6 +123,8 @@ export const timetableSchema = z.record(
     hidden: z.array(moduleCodeSchema).max(100).optional(),
     /** Courses the student teaches, with every class they take for each lesson type. Never in the plan, so they carry no units. */
     ta: z.record(moduleCodeSchema, z.record(z.string(), z.array(z.string()).max(200))).optional(),
+    /** Plan entries of courses switched from taking to teaching, put back as they were if the student takes them after all. */
+    taken: z.record(moduleCodeSchema, planModuleSchema).optional(),
   }),
 );
 
