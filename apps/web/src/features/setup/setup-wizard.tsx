@@ -20,6 +20,7 @@ import { startTourAfterSetup } from '@/features/tour/tour-store';
 import { fillAssumedHistory, initialAnswers, unreviewedSems, type Update, type WizardState } from './answers';
 import { StepAway, StepDegree, StepHistory, StepNow, StepProgrammes } from './steps';
 import { Logo } from '@/components/logo';
+import { toastImported } from '@/components/toaster';
 import '@/components/glass.css';
 
 const STEPS = [
@@ -42,7 +43,7 @@ async function uniqueName(name: string): Promise<string> {
   return candidate;
 }
 
-export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDone?: () => void }) {
+export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () => void; onDone?: () => void; onImported?: () => void }) {
   const curriculum = useCurriculum();
   const [a, setA] = useState<WizardState>(initialAnswers);
   const [step, setStep] = useState(0);
@@ -171,7 +172,9 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
   async function importFile(file: File | undefined) {
     if (!file) return;
     try {
-      await importBackupFile(file, 'My plan');
+      const { plan, undoSettings } = await importBackupFile(file, 'My plan');
+      toastImported(plan.name, undoSettings);
+      onImported?.();
     } catch (e) {
       setError((e as Error).message);
     }
@@ -285,9 +288,9 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
           </p>
         )}
 
-        <div className="sticky bottom-0 -mx-4 -mb-4 flex items-center justify-between gap-2 border-t border-line bg-surface px-4 py-3 sm:static sm:m-0 sm:p-0 sm:pt-4">
+        <div className="sticky bottom-0 -mx-4 -mb-4 flex items-center justify-between gap-2 border-t border-line bg-surface px-4 py-3 max-sm:rounded-b-[var(--radius-card)] sm:static sm:m-0 sm:bg-transparent sm:p-0 sm:pt-4">
           {step === 0 ? (
-            <Button asChild variant="ghost">
+            <Button asChild variant="ghost" className="-ml-3.5">
               <label className="cursor-pointer">
                 <Upload aria-hidden /> Import a backup
                 <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => void importFile(e.target.files?.[0])} />
@@ -296,6 +299,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
           ) : (
             <Button
               variant="ghost"
+              className="-ml-3.5"
               onClick={() => {
                 setAskReview(false);
                 setStep(step - 1);

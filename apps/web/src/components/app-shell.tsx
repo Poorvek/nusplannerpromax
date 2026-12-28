@@ -1,5 +1,5 @@
 import { PlanPlanningWarnings } from './planning-warnings';
-import { Outlet, useRouterState } from '@tanstack/react-router';
+import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -55,6 +55,7 @@ export function AppShell() {
     setSearchOpen(true);
   };
   const creating = useNewPlanOpen();
+  const navigate = useNavigate();
   // Stored like planView. Undefined only while loading, so the shell waits for it and the rail never jumps on reload.
   const sidebar = useLiveQuery(async () => (await db.meta.get('sidebarCollapsed'))?.value ?? '0');
   const collapsed = sidebar === '1';
@@ -97,7 +98,14 @@ export function AppShell() {
     return (
       <>
         <FestiveDecor />
-        <SetupWizard onCancel={close} onDone={close} />
+        <SetupWizard
+          onCancel={close}
+          onDone={close}
+          onImported={() => {
+            setNewPlanOpen(false);
+            void navigate({ to: '/' });
+          }}
+        />
       </>
     );
   }

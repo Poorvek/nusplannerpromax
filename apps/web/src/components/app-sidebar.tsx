@@ -38,7 +38,7 @@ export function PlanSwitcher({ plan, compact = false, rail = false }: { plan: Pl
       setTimeout(() => setNotice(''), 3000);
     } else await plans.setActive(value);
   };
-  const item = 'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-accent-soft focus-visible:bg-accent-soft';
+  const item = 'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-line/60 focus-visible:bg-line/60';
   return <>
     <Popover.Root>
       <Popover.Trigger aria-label={'Active plan: ' + plan.name}
@@ -49,7 +49,7 @@ export function PlanSwitcher({ plan, compact = false, rail = false }: { plan: Pl
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content aria-label="Switch plan" align="start" sideOffset={8} collisionPadding={12}
-          className="glass-menu z-[70] max-h-[var(--radix-popover-content-available-height)] w-64 max-w-[calc(100vw-24px)] overflow-y-auto rounded-2xl p-1.5 text-ink"
+          className="glass-menu z-[70] max-h-[var(--radix-popover-content-available-height)] flex w-64 max-w-[calc(100vw-24px)] flex-col gap-1 overflow-y-auto rounded-2xl p-1.5 text-ink"
           onKeyDown={(event) => {
             if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
             event.preventDefault();
@@ -59,13 +59,13 @@ export function PlanSwitcher({ plan, compact = false, rail = false }: { plan: Pl
             buttons[(next + buttons.length) % buttons.length]?.focus();
           }}>
           {all.map((p) => (
-            <Popover.Close key={p.id} aria-pressed={p.id === plan.id} className={cn(item, 'aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent')}
+            <Popover.Close key={p.id} aria-pressed={p.id === plan.id} className={cn(item, 'shrink-0 py-2 aria-pressed:!bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent')}
               onClick={() => { if (p.id !== plan.id) void act(p.id); }}>
               <span className="flex-1 break-words">{p.name}</span>
               {p.id === plan.id && <Check className="size-4 shrink-0" aria-hidden />}
             </Popover.Close>
           ))}
-          <hr className="mx-2 my-1 border-line-strong" />
+          <hr className="mx-2 my-0 w-auto shrink-0 border-line-strong" />
           <Popover.Close className={item} onClick={() => void act(NEW)}><Plus className="size-4" aria-hidden />New plan</Popover.Close>
           {all.length >= 2 && <Popover.Close className={item} onClick={() => void act(COMPARE)}><GitCompare className="size-4" aria-hidden />Compare plans</Popover.Close>}
           <Popover.Close className={item} onClick={() => void act(SHARE)}><Copy className="size-4" aria-hidden />Copy read-only link</Popover.Close>

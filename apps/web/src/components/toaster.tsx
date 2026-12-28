@@ -5,11 +5,24 @@ import { cn } from '@/lib/utils';
 type Action = { label: string; run: () => void };
 type Toast = { id: number; text: string; undo: boolean; action?: Action };
 let listener: ((t: Toast) => void) | null = null;
+/** A note sent while no page is there to show it, as during setup. The next page shows it. */
+let waiting: Toast | null = null;
 let next = 0;
 
 /** Shows a short note at the bottom of the screen, with Undo for the last plan change, or a button of its own. */
 export function toast(text: string, { undo = true, action }: { undo?: boolean; action?: Action } = {}): void {
-  listener?.({ id: ++next, text, undo: undo && !action, action });
+  const note = { id: ++next, text, undo: undo && !action, action };
+  if (listener) listener(note);
+  else waiting = note;
+}
+
+/** After a backup is opened. Offers the settings it replaced. */
+export function toastImported(name: string, undoSettings?: () => Promise<void>): void {
+  toast(`Imported “${name}”${undoSettings ? ' and its settings' : ''}. Switched to it.`, {
+    undo: false,
+    // Reload, since some views read their setting only when they open.
+    action: undoSettings && { label: 'Keep my settings', run: () => void undoSettings().then(() => location.reload()) },
+  });
 }
 
 const notSaved = (e: unknown) => toast(`Not saved. ${(e as Error).message}`, { undo: false });
@@ -35,6 +48,8 @@ export function Toaster({ planId }: { planId: string }) {
       setCurrent(t);
       setShown(true);
     };
+    if (waiting) listener(waiting);
+    waiting = null;
     return () => {
       listener = null;
     };

@@ -21,7 +21,7 @@ import { BackgroundPicker, MenuSettings } from './personalise';
 import { ThemeMenu } from '@/components/theme-menu';
 import { Switch } from '@/components/ui/switch';
 import { useExtras } from '@/lib/extras';
-import { toast } from '@/components/toaster';
+import { toastImported } from '@/components/toaster';
 import { cn } from '@/lib/utils';
 import { APP_VERSION } from '@/lib/version';
 import { PALETTES, usePalette, type PaletteId } from '@/features/timetable/palettes';
@@ -107,11 +107,7 @@ export function SettingsPage() {
     try {
       const { plan: imported, undoSettings } = await importBackupFile(file, file.name.replace(/\.json$/i, ''));
       // The new plan is now the active one: show it on Home, with a note that outlives the switch.
-      toast(`Imported “${imported.name}”${undoSettings ? ' and its settings' : ''}. Switched to it.`, {
-        undo: false,
-        // Reload, since some views read their setting only when they open.
-        action: undoSettings && { label: 'Keep my settings', run: () => void undoSettings().then(() => location.reload()) },
-      });
+      toastImported(imported.name, undoSettings);
       await navigate({ to: '/' });
     } catch (e) {
       setMessage((e as Error).message);
