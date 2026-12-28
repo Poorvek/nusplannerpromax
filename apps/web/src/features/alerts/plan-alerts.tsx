@@ -1,3 +1,4 @@
+import { useAlertHover } from './use-alert-hover';
 import type { Plan, Semester } from '@plannerpromax/domain';
 import { Bell } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -44,11 +45,14 @@ export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; se
   }, [ids, plan.id]);
   useEffect(() => () => window.clearTimeout(peek.current), []);
 
+  // The compact bell sits outside the dropdown. Allow the pointer to cross the gap.
+  const bellHover = useAlertHover(open, setOpen, false);
   const bell =
     items.length > 0 ? (
       <button
         type="button"
         data-alerts-toggle
+        {...bellHover}
         onClick={() => setOpen((o) => !o)}
         aria-label={`${shown.length} to sort out`}
         aria-expanded={open}

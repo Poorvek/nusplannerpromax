@@ -8,7 +8,6 @@ import { routeTree } from './routeTree.gen';
 
 afterEach(async () => {
   cleanup();
-  localStorage.removeItem('plannerpromax:home-more-open');
   await Promise.all([db.plans.clear(), db.snapshots.clear(), db.meta.clear()]);
 });
 
@@ -47,7 +46,6 @@ describe('saved plan syncing', () => {
     const plan = await plans.create({ name: 'Sync plan', matricYear: 2025, currentSem: 'Y1S1', modules: [newModule({ id: 'course', code: 'CS1010', sem: 'Y1S1', units: 6 })] });
     const router = open('/');
     const gpa = () => screen.getByRole('region', { name: 'GPA' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Progress and GPA', expanded: false }));
     await screen.findByRole('heading', { name: 'GPA' });
     await plans.update(plan.id, 'Recorded grade', d => { Object.assign(d.modules[0]!, { grade: 'A', final: true }); });
     await waitFor(() => expect(gpa().textContent).toContain('5.00'));

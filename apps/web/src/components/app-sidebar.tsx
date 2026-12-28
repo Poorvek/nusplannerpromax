@@ -41,7 +41,7 @@ export function PlanSwitcher({ plan, compact = false, rail = false }: { plan: Pl
   return <>
     <Popover.Root>
       <Popover.Trigger aria-label={'Active plan: ' + plan.name}
-        className={cn('glass-menu flex min-h-10 min-w-0 items-center justify-between gap-2 rounded-xl px-3 text-sm font-semibold',
+        className={cn('flex min-h-10 min-w-0 items-center justify-between gap-2 border-0 bg-transparent shadow-none text-sm font-semibold',
           compact ? 'max-w-[45vw] sm:text-base' : 'w-full', rail && 'size-10 shrink-0 justify-center px-0')}>
         <span className="truncate">{rail ? plan.name.trim().charAt(0).toUpperCase() : plan.name}</span>
         {!rail && <ChevronDown className="size-4 shrink-0" aria-hidden />}

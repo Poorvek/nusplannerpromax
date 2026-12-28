@@ -1,3 +1,4 @@
+import { useAlertHover } from './use-alert-hover';
 import { Link } from '@tanstack/react-router';
 import { AlertCircle, AlertTriangle, CalendarDays, GraduationCap, X } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -91,6 +92,7 @@ export function AlertStack({
   onRestore: () => void;
   className?: string;
 }) {
+  const hover = useAlertHover(open, onOpenChange);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -132,8 +134,7 @@ export function AlertStack({
       role="region"
       aria-label="To sort out"
       className={cn(open ? 'z-[55]' : 'z-30', className)}
-      onMouseEnter={() => canHover() && onOpenChange(true)}
-      onMouseLeave={() => canHover() && onOpenChange(false)}
+      {...hover}
     >
       {current ? (
         <button

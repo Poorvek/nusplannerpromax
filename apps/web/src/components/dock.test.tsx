@@ -28,12 +28,12 @@ afterEach(() => {
   localStorage.clear();
 });
 
-it.each(destinations)('waits three seconds before showing $label, and Escape dismisses it', (page) => {
+it.each(destinations)('waits one second before showing $label, and Escape dismisses it', (page) => {
   vi.useFakeTimers();
   render(<Example />);
   const link = screen.getByRole('link', { name: page.label });
   fireEvent.pointerOver(link, { pointerType: 'mouse' });
-  act(() => vi.advanceTimersByTime(2999));
+  act(() => vi.advanceTimersByTime(999));
   expect(screen.queryByRole('tooltip')).toBeNull();
   act(() => vi.advanceTimersByTime(1));
   expect(screen.getByRole('tooltip').textContent).toContain(page.label);

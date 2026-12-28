@@ -26,7 +26,7 @@ export function Dock({ edge }: { edge: Edge }) {
   }
   function show(page: Destination) {
     clear();
-    if (!start.current) timer.current = window.setTimeout(() => setPreview(page), 3000);
+    if (!start.current) timer.current = window.setTimeout(() => setPreview(page), 1000);
   }
   function cancel() {
     start.current = null;
