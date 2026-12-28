@@ -1,7 +1,7 @@
 import { Check, PanelBottom, PanelLeft, PanelRight } from 'lucide-react';
 import { ChoiceField } from '@/components/ui/pickers';
 import { useMedia } from '@/lib/hooks';
-import { backgrounds, desktopNav, edges, position, wallpaper } from '@/lib/appearance';
+import { backgrounds, desktopNav, dockLock, dockMode, edges, position, wallpaper } from '@/lib/appearance';
 
 const icons = { left: PanelLeft, right: PanelRight, bottom: PanelBottom };
 
@@ -9,6 +9,8 @@ export function Personalise() {
   const wide = useMedia('(min-width: 768px)');
   const background = wallpaper.useValue();
   const dock = position.useValue();
+  const mode = dockMode.useValue();
+  const locked = dockLock.useValue() === 'locked';
   const nav = desktopNav.useValue();
   return <>
     <ChoiceField label="Background" hint="Changes apply to every plan on this device.">
@@ -28,13 +30,28 @@ export function Personalise() {
         ))}
       </div>
     </ChoiceField>
-    <ChoiceField label="Dock position" hint="Drag the grip to an edge, or tap it to cycle through positions. Hover over an icon for 3 seconds to preview a page.">
+    <ChoiceField label="Dock visibility" hint={mode === 'auto' ? 'Hides after 3 seconds. Move to the dock edge or tap the small handle to reveal it.' : mode === 'hidden' ? 'Use the menu in the top bar to open pages.' : 'The dock stays on top of the page.'}>
+      <div className="flex flex-wrap gap-2">
+        {([['auto', 'Auto-hide'], ['always', 'Always visible'], ['hidden', 'Hidden']] as const).map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={mode === value && (!wide || nav === 'dock')}
+            onClick={() => { dockMode.set(value); if (wide) desktopNav.set('dock'); }}
+            className="min-h-11 rounded-xl border border-line-strong bg-surface px-3 text-sm aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent">
+            {label}
+          </button>
+        ))}
+      </div>
+      <label className="flex min-h-11 items-center gap-2 text-sm">
+        <input type="checkbox" checked={locked} onChange={(e) => dockLock.set(e.target.checked ? 'locked' : 'free')} className="size-4 accent-accent" />
+        Lock dock position
+      </label>
+    </ChoiceField>
+    <ChoiceField label="Dock position" hint={locked ? "Unlock to change the dock position." : "Drag the grip to an edge or tap it to cycle through positions."}>
       <div className="flex flex-wrap gap-2">
         {edges.map((edge) => {
           const Icon = icons[edge];
-          return <button type="button" key={edge} aria-pressed={dock === edge && (!wide || nav === 'dock')}
+          return <button type="button" key={edge} disabled={locked} aria-pressed={dock === edge && (!wide || nav === 'dock')}
             onClick={() => { position.set(edge); if (wide) desktopNav.set('dock'); }}
-            className="flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-surface px-3 text-sm capitalize aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent">
+            className="flex min-h-11 items-center gap-2 disabled:opacity-60 rounded-xl border border-line-strong bg-surface px-3 text-sm capitalize aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent">
             <Icon aria-hidden className="size-4" />{edge}
           </button>;
         })}

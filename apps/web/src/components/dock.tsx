@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { GripVertical } from 'lucide-react';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { edges, position, type Edge } from '@/lib/appearance';
+import { useDockVisibility } from './use-dock-visibility';
+import { dockMode, dockLock, edges, position, type Edge } from '@/lib/appearance';
 import { DockPreview, type Destination } from './dock-preview';
 import { destinations } from './navigation';
 
@@ -11,6 +12,8 @@ export function nearestEdge(x: number, y: number, width: number, height: number)
 }
 
 export function Dock({ edge }: { edge: Edge }) {
+  const locked = dockLock.useValue() === 'locked';
+  const visibility = useDockVisibility(edge, dockMode.useValue() === 'auto');
   const start = useRef<{ id: number; x: number; y: number } | null>(null);
   const moved = useRef(false);
   const [drag, setDrag] = useState<{ x: number; y: number; target: Edge } | null>(null);
@@ -50,13 +53,30 @@ export function Dock({ edge }: { edge: Edge }) {
     setDrag({ x, y, target: nearestEdge(e.clientX, e.clientY, innerWidth, innerHeight) });
   }
   return <>
+    <svg aria-hidden width="0" height="0" className="absolute pointer-events-none">
+      <filter id="dock-glass" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".024" numOctaves="1" result="ripple" />
+        <feDisplacementMap in="SourceGraphic" in2="ripple" scale="14" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+    {visibility.asleep && <button type="button" className="dock-reveal" data-edge={edge}
+      aria-label="Show dock" onPointerEnter={(e) => { if (e.pointerType === 'mouse') visibility.wake(); }}
+      onClick={visibility.wake} />}
     {drag && <div aria-hidden className="dock-target" data-edge={drag.target}>Drop {drag.target}</div>}
     <nav aria-label="Main" className="planner-dock" data-edge={edge} data-dragging={!!drag}
+      data-asleep={visibility.asleep} data-locked={locked}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') visibility.over(true); }}
+      onPointerLeave={() => visibility.over(false)}
+      onFocus={(e) => visibility.focus(e.target.matches(':focus-visible'))}
+      onKeyDown={() => visibility.focus(true)}
+      onBlur={() => visibility.focus(false)}
       style={drag ? { transform: 'translate(' + drag.x + 'px,' + drag.y + 'px)' } : undefined}
       onPointerDown={(e) => {
         if (e.button !== 0 || !e.isPrimary) return;
         clear();
+        visibility.press();
         moved.current = false;
+        if (locked) return;
         start.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
         // Keep the original link as the click target until the drag threshold is crossed.
         (e.target as Element).closest('a,button,nav')?.setPointerCapture(e.pointerId);
@@ -75,10 +95,10 @@ export function Dock({ edge }: { edge: Edge }) {
         if (moved.current && e.detail) { e.preventDefault(); e.stopPropagation(); }
         clear();
       }}>
-      <button type="button" aria-label={'Move dock, currently ' + edge} title="Drag to an edge or click to move"
+      {!locked && <button type="button" aria-label={'Move dock, currently ' + edge} title="Drag to an edge or click to move"
         onClick={() => position.set(edges[(edges.indexOf(edge) + 1) % edges.length]!)}>
         <GripVertical className="size-5" aria-hidden />
-      </button>
+      </button>}
       {destinations.map((page) => (
         <Link key={page.to} to={page.to} draggable={false} aria-label={page.label} activeOptions={{ exact: page.to === '/' }}
           onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !e.buttons) show(page); }}
@@ -87,7 +107,7 @@ export function Dock({ edge }: { edge: Edge }) {
           <span>{page.short}</span>
         </Link>
       ))}
-      {preview && <DockPreview page={preview} />}
+      {!visibility.asleep && preview && <DockPreview page={preview} />}
     </nav>
   </>;
 }

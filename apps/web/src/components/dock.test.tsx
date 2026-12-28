@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Personalise } from '@/features/settings/personalise';
-import { position, wallpaper } from '@/lib/appearance';
+import { dockMode, dockLock, position, wallpaper } from '@/lib/appearance';
 import { PlanContext } from '@/lib/plan-context';
 import { Dock, nearestEdge } from './dock';
 import { destinations } from './navigation';
@@ -90,4 +90,60 @@ it('moves by dragging without triggering the grip click, and cancels an interrup
   fireEvent.pointerUp(nav, { ...pointer, clientX: 10, clientY: 300 });
   fireEvent.click(grip, { detail: 1 });
   expect(nav.getAttribute('data-edge')).toBe('left');
+});
+
+it.each(['left', 'right', 'bottom'] as const)('auto-hides after 3 seconds and reveals at the %s edge', (edge) => {
+  vi.useFakeTimers();
+  position.set(edge);
+  render(<Example />);
+  const sleeping = () => screen.getByRole('navigation').getAttribute('data-asleep');
+  act(() => vi.advanceTimersByTime(2999));
+  expect(sleeping()).toBe('false');
+  act(() => vi.advanceTimersByTime(1));
+  expect(sleeping()).toBe('true');
+  fireEvent.pointerMove(window, { pointerType: 'mouse', clientX: 200, clientY: 200 });
+  expect(sleeping()).toBe('true');
+  fireEvent.pointerMove(window, {
+    pointerType: 'mouse', clientX: edge === 'left' ? 1 : edge === 'right' ? innerWidth - 1 : 200,
+    clientY: edge === 'bottom' ? innerHeight - 1 : 200,
+  });
+  expect(sleeping()).toBe('false');
+  act(() => vi.advanceTimersByTime(3000));
+  fireEvent.click(screen.getByRole('button', { name: 'Show dock' }));
+  expect(sleeping()).toBe('false');
+});
+
+it('keeps previews open until the mouse leaves and pauses for keyboard navigation', () => {
+  vi.useFakeTimers();
+  render(<Example />);
+  const nav = screen.getByRole('navigation');
+  fireEvent.pointerOver(nav, { pointerType: 'mouse' });
+  act(() => vi.advanceTimersByTime(6000));
+  expect(nav.getAttribute('data-asleep')).toBe('false');
+  fireEvent.pointerOut(nav, { pointerType: 'mouse' });
+  act(() => vi.advanceTimersByTime(3000));
+  expect(nav.getAttribute('data-asleep')).toBe('true');
+  fireEvent.keyDown(nav, { key: 'Tab' });
+  act(() => vi.advanceTimersByTime(6000));
+  expect(nav.getAttribute('data-asleep')).toBe('false');
+});
+
+it('persists always visible and blocks both drag and grip changes while locked', () => {
+  vi.useFakeTimers();
+  render(<><Example /><Personalise /></>);
+  fireEvent.click(screen.getByRole('button', { name: 'Always visible' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Lock dock position' }));
+  cleanup();
+  render(<><Example /><Personalise /></>);
+  act(() => vi.advanceTimersByTime(9000));
+  const nav = screen.getByRole('navigation');
+  expect(nav.getAttribute('data-asleep')).toBe('false');
+  expect(screen.queryByRole('button', { name: /Move dock/ })).toBeNull();
+  const pointer = { pointerId: 4, isPrimary: true, button: 0, pointerType: 'touch' };
+  fireEvent.pointerDown(nav, { ...pointer, clientX: 400, clientY: 740 });
+  fireEvent.pointerMove(nav, { ...pointer, clientX: 10, clientY: 300 });
+  fireEvent.pointerUp(nav, { ...pointer, clientX: 10, clientY: 300 });
+  expect(nav.getAttribute('data-edge')).toBe('bottom');
+  act(() => { dockLock.set('free'); dockMode.set('auto'); });
+  expect(screen.getByRole('button', { name: /Move dock/ })).toBeTruthy();
 });
