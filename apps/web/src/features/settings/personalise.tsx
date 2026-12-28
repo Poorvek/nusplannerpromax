@@ -1,65 +1,166 @@
 import { Check, PanelTop, PanelBottom, PanelLeft, PanelRight } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { ChoiceField } from '@/components/ui/pickers';
 import { useMedia } from '@/lib/hooks';
 import { backgrounds, desktopNav, dockLock, dockMode, edges, position, wallpaper } from '@/lib/appearance';
+import { cn } from '@/lib/utils';
 
 const icons = { top: PanelTop, left: PanelLeft, right: PanelRight, bottom: PanelBottom };
+const option =
+  'min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-surface px-3 text-sm aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent disabled:opacity-60';
 
-export function Personalise() {
-  const wide = useMedia('(min-width: 768px)');
+/** A small picture of the result with its name under it. */
+function PreviewButton({ name, on, onPick, className, children }: { name: string; on: boolean; onPick: () => void; className?: string; children: ReactNode }) {
+  return (
+    <button type="button" aria-pressed={on} onClick={onPick} className="group flex flex-col gap-1.5 text-left text-[13px] font-medium aria-pressed:text-accent">
+      <span
+        className={cn(
+          'relative flex w-full overflow-hidden rounded-xl border border-line-strong group-hover:border-accent group-aria-pressed:ring-2 group-aria-pressed:ring-accent',
+          className,
+        )}
+      >
+        {children}
+        {on && <Check aria-hidden className="absolute right-1.5 top-1.5 size-5 rounded-full bg-accent p-1 text-inverse" />}
+      </span>
+      {name}
+    </button>
+  );
+}
+
+const line = (className: string) => <span className={cn('h-1 rounded-full', className)} />;
+
+export function BackgroundPicker({ hint }: { hint?: string }) {
   const background = wallpaper.useValue();
+  return (
+    <ChoiceField label="Background" hint={hint}>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {backgrounds.map((name) => (
+          <PreviewButton key={name} name={name} on={background === name} onPick={() => wallpaper.set(name)} className="h-20">
+            <span aria-hidden data-wallpaper={name} className="wallpaper flex size-full items-center justify-center">
+              <span className="flex w-3/5 flex-col gap-1.5 rounded-lg border border-white/50 bg-surface/55 p-2.5 shadow-sm">
+                {line('w-1/2 bg-ink/45')}
+                {line('w-full bg-ink/15')}
+              </span>
+            </span>
+          </PreviewButton>
+        ))}
+      </div>
+    </ChoiceField>
+  );
+}
+
+/** Sidebar or dock. Computers only: phones always have the dock along the bottom. */
+export function MenuPicker() {
+  const nav = desktopNav.useValue();
+  const background = wallpaper.useValue();
+  const page = (
+    <span className="flex flex-1 flex-col gap-2 p-3">
+      <span className="h-6 rounded-md bg-surface/80" />
+      <span className="flex-1 rounded-md bg-surface/80" />
+    </span>
+  );
+  return (
+    <ChoiceField label="Menu">
+      <div className="grid grid-cols-2 gap-3">
+        <PreviewButton name="Sidebar" on={nav === 'sidebar'} onPick={() => desktopNav.set('sidebar')} className="h-32">
+          <span aria-hidden data-wallpaper={background} className="wallpaper flex size-full">
+            <span className="flex w-1/4 flex-col gap-2 border-r border-line bg-surface/60 p-2.5">
+              {line('w-full bg-accent')}
+              {line('w-4/5 bg-ink/30')}
+              {line('w-full bg-ink/30')}
+              {line('w-3/5 bg-ink/30')}
+            </span>
+            {page}
+          </span>
+        </PreviewButton>
+        <PreviewButton name="Dock" on={nav === 'dock'} onPick={() => desktopNav.set('dock')} className="h-32">
+          <span aria-hidden data-wallpaper={background} className="wallpaper flex size-full">
+            {page}
+            <span className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-2 rounded-full border border-line bg-surface px-3 py-1.5 shadow-md">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <span key={i} className={cn('size-2 rounded-full', i ? 'bg-ink/30' : 'bg-accent')} />
+              ))}
+            </span>
+          </span>
+        </PreviewButton>
+      </div>
+      <div className="grid grid-cols-2 gap-3 whitespace-pre-line text-xs text-muted">
+        <span>{'Always open on the left.\nAlso shows your semester and next date.'}</span>
+        <span>{'A small floating bar.\nLeaves more room for your plan.'}</span>
+      </div>
+    </ChoiceField>
+  );
+}
+
+/** How the dock behaves. Shown only while the dock is in use. */
+function DockOptions() {
   const dock = position.useValue();
   const mode = dockMode.useValue();
   const locked = dockLock.useValue() === 'locked';
+  return (
+    <>
+      <ChoiceField
+        label="Dock visibility"
+        hint={
+          mode === 'auto'
+            ? 'Hides after 3 seconds.\nMove to its edge to bring it back.'
+            : mode === 'hidden'
+              ? 'Use the menu button in the top bar instead.'
+              : 'Stays on top of the page.'
+        }
+      >
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ['auto', 'Auto-hide'],
+              ['always', 'Always visible'],
+              ['hidden', 'Hidden'],
+            ] as const
+          ).map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={mode === value} onClick={() => dockMode.set(value)} className={option}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </ChoiceField>
+      <ChoiceField label="Dock position" hint={locked ? 'Unlock to move it.' : 'You can also drag the dock by its grip.'}>
+        <div className="flex flex-wrap gap-2">
+          {edges.map((edge) => {
+            const Icon = icons[edge];
+            return (
+              <button type="button" key={edge} disabled={locked} aria-pressed={dock === edge} onClick={() => position.set(edge)} className={cn(option, 'flex capitalize')}>
+                <Icon aria-hidden className="size-4" />
+                {edge}
+              </button>
+            );
+          })}
+        </div>
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input type="checkbox" checked={locked} onChange={(e) => dockLock.set(e.target.checked ? 'locked' : 'free')} className="size-4 accent-accent" />
+          Lock dock position
+        </label>
+      </ChoiceField>
+    </>
+  );
+}
+
+export function MenuSettings() {
   const nav = desktopNav.useValue();
-  return <>
-    <ChoiceField label="Background" hint="Changes apply to every plan on this device.">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        {backgrounds.map((name) => (
-          <button type="button" key={name} aria-pressed={background === name} onClick={() => wallpaper.set(name)}
-            className="group flex flex-col gap-1.5 text-left text-[13px] font-medium aria-pressed:text-accent">
-            <span data-wallpaper={name} className="wallpaper relative flex h-20 w-full items-center justify-center rounded-xl border border-line-strong group-hover:border-accent group-aria-pressed:ring-2 group-aria-pressed:ring-accent group-aria-pressed:ring-offset-2">
-              <span aria-hidden className="flex w-3/5 flex-col gap-1.5 rounded-lg border border-white/50 bg-surface/55 p-2.5 shadow-sm backdrop-blur-sm">
-                <span className="h-1 w-1/2 rounded-full bg-ink/45" />
-                <span className="h-1 w-full rounded-full bg-ink/15" />
-              </span>
-              {background === name && <Check aria-hidden className="absolute right-1.5 top-1.5 size-5 rounded-full bg-accent p-1 text-inverse" />}
-            </span>
-            {name}
-          </button>
-        ))}
-      </div>
-    </ChoiceField>
-    <ChoiceField label="Dock visibility" hint={mode === 'auto' ? 'Hides after 3 seconds. Move to the dock edge or tap the small handle to reveal it.' : mode === 'hidden' ? 'Use the menu in the top bar to open pages.' : 'The dock stays on top of the page.'}>
-      <div className="flex flex-wrap gap-2">
-        {([['auto', 'Auto-hide'], ['always', 'Always visible'], ['hidden', 'Hidden']] as const).map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={mode === value && (!wide || nav === 'dock')}
-            onClick={() => { dockMode.set(value); if (wide) desktopNav.set('dock'); }}
-            className="min-h-11 rounded-xl border border-line-strong bg-surface px-3 text-sm aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent">
-            {label}
-          </button>
-        ))}
-      </div>
-      <label className="flex min-h-11 items-center gap-2 text-sm">
-        <input type="checkbox" checked={locked} onChange={(e) => dockLock.set(e.target.checked ? 'locked' : 'free')} className="size-4 accent-accent" />
-        Lock dock position
-      </label>
-    </ChoiceField>
-    <ChoiceField label="Dock position" hint={locked ? "Unlock to change the dock position." : "Drag the grip to an edge or tap it to cycle through positions."}>
-      <div className="flex flex-wrap gap-2">
-        {edges.map((edge) => {
-          const Icon = icons[edge];
-          return <button type="button" key={edge} disabled={locked} aria-pressed={dock === edge && (!wide || nav === 'dock')}
-            onClick={() => { position.set(edge); if (wide) desktopNav.set('dock'); }}
-            className="flex min-h-11 items-center gap-2 disabled:opacity-60 rounded-xl border border-line-strong bg-surface px-3 text-sm capitalize aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent">
-            <Icon aria-hidden className="size-4" />{edge}
-          </button>;
-        })}
-        <button type="button" aria-pressed={nav === 'sidebar'} onClick={() => desktopNav.set('sidebar')}
-          className="hidden min-h-11 items-center rounded-xl border border-line-strong bg-surface px-3 text-sm aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent md:flex">
-          Classic sidebar
-        </button>
-      </div>
-    </ChoiceField>
-  </>;
+  return (
+    <>
+      <MenuPicker />
+      {nav === 'dock' && <DockOptions />}
+    </>
+  );
+}
+
+/** The last step of first-time setup. */
+export function PickLook() {
+  const wide = useMedia('(min-width: 768px)');
+  return (
+    <div className="flex flex-col gap-6">
+      {wide && <MenuPicker />}
+      <BackgroundPicker />
+    </div>
+  );
 }

@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { useFestive } from '@/features/festive/festive-decor';
 import { ThemeMenu } from '@/components/theme-menu';
 import { Card } from '@/components/ui/card';
+import { PickLook } from '@/features/settings/personalise';
+import { wallpaper } from '@/lib/appearance';
 import { readJsonFile } from '@/lib/backup';
 import { useCurriculum } from '@/lib/curriculum';
 import { db } from '@/lib/db';
@@ -18,6 +20,7 @@ import { startTourAfterSetup } from '@/features/tour/tour-store';
 import { fillAssumedHistory, initialAnswers, unreviewedSems, type Update, type WizardState } from './answers';
 import { StepAway, StepDegree, StepHistory, StepNow, StepProgrammes } from './steps';
 import { Logo } from '@/components/logo';
+import '@/components/glass.css';
 
 const STEPS = [
   { title: 'Your degree', lead: '' },
@@ -25,10 +28,11 @@ const STEPS = [
   { title: 'Where you are now', lead: '' },
   { title: 'Exchange and internships', lead: '' },
   { title: 'What you have already taken', lead: '' },
+  { title: 'Pick your look', lead: 'Change it any time in Settings, under Appearance.' },
 ] as const;
-const LAST = STEPS.length - 1;
+const HISTORY = 4;
 
-/** First-run setup: five short steps that end in a generated plan the student can edit. */
+/** First-run setup: short steps that end in a generated plan the student can edit. The look is per device, so extra plans skip that step. */
 /** A second plan left as "My plan" becomes "My plan 2", so the plan switcher and Compare can tell them apart. */
 async function uniqueName(name: string): Promise<string> {
   const taken = new Set((await db.plans.toArray()).map((p) => p.name));
@@ -49,8 +53,11 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
   const [reviewLater, setReviewLater] = useState(false);
   // Only first-run setup is counted, not extra plans.
   const firstRun = !onCancel;
+  const steps = firstRun ? STEPS : STEPS.slice(0, HISTORY + 1);
+  const last = steps.length - 1;
   useEffect(() => {
-    if (firstRun) recordVisit({ setupStep: step + 1 });
+    // Storage counts steps 1 to 5, then 6 for a finished plan. Picking a look still counts as step 5.
+    if (firstRun) recordVisit({ setupStep: Math.min(step, HISTORY) + 1 });
   }, [firstRun, step]);
   const reviewRef = useRef<HTMLButtonElement>(null);
   // The prompt sits below the list; on phones the footer is sticky, so bring it into view.
@@ -67,21 +74,24 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
     });
 
   const data = curriculum.status === 'ready' ? curriculum.data : null;
-  const unchecked = data && step === 4 ? unreviewedSems(a, buildSemesters(a.matricYear, resolveDegree(data, a.degreeId, a.matricYear)?.durationYears ?? 4)) : [];
+  const unchecked = data && step === HISTORY ? unreviewedSems(a, buildSemesters(a.matricYear, resolveDegree(data, a.degreeId, a.matricYear)?.durationYears ?? 4)) : [];
   const canNext = step === 0 ? Boolean(data && a.degreeId && resolveDegree(data, a.degreeId, a.matricYear)) : true;
 
   function goNext() {
     setAskReview(false);
     // Entering the history step: fill past semesters with the usual courses, once per set of answers.
-    if (step + 1 === 4 && data) set((d) => fillAssumedHistory(data, d));
+    if (step + 1 === HISTORY && data) set((d) => fillAssumedHistory(data, d));
     setStep(step + 1);
   }
+
+  /** The main button, once nothing is left to ask on this step. */
+  const proceed = () => (step < last ? goNext() : void create());
 
   /** Enter moves on when nothing focused would use it: the page itself, or a choice that is already picked. */
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.defaultPrevented || step >= LAST || !canNext || askReview || busy) return;
+      if (e.key !== 'Enter' || e.defaultPrevented || step >= HISTORY || !canNext || askReview || busy) return;
       const t = e.target as HTMLElement;
       if (t.closest?.('[role="dialog"]')) return;
       const picked = t.getAttribute?.('role') === 'radio' && t.getAttribute('aria-checked') === 'true' && mainRef.current?.contains(t);
@@ -133,13 +143,19 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
         acknowledgedWarnings: a.acknowledgedWarnings ?? [],
         ...content,
       });
-      if (firstRun) recordVisit({ setupStep: LAST + 2 });
+      if (firstRun) recordVisit({ setupStep: HISTORY + 2 });
       void startTourAfterSetup();
       onDone?.();
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
     }
+  }
+
+  /** Semesters nobody checked: ask once whether to check them before moving on. */
+  function next() {
+    if (unchecked.length > 0 && !reviewLater) return setAskReview(true);
+    proceed();
   }
 
   /** Scrolls to the first semester still holding only guesses and puts focus on its "Looks right" button. */
@@ -161,16 +177,18 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
     }
   }
 
-  const current = STEPS[step]!;
+  const current = steps[step]!;
+  const background = wallpaper.useValue();
   const festive = useFestive();
   // The courses-taken step has long rows; it gets more room on wide screens.
-  const wide = step === LAST;
-  const lead = step === 4 && a.assumedPool.length > 0 ? 'Confirm what you took.' : '';
+  const wide = step === HISTORY;
+  const lead = step === HISTORY && a.assumedPool.length > 0 ? 'Confirm what you took.' : '';
   return (
     <main
       ref={mainRef}
-      className="flex min-h-dvh flex-col items-center gap-6 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-5 sm:pt-10"
+      className="planner-shell flex min-h-dvh flex-col items-center gap-6 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-5 sm:pt-10"
     >
+      <div aria-hidden className="wallpaper planner-wallpaper" data-wallpaper={background} />
       <div className={cn('flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-3 gap-y-2', wide && 'lg:max-w-4xl')}>
         <div className="flex items-center gap-2.5">
           <Logo className="size-7 shrink-0" />
@@ -189,7 +207,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
       <Card className={cn('flex w-full max-w-2xl flex-col gap-5 p-4 sm:p-7', wide && 'lg:max-w-4xl')}>
         <div>
           <ol aria-label="Setup steps" className="m-0 mb-4 flex list-none gap-1.5 p-0">
-            {STEPS.map((s, i) => (
+            {steps.map((s, i) => (
               <li key={s.title} className="flex-1">
                 <span className={`block h-1.5 rounded-full ${i <= step ? 'bg-accent' : 'bg-line'}`} />
                 <span className="sr-only">
@@ -200,7 +218,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
             ))}
           </ol>
           <p className="m-0 text-xs font-semibold uppercase tracking-wider text-muted">
-            Step {step + 1} of {STEPS.length}
+            Step {step + 1} of {steps.length}
           </p>
           <h1 className="m-0 mt-1 text-[26px] font-semibold leading-tight tracking-tight">{step === 0 ? 'Plan your whole degree in one place' : current.title}</h1>
           {step === 0 && festive && <p className="mb-0 mt-1.5 font-semibold text-muted">{festive.greeting}</p>}
@@ -219,7 +237,8 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
             {step === 1 && <StepProgrammes data={data} a={a} set={set} />}
             {step === 2 && <StepNow data={data} a={a} set={set} />}
             {step === 3 && <StepAway data={data} a={a} set={set} />}
-            {step === 4 && <StepHistory data={data} a={a} set={set} />}
+            {step === HISTORY && <StepHistory data={data} a={a} set={set} />}
+            {step === HISTORY + 1 && <PickLook />}
           </>
         )}
 
@@ -251,7 +270,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
                 onClick={() => {
                   setAskReview(false);
                   setReviewLater(true);
-                  void create();
+                  proceed();
                 }}
               >
                 Continue anyway
@@ -285,8 +304,8 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
               <ArrowLeft aria-hidden /> Back
             </Button>
           )}
-          {step < LAST ? (
-            <Button variant="primary" size="lg" disabled={!canNext} onClick={goNext}>
+          {step < last ? (
+            <Button variant="primary" size="lg" disabled={!canNext} onClick={next}>
               {step === 1 || step === 3 ? 'Next' : 'Continue'} <ArrowRight aria-hidden />
             </Button>
           ) : (
@@ -297,11 +316,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
               aria-label={busy ? 'Creating...' : 'Create my plan'}
               aria-busy={busy}
               className="relative overflow-hidden"
-              onClick={() => {
-                // Semesters nobody checked: ask once whether to check them before the plan is made.
-                if (unchecked.length > 0 && !reviewLater) return setAskReview(true);
-                void create();
-              }}
+              onClick={next}
             >
               {busy && <span aria-hidden className="creation-progress absolute inset-x-0 bottom-0 h-1 bg-current" />}
               {busy ? 'Creating...' : 'Create my plan'}

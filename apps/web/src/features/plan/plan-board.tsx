@@ -1,4 +1,3 @@
-import { useGlide } from '@/components/ui/glide';
 import { BEFORE_NUS, checkPlan, isDeclaredSpace, semesterLoad, semesterUnits, studyYear, suAllowed, underloadAllowed, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
@@ -45,7 +44,6 @@ export function PlanBoard() {
   );
   const stored = useMeta('planView');
   const view: PlanView = stored === 'list' ? 'list' : 'blocks';
-  const marker = useGlide(view);
   const [picker, setPicker] = useState<{ sem?: string; slot?: Slot; replacing?: PlanModule } | null>(null);
   /** Semesters whose folded elective spaces are shown one by one. */
   const [openSpaces, setOpenSpaces] = useState<string[]>([]);
@@ -176,11 +174,11 @@ export function PlanBoard() {
                 aria-label={label}
                 onClick={() => void db.meta.put({ key: 'planView', value })}
                 className={cn(
-                  'relative flex min-h-10 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium sm:px-3 md:min-h-8',
+                  'flex min-h-10 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium sm:px-3 md:min-h-8',
                   view === value ? 'bg-accent-soft text-ink' : 'text-muted hover:text-ink',
                 )}
               >
-                <Icon className="size-4" aria-hidden /> <span className="hidden sm:inline">{label}</span>{view === value && marker}
+                <Icon className="size-4" aria-hidden /> <span className="hidden sm:inline">{label}</span>
               </button>
             ))}
           </div>

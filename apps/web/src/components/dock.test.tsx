@@ -1,17 +1,26 @@
 import { buildSemesters, emptyPlan, newModule } from '@plannerpromax/domain';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
-import { afterEach, expect, it, vi } from 'vitest';
-import { Personalise } from '@/features/settings/personalise';
-import { dockMode, dockLock, position, wallpaper } from '@/lib/appearance';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { BackgroundPicker, MenuSettings } from '@/features/settings/personalise';
+import { desktopNav, dockMode, dockLock, position, wallpaper } from '@/lib/appearance';
+import { finishTour, openTour } from '@/features/tour/tour-store';
 import { PlanContext } from '@/lib/plan-context';
 import { Dock, nearestEdge } from './dock';
-import { destinations } from './navigation';
+import { dockPages } from './navigation';
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, activeOptions: _, ...props }: ComponentProps<'a'> & { to: string; activeOptions: unknown }) => <a href={to} {...props} />,
 }));
 vi.mock('@/lib/curriculum', () => ({ useCurriculum: () => ({ status: 'loading' }) }));
+
+const Personalise = () => <><BackgroundPicker /><MenuSettings /></>;
+let wide = true;
+beforeEach(() => {
+  wide = true;
+  desktopNav.set('dock');
+  vi.stubGlobal('matchMedia', () => ({ matches: wide, addEventListener() {}, removeEventListener() {} }));
+});
 
 function Example() {
   const edge = position.useValue();
@@ -25,10 +34,11 @@ function Example() {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   localStorage.clear();
 });
 
-it.each(destinations)('waits one second before showing $label, and Escape dismisses it', (page) => {
+it.each(dockPages)('waits one second before showing $label, and Escape dismisses it', (page) => {
   vi.useFakeTimers();
   render(<Example />);
   const link = screen.getByRole('link', { name: page.label });
@@ -147,4 +157,35 @@ it('persists always visible and blocks both drag and grip changes while locked',
   expect(nav.getAttribute('data-edge')).toBe('bottom');
   act(() => { dockLock.set('free'); dockMode.set('auto'); });
   expect(screen.getByRole('button', { name: /Move dock/ })).toBeTruthy();
+});
+
+it('stays on screen without a grip on phones, whatever the computer settings are', () => {
+  vi.useFakeTimers();
+  wide = false;
+  render(<Example />);
+  act(() => vi.advanceTimersByTime(9000));
+  expect(screen.getByRole('navigation').getAttribute('data-asleep')).toBe('false');
+  expect(screen.queryByRole('button', { name: /Move dock/ })).toBeNull();
+  expect(screen.getAllByRole('link').at(-1)!.getAttribute('href')).toBe('/settings');
+});
+
+it('stays awake while the guided tour points at it', () => {
+  vi.useFakeTimers();
+  render(<Example />);
+  act(() => openTour());
+  act(() => vi.advanceTimersByTime(9000));
+  expect(screen.getByRole('navigation').getAttribute('data-asleep')).toBe('false');
+  act(() => void finishTour());
+  act(() => vi.advanceTimersByTime(3000));
+  expect(screen.getByRole('navigation').getAttribute('data-asleep')).toBe('true');
+});
+
+it('starts on Plain with the sidebar, and shows dock options only for the dock', () => {
+  localStorage.clear();
+  render(<Personalise />);
+  expect(screen.getByRole('button', { name: 'Plain', pressed: true })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Sidebar', pressed: true })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Auto-hide' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
+  expect(screen.getByRole('button', { name: 'Auto-hide' })).toBeTruthy();
 });

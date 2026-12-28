@@ -1,7 +1,7 @@
 import * as Popover from '@radix-ui/react-popover';
 import { Link } from '@tanstack/react-router';
 import { Menu } from 'lucide-react';
-import { destinations } from './navigation';
+import { dockPages } from './navigation';
 
 /** Keep destinations reachable even with the floating dock switched off. */
 export function CompactMenu() {
@@ -12,7 +12,7 @@ export function CompactMenu() {
     <Popover.Portal>
       <Popover.Content aria-label="Pages" collisionPadding={12} sideOffset={6} className="z-[65] rounded-2xl border border-line bg-surface p-2 shadow-xl">
         <nav aria-label="Main">
-          {destinations.map(({ to, label, icon: Icon }) => (
+          {dockPages.map(({ to, label, icon: Icon }) => (
             <Popover.Close asChild key={to}>
               <Link to={to} activeOptions={{ exact: to === '/' }} className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-canvas [&.active]:text-accent">
                 <Icon className="size-4" aria-hidden />{label}

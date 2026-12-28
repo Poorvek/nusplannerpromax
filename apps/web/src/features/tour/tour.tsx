@@ -8,11 +8,14 @@ import { finishTour, useTourOpen } from './tour-store';
 interface TourStep {
   title: string;
   body: ReactNode;
-  /** Where to point, first visible match wins: the sidebar on desktop, the tab bar or top bar on phones. */
+  /** Where to point, first visible match wins: the sidebar or dock, or the top bar. */
   anchors: string[];
   /** Skipped when nothing on screen matches, such as a card the student dismissed. */
   optional?: boolean;
 }
+
+/** The top bar button that lists the pages while the dock is hidden. */
+const MENU = 'button[aria-label="Open navigation"]';
 
 /** Anchors use existing roles, labels and links, so other screens need no tour hooks. */
 export const TOUR_STEPS: TourStep[] = [
@@ -23,38 +26,44 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: 'Plan',
-    body: 'Every semester side by side.\nDrag a course, or use its Move button.\nRequirements with no room yet wait in “Still to schedule”.',
-    anchors: ['a[href="/plan"]'],
+    body: 'Every semester side by side.\nDrag a course, or tap ••• to move, replace or remove it.\nRequirements with no room yet wait in “Still to schedule”.',
+    anchors: ['a[href="/plan"]', MENU],
   },
   {
     title: 'Degree',
     body: 'See which requirements are done and what’s left.',
-    anchors: ['a[href="/requirements"]'],
+    anchors: ['a[href="/requirements"]', MENU],
   },
   {
     title: 'Explore',
     body: 'NUS dates for your semesters, from CourseReg to results day.\nWe’ll remind you on the day.\nTry a minor, exchange or finishing early without changing your plan.',
-    anchors: ['a[href="/explore"]'],
+    anchors: ['a[href="/explore"]', MENU],
   },
   {
     title: 'Exchange',
     body: 'Map courses for each university you’re considering, then compare them.\nWe’ll suggest which courses suit your exchange.',
-    anchors: ['a[href="/exchange"]', 'button[aria-label="More"]'],
+    anchors: ['a[href="/exchange"]', MENU],
+    optional: true,
+  },
+  {
+    title: 'Your dock',
+    body: 'Drag it by this grip to any edge.\nIf it hides, move to that edge to bring it back.',
+    anchors: ['.planner-dock button[aria-label^="Move dock"]'],
     optional: true,
   },
   {
     title: 'Search',
-    body: 'Find any NUS course and add it to a semester.\nFind a venue to see its map, bus stops and classes.\nShortcut: Ctrl K or ⌘K.',
+    body: 'Look up any NUS course, its prerequisites and reviews.\nOpen one to add it to a semester.\nFind a venue to see its map, bus stops and classes.\nShortcut: Ctrl K or ⌘K.',
     anchors: ['button[aria-label="Search courses and venues"]'],
   },
   {
     title: 'Settings and data',
-    body: 'Your plan is saved in this browser only.\nExport a backup here now and then.',
-    anchors: ['a[href="/settings"]'],
+    body: 'Change the background, menu and timetable colours here.\nYour plan is saved in this browser only, so export a backup now and then.\nFound a problem? Send feedback under Help.',
+    anchors: ['a[href="/settings"]', MENU],
   },
   {
-    title: 'Finish setting up',
-    body: 'Setup left a few things for later.\nPick electives here, now or nearer the time.\nDismiss the card when you’re done.',
+    title: 'Next steps',
+    body: 'What to do now, this week and later.\nTap the title to fold it, or dismiss it when you’re done.',
     anchors: ['[aria-label="Finish setting up"]'],
     optional: true,
   },

@@ -28,7 +28,8 @@ it('warns on affected selection and carries an explicit acknowledgement into the
   fireEvent.click(screen.getByRole('radio', { name: /^Y1 Sem 1/ }));
   next();
   next();
-  fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
+  fireEvent.click(screen.getByRole('button', { name: /^Continue/ }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Create my plan' }));
   await waitFor(async () => expect(await db.plans.count()).toBe(1));
   expect((await db.plans.toArray())[0]!.acknowledgedWarnings).toEqual(['curriculum-v1:music-audio:2023']);
 }, 15_000);

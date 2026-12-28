@@ -33,6 +33,8 @@ import { cn } from '@/lib/utils';
 import { TakenAt } from './course-picker';
 import { CoursePicker } from './course-picker';
 import { GuessBadge, IssueMark, PlacementBadge, recordResult } from './plan-items';
+import { PlacementNote } from './placement-note';
+import { metPrereqs, PrereqTree } from './prereq-tree';
 
 /** Everything about one module in one place: why it is here, problems, and the edits students make most. */
 export function ModuleSheet({
@@ -138,6 +140,9 @@ export function ModuleSheet({
     onClose();
   };
 
+  const drawn = issues.some((i) => i.tree && i.kind !== 'coreq');
+  const met = !drawn && !m.final ? metPrereqs(plan, semesters, m.code, m.sem, facts) : null;
+
   if (replacing) return <CoursePicker plan={plan} semesters={semesters} facts={facts} open initialSem={m.sem} replacing={m} onOpenChange={(open) => !open && onClose()} />;
 
   return (
@@ -185,10 +190,11 @@ export function ModuleSheet({
               {issues.map((i) => (
                 <li key={i.message} className={cn('flex items-start gap-2', i.severity === 'error' ? 'text-bad' : 'text-warn')}>
                   <IssueMark severity={i.severity} className="mt-0.5" />
-                  <span>
+                  <div className="min-w-0 flex-1">
                     <b>{i.severity === 'error' ? 'Problem: ' : 'Check: '}</b>
-                    {i.message}
-                  </span>
+                    {i.brief ?? i.message}
+                    <PrereqTree issue={i} className="mt-2" />
+                  </div>
                 </li>
               ))}
             </ul>
@@ -201,16 +207,8 @@ export function ModuleSheet({
               </Button>
             </div>
           )}
-          {m.placementNote && (
-            <p className="m-0 text-[13px] text-muted">
-              {m.placementNote} {/* Imported or shared plans carry this link, so only web links are shown. */}
-              {/^https?:\/\//i.test(m.placementSource) && (
-                <a href={m.placementSource} target="_blank" rel="noreferrer">
-                  Source
-                </a>
-              )}
-            </p>
-          )}
+          <PlacementNote m={m} semLabel={semesters.find((x) => x.id === m.sem)?.label ?? ''} hideAfter={drawn || Boolean(met)} />
+          {met && <PrereqTree issue={{ code: m.code, kind: 'prereq', tree: met }} />}
 
           <div className="flex flex-col gap-4">
             {canSwitch && (

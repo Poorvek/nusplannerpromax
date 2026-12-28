@@ -221,3 +221,16 @@ body:has([data-dock="bottom"]) .dock-notice { bottom: calc(5.75rem + env(safe-ar
     .notification-menu > .bg-surface { background-color: color-mix(in srgb, var(--color-surface) 45%, transparent); }
   }
 }
+
+/* The sidebar shows the chosen background, like the cards do. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .planner-shell[data-tinted] .planner-sidebar {
+      background-color: color-mix(in srgb, var(--color-sidebar) 55%, transparent);
+      border-color: var(--glass-rim);
+    }
+    .planner-shell[data-tinted] .planner-sidebar .text-muted { color: color-mix(in srgb, var(--color-muted) 80%, var(--color-ink)); }
+  }
+}
+/* The timetable stays on a solid card, so no background can tint or hide a course's colour. */
+.planner-shell .glass-card.bg-surface[data-layout] { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -24,7 +24,7 @@ export function FeedbackTrackingView() {
   }, []);
   useEffect(() => {
     if (!validTrackingToken(token)) {
-      setState({ error: 'This tracking link is invalid or incomplete. Use the full private link you saved after sending feedback.' });
+      setState({ error: 'This tracking link is invalid or incomplete. Open the full link you saved.' });
       return;
     }
     const controller = new AbortController();
@@ -74,7 +74,7 @@ export function FeedbackTrackingView() {
           Refresh status
         </Button>
       )}
-      <p className="m-0 text-xs text-muted">Keep this link private. It gives access to the status and note for this report.</p>
+      <p className="m-0 text-xs text-muted">Anyone with this link can see this report’s updates.</p>
       <a href="/" className="text-sm text-accent">
         Open planner
       </a>

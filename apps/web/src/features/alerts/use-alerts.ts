@@ -46,6 +46,7 @@ export function useAlerts(plan: Plan, semesters: Semester[]) {
         key: `${id}:${n}`,
         severity: issue.severity,
         text: `${issue.code}: ${issue.message}`,
+        brief: issue.brief && `${issue.code}: ${issue.brief}`,
         // Scroll to and highlight the course, and open its sheet to fix it.
         href: `/plan?show=${encodeURIComponent(id)}&open=${encodeURIComponent(id)}`,
       }));

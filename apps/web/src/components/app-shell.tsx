@@ -1,7 +1,7 @@
 import { PlanPlanningWarnings } from './planning-warnings';
-import { Link, Outlet, useRouterState } from '@tanstack/react-router';
+import { Outlet, useRouterState } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { MessageSquare, Search, Settings } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { internshipSlotsMissing, syncInternshipSlots } from '@/features/exchange/internships';
 import { GlobalPicker } from '@/features/plan/global-picker';
@@ -19,7 +19,6 @@ import { AppSidebar, PlanSwitcher, shortcutLabel } from './app-sidebar';
 import { CompactMenu } from './compact-menu';
 import { Dock } from './dock';
 import { dockMode, desktopNav, position, wallpaper } from '@/lib/appearance';
-import { openFeedback } from '@/features/feedback/feedback-store';
 import './glass.css';
 import { MobileTopBar } from './mobile-nav';
 import { ThemeMenu } from './theme-menu';
@@ -39,8 +38,9 @@ export function AppShell() {
   const nav = desktopNav.useValue();
   const wide = useMedia('(min-width: 768px)');
   const sidebarMode = wide && nav === 'sidebar';
-  const edge = position.useValue();
-  const hidden = dockMode.useValue() === 'hidden';
+  const savedEdge = position.useValue();
+  const edge = wide ? savedEdge : 'bottom';
+  const hidden = dockMode.useValue() === 'hidden' && wide;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [searchOpen, setSearchOpen] = useState(false);
   const creating = useNewPlanOpen();
@@ -103,17 +103,18 @@ export function AppShell() {
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:p-2">
           Skip to content
         </a>
-        <div className="planner-shell min-h-dvh md:flex" data-dock={sidebarMode ? 'sidebar' : hidden ? 'hidden' : edge}>
+        <div className="planner-shell min-h-dvh md:flex" data-dock={sidebarMode ? 'sidebar' : hidden ? 'hidden' : edge} data-tinted={background !== 'Plain' || undefined}>
           <div aria-hidden className="wallpaper planner-wallpaper" data-wallpaper={background} />
           {sidebarMode && <AppSidebar plan={plan} collapsed={collapsed} onToggle={toggleSidebar} />}
           <PlanAlerts plan={plan} semesters={semesters} home={pathname === '/'}>
             {(bell, stack) => (
               <>
-                <MobileTopBar hiddenDock={hidden} plan={plan} onSearch={() => setSearchOpen(true)} bell={bell} />
+                <MobileTopBar plan={plan} onSearch={() => setSearchOpen(true)} bell={bell} />
                 <div className="planner-content flex min-w-0 flex-1 flex-col">
                   <FestiveDecor />
                   {/* Slim desktop bar: the alert pill, a wide search and the theme control. On phones only the pill's list shows, over the page. */}
                   <div className="md:flex md:h-13 md:items-center md:gap-3 md:pl-9 md:pr-4">
+                    {!sidebarMode && hidden && <div className="hidden md:flex"><CompactMenu /></div>}
                     {!sidebarMode && <div className="hidden min-w-0 max-w-28 md:flex lg:max-w-44"><PlanSwitcher plan={plan} compact /></div>}
                     {stack}
                     <button
@@ -128,11 +129,6 @@ export function AppShell() {
                       </span>
                       <kbd className="hidden shrink-0 text-xs lg:inline">{shortcutLabel('K')}</kbd>
                     </button>
-                    {!sidebarMode && <div className="hidden md:flex">
-                      {hidden && <CompactMenu />}
-                      <button type="button" aria-label="Send feedback" onClick={openFeedback} className="rounded-full p-2 hover:bg-surface"><MessageSquare className="size-5" /></button>
-                      <Link to="/settings" aria-label="Settings and data" className="rounded-full p-2 hover:bg-surface [&.active]:text-accent"><Settings className="size-5" /></Link>
-                    </div>}
                     <div className="hidden shrink-0 md:block">
                       <ThemeMenu />
                     </div>

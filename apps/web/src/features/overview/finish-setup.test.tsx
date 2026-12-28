@@ -41,7 +41,7 @@ describe('finish setting up', () => {
     expect(screen.getByText('Later')).toBeTruthy();
     expect(screen.getByText('This week')).toBeTruthy();
     expect(screen.queryByText('Now')).toBeNull();
-    expect(card.textContent).toContain('2 elective spaces to fill');
+    expect(card.textContent).toContain('2 spaces to fill');
     expect(card.textContent).toContain('1 requirement needs a semester');
     fireEvent.click(screen.getByRole('button', { name: 'Rules to check' }));
     expect(screen.getByText(/Check with your faculty/)).toBeTruthy();
@@ -50,5 +50,19 @@ describe('finish setting up', () => {
     cleanup();
     render(<FinishSetup plan={plan()} semesters={semesters} checks={[]} />);
     expect(screen.queryByLabelText('Finish setting up')).toBeNull();
+  });
+
+  it('folds away and stays folded, still saying how many steps are left', () => {
+    render(<FinishSetup plan={plan()} semesters={semesters} checks={[]} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: /Next steps/ }));
+    expect(screen.queryByRole('listitem')).toBeNull();
+    cleanup();
+    render(<FinishSetup plan={plan()} semesters={semesters} checks={[]} />);
+    expect(screen.queryByRole('listitem')).toBeNull();
+    const header = screen.getByRole('button', { name: /Next steps/ });
+    expect(header.textContent).toContain('2 steps');
+    fireEvent.click(header);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
 });

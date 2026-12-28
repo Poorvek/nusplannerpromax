@@ -1,10 +1,12 @@
 import { Link } from '@tanstack/react-router';
 import { GripVertical } from 'lucide-react';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useMedia } from '@/lib/hooks';
+import { useTourOpen } from '@/features/tour/tour-store';
 import { useDockVisibility } from './use-dock-visibility';
 import { dockMode, dockLock, edges, position, type Edge } from '@/lib/appearance';
 import { DockPreview, type Destination } from './dock-preview';
-import { destinations } from './navigation';
+import { dockPages } from './navigation';
 
 export function nearestEdge(x: number, y: number, width: number, height: number): Edge {
   if (y < Math.min(x, width - x, height - y)) return 'top';
@@ -13,8 +15,11 @@ export function nearestEdge(x: number, y: number, width: number, height: number)
 }
 
 export function Dock({ edge }: { edge: Edge }) {
-  const locked = dockLock.useValue() === 'locked';
-  const visibility = useDockVisibility(edge, dockMode.useValue() === 'auto');
+  // Phones keep the dock at the bottom and always on screen, like a tab bar.
+  const wide = useMedia('(min-width: 768px)');
+  const locked = dockLock.useValue() === 'locked' || !wide;
+  const touring = useTourOpen();
+  const visibility = useDockVisibility(edge, dockMode.useValue() === 'auto' && wide && !touring);
   const start = useRef<{ id: number; x: number; y: number } | null>(null);
   const moved = useRef(false);
   const [drag, setDrag] = useState<{ x: number; y: number; target: Edge } | null>(null);
@@ -100,7 +105,7 @@ export function Dock({ edge }: { edge: Edge }) {
         onClick={() => position.set(edges[(edges.indexOf(edge) + 1) % edges.length]!)}>
         <GripVertical className="size-5" aria-hidden />
       </button>}
-      {destinations.map((page) => (
+      {dockPages.map((page) => (
         <Link key={page.to} to={page.to} draggable={false} aria-label={page.label} activeOptions={{ exact: page.to === '/' }}
           onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !e.buttons) show(page); }}
           onPointerLeave={clear} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) show(page); }} onBlur={clear}>

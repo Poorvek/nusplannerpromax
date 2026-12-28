@@ -44,7 +44,8 @@ describe('app', () => {
     // A confirmed semester lists its courses as rows, each with an × to mark it not taken.
     expect(screen.getByRole('button', { name: 'Didn’t take IS1108' })).toBeTruthy();
     // The last step creates the plan; picking electives waits for the board.
-    fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Create my plan' }));
 
     expect(await screen.findByRole('link', { name: /short of your degree|of courses to pick|Every unit is planned/ }, { timeout: 10_000 })).toBeTruthy();
     // Only the selected navigation is mounted.

@@ -103,7 +103,7 @@ async function card(r: Report): Promise<Content> {
     ['Degree', await degreeName(c.degree)],
     ['Intake', c.intake],
     ['Device', [c.browser, c.screen].filter(Boolean).join(', ')],
-    ['Version', c.version?.slice(0, 7)],
+    ['Version', c.version],
     ['Reply to', r.email],
   ].filter(([, value]) => value);
   const message = r.message.length > MAX_MESSAGE ? `${r.message.slice(0, MAX_MESSAGE)}… (rest in the inbox)` : r.message;

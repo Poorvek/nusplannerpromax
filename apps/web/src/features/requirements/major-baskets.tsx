@@ -30,7 +30,15 @@ export function MajorBaskets({ degree, plan, semesters, choose }: {
   return (
     <Card aria-labelledby="major-baskets" className="flex flex-col gap-2">
       <CardTitle id="major-baskets">Major course groups</CardTitle>
-      <p className="m-0 text-[13px] text-muted">Includes completed and planned courses. Groups can overlap, so don’t add their units together.</p>
+      <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden className="size-2 rounded-full bg-good" /> Done
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden className="size-2 rounded-full bg-accent" /> Planned
+        </span>
+        <span>A course can count in more than one group.</span>
+      </p>
       <div className="grid gap-x-6 sm:grid-cols-2">
         {rows.map(({ rule, total, done, filter }) => (
           <div key={rule.name} className="flex flex-col justify-end gap-1 border-t border-line py-2 text-[13px]">

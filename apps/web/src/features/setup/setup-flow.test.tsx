@@ -87,7 +87,7 @@ describe('setup history step', () => {
     expect(checked(from, 'I took these')).toBe('true');
 
     // Other semesters have nothing confirmed: creating the plan asks first, and one tap confirms a whole semester.
-    fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
+    next();
     expect(await screen.findByText(/^Nothing ticked in/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tick them now' }));
     expect(document.activeElement?.textContent).toBe('I took these');
@@ -109,8 +109,15 @@ describe('setup history step', () => {
     // Any course can be added from the search box.
     expect(within(section(ticked)!).getByRole('button', { name: /^Search to add a course/ })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
+    next();
     fireEvent.click(await screen.findByRole('button', { name: 'Continue anyway' }));
+
+    // The last step picks the look, starting from Plain.
+    await screen.findByRole('heading', { name: 'Pick your look' });
+    expect(screen.getByRole('button', { name: 'Plain', pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Meadow' }));
+    expect(screen.getByRole('button', { name: 'Meadow', pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 
     // Only what the student ticked counts as taken; nothing is a guess.
     await waitFor(async () => expect(await db.plans.count()).toBe(1), { timeout: 10_000 });

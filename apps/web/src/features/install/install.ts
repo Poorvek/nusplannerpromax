@@ -46,6 +46,13 @@ export const INSTALL_STEP: Record<'ios' | 'mac-safari', string> = {
   'mac-safari': 'In Safari, choose File, then Add to Dock.',
 };
 
+/** One line for a browser that offers no install button, for the device in hand only. */
+export function installHint(ua = navigator.userAgent): string {
+  const chromium = /Chrome\//.test(ua) && !/SamsungBrowser|OPR\//.test(ua);
+  if (/Android/.test(ua)) return chromium ? 'Open the browser menu, then tap Add to Home screen.' : 'Open this site in Chrome to install it.';
+  return chromium ? 'Use the install icon in the address bar.' : 'Open this site in Chrome or Edge to install it.';
+}
+
 export async function promptInstall(): Promise<void> {
   const e = deferred;
   if (!e) return;

@@ -232,7 +232,7 @@ export function RequirementsView() {
               <>
                 <StatusIcon status={state} />
                 <span className="min-w-0 flex-1 font-medium">{u.name.replace(/^GE · /, '')}</span>
-                <span className="shrink-0 text-muted">
+                <span className={cn('text-muted', courses.length > 1 ? 'min-w-0 max-w-[55%] text-right' : 'shrink-0')}>
                   {courses.length === 0
                     ? state === 'done'
                       ? 'Cleared'

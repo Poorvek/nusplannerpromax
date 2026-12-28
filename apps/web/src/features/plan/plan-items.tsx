@@ -178,7 +178,10 @@ export function issueCounts(issues: Iterable<Issue>): { problems: number; checks
 export interface FixItem {
   key: string;
   severity: Issue['severity'];
+  /** Also tells one alert from another, so it carries every detail. */
   text: string;
+  /** Shown instead of `text` when that is long. */
+  brief?: string;
   /** Deep link such as /plan?open=<id>, /plan?show=<id>, /plan?sem=<id>, /plan?tray=1, /requirements#core or /#su. */
   href?: string;
   /** Used instead of `href` when the fix can happen in place (the board opens the course sheet). */
@@ -226,7 +229,7 @@ export function IssueBadge({ issues }: { issues: Issue[] | undefined }) {
   if (!issues?.length) return null;
   const { problems, checks } = issueCounts(issues);
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-semibold" title={issues.map((i) => i.message).join('\n')}>
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold" title={issues.map((i) => i.brief ?? i.message).join('\n')}>
       {problems > 0 && (
         <span className="inline-flex items-center gap-0.5 text-bad">
           <IssueMark severity="error" />
@@ -366,7 +369,7 @@ export function SuggestionTray({
           <span className="px-1.5">
             {past
               ? 'Add what you took, or move it later.'
-              : 'These spaces count towards your degree requirements. Their semester placement is flexible; check course prerequisites and availability.'}
+              : 'Fill these in any semester.'}
           </span>
           {children}
         </div>

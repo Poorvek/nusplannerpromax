@@ -11,6 +11,7 @@ import { useCurriculum } from '@/lib/curriculum';
 import { useAllPlans } from '@/lib/hooks';
 import { usePlan } from '@/lib/plan-context';
 import { cn } from '@/lib/utils';
+import { APP_VERSION } from '@/lib/version';
 import { setNewPlanOpen } from '@/lib/new-plan';
 import { plans } from '@/lib/plans';
 import { copyShareLink } from '@/features/share/share-link';
@@ -84,7 +85,7 @@ export function AppSidebar({ plan, collapsed, onToggle }: { plan: Plan; collapse
     <nav
       aria-label="Main"
       className={cn(
-        'sticky top-0 hidden h-dvh shrink-0 flex-col gap-3 overflow-y-auto overflow-x-hidden border-r border-line bg-sidebar py-4 motion-safe:transition-[width] motion-safe:duration-200 md:flex',
+        'planner-sidebar sticky top-0 hidden h-dvh shrink-0 flex-col gap-3 overflow-y-auto overflow-x-hidden border-r border-line bg-sidebar py-4 motion-safe:transition-[width] motion-safe:duration-200 md:flex',
         collapsed ? 'w-16 items-center px-3' : 'w-60 px-4',
       )}
     >
@@ -139,10 +140,7 @@ export function AppSidebar({ plan, collapsed, onToggle }: { plan: Plan; collapse
           )}
         </button>
         {!collapsed && (
-          <div className="m-1 flex flex-col gap-0.5 text-xs text-muted">
-            <p className="m-0">Saved on this device only.</p>
-            <p className="m-0">Unofficial; not affiliated with NUS.</p>
-          </div>
+          <p className="m-1 text-xs text-muted">Version {APP_VERSION}</p>
         )}
       </div>
     </nav>

@@ -58,7 +58,7 @@ export function TimetableView({
   onAddCourse?: (sem: string) => void;
 }) {
   const choosable = semesters.filter((s) => !plan.exchangeSems.includes(s.id) && (s.type !== 3 || plan.modules.some((m) => activeInSemester(m, s.id))));
-  if (!choosable.length) return <Card className="p-4">No NUS semesters available for a timetable. Change your exchange semesters to plan classes here.</Card>;
+  if (!choosable.length) return <Card className="p-4">No NUS semesters available. All of yours are on exchange.</Card>;
   return <SemesterTimetable key={plan.id} plan={plan} semesters={semesters} choosable={choosable} openSem={openSem} onAddCourse={onAddCourse} />;
 }
 

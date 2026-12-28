@@ -13,24 +13,24 @@ import { InstallCard } from '@/features/install/install-card';
 import { openTour } from '@/features/tour/tour-store';
 import { exportPlanFile, readJsonFile } from '@/lib/backup';
 import { useCurriculum } from '@/lib/curriculum';
-import { useMeta } from '@/lib/hooks';
+import { useMedia, useMeta } from '@/lib/hooks';
 import { requestPersistentStorage, type PersistenceState } from '@/lib/persistence';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
-import { Personalise } from './personalise';
+import { BackgroundPicker, MenuSettings } from './personalise';
 import { ThemeMenu } from '@/components/theme-menu';
 import { Switch } from '@/components/ui/switch';
 import { useExtras } from '@/lib/extras';
 import { toast } from '@/components/toaster';
 import { cn } from '@/lib/utils';
+import { APP_VERSION } from '@/lib/version';
 import { PALETTES, usePalette, type PaletteId } from '@/features/timetable/palettes';
-import { SpreadsheetImport } from './spreadsheet-import';
 
 const TABS = [
   { id: 'plan', label: 'Plan' },
   { id: 'appearance', label: 'Appearance' },
-  { id: 'data', label: 'Data' },
-  { id: 'extras', label: 'Extras' },
+  { id: 'data', label: 'Backup and app' },
+  { id: 'help', label: 'Help' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 /** Name, what the app takes from it, link. */
@@ -45,8 +45,8 @@ const SOURCES = [
 const tabFromHash = (): Tab => TABS.find((t) => `#${t.id}` === window.location.hash)?.id ?? 'plan';
 
 const persistenceText: Record<PersistenceState, string> = {
-  persistent: 'Your browser has agreed to keep this data.\nIt stays when you close and reopen the browser.',
-  'best-effort': 'Your browser may clear this data if storage runs low or, on Safari, after about a week without a visit.\nInstalling the app and exporting a backup both help.',
+  persistent: 'Your browser keeps this data when you close it.',
+  'best-effort': 'Your browser may clear this data.\nInstall the app or export a backup to keep it.',
   unsupported: 'This browser cannot promise to keep data.\nExport a backup after big changes.',
 };
 
@@ -78,6 +78,7 @@ export function SettingsPage() {
   // The tab lives in the URL hash, so a link or reload lands on it.
   const [tab, setTab] = useState<Tab>(tabFromHash);
   const marker = useGlide(tab);
+  const wide = useMedia('(min-width: 768px)');
   useEffect(() => {
     const onHash = () => setTab(tabFromHash());
     window.addEventListener('hashchange', onHash);
@@ -114,7 +115,7 @@ export function SettingsPage() {
   }
 
   async function removePlan() {
-    if (!window.confirm(`Delete “${plan.name}” from this device? This cannot be undone. Export it first if you may need it.`)) return;
+    if (!window.confirm(`Delete “${plan.name}” from this device?\n\nThis cannot be undone.\nExport it first if you may need it.`)) return;
     await plans.remove(plan.id);
     await navigate({ to: '/' });
   }
@@ -150,153 +151,202 @@ export function SettingsPage() {
             aria-controls={`panel-${t.id}`}
             tabIndex={tab === t.id ? 0 : -1}
             onClick={() => pick(t.id)}
-            className={cn(
-              'relative shrink-0 px-3 py-2 text-sm font-medium transition-colors',
-              tab === t.id ? 'text-ink' : 'text-muted hover:text-ink',
-            )}
+            className={cn('relative shrink-0 px-3 py-2 text-sm font-medium transition-colors', tab === t.id ? 'text-ink' : 'text-muted hover:text-ink')}
           >
-            {t.label}{tab === t.id && marker}
+            {t.label}
+            {tab === t.id && marker}
           </button>
         ))}
       </div>
 
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="flex flex-col gap-5">
         {tab === 'plan' && (
-          <Card aria-labelledby="plan-settings" className="flex flex-col gap-4">
-            <CardTitle id="plan-settings">This plan</CardTitle>
-            <Field label="Plan name">
-              <Input
-                key={plan.name}
-                defaultValue={plan.name}
-                maxLength={120}
-                onBlur={(e) => e.target.value.trim() && e.target.value !== plan.name && void save('Renamed plan', (d) => void (d.name = e.target.value.trim()))}
-              />
-            </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <ChoiceField label="Matriculation year" hint="Changes the calendar labels; your courses stay where they are." className="sm:col-span-2">
-                <ChipGroup
-                  label="Matriculation year"
-                  size="sm"
-                  options={matricYears.map((y) => ({ value: y, label: `AY${y}/${String(y + 1).slice(2)}` }))}
-                  value={plan.matricYear}
-                  onChange={(y) => void save('Changed matriculation year', (d) => void (d.matricYear = y))}
-                />
-              </ChoiceField>
-              <ChoiceField label="Current semester" className="sm:col-span-2">
-                <SemesterPicker
-                  label="Current semester"
-                  semesters={buildSemesters(plan.matricYear, plan.durationYears)}
-                  value={plan.currentSem}
-                  onChange={(id) => void save('Changed current semester', (d) => void (d.currentSem = id))}
-                />
-              </ChoiceField>
-              <ChoiceField label="A-level H2 Math or equivalent?" hint="If yes, warnings about bridging courses are hidden." className="sm:col-span-2">
-                <ChipGroup
-                  label="A-level H2 Math or equivalent"
-                  size="sm"
-                  options={[
-                    { value: 'yes', label: 'Yes' },
-                    { value: 'no', label: 'No' },
-                  ]}
-                  value={plan.entryQualified === false ? 'no' : 'yes'}
-                  onChange={(v) => void save('Changed entry qualification', (d) => void (d.entryQualified = v === 'yes'))}
-                />
-              </ChoiceField>
-              <ChoiceField label="Show GPA and grades?" hint="Hide them if you'd rather plan without the numbers. Your grades stay saved." className="sm:col-span-2">
-                <ChipGroup
-                  label="Show GPA and grades"
-                  size="sm"
-                  options={[
-                    { value: 'show', label: 'Show' },
-                    { value: 'hide', label: 'Hide' },
-                  ]}
-                  value={plan.hideGpa ? 'hide' : 'show'}
-                  onChange={(v) => void save(v === 'hide' ? 'Hid GPA' : 'Showed GPA', (d) => void (d.hideGpa = v === 'hide'))}
-                />
-              </ChoiceField>
-              <Field
-                label="Total S/U units"
-                hint={
-                  suTotal
-                    ? `Your degree's default is ${suTotal}, including ${suFlex} flexible units. Check your own entitlement.`
-                    : 'Your degree has no S/U by default. Check your own entitlement.'
-                }
-              >
-                <Input
-                  type="number"
-                  min={0}
-                  max={200}
-                  key={plan.suTotal}
-                  defaultValue={plan.suTotal}
-                  onBlur={(e) => void save('Changed S/U total', (d) => void (d.suTotal = Number(e.target.value)))}
-                />
-              </Field>
-              <Field label="Flexible S/U units" hint={`Usable in any year. Your degree's default is ${suFlex}.`}>
-                <Input
-                  type="number"
-                  min={0}
-                  max={200}
-                  key={plan.suCarryCap}
-                  defaultValue={plan.suCarryCap}
-                  onBlur={(e) => void save('Changed flexible S/U', (d) => void (d.suCarryCap = Number(e.target.value)))}
-                />
-              </Field>
-            </div>
-            <div className="flex flex-col gap-0.5 text-xs text-muted">
-              <p className="m-0">{semesters.length / 3}-year programme.</p>
-              <p className="m-0">Confirm requirements on EduRec and with your faculty.</p>
-            </div>
-          </Card>
-        )}
-
-        {tab === 'data' && (
           <>
-            <InstallCard plan={plan} onMessage={setMessage} />
+            <Card aria-labelledby="plan-settings" className="flex flex-col gap-4">
+              <CardTitle id="plan-settings">This plan</CardTitle>
+              <Field label="Plan name">
+                <Input
+                  key={plan.name}
+                  defaultValue={plan.name}
+                  maxLength={120}
+                  onBlur={(e) => e.target.value.trim() && e.target.value !== plan.name && void save('Renamed plan', (d) => void (d.name = e.target.value.trim()))}
+                />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <ChoiceField label="Matriculation year" hint="Changes the calendar labels; your courses stay where they are." className="sm:col-span-2">
+                  <ChipGroup
+                    label="Matriculation year"
+                    size="sm"
+                    options={matricYears.map((y) => ({ value: y, label: `AY${y}/${String(y + 1).slice(2)}` }))}
+                    value={plan.matricYear}
+                    onChange={(y) => void save('Changed matriculation year', (d) => void (d.matricYear = y))}
+                  />
+                </ChoiceField>
+                <ChoiceField label="Current semester" className="sm:col-span-2">
+                  <SemesterPicker
+                    label="Current semester"
+                    semesters={buildSemesters(plan.matricYear, plan.durationYears)}
+                    value={plan.currentSem}
+                    onChange={(id) => void save('Changed current semester', (d) => void (d.currentSem = id))}
+                  />
+                </ChoiceField>
+                <ChoiceField label="A-level H2 Math or equivalent?" hint="If yes, warnings about bridging courses are hidden." className="sm:col-span-2">
+                  <ChipGroup
+                    label="A-level H2 Math or equivalent"
+                    size="sm"
+                    options={[
+                      { value: 'yes', label: 'Yes' },
+                      { value: 'no', label: 'No' },
+                    ]}
+                    value={plan.entryQualified === false ? 'no' : 'yes'}
+                    onChange={(v) => void save('Changed entry qualification', (d) => void (d.entryQualified = v === 'yes'))}
+                  />
+                </ChoiceField>
+              </div>
+            </Card>
 
-            <SpreadsheetImport onMessage={setMessage} />
+            <Card aria-labelledby="grade-settings" className="flex flex-col gap-4">
+              <CardTitle id="grade-settings">Grades and S/U</CardTitle>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <ChoiceField label="Show GPA and grades?" hint="Hide them if you'd rather plan without the numbers. Your grades stay saved." className="sm:col-span-2">
+                  <ChipGroup
+                    label="Show GPA and grades"
+                    size="sm"
+                    options={[
+                      { value: 'show', label: 'Show' },
+                      { value: 'hide', label: 'Hide' },
+                    ]}
+                    value={plan.hideGpa ? 'hide' : 'show'}
+                    onChange={(v) => void save(v === 'hide' ? 'Hid GPA' : 'Showed GPA', (d) => void (d.hideGpa = v === 'hide'))}
+                  />
+                </ChoiceField>
+                <Field
+                  label="Total S/U units"
+                  hint={
+                    suTotal
+                      ? `Your degree's default is ${suTotal}, including ${suFlex} flexible units. Check your own entitlement.`
+                      : 'Your degree has no S/U by default. Check your own entitlement.'
+                  }
+                >
+                  <Input
+                    type="number"
+                    min={0}
+                    max={200}
+                    key={plan.suTotal}
+                    defaultValue={plan.suTotal}
+                    onBlur={(e) => void save('Changed S/U total', (d) => void (d.suTotal = Number(e.target.value)))}
+                  />
+                </Field>
+                <Field label="Flexible S/U units" hint={`Usable in any year. Your degree's default is ${suFlex}.`}>
+                  <Input
+                    type="number"
+                    min={0}
+                    max={200}
+                    key={plan.suCarryCap}
+                    defaultValue={plan.suCarryCap}
+                    onBlur={(e) => void save('Changed flexible S/U', (d) => void (d.suCarryCap = Number(e.target.value)))}
+                  />
+                </Field>
+              </div>
+              <div className="flex flex-col gap-0.5 text-xs text-muted">
+                <p className="m-0">{semesters.length / 3}-year programme.</p>
+                <p className="m-0">Confirm requirements on EduRec and with your faculty.</p>
+              </div>
+            </Card>
 
-            <Card aria-labelledby="data-settings" className="flex flex-col gap-4">
-              <CardTitle id="data-settings">Your data</CardTitle>
+            <Card aria-labelledby="delete-settings" className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="m-0">Plans are stored in this browser on this device.</p>
-                <p className="m-0">Your courses and grades are not uploaded.</p>
-                <p className="m-0">We count anonymous visits, with your faculty.</p>
+                <CardTitle id="delete-settings">Delete this plan</CardTitle>
+                <p className="m-0 text-[13px] text-muted">This cannot be undone.</p>
               </div>
-              {persistence && <p className="m-0 whitespace-pre-line text-[13px] text-muted">{persistenceText[persistence]}</p>}
-              <p className="m-0 text-[13px] text-muted">{lastExport ? `Last backup: ${new Date(lastExport).toLocaleString()}.` : 'No backup exported yet.'}</p>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="primary" onClick={() => void exportPlanFile(plan).then(() => setMessage('Backup downloaded.'))}>
-                  <Download aria-hidden /> Export backup
-                </Button>
-                <Button asChild>
-                  <label className="cursor-pointer">
-                    <Upload aria-hidden /> Import a backup
-                    <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => void importFile(e.target.files?.[0])} />
-                  </label>
-                </Button>
-                <Button variant="danger" onClick={() => void removePlan()}>
-                  Delete this plan
-                </Button>
-              </div>
-              <p className="m-0 text-xs text-muted">An import is added as a new plan.</p>
+              <Button variant="danger" onClick={() => void removePlan()}>
+                Delete “{plan.name}”
+              </Button>
             </Card>
           </>
         )}
 
         {tab === 'appearance' && (
-          <Card aria-labelledby="appearance-settings" className="flex flex-col gap-5">
-            <CardTitle id="appearance-settings">Appearance</CardTitle>
-            <ChoiceField label="Theme" hint="System follows your device.">
-              <ThemeMenu labels />
-            </ChoiceField>
-            <Personalise />
-            <ChoiceField label="Timetable colours" hint="Each course gets a colour from the set.">
-              <PalettePicker value={palette} onChange={setPalette} />
-            </ChoiceField>
-          </Card>
+          <>
+            <Card aria-labelledby="look-settings" className="flex flex-col gap-5">
+              <CardTitle id="look-settings">Look</CardTitle>
+              <ChoiceField label="Theme" hint="System follows your device.">
+                <ThemeMenu labels />
+              </ChoiceField>
+              <BackgroundPicker hint="Applies to every plan on this device." />
+              <ChoiceField label="Timetable colours" hint="Each course gets a colour from the set.">
+                <PalettePicker value={palette} onChange={setPalette} />
+              </ChoiceField>
+            </Card>
+
+            {wide && (
+              <Card aria-labelledby="menu-settings" className="flex flex-col gap-5">
+                <CardTitle id="menu-settings">Getting around</CardTitle>
+                <MenuSettings />
+              </Card>
+            )}
+
+            <Card aria-labelledby="show-settings" className="flex flex-col gap-1">
+              <CardTitle id="show-settings">Show or hide</CardTitle>
+              <Switch label="Cooked meter" hint="Workload toaster in Compare." checked={extras.cookedMeter} onChange={(on) => setExtra('cookedMeter', on)} />
+              <Switch label="Graduate outcomes" hint="Survey figures in Compare." checked={extras.graduateOutcomes} onChange={(on) => setExtra('graduateOutcomes', on)} />
+              <Switch
+                label="Home highlights"
+                hint="Key dates and exams in the top pill on Home."
+                checked={extras.homeHighlights}
+                onChange={(on) => setExtra('homeHighlights', on)}
+              />
+              <Switch label="Whack-a-Mod" hint="Mini game on Home, desktop only." checked={extras.whackAMod} onChange={(on) => setExtra('whackAMod', on)} />
+              <Switch label="Festive touches" hint="Decorations around Singapore holidays." checked={extras.festiveTouches} onChange={(on) => setExtra('festiveTouches', on)} />
+            </Card>
+          </>
         )}
 
-        {tab === 'extras' && (
+        {tab === 'data' && (
+          <>
+            <Card aria-labelledby="data-settings" className="flex flex-col gap-4">
+              <div>
+                <CardTitle id="data-settings">Backup and restore</CardTitle>
+                <p className="m-0 text-[13px] text-muted">Your plan is saved only in this browser.</p>
+                <p className="m-0 text-[13px] text-muted">A backup file brings it back, here or on another device.</p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-col items-start gap-3 rounded-xl border border-accent/30 bg-accent-soft p-4">
+                  <div>
+                    <b className="text-sm">Save a backup</b>
+                    <p className="m-0 text-[13px] text-muted">{lastExport ? `Last one: ${new Date(lastExport).toLocaleString()}` : 'You have none yet.'}</p>
+                  </div>
+                  <Button variant="primary" className="mt-auto" onClick={() => void exportPlanFile(plan).then(() => setMessage('Backup downloaded.'))}>
+                    <Download aria-hidden /> Export backup
+                  </Button>
+                </div>
+                <div className="flex flex-col items-start gap-3 rounded-xl border border-line bg-surface p-4">
+                  <div>
+                    <b className="text-sm">Restore a backup</b>
+                    <p className="m-0 text-[13px] text-muted">Added as a new plan, so nothing is replaced.</p>
+                  </div>
+                  <Button asChild className="mt-auto">
+                    <label className="cursor-pointer">
+                      <Upload aria-hidden /> Import a backup
+                      <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => void importFile(e.target.files?.[0])} />
+                    </label>
+                  </Button>
+                </div>
+              </div>
+              {persistence && <p className="m-0 whitespace-pre-line text-[13px] text-muted">{persistenceText[persistence]}</p>}
+            </Card>
+
+            <InstallCard plan={plan} onMessage={setMessage} />
+
+            <Card aria-labelledby="privacy-settings" className="flex flex-col gap-1">
+              <CardTitle id="privacy-settings">Privacy</CardTitle>
+              <p className="m-0 text-[13px] text-muted">Your courses and grades are not uploaded.</p>
+              <p className="m-0 text-[13px] text-muted">We count anonymous visits, with your faculty.</p>
+            </Card>
+          </>
+        )}
+
+        {tab === 'help' && (
           <>
             <Card aria-labelledby="feedback-settings" className="flex flex-col gap-3">
               <CardTitle id="feedback-settings">Feedback</CardTitle>
@@ -313,20 +363,6 @@ export function SettingsPage() {
               </div>
             </Card>
 
-            <Card aria-labelledby="extras-settings" className="flex flex-col gap-1">
-              <CardTitle id="extras-settings">Extras</CardTitle>
-              <Switch label="Cooked meter" hint="Workload toaster in Compare." checked={extras.cookedMeter} onChange={(on) => setExtra('cookedMeter', on)} />
-              <Switch label="Graduate outcomes" hint="Survey figures in Compare." checked={extras.graduateOutcomes} onChange={(on) => setExtra('graduateOutcomes', on)} />
-              <Switch
-                label="Home highlights"
-                hint="Key dates and exams in the top pill on Home."
-                checked={extras.homeHighlights}
-                onChange={(on) => setExtra('homeHighlights', on)}
-              />
-              <Switch label="Whack-a-Mod" hint="Mini game on Home, desktop only." checked={extras.whackAMod} onChange={(on) => setExtra('whackAMod', on)} />
-              <Switch label="Festive touches" hint="Decorations around Singapore holidays." checked={extras.festiveTouches} onChange={(on) => setExtra('festiveTouches', on)} />
-            </Card>
-
             <Card aria-labelledby="help-settings" className="flex flex-col gap-3">
               <CardTitle id="help-settings">Getting around</CardTitle>
               <p className="m-0 text-[13px] text-muted">A quick look at Home, Plan, Degree, search and backups.</p>
@@ -334,54 +370,55 @@ export function SettingsPage() {
                 <Compass aria-hidden /> Replay tour
               </Button>
             </Card>
+
+            <Card aria-labelledby="about-creators" className="flex flex-col gap-3">
+              <CardTitle id="about-creators">About the creators</CardTitle>
+              <div className="flex flex-col gap-2 text-[13px] text-muted">
+                <p className="m-0">
+                  Created by <span className="font-medium text-ink">Shounak Mirji</span> and <span className="font-medium text-ink">Devireddy Poorvek Reddy</span>.
+                </p>
+                <p className="m-0">We are Year 2 Business Artificial Intelligence Systems (BAIS) students at the NUS School of Computing.</p>
+                <p className="m-0">
+                  Have a question? Contact us on Telegram: {/* Their own line on phones, so the two tap areas never overlap. */}
+                  <span className="max-sm:mt-1.5 max-sm:block">
+                    <a href="https://t.me/miirji" target="_blank" rel="noreferrer" className="-my-2.5 inline-block py-2.5 text-accent underline underline-offset-2">
+                      Shounak (@miirji)
+                    </a>{' '}
+                    or{' '}
+                    <a href="https://t.me/Poorvek" target="_blank" rel="noreferrer" className="-my-2.5 inline-block py-2.5 text-accent underline underline-offset-2">
+                      Poorvek (@Poorvek)
+                    </a>
+                    .
+                  </span>
+                </p>
+              </div>
+            </Card>
+
+            <Card aria-labelledby="data-sources" className="flex flex-col gap-2">
+              <CardTitle id="data-sources">Data from</CardTitle>
+              <ul className="m-0 flex list-none flex-col p-0 text-[13px]">
+                {SOURCES.map(([name, what, url]) => (
+                  <li key={url} className="text-muted">
+                    <a href={url} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-accent underline underline-offset-2 md:min-h-8">
+                      {name}
+                    </a>
+                    : {what}
+                  </li>
+                ))}
+              </ul>
+              {/* The notice the licence asks for. Update the date when the figures are refreshed. */}
+              <p className="m-0 text-xs text-muted">
+                Survey and holiday data from data.gov.sg, accessed December 2026, under the{' '}
+                <a href="https://data.gov.sg/open-data-licence" target="_blank" rel="noreferrer" className="-my-2.5 inline-block py-2.5 text-accent underline underline-offset-2">
+                  Singapore Open Data Licence 1.0
+                </a>
+                .
+              </p>
+            </Card>
+            <p className="m-0 text-center text-xs text-muted">Version {APP_VERSION} · Unofficial; not affiliated with NUS.</p>
           </>
         )}
       </div>
-
-      <Card aria-labelledby="about-creators" className="flex flex-col gap-3">
-        <CardTitle id="about-creators">About the creators</CardTitle>
-        <div className="flex flex-col gap-2 text-[13px] text-muted">
-          <p className="m-0">
-            Created by <span className="font-medium text-ink">Shounak Mirji</span> and <span className="font-medium text-ink">Devireddy Poorvek Reddy</span>.
-          </p>
-          <p className="m-0">We are Year 2 Business Artificial Intelligence Systems (BAIS) students at the NUS School of Computing.</p>
-          <p className="m-0">
-            Have a question? Contact us on Telegram: {/* Their own line on phones, so the two tap areas never overlap. */}
-            <span className="max-sm:mt-1.5 max-sm:block">
-              <a href="https://t.me/miirji" target="_blank" rel="noreferrer" className="-my-2.5 inline-block py-2.5 text-accent underline underline-offset-2">
-                Shounak (@miirji)
-              </a>{' '}
-              or{' '}
-              <a href="https://t.me/Poorvek" target="_blank" rel="noreferrer" className="-my-2.5 inline-block py-2.5 text-accent underline underline-offset-2">
-                Poorvek (@Poorvek)
-              </a>
-              .
-            </span>
-          </p>
-        </div>
-      </Card>
-
-      <Card aria-labelledby="data-sources" className="flex flex-col gap-2">
-        <CardTitle id="data-sources">Data from</CardTitle>
-        <ul className="m-0 flex list-none flex-col p-0 text-[13px]">
-          {SOURCES.map(([name, what, url]) => (
-            <li key={url} className="text-muted">
-              <a href={url} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-accent underline underline-offset-2 md:min-h-8">
-                {name}
-              </a>
-              : {what}
-            </li>
-          ))}
-        </ul>
-        {/* The notice the licence asks for. Update the date when the figures are refreshed. */}
-        <p className="m-0 text-xs text-muted">
-          Survey and holiday data from data.gov.sg, accessed December 2026, under the{' '}
-          <a href="https://data.gov.sg/open-data-licence" target="_blank" rel="noreferrer" className="-my-2.5 inline-block py-2.5 text-accent underline underline-offset-2">
-            Singapore Open Data Licence 1.0
-          </a>
-          .
-        </p>
-      </Card>
     </div>
   );
 }

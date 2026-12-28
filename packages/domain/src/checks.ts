@@ -1,4 +1,4 @@
-import { evaluatePrereq, type PrereqTree } from './prereq';
+import { evaluatePrereq, prereqNeed, prereqNode, type PrereqNode, type PrereqTree } from './prereq';
 import { newModule, type Plan, type PlanModule } from './schema';
 import { resultSemester } from './lifecycle';
 import { isRejected } from './units';
@@ -37,6 +37,9 @@ export interface Issue {
   kind: IssueKind;
   severity: 'error' | 'warning';
   message: string;
+  /** One short line for lists, with the courses themselves in `tree`. Missing when the message is already short. */
+  brief?: string;
+  tree?: PrereqNode;
 }
 
 const CODE = /\b[A-Z]{2,4}\d{4}[A-Z]{0,3}\b/g;
@@ -82,7 +85,7 @@ export function checkCourse(
 ): Issue[] {
   const f = facts(code);
   const issues: Issue[] = [];
-  const add = (kind: IssueKind, severity: Issue['severity'], message: string) => issues.push({ code, sem, kind, severity, message });
+  const add = (kind: IssueKind, severity: Issue['severity'], message: string, more?: Pick<Issue, 'brief' | 'tree'>) => issues.push({ code, sem, kind, severity, message, ...more });
   const others = plan.modules.filter((m) => m.code !== code && !isRejected(m));
   const type = parseSemesterId(sem)?.type ?? 1;
   // The December break comes after Semester 1, so that semester's courses are done by then.
@@ -92,12 +95,24 @@ export function checkCourse(
     const tree = f.prereqTree;
     const evaluate = (extra: PlanModule[]) => evaluatePrereq(tree, { ...plan, modules: [...others, ...extra] }, semesters, by);
     const r = evaluate([]);
-    if (r.status === 'unknown') add('prereq-unknown', 'warning', `Check the prerequisite grade: ${r.missing.join('; ')}.`);
+    /** The same rule as a tree, and a line saying what to do about it. */
+    const drawn = (extra: PlanModule[], line: (need: string) => string) => {
+      const node = prereqNode(tree, { ...plan, modules: [...others, ...extra] }, semesters, by);
+      return node ? { brief: line(prereqNeed(node)), tree: node } : undefined;
+    };
+    if (r.status === 'unknown')
+      add(
+        'prereq-unknown',
+        'warning',
+        `Check the prerequisite grade: ${r.missing.join('; ')}.`,
+        drawn([], () => 'Check your prerequisite grade.'),
+      );
     if (r.status === 'unmet') {
       // Level-1000 courses usually list bridging modules as the alternative to A-level or equivalent entry
       // qualifications, which a plan cannot see, and some higher ones (MA2001, ES2002) list nothing else.
       // Students with those (the default) need no warning; others get one to check.
       const bridged = evaluate(BRIDGING);
+      const entry = plan.entryQualified === false ? [] : BRIDGING;
       const missing = (plan.entryQualified === false ? r : bridged).missing.join('; ');
       // An earlier space whose options include the prerequisite will meet it once the student picks.
       const picked = () => plan.slots.filter((x) => x.sem).flatMap((x) => x.codes.map((c) => newModule({ id: c, code: c, sem: x.sem! })));
@@ -106,16 +121,55 @@ export function checkCourse(
       // A course in the plan may rule out the one asked for (RE1708 replaces RE1707), so the student cannot add it.
       const replaced = () => others.flatMap((m) => (facts(m.code)?.preclusions ?? []).map((c) => newModule({ id: c, code: c, sem: m.sem })));
       if (/^[A-Z]+1\d{3}/.test(code) || bridged.status === 'met') {
-        if (plan.entryQualified === false) add('prereq-unknown', 'warning', `Needs ${missing}, or an equivalent (e.g. A-level).`);
-      } else if (bridged.status === 'unknown') add('prereq-unknown', 'warning', `Check the prerequisite grade: ${missing}.`);
+        if (plan.entryQualified === false)
+          add(
+            'prereq-unknown',
+            'warning',
+            `Needs ${missing}, or an equivalent (e.g. A-level).`,
+            drawn([], (n) => `Needs ${n}, or an equivalent (e.g. A-level).`),
+          );
+      } else if (bridged.status === 'unknown')
+        add(
+          'prereq-unknown',
+          'warning',
+          `Check the prerequisite grade: ${missing}.`,
+          drawn(entry, () => 'Check your prerequisite grade.'),
+        );
       else if (evaluate([...BRIDGING, ...picked()]).status !== 'unmet' || (/\d+ of: any /.test(missing) && openBefore()))
-        add('prereq-unknown', 'warning', `Depends on a course you haven't picked yet: ${missing}.`);
+        add(
+          'prereq-unknown',
+          'warning',
+          `Depends on a course you haven't picked yet: ${missing}.`,
+          drawn(entry, () => 'Depends on a course you haven’t picked yet.'),
+        );
       else if (evaluate([...BRIDGING, ...picked(), ...replaced()]).status !== 'unmet')
-        add('prereq-unknown', 'warning', `Asks for ${missing}, which a course in your plan replaces. Check with your faculty.`);
+        add(
+          'prereq-unknown',
+          'warning',
+          `Asks for ${missing}, which a course in your plan replaces. Check with your faculty.`,
+          drawn(entry, () => 'Your plan replaces a prerequisite. Check with your faculty.'),
+        );
       else if (NOT_IN_PROGRAMME.some((x) => x.course === code && x.missing === missing && x.degree.test(plan.degreeId ?? '') && !others.some((m) => m.code === x.missing)))
-        add('prereq-unknown', 'warning', `NUSMods asks for ${missing}, which your degree doesn't list. Check with your faculty.`);
-      else if (f.programmeEntry) add('prereq-unknown', 'warning', `Needs ${missing}, unless your programme lets you in. Check NUSMods.`);
-      else add('prereq', 'error', `Prerequisites not met by ${semLabel(semesters, sem)}: ${missing}.`);
+        add(
+          'prereq-unknown',
+          'warning',
+          `NUSMods asks for ${missing}, which your degree doesn't list. Check with your faculty.`,
+          drawn(entry, (n) => `Your degree doesn’t list ${n}. Check with your faculty.`),
+        );
+      else if (f.programmeEntry)
+        add(
+          'prereq-unknown',
+          'warning',
+          `Needs ${missing}, unless your programme lets you in. Check NUSMods.`,
+          drawn(entry, (n) => `Take ${n} first, unless your programme lets you in.`),
+        );
+      else
+        add(
+          'prereq',
+          'error',
+          `Prerequisites not met by ${semLabel(semesters, sem)}: ${missing}.`,
+          drawn(entry, (n) => `Take ${n} first.`),
+        );
     }
   }
   // The host university has its own rules on what goes together.
@@ -123,7 +177,15 @@ export function checkCourse(
     // A space in the plan that could be the other course will settle it.
     const spaces = plan.slots.filter((x) => x.sem).flatMap((x) => x.codes.map((c) => newModule({ id: c, code: c, sem: x.sem! })));
     const together = (extra: PlanModule[]) => evaluatePrereq(f.coreqTree!, { ...plan, modules: [...others, ...extra] }, semesters, sem, true);
-    if (together(spaces).status === 'unmet') add('coreq', 'warning', `Take it in the same semester as ${together([]).missing.join(' and ')}.`);
+    if (together(spaces).status === 'unmet') {
+      const node = prereqNode(f.coreqTree, { ...plan, modules: others }, semesters, sem, true);
+      add(
+        'coreq',
+        'warning',
+        `Take it in the same semester as ${together([]).missing.join(' and ')}.`,
+        node ? { brief: `Take ${prereqNeed(node)} in the same semester.`, tree: node } : undefined,
+      );
+    }
   }
   // A course in a finished semester did run, whatever NUSMods lists.
   const offering = !opts.exchange && semesterIndex(semesters, sem) >= semesterIndex(semesters, plan.currentSem);

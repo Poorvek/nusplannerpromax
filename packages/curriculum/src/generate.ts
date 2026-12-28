@@ -312,7 +312,7 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
           ? `Moved from ${usual} (${!runs(official) ? 'not offered then' : official.index > by ? 'a later course needs it sooner' : 'no space'})`
           : null,
         usual && !official ? `Moved from ${usual} (${(semesters.find((s) => s.id === t.sem)?.index ?? 99) < current.index ? 'already past' : 'not free'})` : null,
-        prereqs.length ? `Placed after ${prereqs.join(', ')}` : null,
+        prereqs.length ? `Placed after ${new Intl.ListFormat('en-GB').format(prereqs)}` : null,
         sem.type === 3 ? 'Only offered in special term' : offeredIn(d.code, sem).filter((x) => x < 3).length === 1 ? `Only offered in Sem ${sem.type}` : null,
       ].filter(Boolean);
       place(d, sem, 'suggested', why.length ? `${why.join('. ')}.` : 'Placed where it fits.', null);

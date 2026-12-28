@@ -1,7 +1,7 @@
 import { gradePoint } from './grades';
 import { resultSemester } from './lifecycle';
 import type { Plan, PlanModule } from './schema';
-import { semesterIndex, type Semester } from './semesters';
+import { BEFORE_NUS, semesterIndex, type Semester } from './semesters';
 import { earnsNothing } from './units';
 
 /**
@@ -191,6 +191,62 @@ function describe(tree: PrereqTree): string {
   // "RE1707%" is RE1707 and its variants; "PS%" is any PS course.
   const code = pattern.endsWith('%') && !/\d{4}$/.test(stem) ? `any ${stem} course` : stem;
   return grade && grade !== 'D' ? `${code} (at least ${grade})` : code;
+}
+
+/** A prerequisite rule checked against the plan, ready to draw: a course, or a group of which `need` must be met. */
+export interface PrereqNode {
+  status: PrereqStatus;
+  /** A course, or empty for a group. */
+  label: string;
+  /** The semester a course that would count is planned in, when that is too late. */
+  lateIn?: string;
+  need?: number;
+  options?: PrereqNode[];
+}
+
+/**
+ * The rule as a tree with what the plan already meets marked. Conditions with nothing to show (cohort, programme) are left out,
+ * groups of one collapse, and a group already met keeps only the courses that met it.
+ */
+export function prereqNode(tree: PrereqTree, plan: Plan, semesters: readonly Semester[], targetSem: string, sameSem = false): PrereqNode | null {
+  const at = (m: PlanModule) => semesterIndex(semesters, resultSemester(m, semesters));
+  const before = semesterIndex(semesters, targetSem) + (sameSem ? 1 : 0);
+  const taken = plan.modules.filter((m) => !earnsNothing(m));
+  const earlier = taken.filter((m) => at(m) < before);
+  const visit = (t: PrereqTree): PrereqNode | null => {
+    if (typeof t === 'string') {
+      const r = evaluateLeaf(t, earlier);
+      const late = r.status === 'unmet' ? taken.find((m) => at(m) >= before && leafMatches(t.split(':')[0]!, m.code)) : undefined;
+      // Exempted, or covered by an A-level or the like.
+      const exempt = r.status === 'met' && earlier.filter((m) => leafMatches(t.split(':')[0]!, m.code)).every((m) => m.sem === BEFORE_NUS);
+      return { status: r.status, label: (r.missing[0] ?? describe(t)) + (exempt ? ' (before NUS)' : ''), ...(late && { lateIn: semesters.find((x) => x.id === late.sem)?.label }) };
+    }
+    if ('cohort' in t) return t.cohort.rule === 'IF_IN' && t.then && inCohort(t.cohort.years, plan.matricYear) ? visit(t.then) : null;
+    if ('programType' in t) return null;
+    const children = 'and' in t ? t.and : 'or' in t ? t.or : 'nOf' in t ? t.nOf[1] : [];
+    const { status } = evaluate(t, earlier, plan.matricYear);
+    let options = children.map(visit).filter((x) => x !== null);
+    if (!options.length) return null;
+    if (options.length === 1 && !('nOf' in t && t.nOf[0] > 1)) return options[0]!;
+    const need = 'and' in t ? options.length : 'nOf' in t ? t.nOf[0] : 1;
+    if (status === 'met' && !('and' in t)) options = options.filter((x) => x.status === 'met');
+    if (status === 'met' && options.length === 1) return options[0]!;
+    return { status, label: '', need, options };
+  };
+  return visit(tree);
+}
+
+/** What is still missing, short enough for one line: "CS2040", "CS1010 or CS1101S", "1 of 9 courses", "courses from 3 groups". */
+export function prereqNeed(node: PrereqNode): string {
+  if (!node.options) return node.label;
+  const all = node.need === node.options.length;
+  const open = node.options.filter((x) => x.status !== 'met');
+  if (all) return open.length <= 2 ? open.map(prereqNeed).join(' and ') : `courses from ${open.length} groups`;
+  if (node.need === 1 && open.length === 2 && open.every((x) => !x.options)) return open.map(prereqNeed).join(' or ');
+  if (node.options.some((x) => x.options)) return `${node.need} of ${node.options.length} options`;
+  // "4 of any MS course" is one option that four courses meet.
+  if (node.options.length === 1) return `${node.need} courses`;
+  return `${node.need} of ${node.options.length} courses`;
 }
 
 /** Whether a module runs in a semester type, given the semesters NUSMods lists for it. */

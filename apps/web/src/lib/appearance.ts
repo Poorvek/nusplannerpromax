@@ -40,8 +40,8 @@ function preference<T extends string>(name: string, choices: readonly T[], fallb
   };
 }
 
-export const wallpaper = preference('background', backgrounds, 'Lagoon');
+export const wallpaper = preference('background', backgrounds, 'Plain');
 export const position = preference('dock', edges, 'bottom');
-export const desktopNav = preference('desktop-nav', ['dock', 'sidebar'] as const, 'dock');
+export const desktopNav = preference('desktop-nav', ['sidebar', 'dock'] as const, 'sidebar');
 export const dockMode = preference('dock-visibility', ['auto', 'always', 'hidden'] as const, 'auto');
 export const dockLock = preference('dock-lock', ['locked', 'free'] as const, 'free');

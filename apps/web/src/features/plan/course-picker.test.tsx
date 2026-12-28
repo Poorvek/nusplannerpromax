@@ -7,7 +7,7 @@ import { GroupList } from '../requirements/requirements-view';
 import { ModuleSheet } from './module-sheet';
 
 const data = loadConfig();
-vi.mock('@/lib/curriculum', () => ({ useCurriculum: () => ({ status: 'ready', data }) }));
+vi.mock('@/lib/curriculum', () => ({ useCurriculum: () => ({ status: 'ready', data }), catalogueFacts: () => undefined }));
 vi.mock('@/lib/nusmods', () => ({
   getModuleList: async () => ({
     value: [
@@ -440,13 +440,13 @@ describe('on a phone', () => {
     picker(makePlan(), onAdd);
     expect(document.activeElement).not.toBe(search());
     expect(screen.queryByRole('radiogroup')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Y2 Sem 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to Y2 Sem 2' }));
     fireEvent.click(screen.getByRole('radio', { name: /^Y3 Sem 1/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Counts towards: Suggest' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Counts as Suggest' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Unrestricted electives' }));
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    await screen.findByRole('button', { name: 'Counts towards: Unrestricted electives' });
+    await screen.findByRole('button', { name: 'Counts as Unrestricted electives' });
     await choose('GEN2062X');
     await waitFor(() => expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ category: 'UE', sem: 'Y3S1' })));
   });
@@ -454,13 +454,13 @@ describe('on a phone', () => {
   it('hides everything but the results while searching, until Cancel', async () => {
     picker(makePlan());
     fireEvent.focus(search());
-    expect(screen.queryByRole('button', { name: 'Y2 Sem 2' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add to Y2 Sem 2' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
     fireEvent.change(search(), { target: { value: 'GEN2062X' } });
     expect(await screen.findByRole('button', { name: /GEN2062X/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect((search() as HTMLInputElement).value).toBe('');
-    expect(screen.getByRole('button', { name: 'Y2 Sem 2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add to Y2 Sem 2' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
   });
 });

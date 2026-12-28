@@ -14,7 +14,11 @@ export function TrackingReceipt({ url }: { url: string }) {
   }
   return (
     <div className="mt-3 flex w-full flex-col gap-3 text-left text-[13px]">
-      <p className="m-0">Save this private link to check the status and resolution note. No email or account is needed. Anyone with the link can view those updates.</p>
+      <p className="m-0">
+        Save this link to check for updates.
+        <br />
+        Anyone with it can see them.
+      </p>
       <Input aria-label="Private feedback tracking link" readOnly value={url} onFocus={(e) => e.target.select()} />
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => void copy()}>Copy private link</Button>

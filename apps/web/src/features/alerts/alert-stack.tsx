@@ -15,7 +15,7 @@ function split(text: string): [string, string] {
 }
 
 function Pill({ item, onDismiss, onFix }: { item: FixItem; onDismiss: () => void; onFix: () => void }) {
-  const [title, detail] = split(item.text);
+  const [title, detail] = split(item.brief ?? item.text);
   const bad = item.severity === 'error';
   const Icon = bad ? AlertCircle : AlertTriangle;
   return (
@@ -33,12 +33,12 @@ function Pill({ item, onDismiss, onFix }: { item: FixItem; onDismiss: () => void
         {detail && <span className="block text-muted">{detail}</span>}
       </span>
       <span className="flex shrink-0 items-center" onClick={onFix}>
-        <FixButton item={item} />
+        <FixButton item={{ ...item, text: item.brief ?? item.text }} />
       </span>
       <button
         type="button"
         onClick={onDismiss}
-        aria-label={`Dismiss: ${item.text}`}
+        aria-label={`Dismiss: ${item.brief ?? item.text}`}
         className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-ink/5 hover:text-ink md:size-8"
       >
         <X className="size-4" aria-hidden />
@@ -227,7 +227,7 @@ export function AlertStack({
 }
 
 function AlertLine({ item }: { item: FixItem }) {
-  const [title, detail] = split(item.text);
+  const [title, detail] = split(item.brief ?? item.text);
   return (
     <>
       <span aria-hidden className={cn('size-2 shrink-0 rounded-full', item.severity === 'error' ? 'bg-bad' : 'bg-warn')} />

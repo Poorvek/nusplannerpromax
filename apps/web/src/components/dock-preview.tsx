@@ -4,9 +4,9 @@ import { nextKeyDate, shortDate } from '@/features/explore/key-dates';
 import { BreakdownBar } from '@/features/overview/unit-breakdown';
 import { useCurriculum } from '@/lib/curriculum';
 import { usePlan } from '@/lib/plan-context';
-import type { destinations } from './navigation';
+import type { dockPages } from './navigation';
 
-export type Destination = typeof destinations[number];
+export type Destination = typeof dockPages[number];
 
 // Render read-only excerpts so hovering never mounts another route or records a visit.
 export function DockPreview({ page }: { page: Destination }) {
@@ -47,6 +47,8 @@ export function DockPreview({ page }: { page: Destination }) {
           <b>{plan.exchangeSems.map((id) => plan.exchangeHosts[id] || id).join(' · ') || 'No exchange planned'}</b>
           <span>{plan.internships.length ? plan.internships.map((i) => i.name).join(' · ') : 'No internships planned'}</span>
         </>;
+      case '/settings':
+        return <span>Appearance, backups and feedback</span>;
       case '/explore': {
         const next = nextKeyDate(plan, semesters, new Date());
         return next ? <><b>{shortDate(next.date)}</b><span>{next.title}</span></> : <span>Key dates and what-if scenarios</span>;
