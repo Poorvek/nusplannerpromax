@@ -64,7 +64,12 @@ body:has([data-dock="bottom"]) .dock-notice { bottom: calc(5.75rem + env(safe-ar
 [data-edge="left"] { left: max(8px, env(safe-area-inset-left)); }
 [data-edge="right"] { right: max(8px, env(safe-area-inset-right)); }
 .planner-dock:is([data-edge="top"], [data-edge="bottom"]) { width: min(460px, calc(100% - 16px)); }
-.planner-dock:is([data-edge="left"], [data-edge="right"]) { height: min(372px, calc(100dvh - 100px)); }
+/* Long along the side, but clear of the top bar and festive garland; short windows keep a compact dock. */
+.planner-dock:is([data-edge="left"], [data-edge="right"]) {
+  height: max(min(372px, calc(100dvh - 100px)), min(540px, calc(100dvh - 264px)));
+  justify-content: space-between;
+  padding-bottom: 8px;
+}
 .planner-dock button {
   display: grid;
   place-items: center;
@@ -89,7 +94,7 @@ body:has([data-dock="bottom"]) .dock-notice { bottom: calc(5.75rem + env(safe-ar
   font-weight: 550;
   border-radius: 20px;
 }
-.planner-dock:is([data-edge="left"], [data-edge="right"]) a { width: 62px; min-height: 0; }
+.planner-dock:is([data-edge="left"], [data-edge="right"]) a { width: 62px; min-height: 0; max-height: 64px; }
 .planner-dock a > *, .planner-dock button > * { pointer-events: none; }
 .planner-dock a svg { width: 21px; height: 21px; stroke-width: 1.85; }
 .planner-dock a.active {
@@ -210,6 +215,7 @@ body:has([data-dock="bottom"]) .dock-notice { bottom: calc(5.75rem + env(safe-ar
   background: var(--color-surface);
   box-shadow: 0 8px 30px #1827441a, inset 0 1px 1px #ffffff38;
 }
+/* Safari keeps solid menus: it skips this "not (…)" block, and see-through menus were hard to read there. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media not (prefers-reduced-transparency: reduce) {
     .glass-menu {
@@ -224,13 +230,15 @@ body:has([data-dock="bottom"]) .dock-notice { bottom: calc(5.75rem + env(safe-ar
 
 /* The sidebar shows the chosen background, like the cards do. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  @media not (prefers-reduced-transparency: reduce) {
-    .planner-shell[data-tinted] .planner-sidebar {
-      background-color: color-mix(in srgb, var(--color-sidebar) 55%, transparent);
-      border-color: var(--glass-rim);
-    }
-    .planner-shell[data-tinted] .planner-sidebar .text-muted { color: color-mix(in srgb, var(--color-muted) 80%, var(--color-ink)); }
+  .planner-shell[data-tinted] .planner-sidebar {
+    background-color: color-mix(in srgb, var(--color-sidebar) 55%, transparent);
+    border-color: var(--glass-rim);
   }
+  .planner-shell[data-tinted] .planner-sidebar .text-muted { color: color-mix(in srgb, var(--color-muted) 80%, var(--color-ink)); }
+}
+/* Undone here rather than wrapped in "not (…)", which Safari would skip. */
+@media (prefers-reduced-transparency: reduce) {
+  .planner-shell[data-tinted] .planner-sidebar { background-color: var(--color-sidebar); border-color: var(--color-line); }
 }
 /* The timetable stays on a solid card, so no background can tint or hide a course's colour. */
 .planner-shell .glass-card.bg-surface[data-layout] { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
