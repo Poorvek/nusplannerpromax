@@ -17,6 +17,7 @@ import { useMeta } from '@/lib/hooks';
 import { requestPersistentStorage, type PersistenceState } from '@/lib/persistence';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
+import { Personalise } from './personalise';
 import { ThemeMenu } from '@/components/theme-menu';
 import { Switch } from '@/components/ui/switch';
 import { useExtras } from '@/lib/extras';
@@ -288,6 +289,7 @@ export function SettingsPage() {
             <ChoiceField label="Theme" hint="System follows your device.">
               <ThemeMenu labels />
             </ChoiceField>
+            <Personalise />
             <ChoiceField label="Timetable colours" hint="Each course gets a colour from the set.">
               <PalettePicker value={palette} onChange={setPalette} />
             </ChoiceField>

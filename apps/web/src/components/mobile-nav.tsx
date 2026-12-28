@@ -3,13 +3,12 @@ import { Link } from '@tanstack/react-router';
 import { Search, Settings } from 'lucide-react';
 import type { Plan } from '@plannerpromax/domain';
 import { PlanSwitcher } from './app-sidebar';
-import { destinations } from './navigation';
 import { Logo } from './logo';
 
 /** Phone header: brand, plan switcher, search and settings. Hidden from md up. */
 export function MobileTopBar({ plan, onSearch, bell }: { plan: Plan; onSearch: () => void; bell?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-sidebar/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
+    <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-sidebar/70 px-3 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
       <Logo className="size-7 shrink-0 max-[380px]:hidden" />
       <PlanSwitcher plan={plan} compact />
       <span className="ml-auto flex shrink-0 items-center">
@@ -27,28 +26,5 @@ export function MobileTopBar({ plan, onSearch, bell }: { plan: Plan; onSearch: (
         </Link>
       </span>
     </header>
-  );
-}
-
-/** Phone bottom tab bar, within thumb reach. Hidden from md up. */
-export function MobileTabBar() {
-  return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-sidebar/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      <ul className="m-0 grid list-none grid-cols-5 p-0">
-        {destinations.map(({ to, label, short, icon: Icon }) => (
-          <li key={to}>
-            <Link
-              to={to}
-              aria-label={label}
-              activeOptions={{ exact: to === '/' }}
-              className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted [&.active]:text-accent"
-            >
-              <Icon className="size-5" aria-hidden />
-              {short}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }

@@ -27,7 +27,7 @@ export function TodayCard({ plan, semester, units, target }: { plan: Plan; semes
   const go = (venue: string) => openVenue({ code: venue, sem: semester.id });
   const { next, later } = day ?? { next: null, later: [] };
   return (
-    <header className="@container rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3.5 md:px-5">
+    <header className="glass-card @container rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3.5 md:px-5">
       <div className="flex flex-col gap-3 @4xl:flex-row @4xl:gap-6">
         <div className="flex min-w-0 flex-1 flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-6">
           <div className="min-w-0 @xl:flex-1">

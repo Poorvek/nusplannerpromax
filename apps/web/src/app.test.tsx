@@ -47,8 +47,8 @@ describe('app', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 
     expect(await screen.findByRole('link', { name: /short of your degree|of courses to pick|Every unit is planned/ }, { timeout: 10_000 })).toBeTruthy();
-    // Desktop sidebar and phone tab bar both render; CSS decides which one shows.
-    expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(2);
+    // Only the selected navigation is mounted.
+    expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(1);
     expect(screen.getAllByRole('link', { name: 'Home' }).length).toBeGreaterThan(0);
     // The timetable lives on Home, not on the plan board.
     expect(screen.getByRole('radiogroup', { name: 'Timetable semester' })).toBeTruthy();

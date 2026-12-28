@@ -95,7 +95,7 @@ export function PlanSwitcher({ plan, compact = false, rail = false }: { plan: Pl
   );
 }
 
-/** Desktop navigation (md and up). Collapses to an icon rail. Phones use MobileTopBar and MobileTabBar instead. */
+/** Desktop navigation (md and up). Collapses to an icon rail. Available in Appearance as an alternative to the floating dock. */
 export function AppSidebar({ plan, collapsed, onToggle }: { plan: Plan; collapsed: boolean; onToggle: () => void }) {
   const planCount = useAllPlans()?.length ?? 0;
   const link = cn(linkClass, collapsed && 'size-10 justify-center px-0');

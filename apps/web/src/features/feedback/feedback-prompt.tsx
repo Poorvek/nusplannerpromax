@@ -51,7 +51,7 @@ export function FeedbackPrompt() {
       data-feedback-ui
       aria-label="Feedback"
       className={cn(
-        'fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[60] animate-sheet-up rounded-[var(--radius-card)] border border-line bg-surface p-4 pr-11 shadow-xl md:inset-x-auto md:bottom-6 md:right-6 md:w-72',
+        'dock-notice fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[60] animate-sheet-up rounded-[var(--radius-card)] border border-line bg-surface p-4 pr-11 shadow-xl md:inset-x-auto md:bottom-6 md:right-6 md:w-72',
         card.hidden && 'hidden',
       )}
     >

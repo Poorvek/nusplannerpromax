@@ -1,7 +1,7 @@
 import { PlanPlanningWarnings } from './planning-warnings';
-import { Outlet, useRouterState } from '@tanstack/react-router';
+import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Search } from 'lucide-react';
+import { MessageSquare, Search, Settings } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { internshipSlotsMissing, syncInternshipSlots } from '@/features/exchange/internships';
 import { GlobalPicker } from '@/features/plan/global-picker';
@@ -10,13 +10,17 @@ import { SetupReminder } from '@/features/setup/setup-reminder';
 import { SetupWizard } from '@/features/setup/setup-wizard';
 import { Tour } from '@/features/tour/tour';
 import { db } from '@/lib/db';
-import { useActivePlan } from '@/lib/hooks';
+import { useActivePlan, useMedia } from '@/lib/hooks';
 import { setNewPlanOpen, useNewPlanOpen } from '@/lib/new-plan';
 import { PlanContext } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
 import { facultyOf, recordVisit } from '@/lib/visits';
-import { AppSidebar, shortcutLabel } from './app-sidebar';
-import { MobileTabBar, MobileTopBar } from './mobile-nav';
+import { AppSidebar, PlanSwitcher, shortcutLabel } from './app-sidebar';
+import { Dock } from './dock';
+import { desktopNav, position, wallpaper } from '@/lib/appearance';
+import { openFeedback } from '@/features/feedback/feedback-store';
+import './glass.css';
+import { MobileTopBar } from './mobile-nav';
 import { ThemeMenu } from './theme-menu';
 import { PlanProblem } from './plan-problem';
 import { Toaster } from './toaster';
@@ -30,6 +34,11 @@ import { FeedbackSheet } from '@/features/feedback/feedback-sheet';
 
 export function AppShell() {
   const state = useActivePlan();
+  const background = wallpaper.useValue();
+  const nav = desktopNav.useValue();
+  const wide = useMedia('(min-width: 768px)');
+  const sidebarMode = wide && nav === 'sidebar';
+  const edge = position.useValue();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [searchOpen, setSearchOpen] = useState(false);
   const creating = useNewPlanOpen();
@@ -61,12 +70,13 @@ export function AppShell() {
         setSearchOpen(true);
       } else if (k === 'b' && window.matchMedia?.('(min-width: 768px)').matches) {
         e.preventDefault();
+        if (!sidebarMode) return desktopNav.set('sidebar');
         void db.meta.get('sidebarCollapsed').then((m) => db.meta.put({ key: 'sidebarCollapsed', value: m?.value === '1' ? '0' : '1' }));
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [sidebarMode]);
 
   if (state.status === 'loading' || sidebar === undefined) return <p className="p-8 text-muted">Opening your plan...</p>;
   if (state.status === 'empty' || creating) {
@@ -91,16 +101,18 @@ export function AppShell() {
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:p-2">
           Skip to content
         </a>
-        <div className="min-h-dvh md:flex">
-          <AppSidebar plan={plan} collapsed={collapsed} onToggle={toggleSidebar} />
+        <div className="planner-shell min-h-dvh md:flex" data-dock={sidebarMode ? 'sidebar' : edge}>
+          <div aria-hidden className="wallpaper planner-wallpaper" data-wallpaper={background} />
+          {sidebarMode && <AppSidebar plan={plan} collapsed={collapsed} onToggle={toggleSidebar} />}
           <PlanAlerts plan={plan} semesters={semesters} home={pathname === '/'}>
             {(bell, stack) => (
               <>
                 <MobileTopBar plan={plan} onSearch={() => setSearchOpen(true)} bell={bell} />
-                <div className="flex min-w-0 flex-1 flex-col">
+                <div className="planner-content flex min-w-0 flex-1 flex-col">
                   <FestiveDecor />
                   {/* Slim desktop bar: the alert pill, a wide search and the theme control. On phones only the pill's list shows, over the page. */}
                   <div className="md:flex md:h-13 md:items-center md:gap-3 md:pl-9 md:pr-4">
+                    {!sidebarMode && <div className="hidden min-w-0 max-w-28 md:flex lg:max-w-44"><PlanSwitcher plan={plan} compact /></div>}
                     {stack}
                     <button
                       type="button"
@@ -114,6 +126,10 @@ export function AppShell() {
                       </span>
                       <kbd className="hidden shrink-0 text-xs lg:inline">{shortcutLabel('K')}</kbd>
                     </button>
+                    {!sidebarMode && <div className="hidden md:flex">
+                      <button type="button" aria-label="Send feedback" onClick={openFeedback} className="rounded-full p-2 hover:bg-surface"><MessageSquare className="size-5" /></button>
+                      <Link to="/settings" aria-label="Settings and data" className="rounded-full p-2 hover:bg-surface [&.active]:text-accent"><Settings className="size-5" /></Link>
+                    </div>}
                     <div className="hidden shrink-0 md:block">
                       <ThemeMenu />
                     </div>
@@ -134,7 +150,7 @@ export function AppShell() {
               </>
             )}
           </PlanAlerts>
-          <MobileTabBar />
+          {!sidebarMode && <Dock edge={edge} />}
         </div>
         <GlobalPicker plan={plan} semesters={semesters} open={searchOpen} onOpenChange={setSearchOpen} />
         <Tour />

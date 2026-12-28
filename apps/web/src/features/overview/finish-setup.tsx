@@ -59,7 +59,7 @@ export function FinishSetup({ plan, semesters, checks }: { plan: Plan; semesters
           </>, visible: (review && thisTerm) || unscheduled || checks.length },
           { when: 'Later', links: future && <Link to="/plan" search={{ sem: future.id }}>Plan {future.label}</Link>, visible: future },
         ].filter((group) => group.visible).map(({ when, links }) => (
-          <div key={when} className="flex flex-col rounded-xl bg-canvas px-3 pt-2">
+          <div key={when} className="flex flex-col rounded-xl bg-canvas/65 px-3 pt-2">
             <span className="text-xs font-semibold text-muted">{when}</span>
             <div className="flex flex-col font-medium text-accent [&>*]:flex [&>*]:min-h-11 [&>*]:items-center [&>*]:text-left [&>*]:hover:underline">{links}</div>
           </div>
