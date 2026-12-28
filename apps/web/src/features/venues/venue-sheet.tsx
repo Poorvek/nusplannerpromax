@@ -1,10 +1,11 @@
 import type { Semester } from '@plannerpromax/domain';
 import { abbreviate, courseUrl, formatWeeks, type VenueInfo } from '@plannerpromax/nusmods';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Search, X } from 'lucide-react';
 import { BusBadges } from './bus-badges';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/field';
 import { ChipGroup } from '@/components/ui/pickers';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { getVenueInfo } from '@/lib/nusmods';
@@ -13,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { clock, sgt } from '../overview/next-class';
 import { DAYS } from '../timetable/layout';
 import { nusmodsSem } from '../timetable/use-semester-lessons';
+import { VenueResults } from './venue-results';
 import { openVenue, useOpenVenue, type VenueRef } from './venue-store';
 import { dayBlocks, stopsNear, useVenueBook, venueNote, venueOf } from './venues';
 
@@ -32,12 +34,98 @@ export function VenueSheet() {
   }, [venue]);
   // Leaving the app shell (a new plan) closes it.
   useEffect(() => () => openVenue(null), []);
+  const [query, setQuery] = useState('');
+  useEffect(() => setQuery(''), [venue]);
   const ref = venue ?? shown;
   const sem = semesters.find((s) => s.id === ref?.sem) ?? semesters[0]!;
   return (
     <Sheet open={venue !== null} onOpenChange={(o) => !o && openVenue(null)}>
-      <SheetContent aria-describedby="venue-note">{ref && <Details key={`${ref.code} ${sem.id}`} code={ref.code} sem={sem} />}</SheetContent>
+      <SheetContent
+        aria-describedby="venue-note"
+        // Only the part under the search scrolls, so the search and Close stay in reach.
+        className={cn('overflow-hidden pb-0 pt-2 sm:pb-0 sm:pt-2.5', query && 'max-sm:h-[90dvh]')}
+        // Focusing the search would bring up a phone's keyboard over the map.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).focus();
+        }}
+        // Escape clears a search before it closes the panel.
+        onEscapeKeyDown={(e) => {
+          if (!query) return;
+          e.preventDefault();
+          setQuery('');
+        }}
+      >
+        {ref && <Panel venue={ref} sem={sem} query={query} setQuery={setQuery} />}
+      </SheetContent>
     </Sheet>
+  );
+}
+
+/** A search for other places over the room's details; its results take their place. */
+function Panel({ venue, sem, query, setQuery }: { venue: VenueRef; sem: Semester; query: string; setQuery: (q: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const searching = Boolean(query.trim());
+  return (
+    <>
+      <form
+        role="search"
+        className="relative mr-9 shrink-0"
+        onSubmit={(e) => {
+          e.preventDefault();
+          // Enter opens the best match.
+          if (searching) body.current?.querySelector('button')?.click();
+        }}
+      >
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+        <Input
+          ref={input}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search another place"
+          aria-label="Search another place"
+          enterKeyHint="go"
+          autoComplete="off"
+          className="pl-9 pr-11 max-sm:min-h-11"
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setQuery('');
+              input.current?.focus();
+            }}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        )}
+      </form>
+      <div
+        ref={body}
+        key={`${venue.code} ${sem.id} ${searching}`}
+        className="-mx-4 mt-2 min-h-0 flex-1 overflow-y-auto px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2 sm:-mx-5 sm:px-5 sm:pb-5"
+      >
+        {searching ? (
+          <div className="[&_ul]:max-h-none">
+            <DialogTitle className="sr-only">Search another place</DialogTitle>
+            <VenueResults
+              query={query}
+              startYear={Number(sem.nusmodsYear.slice(0, 4))}
+              semester={nusmodsSem(sem)}
+              onPick={(code) => {
+                setQuery('');
+                openVenue({ code, sem: sem.id });
+              }}
+            />
+          </div>
+        ) : (
+          <Details code={venue.code} sem={sem} />
+        )}
+      </div>
+    </>
   );
 }
 
@@ -48,7 +136,7 @@ function Details({ code, sem }: { code: string; sem: Semester }) {
   const stops = useMemo(() => (book && venue?.at ? stopsNear(book, venue.at) : []), [book, venue?.at?.[0], venue?.at?.[1]]);
   return (
     <div className="flex flex-col gap-4">
-      <div className="pr-10">
+      <div>
         <DialogTitle>{code}</DialogTitle>
         <DialogDescription id="venue-note">{(venue && venueNote(venue)) || 'Room'}</DialogDescription>
       </div>
