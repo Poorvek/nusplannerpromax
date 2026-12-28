@@ -19,6 +19,7 @@ import { AlertCircle, AlertTriangle, ChevronDown, MoreHorizontal, Plus } from 'l
 import { Link } from '@tanstack/react-router';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { savePlan } from '@/components/toaster';
+import { CourseActions } from './course-actions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlanContext } from '@/lib/plan-context';
@@ -264,6 +265,7 @@ export function countsTag(category: string, names: Record<string, string>): stri
 }
 
 export function ModuleRow({
+  onReplace,
   m,
   units,
   tag,
@@ -279,6 +281,7 @@ export function ModuleRow({
   tag?: string;
   issues?: Issue[];
   onOpen: () => void;
+  onReplace?: () => void;
   needsGrade?: boolean;
   /** NUSMods grades this course CS/CU only. */
   csu?: boolean;
@@ -294,8 +297,8 @@ export function ModuleRow({
       )}
     >
       {/* Phones: the title takes its own line and the tags wrap under it, so nothing is squeezed off the edge. */}
-      <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-2 text-left sm:flex-nowrap">
-        <span className="min-w-0 basis-full sm:basis-auto sm:flex-1">
+      <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-2 text-left">
+        <span className="min-w-0 basis-full sm:flex-1 sm:basis-44">
           <b>{m.mappedAs || m.code}</b> <span className="text-muted">{m.title}</span>
         </span>
         {tag && (
@@ -323,6 +326,7 @@ export function ModuleRow({
         {result && <Badge className="shrink-0 whitespace-nowrap">{result}</Badge>}
         <span className="shrink-0 text-muted">{units}u</span>
       </button>
+      {onReplace && <CourseActions course={m} onReplace={onReplace} />}
       {needsGrade && !m.final && !m.grade && <GradeButton m={m} csu={csu} su={su} />}
     </div>
   );
@@ -399,7 +403,7 @@ export function SpaceMenu({ slot, laterSem, onPick }: { slot: Slot; laterSem: { 
           align="end"
           sideOffset={4}
           collisionPadding={12}
-          className="z-[60] flex w-56 flex-col rounded-xl border border-line bg-surface p-1 shadow-lg data-[state=open]:animate-pop-in"
+          className="course-actions z-[60] flex w-56 flex-col rounded-xl border border-line bg-surface p-1 shadow-lg data-[state=open]:animate-pop-in"
         >
           <button type="button" className={item} onClick={() => (setOpen(false), onPick())}>
             Choose a course

@@ -82,6 +82,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
   const [sem, setSem] = useState(initialSem ?? plan.currentSem);
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<'courses' | 'venues'>('courses');
+  const [listFailed, setListFailed] = useState(false);
   const [list, setList] = useState<ModuleSummary[] | null>(null);
   const [status, setStatus] = useState('');
   const [pending, setPending] = useState<{ candidate: Candidate; check: (taken: Taken) => Issue[]; units: number; title: string; csu: boolean } | null>(null);
@@ -234,9 +235,13 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
+    setList(null);
+    setListFailed(false);
     getModuleList(startYear)
       .then(({ value }) => !cancelled && setList(value))
-      .catch((e: Error) => !cancelled && !limited && setStatus(`${e.message} You can still pick from courses in the bundled catalogue.`));
+      .catch(() => {
+        if (!cancelled) setListFailed(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -275,6 +280,15 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch only when the slot or year changes
   }, [open, limited, space, startYear, data]);
 
+  const waiting = !list && !listFailed && !limited && !ring?.codes;
+  // Build the offline index once per academic year, outside the keystroke path.
+  const fallback = useMemo(() => {
+    if (!listFailed || !data?.courses || limited) return null;
+    const codes = new Set(Object.values(data.courses).flatMap(Object.keys));
+    return Array.from(codes, (moduleCode) => ({
+      moduleCode, title: courseInfo(data, moduleCode, startYear)?.t ?? '', semesters: [],
+    }));
+  }, [listFailed, data, limited, startYear]);
   const listed: Candidate[] = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (limited && space) {
@@ -282,7 +296,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
         .filter((c) => !inPlan.has(c))
         .map((code) => {
           const info = data ? courseInfo(data, code, startYear) : null;
-          return { code, title: info?.t ?? looked[code]?.title ?? '', units: info?.u ?? looked[code]?.units ?? null };
+          return { code, title: info?.t ?? looked[code]?.title ?? list?.find((m) => m.moduleCode === code)?.title ?? '', units: info?.u ?? looked[code]?.units ?? null };
         })
         .filter((c) => !q || `${c.code} ${c.title}`.toLowerCase().includes(q));
     }
@@ -294,12 +308,13 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
           return { code, title: info?.t ?? looked[code]?.title ?? list?.find((m) => m.moduleCode === code)?.title ?? '', units: info?.u ?? null };
         })
         .filter((c) => !q || `${c.code} ${c.title}`.toLowerCase().includes(q));
+    if (fallback) return filterModules(fallback, activeFilter, query, inPlan).map((m) => ({ code: m.moduleCode, title: m.title, units: courseInfo(data!, m.moduleCode, startYear)?.u ?? null }));
     if (list && chosenFilter && !showAll) return filterModules(list, chosenFilter, query, inPlan).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     if (list && !q && !space) return browseModules(list, data, plan, category, inPlan).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     if (list) return searchModules(away ? [...list, ...dropped.values()] : list, query, { limit: 30 }).map((m) => ({ code: m.moduleCode, title: m.title, units: null }));
     return [];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- plan only matters through its slots and degree
-  }, [limited, space, inPlan, data, startYear, list, query, chosenFilter, showAll, looked, ring, category, away, dropped, plan.slots, plan.degreeId]);
+  }, [limited, space, inPlan, data, startYear, list, fallback, query, chosenFilter, showAll, looked, ring, category, away, dropped, plan.slots, plan.degreeId]);
   // Searching also finds courses already planned, whatever the list is limited to, so they can move here.
   const candidates = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -851,10 +866,10 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                           ? 'For example LT17 or COM1'
                           : limited
                             ? `Filter ${slot!.codes.length} courses`
-                            : list
+                            : !waiting
                               ? phone
                                 ? 'Search code or title'
-                                : 'For example IS3150 or digital marketing'
+                                : 'Search by course code or title'
                               : 'Loading the NUSMods course list...'
                       }
                       aria-label={venues ? 'Search venues' : 'Search courses'}
@@ -931,15 +946,27 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                 {!venues && !query.trim() && !space && !chosenFilter && !ring && ranked.length > 0 && (
                   <p className="m-0 text-[13px] text-muted">{category ? `${categories[category] ?? category} courses` : 'Still needed in your plan'}</p>
                 )}
+                {!venues && listFailed && <p role="status" className="m-0 text-sm text-warn">NUSMods unavailable. Using saved course information. Check availability before registering.</p>}
                 <ul
                   hidden={venues}
+                  aria-busy={waiting}
                   className="m-0 list-none overflow-y-auto p-0 max-sm:-mx-2 max-sm:min-h-0 max-sm:flex-1 max-sm:pb-[max(12px,env(safe-area-inset-bottom))] sm:max-h-[45vh]"
                   aria-label="Results"
                 >
+                  {waiting && !ranked.length && (
+                    <li role="status" className="px-2.5">
+                      <span className="sr-only">Loading courses</span>
+                      {[80, 60, 70, 50].map((width) => (
+                        <div key={width} className="flex min-h-11 items-center gap-3" aria-hidden>
+                          <span className="loading-line w-14" /><span className="loading-line" style={{ width: width + '%' }} />
+                        </div>
+                      ))}
+                    </li>
+                  )}
                   {ranked.map(({ c, issues }) => {
                     const errors = issues.filter((i) => i.severity === 'error');
                     return (
-                      <li key={c.code}>
+                      <li key={c.code} className="reveal-data">
                         <button
                           type="button"
                           disabled={busy}
@@ -971,10 +998,11 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                       </li>
                     );
                   })}
-                  {!query && ranked.length === 0 && !limited && list && (
+                  {!query && ranked.length === 0 && !limited && !waiting && (
                     <li className="p-3 text-sm text-muted">{activeFilter?.hint ? `${activeFilter.hint}. ` : ''}Type a code or title.</li>
                   )}
-                  {query && ranked.length === 0 && (
+                  {!query && limited && !ranked.length && <li className="p-3 text-sm text-muted">All listed courses are already in your plan. Check their categories.</li>}
+                  {!waiting && query && ranked.length === 0 && (
                     <li className="p-3 text-sm text-muted">
                       {onVenue ? 'No course matches' : 'Nothing matches'} “{query}”.
                     </li>

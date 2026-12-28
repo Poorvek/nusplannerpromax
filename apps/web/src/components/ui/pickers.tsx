@@ -1,3 +1,4 @@
+import { useGlide } from '@/components/ui/glide';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { BEFORE_NUS, type Semester } from '@plannerpromax/domain';
 import { Check, ChevronDown, ChevronRight, Search } from 'lucide-react';
@@ -244,6 +245,7 @@ export function SemesterPicker({
   /** Also offer "Before NUS", for exempted courses, behind the same chip. */
   beforeNus?: boolean;
 }) {
+  const marker = useGlide(value);
   const [earlier, setEarlier] = useState(false);
   const all = [...new Set(semesters.map((s) => s.year))];
   const years = earlier || fromYear === undefined ? all : all.filter((y) => y >= fromYear);
@@ -287,9 +289,9 @@ export function SemesterPicker({
                   tabIndex={s.id === stop ? 0 : -1}
                   disabled={!allow(s)}
                   onClick={() => onChange(s.id)}
-                  className={chip(s.id === value, 'sm')}
+                  className={cn(chip(false, 'sm'), 'relative rounded-lg', s.id === value && 'border-accent bg-accent-soft text-ink dark:border-ink dark:bg-surface')}
                 >
-                  {semShort(s)}
+                  {semShort(s)}{s.id === value && marker}
                 </button>
               ))}
             </div>

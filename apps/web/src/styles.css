@@ -464,3 +464,26 @@
     transform: none;
   }
 }
+
+.loading-line {
+  height: .85rem;
+  border-radius: .375rem;
+  background-color: var(--color-line);
+}
+.course-actions {
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading-line {
+    background-image: linear-gradient(105deg, transparent 30%, var(--color-surface) 50%, transparent 70%);
+    background-size: 250% 100%;
+    animation: course-loading 1.4s linear infinite;
+  }
+  .creation-progress { animation: creating-plan 1s ease-in-out infinite; }
+  .reveal-data { animation: course-reveal 160ms ease-out; }
+  .course-actions[data-state="open"] { animation: open-actions 150ms ease-out; }
+}
+@keyframes course-loading { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes creating-plan { from { transform: translateX(-75%) scaleX(.4); } to { transform: translateX(75%) scaleX(.4); } }
+@keyframes course-reveal { from { opacity: .35; } }
+@keyframes open-actions { from { opacity: 0; transform: scale(.94); } }

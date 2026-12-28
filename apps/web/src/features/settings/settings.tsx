@@ -1,3 +1,4 @@
+import { useGlide } from '@/components/ui/glide';
 import { resolveDegree } from '@plannerpromax/curriculum';
 import { buildSemesters } from '@plannerpromax/domain';
 import { useNavigate } from '@tanstack/react-router';
@@ -75,6 +76,7 @@ export function SettingsPage() {
   const [palette, setPalette] = usePalette();
   // The tab lives in the URL hash, so a link or reload lands on it.
   const [tab, setTab] = useState<Tab>(tabFromHash);
+  const marker = useGlide(tab);
   useEffect(() => {
     const onHash = () => setTab(tabFromHash());
     window.addEventListener('hashchange', onHash);
@@ -148,11 +150,11 @@ export function SettingsPage() {
             tabIndex={tab === t.id ? 0 : -1}
             onClick={() => pick(t.id)}
             className={cn(
-              'shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors',
-              tab === t.id ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink',
+              'relative shrink-0 px-3 py-2 text-sm font-medium transition-colors',
+              tab === t.id ? 'text-ink' : 'text-muted hover:text-ink',
             )}
           >
-            {t.label}
+            {t.label}{tab === t.id && marker}
           </button>
         ))}
       </div>

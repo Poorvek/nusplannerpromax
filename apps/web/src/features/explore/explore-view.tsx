@@ -1,3 +1,4 @@
+import { useGlide } from '@/components/ui/glide';
 import type { Plan } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { CalendarDays, Sparkles } from 'lucide-react';
@@ -18,6 +19,7 @@ export function ExploreView() {
   const search = useSearch({ strict: false }) as { tab?: string };
   const navigate = useNavigate();
   const tab = search.tab === 'whatif' ? 'whatif' : 'dates';
+  const marker = useGlide(tab);
   const update = (reason: string, fn: (d: Plan) => void) => void savePlan(plan.id, reason, fn);
   return (
     <div className="flex flex-col gap-5">
@@ -32,16 +34,25 @@ export function ExploreView() {
               key={id}
               type="button"
               role="tab"
+              tabIndex={tab === id ? 0 : -1}
+              onKeyDown={(event) => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                const first = event.key === 'Home' || (event.key !== 'End' && id === 'whatif');
+                const next = document.getElementById(first ? 'tab-dates' : 'tab-whatif');
+                next?.focus();
+                next?.click();
+              }}
               id={`tab-${id}`}
               aria-selected={tab === id}
               aria-controls={`panel-${id}`}
               onClick={() => void navigate({ to: '/explore', search: id === 'whatif' ? { tab: 'whatif' } : {}, replace: true })}
               className={cn(
-                'flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium sm:flex-none md:min-h-8',
-                tab === id ? 'bg-ink text-inverse' : 'text-muted hover:text-ink',
+                'relative flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium sm:flex-none md:min-h-8',
+                tab === id ? 'bg-accent-soft text-ink' : 'text-muted hover:text-ink',
               )}
             >
-              <Icon className="size-4" aria-hidden /> {label}
+              <Icon className="size-4" aria-hidden /> {label}{tab === id && marker}
             </button>
           ))}
         </div>
