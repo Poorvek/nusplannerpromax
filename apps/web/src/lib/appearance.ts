@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 export const backgrounds = ['Plain', 'Lagoon', 'Dusk', 'Apricot', 'Meadow', 'Iris'] as const;
-export const edges = ['bottom', 'left', 'right'] as const;
+export const edges = ['bottom', 'left', 'right', 'top'] as const;
 export type Edge = typeof edges[number];
 
 function preference<T extends string>(name: string, choices: readonly T[], fallback: T) {

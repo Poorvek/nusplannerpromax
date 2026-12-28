@@ -21,7 +21,7 @@ function Pill({ item, onDismiss, onFix }: { item: FixItem; onDismiss: () => void
     <div
       className={cn(
         'flex items-center gap-2.5 rounded-2xl border py-2 pl-2.5 pr-1.5 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/.06),0_8px_24px_rgb(0_0_0/.08)]',
-        bad ? 'border-bad/25 bg-bad-soft' : 'border-warn/25 bg-warn-soft',
+        bad ? 'border-bad/25 bg-bad-soft/60' : 'border-warn/25 bg-warn-soft/60',
       )}
     >
       <span className={cn('grid size-7 shrink-0 place-items-center rounded-[9px] text-white', bad ? 'bg-bad' : 'bg-warn')}>
@@ -131,7 +131,7 @@ export function AlertStack({
       ref={ref}
       role="region"
       aria-label="To sort out"
-      className={cn('z-30', className)}
+      className={cn(open ? 'z-[55]' : 'z-30', className)}
       onMouseEnter={() => canHover() && onOpenChange(true)}
       onMouseLeave={() => canHover() && onOpenChange(false)}
     >
@@ -172,14 +172,14 @@ export function AlertStack({
         <div
           className={cn(
             // Phones: above the page's own cards, and a long list scrolls between the top bar and the tabs.
-            'z-40 max-md:max-h-[calc(100dvh-8.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-md:overflow-y-auto max-md:overscroll-contain',
+            'z-[55] max-md:max-h-[calc(100dvh-8.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-md:overflow-y-auto max-md:overscroll-contain',
             'fixed inset-x-3 top-[calc(3.25rem+env(safe-area-inset-top))] md:absolute md:inset-x-auto md:left-0 md:top-full md:w-[360px] md:pt-2',
             // Two or three alerts sit side by side where the screen is wide enough.
             items.length >= 2 && 'lg:w-[600px]',
             items.length >= 3 && 'xl:w-[900px]',
           )}
         >
-          <div className="flex animate-pop-in flex-col gap-2">
+          <div className="glass-menu notification-menu flex animate-pop-in flex-col gap-2 rounded-[20px] p-2">
             <div className="flex items-center justify-between gap-2 rounded-[10px] border border-line bg-surface px-2.5 py-1 text-xs text-muted shadow-sm">
               <span>{items.length > 0 ? `${items.length} to sort out` : dismissedCount > 0 ? 'Nothing new to sort out' : 'Coming up'}</span>
               <span>
@@ -189,7 +189,7 @@ export function AlertStack({
             {items.length > 0 && (
               <ul className={cn('m-0 grid list-none gap-2 p-0', items.length >= 2 && 'lg:grid-cols-2', items.length >= 3 && 'xl:grid-cols-3')}>
                 {items.map((item) => (
-                  <li key={item.key} className="flex rounded-2xl bg-surface [&>*]:flex-1">
+                  <li key={item.key} className="flex rounded-2xl [&>*]:flex-1">
                     <Pill item={item} onDismiss={() => onDismiss(item)} onFix={() => onOpenChange(false)} />
                   </li>
                 ))}

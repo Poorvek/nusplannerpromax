@@ -7,6 +7,7 @@ import { DockPreview, type Destination } from './dock-preview';
 import { destinations } from './navigation';
 
 export function nearestEdge(x: number, y: number, width: number, height: number): Edge {
+  if (y < Math.min(x, width - x, height - y)) return 'top';
   if (height - y <= Math.min(x, width - x)) return 'bottom';
   return x < width / 2 ? 'left' : 'right';
 }

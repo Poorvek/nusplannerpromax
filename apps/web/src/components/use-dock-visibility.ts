@@ -21,7 +21,7 @@ export function useDockVisibility(edge: Edge, auto: boolean) {
     wake();
     function edgeMove(event: PointerEvent) {
       if (event.pointerType === 'touch' || event.buttons) return;
-      const distance = edge === 'left' ? event.clientX : edge === 'right' ? innerWidth - event.clientX : innerHeight - event.clientY;
+      const distance = edge === 'top' ? event.clientY : edge === 'left' ? event.clientX : edge === 'right' ? innerWidth - event.clientX : innerHeight - event.clientY;
       if (distance <= 10) wake();
     }
     function release() {

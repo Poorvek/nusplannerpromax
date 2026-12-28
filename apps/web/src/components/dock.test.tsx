@@ -55,7 +55,8 @@ it('cancels previews on leave and ignores touch', () => {
   expect(screen.queryByRole('tooltip')).toBeNull();
 });
 
-it('snaps to the closest of the three supported edges', () => {
+it('snaps to the closest of the four supported edges', () => {
+  expect(nearestEdge(195, 1, 390, 840)).toBe('top');
   expect(nearestEdge(18, 300, 390, 840)).toBe('left');
   expect(nearestEdge(380, 300, 390, 840)).toBe('right');
   expect(nearestEdge(192, 810, 390, 840)).toBe('bottom');
@@ -92,7 +93,7 @@ it('moves by dragging without triggering the grip click, and cancels an interrup
   expect(nav.getAttribute('data-edge')).toBe('left');
 });
 
-it.each(['left', 'right', 'bottom'] as const)('auto-hides after 3 seconds and reveals at the %s edge', (edge) => {
+it.each(['left', 'right', 'bottom', 'top'] as const)('auto-hides after 3 seconds and reveals at the %s edge', (edge) => {
   vi.useFakeTimers();
   position.set(edge);
   render(<Example />);
@@ -105,7 +106,7 @@ it.each(['left', 'right', 'bottom'] as const)('auto-hides after 3 seconds and re
   expect(sleeping()).toBe('true');
   fireEvent.pointerMove(window, {
     pointerType: 'mouse', clientX: edge === 'left' ? 1 : edge === 'right' ? innerWidth - 1 : 200,
-    clientY: edge === 'bottom' ? innerHeight - 1 : 200,
+    clientY: edge === 'top' ? 1 : edge === 'bottom' ? innerHeight - 1 : 200,
   });
   expect(sleeping()).toBe('false');
   act(() => vi.advanceTimersByTime(3000));

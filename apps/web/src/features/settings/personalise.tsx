@@ -1,9 +1,9 @@
-import { Check, PanelBottom, PanelLeft, PanelRight } from 'lucide-react';
+import { Check, PanelTop, PanelBottom, PanelLeft, PanelRight } from 'lucide-react';
 import { ChoiceField } from '@/components/ui/pickers';
 import { useMedia } from '@/lib/hooks';
 import { backgrounds, desktopNav, dockLock, dockMode, edges, position, wallpaper } from '@/lib/appearance';
 
-const icons = { left: PanelLeft, right: PanelRight, bottom: PanelBottom };
+const icons = { top: PanelTop, left: PanelLeft, right: PanelRight, bottom: PanelBottom };
 
 export function Personalise() {
   const wide = useMedia('(min-width: 768px)');

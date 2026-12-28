@@ -1,3 +1,5 @@
+import * as Popover from '@radix-ui/react-popover';
+import { Check, ChevronDown, Copy, Plus } from 'lucide-react';
 import { requirementProgress } from '@plannerpromax/curriculum';
 import { unitBreakdown, type Plan } from '@plannerpromax/domain';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -35,64 +37,42 @@ export function PlanSwitcher({ plan, compact = false, rail = false }: { plan: Pl
       setTimeout(() => setNotice(''), 3000);
     } else await plans.setActive(value);
   };
-  const select = (
-    <select
-      aria-label={compact ? 'Active plan' : rail ? `Plan: ${plan.name}` : undefined}
-      className={
-        compact
-          ? 'min-h-10 min-w-0 max-w-[45vw] truncate bg-transparent text-base font-semibold'
-          : rail
-            ? 'absolute inset-0 cursor-pointer opacity-0'
-            : '-mx-1 bg-transparent text-sm font-semibold'
-      }
-      value={plan.id}
-      onChange={(e) => void act(e.target.value)}
-    >
-      {all.map((p) => (
-        <option key={p.id} value={p.id}>
-          {p.name}
-        </option>
-      ))}
-      <option value={NEW}>+ New plan</option>
-      {all.length >= 2 && <option value={COMPARE}>Compare plans</option>}
-      <option value={SHARE}>Copy read-only link</option>
-    </select>
-  );
-  const toast = notice && (
-    <p role="status" className="fixed bottom-20 left-1/2 z-50 m-0 -translate-x-1/2 rounded-lg bg-ink px-3 py-2 text-[13px] text-inverse md:bottom-6">
-      {notice}
-    </p>
-  );
-  if (rail)
-    return (
-      <>
-        {/* The real select sits invisibly over the initial, so the native plan list still opens. */}
-        <label
-          title={`Plan: ${plan.name}`}
-          className="relative flex size-10 shrink-0 items-center justify-center rounded-[9px] border border-line-strong bg-surface text-sm font-semibold focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
-        >
-          <span aria-hidden>{plan.name.trim().charAt(0).toUpperCase() || 'P'}</span>
-          {select}
-        </label>
-        {toast}
-      </>
-    );
-  if (compact)
-    return (
-      <>
-        {select}
-        {toast}
-      </>
-    );
-  return (
-    <>
-      <label className="flex flex-col gap-1 rounded-[9px] border border-line-strong bg-surface px-3 py-2">
-        <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">Plan</span>
-        {select}
-      </label>
-      {toast}
-    </>
-  );
+  const item = 'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-accent-soft focus-visible:bg-accent-soft';
+  return <>
+    <Popover.Root>
+      <Popover.Trigger aria-label={'Active plan: ' + plan.name}
+        className={cn('glass-menu flex min-h-10 min-w-0 items-center justify-between gap-2 rounded-xl px-3 text-sm font-semibold',
+          compact ? 'max-w-[45vw] sm:text-base' : 'w-full', rail && 'size-10 shrink-0 justify-center px-0')}>
+        <span className="truncate">{rail ? plan.name.trim().charAt(0).toUpperCase() : plan.name}</span>
+        {!rail && <ChevronDown className="size-4 shrink-0" aria-hidden />}
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content aria-label="Switch plan" align="start" sideOffset={8} collisionPadding={12}
+          className="glass-menu z-[70] max-h-[var(--radix-popover-content-available-height)] w-64 max-w-[calc(100vw-24px)] overflow-y-auto rounded-2xl p-1.5 text-ink"
+          onKeyDown={(event) => {
+            if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            const buttons = Array.from(event.currentTarget.querySelectorAll('button'));
+            const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : index + (event.key === 'ArrowDown' ? 1 : -1);
+            buttons[(next + buttons.length) % buttons.length]?.focus();
+          }}>
+          {all.map((p) => (
+            <Popover.Close key={p.id} aria-pressed={p.id === plan.id} className={cn(item, 'aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent')}
+              onClick={() => { if (p.id !== plan.id) void act(p.id); }}>
+              <span className="flex-1 break-words">{p.name}</span>
+              {p.id === plan.id && <Check className="size-4 shrink-0" aria-hidden />}
+            </Popover.Close>
+          ))}
+          <hr className="mx-2 my-1 border-line-strong" />
+          <Popover.Close className={item} onClick={() => void act(NEW)}><Plus className="size-4" aria-hidden />New plan</Popover.Close>
+          {all.length >= 2 && <Popover.Close className={item} onClick={() => void act(COMPARE)}><GitCompare className="size-4" aria-hidden />Compare plans</Popover.Close>}
+          <Popover.Close className={item} onClick={() => void act(SHARE)}><Copy className="size-4" aria-hidden />Copy read-only link</Popover.Close>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+    {notice && <p role="status" className="dock-notice fixed bottom-20 left-1/2 z-50 m-0 -translate-x-1/2 rounded-lg bg-ink px-3 py-2 text-[13px] text-inverse md:bottom-6">{notice}</p>}
+  </>;
 }
 
 /** Desktop navigation (md and up). Collapses to an icon rail. Available in Appearance as an alternative to the floating dock. */
