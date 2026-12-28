@@ -115,27 +115,31 @@ const discoBall = (
 );
 const confetti = (fill: string) => <path d="M12 26l12-5 4 9-12 5z" fill={fill} />;
 
-/** Where each firework bursts, in % of the screen, with its size in px and colours. */
-const BURSTS = [
-  { x: 22, y: 24, size: 260, ray: '#e2a81c', spark: '#ef6fa8' },
-  { x: 74, y: 20, size: 300, ray: '#8f7bea', spark: '#e8bd45' },
-  { x: 48, y: 44, size: 340, ray: '#e5487f', spark: '#4fb3d9' },
-  { x: 86, y: 58, size: 240, ray: '#2f9fcb', spark: '#e8bd45' },
-  { x: 12, y: 66, size: 280, ray: '#e5487f', spark: '#8f7bea' },
-];
-const RAYS = Array.from({ length: 14 }, (_, i) => (i * 360) / 14);
+/** Small fireworks down each side of the page: how far down in %, and colours. */
+const BURSTS = {
+  left: [
+    { y: 24, ray: '#e2a81c', spark: '#ef6fa8' },
+    { y: 52, ray: '#e5487f', spark: '#8f7bea' },
+    { y: 78, ray: '#2f9fcb', spark: '#e2a81c' },
+  ],
+  right: [
+    { y: 34, ray: '#8f7bea', spark: '#e2a81c' },
+    { y: 62, ray: '#2f9fcb', spark: '#ef6fa8' },
+    { y: 86, ray: '#e2a81c', spark: '#8f7bea' },
+  ],
+};
+const RAYS = Array.from({ length: 10 }, (_, i) => i * 36);
 
-/** Fireworks. `once` bursts over the page as it opens and is gone in seconds; the others carry on behind everything. */
-function Fireworks({ once = false }: { once?: boolean }) {
+/** Kept to the page margins, so they never cover text. */
+function Fireworks({ side }: { side: 'left' | 'right' }) {
   return (
-    <div aria-hidden className={once ? 'festive-fireworks festive-fireworks-once' : 'festive-fireworks'}>
-      {BURSTS.map((b, i) => (
-        <svg key={i} viewBox="-50 -50 100 100" style={{ left: `${b.x}%`, top: `${b.y}%`, width: b.size, animationDelay: `${0.3 + i * 0.9}s` }}>
+    <div aria-hidden className={`festive-fireworks festive-fireworks-${side}`}>
+      {BURSTS[side].map((b, i) => (
+        <svg key={b.y} viewBox="-50 -50 100 100" style={{ top: `${b.y}%`, animationDelay: `${1 + i * 3 + (side === 'right' ? 1.5 : 0)}s` }}>
           {RAYS.map((deg) => (
             <g key={deg} transform={`rotate(${deg})`}>
-              <path d="M0-14V-38" stroke={b.ray} strokeWidth="1.8" strokeLinecap="round" />
-              <circle cy="-45" r="2.2" fill={b.ray} />
-              <circle cy="-26" r="1.6" fill={b.spark} transform="rotate(13)" />
+              <path d="M0-16V-36" stroke={b.ray} strokeWidth="4" strokeLinecap="round" />
+              <circle cy="-46" r="3.5" fill={b.spark} />
             </g>
           ))}
         </svg>
@@ -208,8 +212,8 @@ export function FestiveDecor() {
       </div>
       {festival === 'newYear' && (
         <>
-          <Fireworks />
-          <Fireworks once />
+          <Fireworks side="left" />
+          <Fireworks side="right" />
         </>
       )}
       <div aria-hidden className="festive-drift">
