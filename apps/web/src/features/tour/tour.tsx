@@ -18,7 +18,7 @@ interface TourStep {
 export const TOUR_STEPS: TourStep[] = [
   {
     title: 'Home',
-    body: 'Your timetable for this semester and what to do next.\nTap a lesson to switch classes or get directions.\nPoint at or tap a course code to open it in Plan or NUSMods.',
+    body: 'Your timetable for this semester and what to do next.\nTap a lesson for other classes or directions.\nPoint at or tap a course code to open it in Plan or NUSMods.',
     anchors: ['[role="radiogroup"][aria-label="Timetable semester"]', 'a[href="/"]'],
   },
   {

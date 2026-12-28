@@ -14,7 +14,7 @@ import {
 } from '@plannerpromax/nusmods';
 import { activeInSemester, fillOpenSpace, newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Eye, EyeOff, Link2, Plus, Rows3, Share2, Trash2, Upload } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Eye, EyeOff, Link2, Navigation, Plus, Rows3, Share2, Trash2, Upload } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,7 +31,7 @@ import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
 import { DAYS, hourRange, readLayout, saveLayout, type Layout } from './layout';
 import { useTimetableColours } from './palettes';
-import { HorizontalGrid, VerticalGrid, type GridLesson } from './timetable-grid';
+import { hasRoom, HorizontalGrid, VerticalGrid, type GridLesson } from './timetable-grid';
 import { useWhack } from '../whack/use-whack';
 import { openVenue } from '../venues/venue-store';
 import { sgt, teachingWeek } from '../overview/next-class';
@@ -86,7 +86,8 @@ function SemesterTimetable({
   const { codes, taught, hidden, loaded, choices, startYear } = useSemesterLessons(plan, sem);
   const all = [...codes, ...taught];
   const taughtOf = (code: string): TaughtClasses => (taught.includes(code) ? (plan.timetable[semId]?.ta?.[code] ?? {}) : {});
-  const [picking, setPicking] = useState<{ code: string; type: string } | null>(null);
+  // `venue` is the room of the lesson tapped, for directions.
+  const [picking, setPicking] = useState<{ code: string; type: string; venue?: string } | null>(null);
   const pickSem = (id: string) => {
     setSemId(id);
     setPicking(null);
@@ -284,7 +285,8 @@ function SemesterTimetable({
 
   useEffect(() => {
     if (!picking) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPicking(null);
+    // Escape closes an open map first.
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && setPicking(null);
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [picking]);
@@ -531,23 +533,35 @@ function SemesterTimetable({
           {/* Scroll inside the padding: with the padding inside the scroll area, Safari let lessons show beside the pinned day names. */}
           <Card className={cn('p-2 sm:p-3', whack.playing && 'relative', whack.cardClass)} data-layout={layout}>
             {/* One row for both states, so the grid does not jump when switching starts. */}
-            <div ref={gridTop} className="mb-2 flex h-10 scroll-mt-20 items-center justify-between gap-2 rounded-lg px-2 text-[13px]">
+            <div
+              ref={gridTop}
+              className={cn(
+                'mb-2 flex h-11 scroll-mt-20 items-center justify-between gap-2 rounded-lg px-2 text-[13px]',
+                // On phones the timetable is taller than the screen, so the buttons stay in view.
+                picking && 'z-[25] bg-surface max-md:sticky max-md:top-[calc(env(safe-area-inset-top)+2.75rem)]',
+              )}
+            >
               {picking && pickingInfo ? (
                 <>
-                  <span role="status" aria-live="polite" className="min-w-0 flex-1 truncate font-semibold">
+                  <span role="status" aria-live="polite" className="line-clamp-2 min-w-0 flex-1 font-semibold leading-tight">
                     {pickingInfo.ta
                       ? `Tap every ${pickingInfo.code} ${pickingInfo.lessonType.toLowerCase()} you teach`
                       : pickingInfo.options > 1
-                        ? `Switching ${pickingInfo.code} ${pickingInfo.lessonType} · ${pickingInfo.options} options${ghostClash.size > 0 ? ` · ${ghostClash.size} clash` : ''}`
+                        ? `${pickingInfo.code} ${pickingInfo.lessonType} · ${pickingInfo.options} options${ghostClash.size > 0 ? ` · ${ghostClash.size} clash` : ''}`
                         : `${pickingInfo.code} ${pickingInfo.lessonType} · only class`}
                   </span>
+                  {picking.venue && (
+                    <Button size="sm" onClick={() => openVenue({ code: picking.venue!, sem: semId })}>
+                      <Navigation aria-hidden /> Directions
+                    </Button>
+                  )}
                   <Button size="sm" variant="primary" onClick={() => setPicking(null)}>
                     Done
                   </Button>
                 </>
               ) : (
                 <span role="status" aria-live="polite" className="text-muted">
-                  Tap a lesson to switch classes or get directions.
+                  Tap a lesson for other classes or directions.
                 </span>
               )}
             </div>
@@ -572,7 +586,7 @@ function SemesterTimetable({
                         const active = picking?.code === p.code && picking.type === p.lessonType;
                         if (p.ta && active) void toggleTaught(p.code, p.lessonType, p.classNo);
                         else if (!p.selected) void choose(p.code, p.lessonType, p.classNo);
-                        else setPicking(active ? null : { code: p.code, type: p.lessonType });
+                        else setPicking(active ? null : { code: p.code, type: p.lessonType, venue: hasRoom(p) ? p.venue : undefined });
                       }}
                       onDirections={(p) => openVenue({ code: p.venue, sem: semId })}
                     />

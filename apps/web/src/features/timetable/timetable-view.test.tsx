@@ -84,7 +84,8 @@ describe('TimetableView layout', () => {
     await screen.findAllByRole('button', { name: /ST2334 Tutorial 30,/ });
     for (const classNo of ['31', '32', '30']) {
       fireEvent.click(container.querySelector<HTMLButtonElement>('.lesson')!);
-      fireEvent.click(await screen.findByRole('button', { name: 'Switch class' }));
+      // The room of the lesson tapped stays one tap away while switching.
+      expect(await screen.findByRole('button', { name: 'Directions' })).toBeTruthy();
       fireEvent.click(screen.getAllByRole('button', { name: new RegExp(`ST2334 Tutorial ${classNo},.*swap to this class`) })[0]!);
       await waitFor(() => {
         const blocks = container.querySelectorAll('.lesson');

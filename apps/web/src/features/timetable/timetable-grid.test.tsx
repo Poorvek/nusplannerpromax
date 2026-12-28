@@ -65,7 +65,6 @@ describe.each([
         const { container } = render(<Timetable />);
         for (const classNo of ['31', '32', '30', '32', '31']) {
           fireEvent.click(screen.getAllByRole('button')[0]!);
-          fireEvent.click(screen.getByRole('button', { name: 'Switch class' }));
           expect(screen.getAllByRole('button')).toHaveLength(6);
           fireEvent.click(screen.getAllByRole('button', { name: new RegExp(`ST2334 ${type} ${classNo},.*swap to this class`) })[0]!);
           const blocks = screen.getAllByRole('button');
@@ -81,7 +80,7 @@ describe.each([
     },
   );
 
-  it('offers directions to the room without switching', () => {
+  it('switches on a click, and offers directions on hover without switching', async () => {
     const onLesson = vi.fn();
     const onDirections = vi.fn();
     const [lesson] = lessons('Tutorial', 'weeks and room');
@@ -99,10 +98,15 @@ describe.each([
         onDirections={onDirections}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: /^ST2334/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Directions' }));
+    const block = screen.getByRole('button', { name: /^ST2334/ });
+    fireEvent.pointerEnter(block, { pointerType: 'mouse' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Directions' }));
     expect(onDirections).toHaveBeenCalledOnce();
     expect(onLesson).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Directions' })).toBeNull();
+
+    fireEvent.click(block);
+    expect(onLesson).toHaveBeenCalledOnce();
     expect(screen.queryByRole('button', { name: 'Directions' })).toBeNull();
   });
 });
