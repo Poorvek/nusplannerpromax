@@ -117,3 +117,18 @@ export function useLandOn(id: string, ready = true) {
     };
   }, [id, ready, visit]);
 }
+
+/** The time, kept current: every half minute, and at once when a phone wakes or the tab comes back. */
+export function useNow(): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    const id = setInterval(tick, 30_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, []);
+  return now;
+}

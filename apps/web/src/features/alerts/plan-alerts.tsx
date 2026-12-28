@@ -13,7 +13,7 @@ const PEEK_MS = 4000;
  * The plan's alerts, worked out once for the whole app. Gives the shell a bell for the phone top bar
  * and the slim pill at the start of the strip at the top on desktop, so neither covers or moves anything.
  * A new alert opens the list for a moment, like a phone notification; ones already seen stay folded.
- * On Home it is a dynamic island: it also cycles through the next class, key date and exam.
+ * On Home it is a dynamic island: it also cycles through the next key date and exam.
  */
 export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; semesters: Semester[]; home: boolean; children: (bell: ReactNode, stack: ReactNode) => ReactNode }) {
   const [{ homeHighlights }] = useExtras();

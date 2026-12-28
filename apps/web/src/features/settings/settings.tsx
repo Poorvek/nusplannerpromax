@@ -315,7 +315,7 @@ export function SettingsPage() {
               <Switch label="Graduate outcomes" hint="Survey figures in Compare." checked={extras.graduateOutcomes} onChange={(on) => setExtra('graduateOutcomes', on)} />
               <Switch
                 label="Home highlights"
-                hint="Next class and dates in the top pill on Home."
+                hint="Key dates and exams in the top pill on Home."
                 checked={extras.homeHighlights}
                 onChange={(on) => setExtra('homeHighlights', on)}
               />

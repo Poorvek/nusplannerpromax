@@ -1,11 +1,11 @@
 import type { Plan, Semester } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
-import { CalendarClock, CalendarDays, GraduationCap } from 'lucide-react';
+import { CalendarDays, GraduationCap } from 'lucide-react';
 import { nextKeyDate, shortDate } from '@/features/explore/key-dates';
 import { examOf, useSemesterLessons } from '@/features/timetable/use-semester-lessons';
 import { holidayDates, semesterCalendar } from '@/lib/academic-calendar';
 import { cn } from '@/lib/utils';
-import { examCountdown, nextClass, teachingOver, type TeachingTerm } from './next-class';
+import { examCountdown, type TeachingTerm } from './next-class';
 
 /** The semester's teaching dates, when published. */
 export function termOf(semester: Semester): TeachingTerm | undefined {
@@ -14,22 +14,20 @@ export function termOf(semester: Semester): TeachingTerm | undefined {
 }
 
 export interface UpNextItem {
-  key: 'class' | 'date' | 'exam';
+  key: 'date' | 'exam';
   text: string;
 }
 
-/** Next lesson, the next NUS key date and the nearest exam, as short lines. Shared by the Home card and the alert pill. */
+/** The next NUS key date and the nearest exam, as short lines for the alert pill. The next class has its own card on Home. */
 export function useUpNext(plan: Plan, semester: Semester, semesters: readonly Semester[]): UpNextItem[] {
-  const { codes, loaded, chosen } = useSemesterLessons(plan, semester);
+  const { codes, loaded } = useSemesterLessons(plan, semester);
   const key = nextKeyDate(plan, semesters, new Date());
   const exams = codes.flatMap((code) => {
     const date = examOf(loaded[code], semester)?.date;
     return date ? [{ code, date }] : [];
   });
   const exam = examCountdown(exams);
-  const next = teachingOver(exams) ? null : nextClass(chosen, new Date(), termOf(semester));
   return [
-    ...(next ? [{ key: 'class' as const, text: `Next: ${next.text}` }] : []),
     ...(key ? [{ key: 'date' as const, text: `${key.title} · ${shortDate(key.date)} · ${inDays(key.inDays)}` }] : []),
     ...(exam ? [{ key: 'exam' as const, text: exam }] : []),
   ];
@@ -37,27 +35,18 @@ export function useUpNext(plan: Plan, semester: Semester, semesters: readonly Se
 
 const inDays = (n: number) => (n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`);
 
-/** Next lesson, nearest exam and the next NUS key date. Hidden when there is nothing to show. */
+/** The next NUS key date and nearest exam. Hidden when there is nothing to show. */
 export function UpNext({ plan, semester, semesters, className }: { plan: Plan; semester: Semester; semesters: readonly Semester[]; className?: string }) {
-  const { codes, loaded, chosen } = useSemesterLessons(plan, semester);
+  const { codes, loaded } = useSemesterLessons(plan, semester);
   const key = nextKeyDate(plan, semesters, new Date());
   const exams = codes.flatMap((code) => {
     const date = examOf(loaded[code], semester)?.date;
     return date ? [{ code, date }] : [];
   });
   const exam = examCountdown(exams);
-  const next = teachingOver(exams) ? null : nextClass(chosen, new Date(), termOf(semester));
-  if (!next && !exam && !key) return null;
+  if (!exam && !key) return null;
   return (
     <div className={cn('flex flex-col gap-2 rounded-xl border border-line bg-surface px-3.5 py-3 text-[13px]', className)}>
-      {next && (
-        <p className="m-0 flex items-start gap-2.5">
-          <CalendarClock className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-          <span>
-            <b>Next:</b> {next.text}
-          </span>
-        </p>
-      )}
       {key && (
         <p className="m-0 flex items-start gap-2.5">
           <CalendarDays className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { AlertCircle, AlertTriangle, CalendarClock, CalendarDays, GraduationCap, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CalendarDays, GraduationCap, X } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { UpNextItem } from '@/features/overview/up-next';
 import { FixButton, type FixItem } from '@/features/plan/plan-items';
@@ -59,13 +59,13 @@ const subscribe = (l: () => void) => {
 };
 export const useAlertListOpen = () => useSyncExternalStore(subscribe, () => listOpen);
 
-const INFO_ICON = { class: CalendarClock, date: CalendarDays, exam: GraduationCap } as const;
+const INFO_ICON = { date: CalendarDays, exam: GraduationCap } as const;
 /** How long each line shows in the island before the next one slides in. */
 const SLIDE_MS = 5000;
 
 /**
  * What needs sorting out, folded into one slim pill in the empty strip at the top of the page, so it covers nothing.
- * On Home it is a dynamic island: it also cycles through the next class, key date and exam.
+ * On Home it is a dynamic island: it also cycles through the next key date and exam.
  * Hover (or tap) drops everything down over the page. × hides an alert until it changes or a new term starts.
  * On phones the pill is replaced by the bell in the top bar.
  */
@@ -81,7 +81,7 @@ export function AlertStack({
   className,
 }: {
   items: FixItem[];
-  /** Useful lines for Home: next class, key date, exam. */
+  /** Useful lines for Home: key date, exam. */
   info?: UpNextItem[];
   health: number;
   dismissedCount: number;

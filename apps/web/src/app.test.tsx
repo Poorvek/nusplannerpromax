@@ -47,7 +47,7 @@ describe('app', () => {
     // The last step creates the plan; picking electives waits for the board.
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 
-    expect(await screen.findByRole('heading', { name: /short of your degree|of courses to pick|Every unit is planned/ }, { timeout: 10_000 })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: /short of your degree|of courses to pick|Every unit is planned/ }, { timeout: 10_000 })).toBeTruthy();
     // Desktop sidebar and phone tab bar both render; CSS decides which one shows.
     expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(2);
     expect(screen.getAllByRole('link', { name: 'Home' }).length).toBeGreaterThan(0);

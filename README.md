@@ -7,7 +7,7 @@ All in one place, and all in your browser.
 
 Live app: https://nusplannerpromax.vercel.app
 
-![Home: search and the top pill with plan health, above this week's timetable](docs/screenshots/home.png)
+![Home: a greeting, the next class with Get there and degree progress, above the semester timetable](docs/screenshots/home.png)
 
 ## Contents
 
@@ -171,7 +171,7 @@ Each programme shows a badge for how well it is verified.
 - Dismiss an alert with the cross.
   It stays hidden until it changes or a new term starts.
 - On Home the pill is a dynamic island.
-  It also cycles through your next class, the next key date and the next exam.
+  It also cycles through the next key date and the next exam.
 - On phones the pill becomes a bell in the top bar.
 - A plan health score starts at 100.
   It loses points for each kind of problem, with a cap per kind, and lists what to fix.
@@ -202,12 +202,14 @@ Each programme shows a badge for how well it is verified.
 - Weekly timetable built from NUSMods lesson data.
 - Vertical or horizontal layout, with 24-hour times.
 - A two-row header on phones.
-- Hover over or tap a lesson for **Switch class** and **Directions**.
+- Click or tap a lesson to see its other classes.
+  For **Directions**, hover over it, or use the button above the timetable after a tap.
 - Directions shows the room on a map with the nearest bus stops and their buses.
 - Hide a course from the timetable without removing it from your plan, or remove it with the bin.
 - Teaching a course? **TA** lets you pick every class you teach. It adds no units. **Take** switches it back, just as it was in your plan.
 - NUSMods links carry hidden and TA courses both ways.
-- **Up next** on Home shows your next class.
+- Home greets you with your next class and venue, with **Get there** for directions.
+  It moves on as each class ends.
 
 ### Exchange and internships
 

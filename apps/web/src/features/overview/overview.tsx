@@ -28,13 +28,13 @@ import { plans } from '@/lib/plans';
 import { formatGpa } from '@/lib/utils';
 import { GpaChart } from './gpa-chart';
 import { CountUp, useRevealOnce } from './gpa-motion';
-import { useFestive } from '@/features/festive/festive-decor';
 import { CoursePicker } from '@/features/plan/course-picker';
 import { SafetyCard } from '@/features/install/safety-card';
 import { FinishSetup } from './finish-setup';
 import { TimetableView } from '@/features/timetable/timetable-view';
+import { TodayCard } from './today-card';
 import { UpNext } from './up-next';
-import { breakdownHeadline, UnitBreakdownView } from './unit-breakdown';
+import { UnitBreakdownView } from './unit-breakdown';
 
 const stepBtn = 'grid size-10 place-items-center rounded-[9px] border border-line-strong bg-surface text-ink hover:bg-canvas sm:size-9';
 const MORE_KEY = 'plannerpromax:home-more-open';
@@ -49,7 +49,6 @@ export function Overview() {
   const { plan, semesters } = usePlan();
   const curriculum = useCurriculum();
   const facts = useCourseFacts(plan, semesters);
-  const festive = useFestive();
   const req = useMemo(() => (curriculum.status === 'ready' ? requirementProgress(curriculum.data, plan) : null), [curriculum, plan]);
   // Medicine and Dentistry publish no unit total: measure against the plan itself.
   const known = req?.total.target ?? plan.combination?.totalUnits ?? null;
@@ -102,14 +101,7 @@ export function Overview() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header>
-        <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
-          {plan.name} · Now: {current?.label} ({current?.academicLabel})
-        </p>
-        <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">{breakdownHeadline(units)}</h1>
-        {req && <p className="m-0 mt-1 text-[13px] text-muted">{req.degree.programmeName}</p>}
-        {festive && <p className="m-0 mt-1 text-[13px] font-semibold text-muted">{festive.greeting}</p>}
-      </header>
+      {current && <TodayCard plan={plan} semester={current} units={units} target={target} />}
 
       {/* One reminder at a time: keeping the plan safe first, then finishing setup. */}
       <div className="flex flex-col empty:hidden [&>*:not(:first-child)]:hidden">

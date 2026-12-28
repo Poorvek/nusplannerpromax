@@ -1,4 +1,4 @@
-import { abbreviate, minutes, type PlacedLesson } from '@plannerpromax/nusmods';
+import { minutes, type PlacedLesson } from '@plannerpromax/nusmods';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const SGT_OFFSET = 8 * 3_600_000;
@@ -15,8 +15,24 @@ export const clock = (hhmm: string) => {
   return `${String(h).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 };
 
-export interface NextClass {
-  text: string;
+/** By the hour in Singapore. */
+export function greeting(now: Date): string {
+  const h = Math.floor(sgt(now).minutes / 60);
+  return h < 5 || h >= 23 ? 'Up late?' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+}
+
+/** A day with classes still to come. */
+export interface ClassDay<T> {
+  /** 0 is today. */
+  offset: number;
+  /** "Mon 11 Jan", with the year when it is months away in another year. */
+  date: string;
+  /** The class on now, or the next one. */
+  next: T;
+  /** "Now, until 12:00", "in 25 min", "tomorrow", "in 14 days". */
+  when: string;
+  /** The classes after it that day, in order. */
+  later: T[];
 }
 
 /** The semester's dates, when NUS has published them. Without them, lessons repeat every week from today. */
@@ -55,10 +71,10 @@ const shortDay = (day: number, today: number) => {
 };
 
 /**
- * The next lesson from `now` in Singapore time. With the semester's dates it skips days before classes start,
- * recess, reading week on, public holidays and weeks a lesson does not meet. Without them it looks a week ahead.
+ * The first day from `now`, in Singapore time, with a class that has not ended. With the semester's dates it skips days before
+ * classes start, recess, reading week on, public holidays and weeks a lesson does not meet. Without them it looks a week ahead.
  */
-export function nextClass(lessons: readonly (PlacedLesson & { code: string })[], now = new Date(), term?: TeachingTerm): NextClass | null {
+export function nextClassDay<T extends PlacedLesson>(lessons: readonly T[], now = new Date(), term?: TeachingTerm): ClassDay<T> | null {
   const t = sgt(now);
   // Without dates, 8 days so a weekly class that already ended today shows next week.
   const horizon = term ? Math.max(0, dayNumber(term.reading[0]) - t.dayNumber) : 8;
@@ -71,26 +87,20 @@ export function nextClass(lessons: readonly (PlacedLesson & { code: string })[],
       if (w === null || term.holidays?.has(isoOf(dayNo))) continue;
       week = w;
     }
-    const candidates = lessons
+    const [next, ...later] = lessons
       .filter((l) => l.day === day && (offset > 0 || minutes(l.endTime) > t.minutes) && (!term || meetsOn(l, dayNo, week)))
       .sort((a, b) => minutes(a.startTime) - minutes(b.startTime));
-    const l = candidates[0];
-    if (!l) continue;
-    const until = offset * 1440 + minutes(l.startTime) - t.minutes;
+    if (!next) continue;
+    const until = minutes(next.startTime) - t.minutes;
     const when =
-      until <= 0
-        ? 'now'
-        : until < 60
-          ? `in ${until} min`
-          : offset === 0
-            ? `in ${Math.round(until / 60)} h`
-            : offset === 1
-              ? 'tomorrow'
-              : offset < 7
-                ? day.slice(0, 3)
-                : shortDay(dayNo, t.dayNumber);
-    const parts = [`${l.code} ${abbreviate(l.lessonType)}`, clock(l.startTime), l.venue, when].filter(Boolean);
-    return { text: parts.join(' · ') };
+      offset > 0
+        ? offset === 1
+          ? 'tomorrow'
+          : `in ${offset} days`
+        : until <= 0
+          ? `Now, until ${clock(next.endTime)}`
+          : `in ${[until >= 60 && `${Math.floor(until / 60)} h`, until % 60 > 0 && `${until % 60} min`].filter(Boolean).join(' ')}`;
+    return { offset, date: shortDay(dayNo, t.dayNumber), next, when, later };
   }
   return null;
 }
