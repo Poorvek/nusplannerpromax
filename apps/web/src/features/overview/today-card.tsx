@@ -31,7 +31,10 @@ export function TodayCard({ plan, semester, units, target }: { plan: Plan; semes
       <div className="flex flex-col gap-3 @4xl:flex-row @4xl:gap-6">
         <div className="flex min-w-0 flex-1 flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-6">
           <div className="min-w-0 @xl:flex-1">
-            <h1 className="m-0 text-[22px] font-semibold leading-tight tracking-tight md:text-[26px]">{festive?.greeting ?? greeting(now)}</h1>
+            <div className="flex flex-wrap items-baseline gap-x-2.5">
+              <h1 className="m-0 text-[22px] font-semibold leading-tight tracking-tight md:text-[26px]">{greeting(now)}</h1>
+              {festive && <span className="text-[13px] font-semibold text-muted">{festive.greeting}</span>}
+            </div>
             <p className="m-0 mt-0.5 text-[13px] text-muted">
               {day ? (
                 <>

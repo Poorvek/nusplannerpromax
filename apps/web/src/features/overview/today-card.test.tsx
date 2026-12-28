@@ -58,8 +58,10 @@ it('waits for every course, so a later class never passes for the next one', () 
   expect(screen.queryByText('IS1128')).toBeNull();
 });
 
-it('greets with the festival instead, on the days that have one', () => {
+it('keeps the time-of-day greeting on festive days, with the festival beside it', () => {
+  vi.useFakeTimers({ now: new Date('2027-05-20T11:00:00+08:00') });
   vi.mocked(useFestive).mockReturnValueOnce({ festival: null, greeting: 'Happy Vesak Day' });
   show('ready');
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Happy Vesak Day');
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Good morning');
+  expect(screen.getByText('Happy Vesak Day')).toBeTruthy();
 });
