@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Edge } from '@/lib/appearance';
+import { isHover } from '@/lib/hover';
 
 export function useDockVisibility(edge: Edge, auto: boolean) {
   const [asleep, setAsleep] = useState(false);
@@ -20,7 +21,7 @@ export function useDockVisibility(edge: Edge, auto: boolean) {
   useEffect(() => {
     wake();
     function edgeMove(event: PointerEvent) {
-      if (event.pointerType === 'touch' || event.buttons) return;
+      if (!isHover(event) || event.buttons) return;
       const distance = edge === 'top' ? event.clientY : edge === 'left' ? event.clientX : edge === 'right' ? innerWidth - event.clientX : innerHeight - event.clientY;
       if (distance <= 10) wake();
     }

@@ -6,12 +6,12 @@ import { useSyncExternalStore } from 'react';
  * palettes.test.ts measures both.
  */
 export const PALETTES = {
-  classic: { label: 'Classic', colours: ['#9749d6', '#0e861e', '#0000a8', '#940500', '#104872', '#ab6139', '#d70372', '#7604b6', '#1c53e7', '#1a4901', '#833269', '#5a6ca3'] },
-  ocean: { label: 'Ocean', colours: ['#766786', '#0000a8', '#8829cb', '#067132', '#2c67fc', '#03397f', '#541081', '#0c78a4', '#2d37d2', '#9156c5'] },
-  sunset: { label: 'Sunset', colours: ['#d0138a', '#7a710d', '#721405', '#8f6698', '#610372', '#cf3a21', '#4b4713', '#843167', '#b0062d', '#ab3fc2'] },
-  forest: { label: 'Forest', colours: ['#66503f', '#017c1f', '#b45c03', '#267d80', '#274702', '#657917', '#1b5759', '#6b7359', '#356c38', '#7b5600'] },
-  berry: { label: 'Berry', colours: ['#2c407f', '#df0913', '#9a00c3', '#a66259', '#7452f5', '#24009d', '#721310', '#c62d91', '#005bfc', '#750569'] },
-  slate: { label: 'Slate', colours: ['#574f71', '#7c6f39', '#584109', '#045a4f', '#2e7b83', '#99657f', '#824e3f', '#465d3f', '#5e6d9b', '#67333a'] },
+  classic: { label: 'Classic', colours: ['#2b75c4', '#92091b', '#7f6a06', '#b6547c', '#035b2b', '#652f9c', '#104883', '#238367', '#a63a08', '#7d5bc6', '#793750', '#228014'] },
+  ocean: { label: 'Ocean', colours: ['#1174cb', '#095242', '#643493', '#7b6c8e', '#2d816b', '#024694', '#48516f', '#775bc4', '#056786', '#3655ae'] },
+  sunset: { label: 'Sunset', colours: ['#cd4132', '#664161', '#956e06', '#920d0f', '#b34198', '#800c70', '#5b4201', '#95687e', '#a5274e', '#785e39'] },
+  forest: { label: 'Forest', colours: ['#547e62', '#632e03', '#0b5f0f', '#b55d23', '#285354', '#667104', '#72523a', '#007c7e', '#504f02', '#1b8343'] },
+  berry: { label: 'Berry', colours: ['#a73ca7', '#3e6be1', '#985c52', '#60067c', '#8f1007', '#30416a', '#c53047', '#3836b2', '#8466a6', '#7e235b'] },
+  slate: { label: 'Slate', colours: ['#4d4d79', '#787643', '#8d688f', '#035957', '#4d3f0c', '#357b88', '#7d4e3a', '#613240', '#436946', '#9d6759'] },
 } as const satisfies Record<string, { label: string; colours: readonly string[] }>;
 
 export type PaletteId = keyof typeof PALETTES;

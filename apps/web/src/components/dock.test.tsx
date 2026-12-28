@@ -16,10 +16,12 @@ vi.mock('@/lib/curriculum', () => ({ useCurriculum: () => ({ status: 'loading' }
 
 const Personalise = () => <><BackgroundPicker /><MenuSettings /></>;
 let wide = true;
+let touch = false;
 beforeEach(() => {
   wide = true;
+  touch = false;
   desktopNav.set('dock');
-  vi.stubGlobal('matchMedia', () => ({ matches: wide, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(hover: none)' ? touch : wide, addEventListener() {}, removeEventListener() {} }));
 });
 
 function Example() {
@@ -61,6 +63,15 @@ it('cancels previews on leave and ignores touch', () => {
   act(() => vi.advanceTimersByTime(3001));
   expect(screen.queryByRole('tooltip')).toBeNull();
   fireEvent.pointerOver(home, { pointerType: 'touch' });
+  act(() => vi.advanceTimersByTime(3001));
+  expect(screen.queryByRole('tooltip')).toBeNull();
+});
+
+it('shows no preview on touch screens, even when a tap claims to be a mouse', () => {
+  vi.useFakeTimers();
+  touch = true;
+  render(<Example />);
+  fireEvent.pointerOver(screen.getByRole('link', { name: 'Home' }), { pointerType: 'mouse' });
   act(() => vi.advanceTimersByTime(3001));
   expect(screen.queryByRole('tooltip')).toBeNull();
 });

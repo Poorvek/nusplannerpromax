@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { GripVertical } from 'lucide-react';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useMedia } from '@/lib/hooks';
+import { isHover } from '@/lib/hover';
 import { useTourOpen } from '@/features/tour/tour-store';
 import { useDockVisibility } from './use-dock-visibility';
 import { dockMode, dockLock, edges, position, type Edge } from '@/lib/appearance';
@@ -88,12 +89,12 @@ export function Dock({ edge }: { edge: Edge }) {
       </filter>
     </svg>
     {visibility.asleep && <button type="button" className="dock-reveal" data-edge={edge}
-      aria-label="Show dock" onPointerEnter={(e) => { if (e.pointerType === 'mouse') visibility.wake(); }}
+      aria-label="Show dock" onPointerEnter={(e) => { if (isHover(e)) visibility.wake(); }}
       onClick={visibility.wake} />}
     {drag && <div aria-hidden className="dock-target" data-edge={drag.target}>Drop {drag.target}</div>}
     <nav aria-label="Main" className="planner-dock" data-edge={edge} data-dragging={!!drag}
       data-asleep={visibility.asleep} data-locked={locked} data-small={small}
-      onPointerEnter={(e) => { if (e.pointerType === 'mouse') visibility.over(true); }}
+      onPointerEnter={(e) => { if (isHover(e)) visibility.over(true); }}
       onPointerLeave={() => visibility.over(false)}
       onFocus={(e) => visibility.focus(e.target.matches(':focus-visible'))}
       onKeyDown={() => visibility.focus(true)}
@@ -129,8 +130,8 @@ export function Dock({ edge }: { edge: Edge }) {
       </button>}
       {dockPages.map((page) => (
         <Link key={page.to} to={page.to} draggable={false} aria-label={page.label} activeOptions={{ exact: page.to === '/' }}
-          onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !e.buttons) show(page); }}
-          onPointerLeave={clear} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) show(page); }} onBlur={clear}>
+          onPointerEnter={(e) => { if (isHover(e) && !e.buttons) show(page); }}
+          onPointerLeave={clear} onFocus={(e) => { if (!window.matchMedia?.('(hover: none)').matches && e.currentTarget.matches(':focus-visible')) show(page); }} onBlur={clear}>
           <page.icon aria-hidden />
           <span>{page.short}</span>
         </Link>

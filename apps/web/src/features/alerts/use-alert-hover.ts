@@ -1,4 +1,5 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
+import { isHover } from '@/lib/hover';
 
 export function useAlertHover(open: boolean, change: (open: boolean) => void, closeOnLeave = true) {
   const timer = useRef<number | undefined>(undefined);
@@ -16,7 +17,7 @@ export function useAlertHover(open: boolean, change: (open: boolean) => void, cl
 
   return {
     onPointerEnter(event: PointerEvent) {
-      if (event.pointerType !== 'mouse' || event.buttons) return;
+      if (!isHover(event) || event.buttons) return;
       cancel();
       // Keep a fresh alert open while it is being read.
       if (open) change(true);
@@ -24,7 +25,7 @@ export function useAlertHover(open: boolean, change: (open: boolean) => void, cl
     },
     onPointerLeave(event: PointerEvent) {
       cancel();
-      if (open && closeOnLeave && event.pointerType === 'mouse') change(false);
+      if (open && closeOnLeave && isHover(event)) change(false);
     },
     onPointerCancel: cancel,
     onClickCapture: cancel,
