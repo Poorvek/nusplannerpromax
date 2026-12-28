@@ -20,7 +20,7 @@ export function useAlertHover(open: boolean, change: (open: boolean) => void, cl
       cancel();
       // Keep a fresh alert open while it is being read.
       if (open) change(true);
-      else timer.current = window.setTimeout(() => change(true), 1000);
+      else timer.current = window.setTimeout(() => change(true), 200);
     },
     onPointerLeave(event: PointerEvent) {
       cancel();
