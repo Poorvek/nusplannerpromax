@@ -1,5 +1,4 @@
 import { activeInSemester, type Plan, type Semester } from '@plannerpromax/domain';
-import type { PlacedLesson } from '@plannerpromax/nusmods';
 import { Volume2, VolumeX } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
@@ -48,7 +47,7 @@ export interface WhackArgs {
   /** The semester whose grid is shown. */
   sem: Semester;
   codes: string[];
-  chosen: PlacedLesson[];
+  chosen: readonly { day: string; startTime: string; endTime: string }[];
   /** Exam dates of the shown semester's courses. */
   exams: ExamInfo[];
   days: string[];

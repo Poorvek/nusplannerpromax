@@ -2,8 +2,8 @@
 .lesson {
   /* Strong enough to tell courses apart; text colours below keep 4.5:1 on every palette colour. */
   --tint: 36%;
-  --ct: color-mix(in srgb, var(--c) 15%, #000);
-  --cv: color-mix(in srgb, var(--c) 20%, #3a3a3a);
+  --ct: #111113;
+  --cv: #111113;
   container-type: size;
   cursor: pointer;
   padding: 3px 6px 3px 8px;
@@ -22,8 +22,8 @@
 }
 .dark .lesson {
   --tint: 50%;
-  --ct: color-mix(in srgb, var(--c) 40%, #fff);
-  --cv: color-mix(in srgb, var(--c) 25%, #fff);
+  --ct: #fff;
+  --cv: #fff;
 }
 .lesson .l-code {
   display: block;
@@ -51,6 +51,56 @@
   .lesson .l-weeks {
     display: block;
   }
+}
+
+/* Phones showing the whole week: seven-character codes and rooms fit a sixth of the screen. */
+.narrow .lesson {
+  padding: 3px 1px 3px 6px;
+}
+.narrow .lesson .l-code {
+  font-size: 10.5px;
+  letter-spacing: -0.01em;
+}
+.narrow .lesson .l-type,
+.narrow .lesson .l-venue {
+  font-size: 9.5px;
+}
+@container (min-width: 44px) and (min-height: 37px) {
+  .narrow .lesson .l-venue {
+    display: block;
+  }
+}
+/* The Swap tag takes the room's line. */
+.narrow .lesson[data-state='ghost'] .l-venue {
+  display: none;
+}
+.narrow .lesson .l-swap {
+  top: auto;
+  right: 2px;
+  bottom: 2px;
+  padding: 0 5px;
+  font-size: 9px;
+}
+
+.lesson.exam {
+  cursor: default;
+}
+.day-off {
+  --k: var(--color-muted);
+  color: var(--k);
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--k) 13%, transparent) 0 8px, transparent 8px 16px);
+}
+.day-off[data-tone='rest'] {
+  --k: #2f6fb3;
+}
+.dark .day-off[data-tone='rest'] {
+  --k: #7db7ee;
+}
+.day-off[data-tone='good'] {
+  --k: var(--color-good);
+}
+.day-off[data-tone='exams'] {
+  --k: var(--color-bad);
 }
 
 /* Pointing at a course in the lists below: its blocks stand out, the rest fade. */
@@ -131,7 +181,7 @@
   }
 }
 @container (max-width: 55px) {
-  .lesson .l-swap {
+  :not(.narrow) > div > .lesson .l-swap {
     display: none;
   }
 }
@@ -157,4 +207,34 @@
   .lesson .l-swap {
     transition: none;
   }
+}
+
+/* Dots and bars in a course's colour, lifted on dark cards. */
+.course-dot {
+  background: var(--c);
+}
+.dark .course-dot {
+  background: color-mix(in srgb, var(--c) 55%, #fff);
+}
+/* The chosen day is dark on light screens and white on dark ones. */
+[aria-checked='true'] .course-dot {
+  background: color-mix(in srgb, var(--c) 55%, #fff);
+}
+.dark [aria-checked='true'] .course-dot {
+  background: var(--c);
+}
+.day-dot {
+  background: var(--color-line-strong);
+}
+.day-dot[data-tone='rest'] {
+  background: #2f6fb3;
+}
+.dark .day-dot[data-tone='rest'] {
+  background: #7db7ee;
+}
+.day-dot[data-tone='good'] {
+  background: var(--color-good);
+}
+.day-dot[data-tone='exams'] {
+  background: var(--color-bad);
 }

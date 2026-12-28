@@ -70,6 +70,8 @@ interface CoursePickerProps {
   onShowInPlan?: (moduleId: string) => void;
   /** Also searches rooms, and opens the one picked. */
   onVenue?: (code: string, sem: string) => void;
+  /** The search pill in the top bar: the picker unfolds from it, with its search field in the pill's place. */
+  anchor?: HTMLElement | null;
 }
 
 /** Matching rooms come after this many courses, unless they fit the search better. */
@@ -81,7 +83,21 @@ const plainText = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
  * prerequisites, offering in that semester, preclusions and exam clashes. Problems are shown, never hidden,
  * and the student can still add with one more tap when they know better (for example a waiver).
  */
-export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenChange, initialSem, slot, filters, onAdd, onShowInPlan, onVenue, replacing }: CoursePickerProps) {
+export function CoursePicker({
+  plan: sourcePlan,
+  semesters,
+  facts,
+  open,
+  onOpenChange,
+  initialSem,
+  slot,
+  filters,
+  onAdd,
+  onShowInPlan,
+  onVenue,
+  replacing,
+  anchor,
+}: CoursePickerProps) {
   // check the replacement against the remaining courses, including prerequisites and preclusions
   const plan = useMemo(() => (replacing ? { ...sourcePlan, modules: sourcePlan.modules.filter((m) => m.id !== replacing.id) } : sourcePlan), [sourcePlan, replacing]);
   const curriculum = useCurriculum();
@@ -551,6 +567,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
   /** Choosing from the list, rather than answering a question about a course already picked. */
   const listing = !already && !countAs && !pending && !confirm;
   const focused = phone && listing && searching;
+  const inBar = Boolean(anchor) && !phone && listing;
   const allocates = !space && !slot;
   const ringsRow = !limited && (
     <ProgressRings
@@ -646,13 +663,25 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
   const stepMet = onVenue && countAs && !stepIssues.some((i) => i.tree && i.kind !== 'coreq') ? metPrereqs(plan, semesters, countAs.c.code, target.id, facts) : null;
   const pendingBad = pendingIssues.some((i) => i.severity === 'error');
 
+  const countMini = onVenue && allocates && (
+    <Mini label="Count towards" text={countLabel} open={countOpen} onOpenChange={setCountOpen} className="w-[400px]">
+      {rings.length > 1 && ringsRow}
+      {countChips}
+    </Mini>
+  );
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         aria-describedby="picker-desc"
-        hideClose={focused}
+        hideClose={focused || inBar}
+        anchor={phone ? null : anchor}
         // Phones: fills the screen above the keyboard, so the last courses are never behind it.
-        className="max-sm:top-3 max-sm:flex max-sm:h-[calc(100dvh-12px)] max-sm:max-h-none max-sm:w-full max-sm:flex-col max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0"
+        // From the top bar: the search stays a slim bar and the results sit in a card of their own below it.
+        className={cn(
+          'max-sm:top-3 max-sm:flex max-sm:h-[calc(100dvh-12px)] max-sm:max-h-none max-sm:w-full max-sm:flex-col max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0',
+          inBar && 'sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none',
+        )}
         style={area ? { top: area.top + 12, height: area.height - 12 } : undefined}
         onOpenAutoFocus={(e) => {
           if (!phone) return;
@@ -661,18 +690,13 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
           (e.currentTarget as HTMLElement).focus();
         }}
       >
-        <div className={cn('flex flex-wrap items-center gap-2', !focused && 'pr-9')}>
-          <DialogTitle className={cn('mr-auto', focused && 'sr-only')}>
+        <div className={cn('flex flex-wrap items-center gap-2', !focused && !inBar && 'pr-9')}>
+          <DialogTitle className={cn('mr-auto', (focused || inBar) && 'sr-only')}>
             {slot ? (space ? `Pick: ${space.label}` : 'Pick any course') : replacing ? `Replace ${replacing.code}` : onVenue ? 'Search' : 'Add a course'}
           </DialogTitle>
           {!phone && listing && (
             <>
-              {onVenue && allocates && (
-                <Mini label="Count towards" text={countLabel} open={countOpen} onOpenChange={setCountOpen} className="w-[400px]">
-                  {rings.length > 1 && ringsRow}
-                  {countChips}
-                </Mini>
-              )}
+              {!inBar && countMini}
               {!onVenue && (
                 <Mini label="Semester to add to" text={semText} open={semOpen} onOpenChange={setSemOpen}>
                   <SemesterPicker
@@ -841,7 +865,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
             </div>
           </div>
         ) : (
-          <div className={cn('flex flex-col gap-3', focused ? 'mt-0' : 'mt-4 max-sm:mt-3', phone && listing && 'min-h-0 flex-1')}>
+          <div className={cn('flex flex-col', inBar ? 'gap-2' : 'gap-3', focused || inBar ? 'mt-0' : 'mt-4 max-sm:mt-3', phone && listing && 'min-h-0 flex-1')}>
             {!listing && semesterRow('Adding to')}
             {confirm && slot && (
               <div className="flex flex-col gap-3 rounded-xl border border-line p-3 text-[13px]">
@@ -912,7 +936,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                   </p>
                 )}
                 {!phone && allocates && !onVenue && <ChoiceField label="Count towards">{countChips}</ChoiceField>}
-                <div className={cn('flex items-center gap-3', onVenue && 'order-first')}>
+                <div className={cn('flex items-center gap-3', onVenue && 'order-first', inBar && 'h-9 rounded-full border border-accent bg-surface pr-1 shadow-lg')}>
                   <div className="relative min-w-0 flex-1">
                     <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-accent" aria-hidden />
                     <Input
@@ -923,7 +947,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder={
                         onVenue
-                          ? 'Course or venue'
+                          ? 'Search courses, venues'
                           : limited
                             ? `Filter ${slot!.codes.length} courses`
                             : !waiting
@@ -933,7 +957,7 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                               : 'Loading the NUSMods course list...'
                       }
                       aria-label={onVenue ? 'Search courses and venues' : 'Search courses'}
-                      className="min-h-11 rounded-xl pl-10 max-sm:pr-11"
+                      className={cn('min-h-11 rounded-xl pl-10 max-sm:pr-11', inBar && 'h-[34px] min-h-0 rounded-full border-0 bg-transparent pl-9 focus-visible:outline-none')}
                     />
                     {phone && query && (
                       <button
@@ -949,6 +973,16 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                       </button>
                     )}
                   </div>
+                  {inBar && (
+                    <button
+                      type="button"
+                      aria-label="Close"
+                      onClick={() => onOpenChange(false)}
+                      className="flex h-[34px] shrink-0 items-center gap-1 rounded-full px-2.5 text-xs text-muted hover:text-ink"
+                    >
+                      esc <X className="size-3.5" aria-hidden />
+                    </button>
+                  )}
                   {focused && (
                     <button
                       type="button"
@@ -963,135 +997,149 @@ export function CoursePicker({ plan: sourcePlan, semesters, facts, open, onOpenC
                     </button>
                   )}
                 </div>
-                {phone && !focused && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {!onVenue && (
-                      <PanelButton label="Semester to add to" onClick={() => setSemOpen(true)}>
-                        {semText}
-                      </PanelButton>
-                    )}
-                    {allocates ? (
-                      <PanelButton label="Count towards" onClick={() => setCountOpen(true)}>
-                        {countLabel}
-                      </PanelButton>
-                    ) : (
-                      ringsRow
-                    )}
-                  </div>
-                )}
-                {(phone || onVenue) && ring && allocates && (
-                  <p className="m-0 flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
-                    <span>Showing {ring.name.replace(/^Specialisation: /, '')} courses.</span>
-                    <button type="button" onClick={() => setRingKey(null)} className="min-h-9 font-medium text-accent">
-                      Show all
+                <div className={inBar ? 'flex flex-col gap-2 rounded-[18px] border border-line-strong bg-surface p-2.5 shadow-2xl' : 'contents'}>
+                  {phone && !focused && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {!onVenue && (
+                        <PanelButton label="Semester to add to" onClick={() => setSemOpen(true)}>
+                          {semText}
+                        </PanelButton>
+                      )}
+                      {allocates ? (
+                        <PanelButton label="Count towards" onClick={() => setCountOpen(true)}>
+                          {countLabel}
+                        </PanelButton>
+                      ) : (
+                        ringsRow
+                      )}
+                    </div>
+                  )}
+                  {(phone || onVenue) && ring && allocates && (
+                    <p className="m-0 flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
+                      <span>Showing {ring.name.replace(/^Specialisation: /, '')} courses.</span>
+                      <button type="button" onClick={() => setRingKey(null)} className="min-h-9 font-medium text-accent">
+                        Show all
+                      </button>
+                    </p>
+                  )}
+                  {slot && swappable && others.length > 0 && (limited || spaceFor === 'any') && (
+                    <button type="button" onClick={() => setSpaceFor(spaceFor === 'any' ? '' : 'any')} className="min-h-9 self-start text-[13px] font-medium text-accent">
+                      {spaceFor === 'any' ? `Only ${slot.label} courses` : 'Search all courses'}
                     </button>
-                  </p>
-                )}
-                {slot && swappable && others.length > 0 && (limited || spaceFor === 'any') && (
-                  <button type="button" onClick={() => setSpaceFor(spaceFor === 'any' ? '' : 'any')} className="min-h-9 self-start text-[13px] font-medium text-accent">
-                    {spaceFor === 'any' ? `Only ${slot.label} courses` : 'Search all courses'}
-                  </button>
-                )}
-                {!query.trim() && !space && !chosenFilter && !ring && ranked.length > 0 && (
-                  <p className="m-0 text-[13px] text-muted">{category ? `${categories[category] ?? category} courses` : 'Still needed in your plan'}</p>
-                )}
-                {listFailed && (
-                  <p role="status" className="m-0 text-sm text-warn">
-                    NUSMods is unavailable, so these are saved courses.
-                  </p>
-                )}
-                <ul
-                  aria-busy={waiting}
-                  className="m-0 list-none overflow-y-auto p-0 max-sm:-mx-2 max-sm:min-h-0 max-sm:flex-1 max-sm:pb-[max(12px,env(safe-area-inset-bottom))] sm:max-h-[45vh]"
-                  aria-label="Results"
-                >
-                  {waiting && !ranked.length && (
-                    <li role="status" className="px-2.5">
-                      <span className="sr-only">Loading courses</span>
-                      {[80, 60, 70, 50].map((width) => (
-                        <div key={width} className="flex min-h-11 items-center gap-3" aria-hidden>
-                          <span className="loading-line w-14" />
-                          <span className="loading-line" style={{ width: width + '%' }} />
-                        </div>
-                      ))}
-                    </li>
                   )}
-                  {roomsAt === 0 && roomRows}
-                  {ranked.map(({ c, issues }, i) => {
-                    const tone = (i: Issue) => (i.severity === 'error' ? 'text-bad' : 'text-warn');
-                    return (
-                      <Fragment key={c.code}>
-                        <li className="reveal-data group/row relative">
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => pick(c)}
-                            onMouseEnter={() => setHovered(c.code)}
-                            onMouseLeave={() => setHovered(null)}
-                            onFocus={() => setHovered(c.code)}
-                            onBlur={() => setHovered(null)}
-                            className={cn(
-                              'flex min-h-11 w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-accent-soft disabled:opacity-60',
-                              retired(c.code) && 'opacity-60',
-                            )}
-                          >
-                            <span className="flex w-full items-center gap-2">
-                              {onVenue && <BookOpen className="mr-0.5 size-4 shrink-0 text-muted" aria-hidden />}
-                              <span className="min-w-0 flex-1">
-                                <b>{c.code}</b> <span className="text-muted">{c.title}</span>
-                              </span>
-                              {movable(c.code) ? <Badge tone="accent">Moves here</Badge> : inPlan.has(c.code) && <Badge>In plan</Badge>}
-                              {c.code === space?.suggest?.code && <Badge tone="accent">Suggested</Badge>}
-                              {retired(c.code) && <Badge>Not offered</Badge>}
-                              {lastRan(c.code) && <Badge className="shrink-0 whitespace-nowrap">Last ran {lastRan(c.code)}</Badge>}
-                              <span className="text-xs text-muted max-sm:max-w-[104px] max-sm:text-right">
-                                {categories[suggestedCategory(data, plan, c.code)] ?? suggestedCategory(data, plan, c.code)}
-                              </span>
-                              {c.units != null && <span className="shrink-0 text-muted">{c.units}u</span>}
-                            </span>
-                            {issues
-                              .filter((x) => !x.tree)
-                              .map((x) => (
-                                <span key={x.message} className={cn('text-xs', onVenue && 'pl-[26px]', tone(x))}>
-                                  {x.message}
+                  <div className={inBar ? 'flex min-h-9 items-center justify-between gap-3 pl-2.5' : 'contents'}>
+                    <p className="m-0 text-[13px] text-muted empty:hidden">
+                      {!query.trim() &&
+                        !space &&
+                        !chosenFilter &&
+                        !ring &&
+                        ranked.length > 0 &&
+                        (category ? `${categories[category] ?? category} courses` : 'Still needed in your plan')}
+                    </p>
+                    {inBar && <span className="ml-auto">{countMini}</span>}
+                  </div>
+                  {listFailed && (
+                    <p role="status" className="m-0 text-sm text-warn">
+                      NUSMods is unavailable, so these are saved courses.
+                    </p>
+                  )}
+                  <ul
+                    aria-busy={waiting}
+                    className="m-0 list-none overflow-y-auto p-0 max-sm:-mx-2 max-sm:min-h-0 max-sm:flex-1 max-sm:pb-[max(12px,env(safe-area-inset-bottom))] sm:max-h-[45vh]"
+                    aria-label="Results"
+                  >
+                    {waiting && !ranked.length && (
+                      <li role="status" className="px-2.5">
+                        <span className="sr-only">Loading courses</span>
+                        {[80, 60, 70, 50].map((width) => (
+                          <div key={width} className="flex min-h-11 items-center gap-3" aria-hidden>
+                            <span className="loading-line w-14" />
+                            <span className="loading-line" style={{ width: width + '%' }} />
+                          </div>
+                        ))}
+                      </li>
+                    )}
+                    {roomsAt === 0 && roomRows}
+                    {ranked.map(({ c, issues }, i) => {
+                      const tone = (i: Issue) => (i.severity === 'error' ? 'text-bad' : 'text-warn');
+                      return (
+                        <Fragment key={c.code}>
+                          <li className="reveal-data group/row relative">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => pick(c)}
+                              onMouseEnter={() => setHovered(c.code)}
+                              onMouseLeave={() => setHovered(null)}
+                              onFocus={() => setHovered(c.code)}
+                              onBlur={() => setHovered(null)}
+                              className={cn(
+                                'flex min-h-11 w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-accent-soft disabled:opacity-60',
+                                retired(c.code) && 'opacity-60',
+                              )}
+                            >
+                              <span className="flex w-full items-center gap-2">
+                                {onVenue && <BookOpen className="mr-0.5 size-4 shrink-0 text-muted" aria-hidden />}
+                                <span className="min-w-0 flex-1">
+                                  <b>{c.code}</b> <span className="text-muted">{c.title}</span>
                                 </span>
-                              ))}
-                          </button>
-                          {/* With a mouse; on touch, the same links are one tap away on the course itself. */}
-                          <NusmodsLinks code={c.code} className="absolute right-1.5 top-1.5 hidden rounded-full bg-accent-soft pl-2 group-hover/row:flex" />
-                          {issues
-                            .filter((x) => x.tree)
-                            .map((x) => {
-                              const id = `${c.code} ${x.kind}`;
-                              return (
-                                <div key={id} className={cn('-mt-1.5 pb-1 pr-2.5', onVenue ? 'pl-9' : 'pl-2.5')}>
-                                  <button
-                                    type="button"
-                                    aria-expanded={treeFor === id}
-                                    onClick={() => setTreeFor(treeFor === id ? '' : id)}
-                                    className={cn('inline-flex min-h-8 items-center gap-1 text-left text-xs hover:underline max-sm:min-h-9', tone(x))}
-                                  >
-                                    {x.brief}
-                                    <ChevronDown className={cn('size-3.5 shrink-0 transition-transform', treeFor === id && 'rotate-180')} aria-hidden />
-                                  </button>
-                                  {treeFor === id && <PrereqTree issue={x} className="mb-1.5 mt-1" />}
-                                </div>
-                              );
-                            })}
-                        </li>
-                        {i + 1 === roomsAt && roomRows}
-                      </Fragment>
-                    );
-                  })}
-                  {!query && ranked.length === 0 && !limited && !waiting && (
-                    <li className="p-3 text-sm text-muted">{activeFilter?.hint ? `${activeFilter.hint}. ` : ''}Type a code or title.</li>
-                  )}
-                  {!query && limited && !ranked.length && <li className="p-3 text-sm text-muted">All listed courses are already in your plan. Check their categories.</li>}
-                  {!waiting && query && ranked.length === 0 && rooms.length === 0 && <li className="p-3 text-sm text-muted">Nothing matches “{query}”.</li>}
-                </ul>
+                                {movable(c.code) ? <Badge tone="accent">Moves here</Badge> : inPlan.has(c.code) && <Badge>In plan</Badge>}
+                                {c.code === space?.suggest?.code && <Badge tone="accent">Suggested</Badge>}
+                                {retired(c.code) && <Badge>Not offered</Badge>}
+                                {lastRan(c.code) && <Badge className="shrink-0 whitespace-nowrap">Last ran {lastRan(c.code)}</Badge>}
+                                <span className="text-xs text-muted max-sm:max-w-[104px] max-sm:text-right">
+                                  {categories[suggestedCategory(data, plan, c.code)] ?? suggestedCategory(data, plan, c.code)}
+                                </span>
+                                {c.units != null && <span className="shrink-0 text-muted">{c.units}u</span>}
+                              </span>
+                              {issues
+                                .filter((x) => !x.tree)
+                                .map((x) => (
+                                  <span key={x.message} className={cn('text-xs', onVenue && 'pl-[26px]', tone(x))}>
+                                    {x.message}
+                                  </span>
+                                ))}
+                            </button>
+                            {/* With a mouse; on touch, the same links are one tap away on the course itself. */}
+                            <NusmodsLinks code={c.code} className="absolute right-1.5 top-1.5 hidden rounded-full bg-accent-soft pl-2 group-hover/row:flex" />
+                            {issues
+                              .filter((x) => x.tree)
+                              .map((x) => {
+                                const id = `${c.code} ${x.kind}`;
+                                return (
+                                  <div key={id} className={cn('-mt-1.5 pb-1 pr-2.5', onVenue ? 'pl-9' : 'pl-2.5')}>
+                                    <button
+                                      type="button"
+                                      aria-expanded={treeFor === id}
+                                      onClick={() => setTreeFor(treeFor === id ? '' : id)}
+                                      className={cn('inline-flex min-h-8 items-center gap-1 text-left text-xs hover:underline max-sm:min-h-9', tone(x))}
+                                    >
+                                      {x.brief}
+                                      <ChevronDown className={cn('size-3.5 shrink-0 transition-transform', treeFor === id && 'rotate-180')} aria-hidden />
+                                    </button>
+                                    {treeFor === id && <PrereqTree issue={x} className="mb-1.5 mt-1" />}
+                                  </div>
+                                );
+                              })}
+                          </li>
+                          {i + 1 === roomsAt && roomRows}
+                        </Fragment>
+                      );
+                    })}
+                    {!query && ranked.length === 0 && !limited && !waiting && (
+                      <li className="p-3 text-sm text-muted">{activeFilter?.hint ? `${activeFilter.hint}. ` : ''}Type a code or title.</li>
+                    )}
+                    {!query && limited && !ranked.length && <li className="p-3 text-sm text-muted">All listed courses are already in your plan. Check their categories.</li>}
+                    {!waiting && query && ranked.length === 0 && rooms.length === 0 && <li className="p-3 text-sm text-muted">Nothing matches “{query}”.</li>}
+                  </ul>
+                </div>
               </>
             )}
-            <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted max-sm:empty:hidden">
+            <p
+              role="status"
+              aria-live="polite"
+              className={cn('m-0 min-h-5 text-[13px] text-muted max-sm:empty:hidden', inBar && 'rounded-xl border border-line bg-surface px-3 py-2 shadow-lg empty:hidden')}
+            >
               {status}
             </p>
             {/* Any saved space can go: the student may not need it, or plans to cover it some other way. Undo brings it back. */}

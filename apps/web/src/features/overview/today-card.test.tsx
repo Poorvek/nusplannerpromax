@@ -15,6 +15,7 @@ vi.mock('@/features/venues/venue-store', () => ({ openVenue: vi.fn() }));
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  localStorage.clear();
 });
 
 const lesson = (code: string, startTime: string, endTime: string, venue: string) => ({
@@ -44,13 +45,16 @@ it('shows the class next up with the way there, and the rest of the day', () => 
   vi.useFakeTimers({ now: new Date('2027-01-11T01:30:00Z') });
   show('ready');
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Good morning');
-  expect(screen.getByRole('link').textContent).toBe('12u short of your degree');
   expect(screen.getByRole('banner').textContent).toContain('Today · Mon 11 Jan · in 30 min');
-  fireEvent.click(screen.getByRole('button', { name: 'Get there: LT9' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Directions to LT9' }));
   expect(openVenue).toHaveBeenCalledWith({ code: 'LT9', sem: 'Y1S2' });
+  // The rest opens on demand, so the timetable stays in view.
+  expect(screen.queryByRole('listitem')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Rest of the day and degree' }));
+  expect(screen.getByRole('link').textContent).toBe('12u short of your degree');
   // Nowhere to walk to for an online class.
   expect(screen.getByRole('listitem').textContent).toContain('IS2109 LEC · Online');
-  expect(screen.getAllByRole('button')).toHaveLength(1);
+  expect(screen.getAllByRole('button')).toHaveLength(2);
 });
 
 it('waits for every course, so a later class never passes for the next one', () => {

@@ -24,12 +24,17 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
 });
+const unfold = () => fireEvent.click(screen.getByRole('button', { name: /Next steps/ }));
 
 describe('finish setting up', () => {
   it('puts past gaps first and links to the next regular term ahead of special term', () => {
     const p = plan();
     p.slots.push(space('past', 'Y1S2'), space('current', 'Y2S1'), space('special', 'Y2ST'));
     render(<FinishSetup plan={p} semesters={semesters} checks={[]} />);
+    // Folded, only the first step shows.
+    expect(screen.queryByText('Plan Y3 Sem 1')).toBeNull();
+    expect(screen.getByText('Review Y1 Sem 2 history')).toBeTruthy();
+    unfold();
     expect(screen.getByText('Review Y1 Sem 2 history')).toBeTruthy();
     expect(screen.getByText('Choose courses for Y2 Sem 1')).toBeTruthy();
     expect(screen.getByText('Plan Y3 Sem 1')).toBeTruthy();
@@ -37,6 +42,7 @@ describe('finish setting up', () => {
 
   it('lists what setup left for later and stays dismissed', () => {
     render(<FinishSetup plan={plan()} semesters={semesters} checks={[{ name: 'Internship', detail: 'Check with your faculty.' } as ManualCheck]} />);
+    unfold();
     const card = screen.getByRole('region', { name: 'Finish setting up' });
     expect(screen.getByText('Later')).toBeTruthy();
     expect(screen.getByText('This week')).toBeTruthy();
@@ -52,17 +58,16 @@ describe('finish setting up', () => {
     expect(screen.queryByLabelText('Finish setting up')).toBeNull();
   });
 
-  it('folds away and stays folded, still saying how many steps are left', () => {
+  it('starts folded, saying how many steps are left, and remembers being opened', () => {
     render(<FinishSetup plan={plan()} semesters={semesters} checks={[]} />);
-    expect(screen.getAllByRole('listitem')).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: /Next steps/ }));
     expect(screen.queryByRole('listitem')).toBeNull();
+    expect(screen.getByRole('button', { name: /Next steps/ }).textContent).toContain('2 steps');
+    unfold();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
     cleanup();
     render(<FinishSetup plan={plan()} semesters={semesters} checks={[]} />);
-    expect(screen.queryByRole('listitem')).toBeNull();
-    const header = screen.getByRole('button', { name: /Next steps/ });
-    expect(header.textContent).toContain('2 steps');
-    fireEvent.click(header);
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    unfold();
+    expect(screen.queryByRole('listitem')).toBeNull();
   });
 });

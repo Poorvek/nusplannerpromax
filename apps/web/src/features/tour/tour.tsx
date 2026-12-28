@@ -21,7 +21,7 @@ const MENU = 'button[aria-label="Open navigation"]';
 export const TOUR_STEPS: TourStep[] = [
   {
     title: 'Home',
-    body: 'Your next class and how to get there, then this semester’s timetable.\nTap a lesson for other classes or directions.\nPoint at or tap a course code to open it in Plan or NUSMods.',
+    body: 'Your next class, how to get there, and how far through the semester you are.\nTap a lesson for directions or other classes.\nSwitch to Weekly to step through real weeks, with holidays and your exams.\nPoint at or tap a course code to open it in Plan or NUSMods.',
     anchors: ['[role="radiogroup"][aria-label="Timetable semester"]', 'a[href="/"]'],
   },
   {

@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { PlanValidationError, plans } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 
-type Toast = { id: number; text: string; undo: boolean };
+type Action = { label: string; run: () => void };
+type Toast = { id: number; text: string; undo: boolean; action?: Action };
 let listener: ((t: Toast) => void) | null = null;
 let next = 0;
 
-/** Shows a short note at the bottom of the screen, with Undo for the last plan change. */
-export function toast(text: string, { undo = true }: { undo?: boolean } = {}): void {
-  listener?.({ id: ++next, text, undo });
+/** Shows a short note at the bottom of the screen, with Undo for the last plan change, or a button of its own. */
+export function toast(text: string, { undo = true, action }: { undo?: boolean; action?: Action } = {}): void {
+  listener?.({ id: ++next, text, undo: undo && !action, action });
 }
 
 const notSaved = (e: unknown) => toast(`Not saved. ${(e as Error).message}`, { undo: false });
@@ -40,7 +41,7 @@ export function Toaster({ planId }: { planId: string }) {
   }, []);
   useEffect(() => {
     if (!shown) return;
-    const t = setTimeout(() => setShown(false), 5000);
+    const t = setTimeout(() => setShown(false), current?.action ? 10_000 : 5000);
     return () => clearTimeout(t);
   }, [shown, current]);
 
@@ -55,13 +56,26 @@ export function Toaster({ planId }: { planId: string }) {
       aria-live="polite"
       className={cn(
         'dock-notice fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-6 z-[70] mx-auto flex max-w-md items-center gap-3 rounded-xl bg-ink px-4 py-3 text-[13px] text-canvas shadow-lg transition-[transform,opacity] duration-300 ease-out',
-        shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[150%] opacity-0',
+        // Fades where it is. Sliding out past the edge left its black there, and Safari tinted its bottom bar with it.
+        shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0',
       )}
     >
       <span className="min-w-0 flex-1">{current?.text}</span>
       {current?.undo && (
         <button type="button" onClick={() => void undo()} className="min-h-9 shrink-0 font-semibold text-accent-soft hover:underline">
           Undo
+        </button>
+      )}
+      {current?.action && (
+        <button
+          type="button"
+          onClick={() => {
+            current.action!.run();
+            setShown(false);
+          }}
+          className="min-h-9 shrink-0 font-semibold text-accent-soft hover:underline"
+        >
+          {current.action.label}
         </button>
       )}
     </div>

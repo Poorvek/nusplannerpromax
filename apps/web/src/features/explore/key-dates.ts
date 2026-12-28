@@ -275,16 +275,22 @@ export function lookOutFor(plan: Plan, semesters: readonly Semester[], calendar:
 }
 
 /** The next dated item that is still ahead, ignoring holidays. For the Home page. */
-export function nextKeyDate(
+export function nextKeyDates(
   plan: Plan,
   semesters: readonly Semester[],
   now: Date,
+  count: number,
   calendar: AcademicCalendar = academicCalendar,
-): { title: string; date: string; inDays: number } | null {
+): { title: string; date: string; inDays: number }[] {
   const today = todaySgt(now);
-  const next = keyDates(plan, semesters, calendar, { now }).find((d) => d.kind !== 'holiday' && !(d.kind === 'mine' && d.done) && day(d.date) >= today);
-  return next ? { title: next.title, date: next.date, inDays: dayNumber(next.date) - dayNumber(today) } : null;
+  return keyDates(plan, semesters, calendar, { now })
+    .filter((d) => d.kind !== 'holiday' && !(d.kind === 'mine' && d.done) && day(d.date) >= today)
+    .slice(0, count)
+    .map((d) => ({ title: d.title, date: d.date, inDays: dayNumber(d.date) - dayNumber(today) }));
 }
+
+/** The first of them, or null when none is left. */
+export const nextKeyDate = (plan: Plan, semesters: readonly Semester[], now: Date, calendar?: AcademicCalendar) => nextKeyDates(plan, semesters, now, 1, calendar)[0] ?? null;
 
 /** One .ics file with all-day events, or timed events when a time is known. */
 export function keyDatesToIcs(items: readonly KeyDate[], calendarName: string, now: Date): string {

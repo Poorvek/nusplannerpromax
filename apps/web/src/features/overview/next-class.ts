@@ -44,8 +44,9 @@ export interface TeachingTerm {
   holidays?: ReadonlySet<string>;
 }
 
-const dayNumber = (iso: string) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
-const isoOf = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10);
+/** Days since 1970 for a yyyy-mm-dd date, and back. */
+export const dayNumber = (iso: string) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
+export const isoOf = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10);
 
 /**
  * The teaching week (1 to 13) a day falls in, or null on days without classes: before the semester,
@@ -58,7 +59,8 @@ export function teachingWeek(day: number, term: TeachingTerm): number | null {
   return Math.floor((day - start) / 7) + 1 - (day > recessEnd ? 1 : 0);
 }
 
-function meetsOn(l: PlacedLesson, day: number, week: number): boolean {
+/** Whether a lesson meets on a day of the given teaching week. */
+export function meetsOn(l: PlacedLesson, day: number, week: number): boolean {
   if (Array.isArray(l.weeks)) return l.weeks.length === 0 || l.weeks.includes(week);
   return day >= dayNumber(l.weeks.start) && day <= dayNumber(l.weeks.end);
 }

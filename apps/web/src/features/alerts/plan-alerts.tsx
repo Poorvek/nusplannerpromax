@@ -4,6 +4,7 @@ import { Bell } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useUpNext } from '@/features/overview/up-next';
 import { useExtras } from '@/lib/extras';
+import { useMedia } from '@/lib/hooks';
 import { AlertStack } from './alert-stack';
 import { alertId, useAlerts, useDismissed } from './use-alerts';
 
@@ -13,7 +14,8 @@ const PEEK_MS = 4000;
 /**
  * The plan's alerts, worked out once for the whole app. Gives the shell a bell for the phone top bar
  * and the slim pill at the start of the strip at the top on desktop, so neither covers or moves anything.
- * A new alert opens the list for a moment, like a phone notification; ones already seen stay folded.
+ * A new alert opens the list for a moment; ones already seen stay folded.
+ * Not on phones, where the list would cover the page: the count on the bell goes up instead.
  * On Home it is a dynamic island: it also cycles through the next key date and exam.
  */
 export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; semesters: Semester[]; home: boolean; children: (bell: ReactNode, stack: ReactNode) => ReactNode }) {
@@ -21,6 +23,7 @@ export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; se
   const { items, health } = useAlerts(plan, semesters);
   const upNext = useUpNext(plan, semesters.find((s) => s.id === plan.currentSem) ?? semesters[0]!, semesters);
   const { dismissed, dismiss, restore } = useDismissed(plan.id);
+  const phone = useMedia('(max-width: 767px)');
   const [open, setOpenState] = useState(false);
   const shown = items.filter((i) => !dismissed.has(alertId(i)));
   const hidden = items.length - shown.length;
@@ -40,9 +43,10 @@ export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; se
     if (fresh.length === 0) return;
     // Kept as a running list: alerts fill in over a moment while the plan loads, and none should pop twice.
     localStorage.setItem(key, [...seen, ...fresh].filter(Boolean).slice(-200).join('\n'));
+    if (phone) return;
     setOpenState(true);
     peek.current = window.setTimeout(() => setOpenState(false), PEEK_MS);
-  }, [ids, plan.id]);
+  }, [ids, plan.id, phone]);
   useEffect(() => () => window.clearTimeout(peek.current), []);
 
   // The compact bell sits outside the dropdown. Allow the pointer to cross the gap.
@@ -79,7 +83,7 @@ export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; se
       onOpenChange={setOpen}
       onDismiss={(i) => dismiss(alertId(i))}
       onRestore={restore}
-      className="md:relative md:shrink-0"
+      className="date-pill md:relative md:min-w-0"
     />
   );
   return <>{children(bell, stack)}</>;

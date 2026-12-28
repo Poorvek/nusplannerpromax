@@ -14,8 +14,8 @@ import {
 } from '@plannerpromax/nusmods';
 import { activeInSemester, fillOpenSpace, newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { AlertCircle, ChevronLeft, ChevronRight, Columns3, Eye, EyeOff, Link2, Navigation, Plus, Rows3, Share2, Trash2, Upload } from 'lucide-react';
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { AlertCircle, CalendarCheck, ChevronLeft, ChevronRight, Columns3, Eye, EyeOff, Link2, Navigation, Plus, Rows3, Share2, Trash2, Upload } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -29,20 +29,18 @@ import { useCurriculum } from '@/lib/curriculum';
 import { examOf, nusmodsSem, termData, useSemesterLessons } from './use-semester-lessons';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
-import { DAYS, hourRange, readLayout, saveLayout, type Layout } from './layout';
+import { DAYS, hourRange, readLayout, readView, saveLayout, saveView, type Layout, type View } from './layout';
 import { useTimetableColours } from './palettes';
 import { hasRoom, HorizontalGrid, VerticalGrid, type GridLesson } from './timetable-grid';
 import { useWhack } from '../whack/use-whack';
 import { openVenue } from '../venues/venue-store';
-import { sgt, teachingWeek } from '../overview/next-class';
-import { termOf } from '../overview/up-next';
-
-/** Today in Singapore if it is a weekday, else Monday (weekends look ahead to the coming week). */
-const todayName = () => {
-  const { dayIndex } = sgt(new Date());
-  return DAYS[dayIndex < 5 ? dayIndex : 0]!;
-};
-const isPhone = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches;
+import { sgt } from '../overview/next-class';
+import { semesterCalendar } from '@/lib/academic-calendar';
+import { useExtras } from '@/lib/extras';
+import { useNow, usePhone } from '@/lib/hooks';
+import { FullWeek, PhoneWeek } from './phone-week';
+import { WeekNav, type WeekSteps } from './week-nav';
+import { buildWeek, currentMonday, examBlock, lessonsIn, weekBounds } from './weeks';
 
 /** A weekly timetable for one semester of the plan, laid out like NUSMods, with class switching and clash checks. */
 export function TimetableView({
@@ -77,8 +75,8 @@ function SemesterTimetable({
 }) {
   const curriculum = useCurriculum();
   const COLOURS = useTimetableColours();
-  const now = semesters.find((s) => s.id === plan.currentSem);
-  const fallback = choosable.find((s) => s.index >= (now?.index ?? 0)) ?? choosable[0]!;
+  const current = semesters.find((s) => s.id === plan.currentSem);
+  const fallback = choosable.find((s) => s.index >= (current?.index ?? 0)) ?? choosable[0]!;
   const [selectedSem, setSemId] = useState(fallback.id);
   // A shorter plan or a newly selected exchange semester can invalidate the old choice.
   const sem = choosable.find((s) => s.id === selectedSem) ?? fallback;
@@ -91,6 +89,8 @@ function SemesterTimetable({
   const [picking, setPicking] = useState<{ code: string; type: string; venue?: string } | null>(null);
   const pickSem = (id: string) => {
     setSemId(id);
+    setMonday(null);
+    setDay(null);
     setPicking(null);
   };
   useEffect(() => {
@@ -100,15 +100,40 @@ function SemesterTimetable({
   const [message, setMessage] = useState('');
   const [importText, setImportText] = useState('');
   const [shareOpen, setShareOpen] = useState(false);
-  // On phones the week is too wide: start on one day and let the student switch to the full week.
   const gridTop = useRef<HTMLDivElement>(null);
-  const [oneDay, setOneDay] = useState(isPhone);
-  const [day, setDay] = useState(todayName);
+  // Semesters stay on one line and scroll sideways if they must; the one shown is kept in view.
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const chip = top.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]');
+    const row = chip?.parentElement;
+    if (!chip || !row) return;
+    const a = chip.getBoundingClientRect();
+    const b = row.getBoundingClientRect();
+    if (a.left < b.left || a.right > b.right) row.scrollLeft += a.left - b.left - 40;
+  }, [semId]);
+  const phone = usePhone();
+  // If they turned it on, phones show one day at a time, and the whole week on a page of its own.
+  const [{ compactPhone }] = useExtras();
+  const compact = phone && compactPhone;
+  const [full, setFull] = useState(false);
+  const [fullShare, setFullShare] = useState(false);
+  // The week and the phone's day, once the student has chosen one; until then they follow the calendar.
+  const [monday, setMonday] = useState<number | null>(null);
+  const [day, setDay] = useState<string | null>(null);
+  const [view, setView] = useState<View>(readView);
+  const now = useNow();
   const [layout, setLayout] = useState<Layout>(readLayout);
   const horizontal = layout === 'horizontal';
   const pickLayout = (l: Layout) => {
     setLayout(l);
     saveLayout(l);
+  };
+  const pickView = (v: View) => {
+    setView(v);
+    saveView(v);
+    setPicking(null);
+    setMonday(null);
+    setDay(null);
   };
 
   const placed: GridLesson[] = [];
@@ -173,16 +198,43 @@ function SemesterTimetable({
   const [lit, setLit] = useState<string | null>(null);
   const onLit = (code: string, on: boolean) => setLit((l) => (on ? code : l === code ? null : l));
 
-  const days = oneDay && !horizontal ? [day] : DAYS.filter((d, i) => i < 5 || placed.some((p) => p.day === d));
-  const { firstHour, hours } = hourRange(placed);
-  const nowInTerm = useNowInTerm(sem);
+  // A real week of the semester, when NUS has published its dates. Without them, one plain week stands for all.
+  const cal = semesterCalendar(sem);
+  const examBlocks = exams.map((e) => examBlock({ ...e, colour: colourOf(e.code), clash: examClash(e) }));
+  const { dayIndex, dayNumber: todayNumber, minutes: minute } = sgt(now);
+  const thisMonday = cal ? currentMonday(cal, now, chosen.some((p) => p.day === 'Saturday') || examBlocks.some((e) => e.date === todayNumber)) : null;
+  const [firstMonday, lastMonday] = cal ? weekBounds(cal) : [0, 0];
+  const shownMonday = monday ?? thisMonday ?? firstMonday;
+  const calendarWeek = cal ? buildWeek(sem, shownMonday, examBlocks, loadingClasses) : null;
+  // The normal view has no dates; it only marks today.
+  const week = view === 'weekly' ? calendarWeek : null;
+  const goTo = (m: number | null) => () => {
+    setMonday(m);
+    setDay(null);
+  };
+  const steps: WeekSteps | null = week && {
+    week,
+    onPrevious: shownMonday > firstMonday ? goTo(shownMonday - 7) : undefined,
+    onNext: shownMonday < lastMonday ? goTo(shownMonday + 7) : undefined,
+    onThisWeek: thisMonday !== null && shownMonday !== thisMonday ? goTo(null) : undefined,
+  };
+  // A class is switched for the whole semester, so every day opens up while choosing, even in recess or exam weeks.
+  const dated = week && !picking ? week : null;
+  const { shown, away } = dated ? lessonsIn(placed, sem, dated) : { shown: placed, away: [] as GridLesson[] };
+  const weekExams = dated?.exams ?? [];
+  const days = DAYS.filter((d, i) => i < 5 || placed.some((p) => p.day === d) || weekExams.some((e) => e.day === d));
+  const today = calendarWeek && todayNumber >= shownMonday && todayNumber <= shownMonday + 5 ? (DAYS[dayIndex] ?? null) : null;
+  const busy = (d: string) => weekExams.some((e) => e.day === d) || shown.some((p) => p.day === d && p.selected);
+  const shownDay = (day && days.includes(day) ? day : today && days.includes(today) ? today : days.find(busy)) ?? DAYS[0]!;
+  const { firstHour, hours } = hourRange([...placed, ...weekExams]);
+  const nowInTerm = today && !calendarWeek!.off[today] && !calendarWeek!.exams.some((e) => e.day === today) ? { day: today, minute } : null;
 
   const whack = useWhack({
     plan,
     semesters,
     sem,
     codes,
-    chosen,
+    chosen: [...shown.filter((p) => p.selected), ...weekExams],
     exams,
     days,
     hours,
@@ -378,11 +430,166 @@ function SemesterTimetable({
     }
   }
 
+  const share = (open: boolean, onOpenChange: (open: boolean) => void) => (
+    <PopoverPrimitive.Root open={open} onOpenChange={onOpenChange}>
+      <PopoverPrimitive.Trigger asChild>
+        <Button className="shrink-0">
+          <Share2 aria-hidden /> <span className="sr-only sm:not-sr-only">Share / import</span>
+        </Button>
+      </PopoverPrimitive.Trigger>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content
+          align="end"
+          sideOffset={6}
+          collisionPadding={12}
+          className="z-[60] flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-xl border border-line bg-surface p-3 shadow-lg data-[state=open]:animate-pop-in"
+        >
+          <Button onClick={() => void copyLink()} disabled={Object.keys(choices).length === 0 && taught.length === 0}>
+            <Link2 aria-hidden /> Copy NUSMods link
+          </Button>
+          <form
+            className="flex flex-col gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void importLink();
+            }}
+          >
+            <Input value={importText} onChange={(e) => setImportText(e.target.value)} placeholder="Paste a NUSMods link" aria-label="NUSMods share link" />
+            <Button type="submit" disabled={!importText.trim()}>
+              <Upload aria-hidden /> Import
+            </Button>
+          </form>
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
+  );
+  const layoutPicker = (words: boolean) => (
+    <div role="radiogroup" aria-label="Timetable layout" className={cn('flex shrink-0 overflow-hidden border border-line-strong', words ? 'rounded-full' : 'rounded-lg')}>
+      {(
+        [
+          ['vertical', 'Vertical timetable', Columns3],
+          ['horizontal', 'Horizontal timetable', Rows3],
+        ] as const
+      ).map(([value, label, Icon]) => (
+        <button
+          key={value}
+          type="button"
+          role="radio"
+          aria-checked={layout === value}
+          aria-label={label}
+          title={label}
+          onClick={() => pickLayout(value)}
+          className={cn(
+            'inline-flex items-center justify-center',
+            words ? 'h-11 gap-1.5 px-3.5 text-[13px] font-medium' : 'size-9 md:size-8',
+            layout === value ? 'bg-accent text-white' : 'bg-surface text-muted hover:text-ink',
+          )}
+        >
+          <Icon className="size-4" aria-hidden />
+          {words && label.split(' ')[0]}
+        </button>
+      ))}
+    </div>
+  );
+  const lessonTap = (p: GridLesson) => {
+    const active = picking?.code === p.code && picking.type === p.lessonType;
+    if (p.ta && active) void toggleTaught(p.code, p.lessonType, p.classNo);
+    else if (!p.selected) void choose(p.code, p.lessonType, p.classNo);
+    else setPicking(active ? null : { code: p.code, type: p.lessonType, venue: hasRoom(p) ? p.venue : undefined });
+  };
+  const directions = (p: GridLesson) => openVenue({ code: p.venue, sem: semId });
+  const litCode = !picking && !whack.playing && shown.some((p) => p.code === lit && days.includes(p.day)) ? lit : null;
+  const Grid = horizontal ? HorizontalGrid : VerticalGrid;
+  const grid = (
+    <Grid
+      days={days}
+      lessons={shown}
+      firstHour={firstHour}
+      hours={hours}
+      clashing={clashing}
+      ghostClash={ghostClash}
+      picking={picking}
+      settled={settled}
+      now={nowInTerm}
+      dates={week?.dates}
+      today={today}
+      off={dated?.off}
+      exams={weekExams}
+      narrow={phone}
+      lit={litCode}
+      onLesson={lessonTap}
+      onDirections={directions}
+    />
+  );
+  const pickingBar = picking && pickingInfo && (
+    <>
+      <span role="status" aria-live="polite" className="line-clamp-2 min-w-0 flex-1 font-semibold leading-tight">
+        {pickingInfo.ta
+          ? `Tap every ${pickingInfo.code} ${pickingInfo.lessonType.toLowerCase()} you teach`
+          : pickingInfo.options > 1
+            ? `${pickingInfo.code} ${pickingInfo.lessonType} · ${pickingInfo.options} options${ghostClash.size > 0 ? ` · ${ghostClash.size} clash` : ''}`
+            : `${pickingInfo.code} ${pickingInfo.lessonType} · only class`}
+      </span>
+      {picking.venue && (
+        <Button size="sm" onClick={() => openVenue({ code: picking.venue!, sem: semId })}>
+          <Navigation aria-hidden /> Directions
+        </Button>
+      )}
+      <Button size="sm" variant="primary" onClick={() => setPicking(null)}>
+        Done
+      </Button>
+    </>
+  );
+
+  const viewPicker = (className: string) =>
+    cal && (
+      <div role="radiogroup" aria-label="Timetable view" className={cn('flex shrink-0 rounded-full border border-line-strong bg-surface p-0.5 text-[13px]', className)}>
+        {(
+          [
+            ['normal', 'Normal', 'Every class this semester'],
+            ['weekly', 'Weekly', 'One week at a time, with dates, holidays and exams'],
+          ] as const
+        ).map(([value, label, hint]) => (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={view === value}
+            aria-label={`${label} view`}
+            title={hint}
+            onClick={() => pickView(value)}
+            className={cn('h-full min-h-7 whitespace-nowrap rounded-full px-2.5 font-medium', view === value ? 'bg-accent text-white' : 'text-muted hover:text-ink')}
+          >
+            {label}
+            <span className="hidden lg:inline"> view</span>
+          </button>
+        ))}
+      </div>
+    );
+  // Classes that sit this week out, such as tutorials before Week 3. One tap still changes them.
+  const notThisWeek = away.length > 0 && !whack.playing && (
+    <div className="mt-2 flex flex-wrap items-center gap-1.5 px-2 pb-1 text-xs">
+      <span className="text-muted">Not this week</span>
+      {away.map((p) => (
+        <button
+          key={`${p.code} ${p.lessonType} ${p.classNo}`}
+          type="button"
+          onClick={() => lessonTap(p)}
+          aria-label={`${p.code} ${p.lessonType} ${p.classNo}, not this week, see other classes`}
+          className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line px-2.5 hover:border-accent hover:text-accent max-sm:min-h-11"
+        >
+          <span aria-hidden className="course-dot size-[7px] rounded-full" style={{ '--c': p.colour } as CSSProperties} />
+          <b className="font-semibold">{p.code}</b> {abbreviate(p.lessonType)}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
-    <div className="flex flex-col gap-4">
-      <Card className={cn('flex flex-col gap-2 p-3 sm:p-4', whack.raised)}>
+    <div className="flex flex-col gap-3">
+      <div ref={top} className={cn('flex flex-col gap-2', whack.raised, whack.playing && 'rounded-[var(--radius-card)] bg-surface p-3')}>
         {whack.backdrop}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-[359px]:flex-wrap">
           {/* Phones step through semesters, so the header stays one row; wider screens show them all. */}
           <div className="flex min-w-0 flex-1 items-center gap-1 sm:hidden">
             {(
@@ -419,87 +626,19 @@ function SemesterTimetable({
           <ChipGroup
             label="Timetable semester"
             size="sm"
-            className="hidden min-w-0 flex-1 sm:flex"
+            className="hidden min-w-0 flex-1 flex-nowrap overflow-x-auto [scrollbar-width:none] sm:flex [&>button]:shrink-0"
             options={choosable.map((s) => ({ value: s.id, label: s.label, hint: s.academicLabel }))}
             value={semId}
             onChange={pickSem}
           />
-          {whack.chip}
-          <div role="radiogroup" aria-label="Timetable layout" className="flex shrink-0 overflow-hidden rounded-lg border border-line-strong">
-            {(
-              [
-                ['vertical', 'Vertical timetable', Columns3],
-                ['horizontal', 'Horizontal timetable', Rows3],
-              ] as const
-            ).map(([value, label, Icon]) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={layout === value}
-                aria-label={label}
-                title={label}
-                onClick={() => pickLayout(value)}
-                className={cn('inline-flex size-9 items-center justify-center md:size-8', layout === value ? 'bg-accent text-white' : 'bg-surface text-muted hover:text-ink')}
-              >
-                <Icon className="size-4" aria-hidden />
-              </button>
-            ))}
-          </div>
-          <PopoverPrimitive.Root open={shareOpen} onOpenChange={setShareOpen}>
-            <PopoverPrimitive.Trigger asChild>
-              <Button className="shrink-0">
-                <Share2 aria-hidden /> <span className="sr-only sm:not-sr-only">Share / import</span>
-              </Button>
-            </PopoverPrimitive.Trigger>
-            <PopoverPrimitive.Portal>
-              <PopoverPrimitive.Content
-                align="end"
-                sideOffset={6}
-                collisionPadding={12}
-                className="z-[60] flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-xl border border-line bg-surface p-3 shadow-lg data-[state=open]:animate-pop-in"
-              >
-                <Button onClick={() => void copyLink()} disabled={Object.keys(choices).length === 0 && taught.length === 0}>
-                  <Link2 aria-hidden /> Copy NUSMods link
-                </Button>
-                <form
-                  className="flex flex-col gap-2"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void importLink();
-                  }}
-                >
-                  <Input value={importText} onChange={(e) => setImportText(e.target.value)} placeholder="Paste a NUSMods link" aria-label="NUSMods share link" />
-                  <Button type="submit" disabled={!importText.trim()}>
-                    <Upload aria-hidden /> Import
-                  </Button>
-                </form>
-              </PopoverPrimitive.Content>
-            </PopoverPrimitive.Portal>
-          </PopoverPrimitive.Root>
+          {phone && all.length > 0 && viewPicker('h-10 max-[359px]:order-last max-[359px]:w-full max-[359px]:[&>button]:flex-1')}
+          {share(shareOpen, setShareOpen)}
         </div>
-        {/* On phones: one day at a time, or the whole week as the last chip. */}
-        {all.length > 0 && !horizontal && (
-          <ChipGroup
-            label="Day"
-            size="sm"
-            className="flex-nowrap sm:hidden [&>button]:flex-1 [&>button]:px-0"
-            options={[
-              ...DAYS.filter((d, i) => i < 5 || placed.some((p) => p.day === d)).map((d) => ({ value: d, label: d.slice(0, 3), hint: d })),
-              { value: 'week', label: 'Week', hint: 'Whole week' },
-            ]}
-            value={oneDay ? day : 'week'}
-            onChange={(v) => {
-              setOneDay(v !== 'week');
-              if (v !== 'week') setDay(v as typeof day);
-            }}
-          />
-        )}
         {whack.hud}
         <p role="status" aria-live="polite" className="m-0 text-[13px] text-muted empty:hidden">
           {message}
         </p>
-      </Card>
+      </div>
 
       {clashes.length > 0 && (
         <div role="alert" className="flex items-start gap-2 rounded-xl bg-bad-soft px-4 py-3 text-[13px] text-bad">
@@ -531,78 +670,113 @@ function SemesterTimetable({
         </Card>
       ) : (
         <>
-          {/* Scroll inside the padding: with the padding inside the scroll area, Safari let lessons show beside the pinned day names. */}
-          <Card className={cn('p-2 sm:p-3', whack.playing && 'relative', whack.cardClass)} data-layout={layout}>
-            {/* One row for both states, so the grid does not jump when switching starts. */}
-            <div
-              ref={gridTop}
-              className={cn(
-                'mb-2 flex h-11 scroll-mt-20 items-center justify-between gap-2 rounded-lg px-2 text-[13px]',
-                // On phones the timetable is taller than the screen, so the buttons stay in view.
-                picking && 'z-[25] bg-surface max-md:sticky max-md:top-[calc(env(safe-area-inset-top)+2.75rem)]',
-              )}
-            >
-              {picking && pickingInfo ? (
+          {compact && (
+            <PhoneWeek
+              days={days}
+              day={shownDay}
+              onDay={setDay}
+              today={today}
+              steps={steps}
+              lessons={shown}
+              exams={weekExams}
+              clashing={clashing}
+              lit={litCode}
+              loading={loadingClasses}
+              onLesson={(p) => {
+                // Its other classes can be on any day, so they are chosen on the whole week.
+                setPicking({ code: p.code, type: p.lessonType, venue: hasRoom(p) ? p.venue : undefined });
+                setFull(true);
+              }}
+              onDirections={directions}
+              onFull={() => setFull(true)}
+            />
+          )}
+          <FullWeek
+            open={compact && full}
+            onClose={() => {
+              setFull(false);
+              setPicking(null);
+            }}
+            onEscape={() => {
+              if (picking) setPicking(null);
+              return picking !== null;
+            }}
+            heading={steps ? <WeekNav {...steps} phone /> : <b className="flex-1 pr-11 text-center text-[15px]">{sem.label}</b>}
+            tools={
+              pickingBar || (
                 <>
-                  <span role="status" aria-live="polite" className="line-clamp-2 min-w-0 flex-1 font-semibold leading-tight">
-                    {pickingInfo.ta
-                      ? `Tap every ${pickingInfo.code} ${pickingInfo.lessonType.toLowerCase()} you teach`
-                      : pickingInfo.options > 1
-                        ? `${pickingInfo.code} ${pickingInfo.lessonType} · ${pickingInfo.options} options${ghostClash.size > 0 ? ` · ${ghostClash.size} clash` : ''}`
-                        : `${pickingInfo.code} ${pickingInfo.lessonType} · only class`}
+                  {layoutPicker(true)}
+                  <span className="flex gap-2">
+                    {steps?.onThisWeek && (
+                      <Button className="min-h-11 rounded-full" onClick={steps.onThisWeek}>
+                        This week
+                      </Button>
+                    )}
+                    {share(fullShare, setFullShare)}
                   </span>
-                  {picking.venue && (
-                    <Button size="sm" onClick={() => openVenue({ code: picking.venue!, sem: semId })}>
-                      <Navigation aria-hidden /> Directions
-                    </Button>
-                  )}
-                  <Button size="sm" variant="primary" onClick={() => setPicking(null)}>
-                    Done
-                  </Button>
                 </>
-              ) : (
-                <span role="status" aria-live="polite" className="text-muted">
-                  {loadingClasses ? 'Loading classes…' : 'Tap a lesson for other classes or directions.'}
-                </span>
-              )}
-            </div>
-            {/* Clicking empty grid space leaves switching mode. */}
-            <div className="overflow-x-auto" onClick={(e) => picking && !(e.target as HTMLElement).closest('button') && setPicking(null)}>
-              <div aria-busy={loadingClasses} ref={whack.gridRef} tabIndex={-1} className={cn('relative outline-none', horizontal && 'w-max min-w-full')}>
-                {loadingClasses && !placed.length && (
-                  <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10">
-                    <div className="loading-line w-full" />
-                  </div>
-                )}
-                {(() => {
-                  const Grid = horizontal ? HorizontalGrid : VerticalGrid;
-                  return (
-                    <Grid
-                      days={days}
-                      lessons={placed}
-                      firstHour={firstHour}
-                      hours={hours}
-                      clashing={clashing}
-                      ghostClash={ghostClash}
-                      picking={picking}
-                      settled={settled}
-                      now={nowInTerm}
-                      lit={!picking && !whack.playing && placed.some((p) => p.code === lit && days.includes(p.day)) ? lit : null}
-                      onLesson={(p) => {
-                        const active = picking?.code === p.code && picking.type === p.lessonType;
-                        if (p.ta && active) void toggleTaught(p.code, p.lessonType, p.classNo);
-                        else if (!p.selected) void choose(p.code, p.lessonType, p.classNo);
-                        else setPicking(active ? null : { code: p.code, type: p.lessonType, venue: hasRoom(p) ? p.venue : undefined });
-                      }}
-                      onDirections={(p) => openVenue({ code: p.venue, sem: semId })}
-                    />
-                  );
-                })()}
-                {whack.layer}
+              )
+            }
+          >
+            {message && <p className="m-0 px-2 pb-3 text-[13px] text-muted">{message}</p>}
+            <div data-layout={layout} className="overflow-x-auto" onClick={(e) => picking && !(e.target as HTMLElement).closest('button') && setPicking(null)}>
+              <div aria-busy={loadingClasses} className={cn('relative', horizontal && 'w-max min-w-full')}>
+                {grid}
               </div>
             </div>
-            {whack.screen}
-          </Card>
+            {notThisWeek}
+          </FullWeek>
+          {/* Scroll inside the padding: with the padding inside the scroll area, Safari let lessons show beside the pinned day names. */}
+          {!compact && (
+            <Card className={cn('@container p-2 max-md:-mx-2 max-md:px-1 sm:p-3', whack.playing && 'relative', whack.cardClass)} data-layout={layout}>
+              {/* One row for both states, so the grid does not jump when switching starts. */}
+              <div
+                ref={gridTop}
+                className={cn(
+                  'mb-1.5 flex min-h-10 scroll-mt-20 flex-wrap items-center justify-between gap-2 rounded-lg px-2 text-[13px]',
+                  // On phones the timetable is taller than the screen, so the buttons stay in view.
+                  picking && 'z-[25] bg-surface max-md:sticky max-md:top-[calc(env(safe-area-inset-top)+2.75rem)]',
+                )}
+              >
+                {pickingBar || (
+                  <>
+                    {steps && phone && <WeekNav {...steps} phone className="min-w-max" />}
+                    <span className={cn('flex min-w-0 items-center gap-2', !(steps && phone) && 'flex-1')}>
+                      {steps?.onThisWeek && (
+                        <Button size="sm" className={cn('rounded-full', phone && 'size-9 p-0')} onClick={steps.onThisWeek} aria-label="This week" title="Back to this week">
+                          {phone ? <CalendarCheck aria-hidden /> : 'This week'}
+                        </Button>
+                      )}
+                      {whack.chip}
+                      <span role="status" aria-live="polite" className="line-clamp-2 min-w-0 leading-tight text-muted empty:hidden">
+                        {loadingClasses ? 'Loading classes…' : !steps && 'Tap a lesson for other classes or directions.'}
+                      </span>
+                    </span>
+                    {/* Centred between two equal sides; without the room it takes a line of its own. */}
+                    {steps && !phone && <WeekNav {...steps} className="order-last basis-full @min-[850px]:order-none @min-[850px]:basis-auto" />}
+                    <span className={cn('flex items-center justify-end gap-2', steps && '@min-[850px]:flex-1')}>
+                      {layoutPicker(false)}
+                      {!phone && viewPicker('')}
+                    </span>
+                  </>
+                )}
+              </div>
+              {/* Clicking empty grid space leaves switching mode. */}
+              <div className="overflow-x-auto" onClick={(e) => picking && !(e.target as HTMLElement).closest('button') && setPicking(null)}>
+                <div aria-busy={loadingClasses} ref={whack.gridRef} tabIndex={-1} className={cn('relative outline-none', horizontal && 'w-max min-w-full')}>
+                  {loadingClasses && !placed.length && (
+                    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10">
+                      <div className="loading-line w-full" />
+                    </div>
+                  )}
+                  {grid}
+                  {whack.layer}
+                </div>
+              </div>
+              {notThisWeek}
+              {whack.screen}
+            </Card>
+          )}
 
           <div className="grid gap-4 md:grid-cols-2">
             <Card className="flex flex-col gap-2 p-3 sm:p-4">
@@ -669,10 +843,9 @@ function SemesterTimetable({
                             value={picking?.code === code ? picking.type : null}
                             onChange={(t) => {
                               setPicking(picking?.code === code && picking.type === t ? null : { code, type: t });
-                              // The classes are picked on the timetable above. One day at a time, open on a day that has some.
-                              const on = l?.status === 'ready' ? l.lessons.filter((x) => x.lessonType === t).map((x) => x.day) : [];
-                              if (!on.includes(day)) setDay(DAYS.find((d) => on.includes(d)) ?? day);
-                              gridTop.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+                              // The classes are picked on the timetable above, which the compact view opens as a page.
+                              if (compact) setFull(true);
+                              else gridTop.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
                             }}
                           />
                         )
@@ -680,7 +853,11 @@ function SemesterTimetable({
                     >
                       {ta && <Badge tone="accent">TA</Badge>}
                       <span className="min-w-0 truncate text-muted">
-                        {(!l || l.status === 'loading') && <span className="loading-line inline-block w-40 max-w-full"><span className="sr-only">Loading classes...</span></span>}
+                        {(!l || l.status === 'loading') && (
+                          <span className="loading-line inline-block w-40 max-w-full">
+                            <span className="sr-only">Loading classes...</span>
+                          </span>
+                        )}
                         {l?.status === 'error' && l.message}
                         {l?.status === 'ready' && <span className="reveal-data">{l.detail.title}</span>}
                       </span>
@@ -779,21 +956,4 @@ function CourseRow({
       {below}
     </li>
   );
-}
-
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
-/** Singapore day and minute, refreshed each minute, but only on a teaching day of `sem` (not holidays, recess or reading week). */
-function useNowInTerm(sem: Semester): { day: string; minute: number } | null {
-  const [tick, setTick] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setTick(Date.now()), 60_000);
-    return () => clearInterval(id);
-  }, []);
-  const term = termOf(sem);
-  if (!term) return null;
-  const t = sgt(new Date(tick));
-  const iso = new Date(t.dayNumber * 86_400_000).toISOString().slice(0, 10);
-  if (teachingWeek(t.dayNumber, term) === null || term.holidays?.has(iso)) return null;
-  return { day: WEEKDAYS[t.dayIndex]!, minute: t.minutes };
 }

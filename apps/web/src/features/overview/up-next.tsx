@@ -1,7 +1,7 @@
 import type { Plan, Semester } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
 import { CalendarDays, GraduationCap } from 'lucide-react';
-import { nextKeyDate, shortDate } from '@/features/explore/key-dates';
+import { nextKeyDate, nextKeyDates, shortDate } from '@/features/explore/key-dates';
 import { examOf, useSemesterLessons } from '@/features/timetable/use-semester-lessons';
 import { holidayDates, semesterCalendar } from '@/lib/academic-calendar';
 import { cn } from '@/lib/utils';
@@ -16,19 +16,21 @@ export function termOf(semester: Semester): TeachingTerm | undefined {
 export interface UpNextItem {
   key: 'date' | 'exam';
   text: string;
+  /** The dates after it, shown where there is room. */
+  then?: string[];
 }
 
 /** The next NUS key date and the nearest exam, as short lines for the alert pill. The next class has its own card on Home. */
 export function useUpNext(plan: Plan, semester: Semester, semesters: readonly Semester[]): UpNextItem[] {
   const { codes, loaded } = useSemesterLessons(plan, semester);
-  const key = nextKeyDate(plan, semesters, new Date());
+  const [key, ...rest] = nextKeyDates(plan, semesters, new Date(), 3);
   const exams = codes.flatMap((code) => {
     const date = examOf(loaded[code], semester)?.date;
     return date ? [{ code, date }] : [];
   });
   const exam = examCountdown(exams);
   return [
-    ...(key ? [{ key: 'date' as const, text: `${key.title} · ${shortDate(key.date)} · ${inDays(key.inDays)}` }] : []),
+    ...(key ? [{ key: 'date' as const, text: `${key.title} · ${shortDate(key.date)} · ${inDays(key.inDays)}`, then: rest.map((d) => `${d.title} · ${shortDate(d.date)}`) }] : []),
     ...(exam ? [{ key: 'exam' as const, text: exam }] : []),
   ];
 }

@@ -1,0 +1,64 @@
+/* How far through the semester: a hill on wide screens, a slim bar on phones. --m is a mark's own colour. */
+.sem {
+  --rest: #2f6fb3;
+}
+.dark .sem {
+  --rest: #7db7ee;
+}
+.sem [data-kind='recess'],
+.sem [data-kind='holiday'] {
+  --m: var(--rest);
+}
+.sem [data-kind='reading'] {
+  --m: var(--color-good);
+}
+.sem [data-kind='exams'] {
+  --m: var(--color-bad);
+}
+.sem [data-kind='exam'] {
+  --m: var(--c);
+}
+.dark .sem [data-kind='exam'] {
+  --m: color-mix(in srgb, var(--c) 55%, #fff);
+}
+.sem .mark {
+  cursor: pointer;
+  outline: 0;
+}
+.sem .mark .line {
+  transition: stroke-width 0.15s;
+}
+.sem .mark:is(:hover, :focus-visible) .line {
+  stroke-width: 9;
+}
+.sem .mark:is(:hover, :focus-visible) .dot {
+  fill: var(--m);
+}
+.sem .walker :is(line, path) {
+  stroke: var(--color-ink);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.sem .walker .pack {
+  fill: var(--color-accent);
+  stroke: none;
+}
+.sem .walker .bench line {
+  stroke: var(--color-muted);
+}
+.sem .walking .leg {
+  animation: sem-step 0.42s ease-in-out infinite alternate;
+}
+.sem .walking .leg + .leg {
+  animation-direction: alternate-reverse;
+}
+@keyframes sem-step {
+  from {
+    transform: rotate(-26deg);
+  }
+  to {
+    transform: rotate(26deg);
+  }
+}

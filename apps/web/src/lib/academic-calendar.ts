@@ -17,6 +17,8 @@ export interface SemesterCalendar {
   recess: DateRange;
   reading: DateRange;
   exams: DateRange;
+  /** From the end of exams to the next semester. */
+  vacation?: DateRange;
   wGrade: DateRange;
   courseReg?: CourseRegRound[];
   /** Title and date, when tutorials start later than lectures. */
@@ -58,6 +60,13 @@ export function semesterCalendar(sem: { nusmodsYear: string; type: number }, cal
 /** Public holidays and NUS closure days across every year listed, as yyyy-mm-dd. */
 export function holidayDates(calendar: AcademicCalendar = academicCalendar): Set<string> {
   return new Set(Object.values(calendar.years).flatMap((y) => (y.holidays ?? []).map(([, date]) => date)));
+}
+
+/** Every holiday's names by day, as yyyy-mm-dd. */
+export function holidayNames(calendar: AcademicCalendar = academicCalendar): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [name, date] of Object.values(calendar.years).flatMap((y) => y.holidays ?? [])) out.set(date, out.has(date) ? `${out.get(date)}, ${name}` : name);
+  return out;
 }
 
 /** The latest start of classes or end of exams on or before `today` (yyyy-mm-dd): when a plan usually changes. */

@@ -100,17 +100,17 @@ export function Overview() {
   const projected = trend.at(-1)?.projected ? trend.at(-1)!.cumulative : null;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
+      {/* Everything above the timetable stays slim, so the week shows without scrolling. */}
+      <FinishSetup key={plan.id} plan={plan} semesters={semesters} checks={req?.degree.manualChecks ?? []} />
       {current && <TodayCard plan={plan} semester={current} units={units} target={target} />}
 
-      <FinishSetup key={plan.id} plan={plan} semesters={semesters} checks={req?.degree.manualChecks ?? []} />
-      <SafetyCard plan={plan} />
-
-      {/* On desktop the alert pill at the top shows these; phones keep the card. */}
-      {current && <UpNext plan={plan} semester={current} semesters={semesters} className="md:hidden" />}
       <div id="timetable" tabIndex={-1} className="scroll-mt-20 outline-none">
         <TimetableView plan={plan} semesters={semesters} openSem={timetableSem} onAddCourse={setPicker} />
       </div>
+      <SafetyCard plan={plan} />
+      {/* On desktop the alert pill at the top shows these; phones keep the card. */}
+      {current && <UpNext plan={plan} semester={current} semesters={semesters} className="md:hidden" />}
       <CoursePicker
         plan={plan}
         semesters={semesters}

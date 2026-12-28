@@ -129,21 +129,15 @@ export function AlertStack({
   const current = slides[slide % Math.max(slides.length, 1)];
   const toggle = () => onOpenChange(canHover() || !open);
   return (
-    <div
-      ref={ref}
-      role="region"
-      aria-label="To sort out"
-      className={cn(open ? 'z-[55]' : 'z-30', className)}
-      {...hover}
-    >
+    <div ref={ref} role="region" aria-label="To sort out" className={cn(open ? 'z-[55]' : 'z-30', className)} {...hover}>
       {current ? (
         <button
           type="button"
           onClick={toggle}
           aria-expanded={open}
           className={cn(
-            // One width for every line, so the search beside it stays put as they change.
-            'hidden h-8 w-[200px] items-center gap-2 overflow-hidden rounded-full border px-3 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/.06)] transition-colors duration-300 md:flex lg:w-[300px] xl:w-[400px]',
+            // Fills the bar with its line in the middle, and folds as search opens beside it.
+            'hidden h-9 w-full items-center justify-center gap-2 overflow-hidden rounded-full border px-3.5 text-[13px] shadow-[0_1px_2px_rgb(0_0_0/.06)] transition-colors duration-300 md:flex',
             'alert' in current ? (current.alert.severity === 'error' ? 'border-bad/30 bg-bad-soft' : 'border-warn/30 bg-warn-soft') : 'border-line bg-surface',
           )}
         >
@@ -152,7 +146,7 @@ export function AlertStack({
           </span>
           {items.length > 1 && <span className="shrink-0 font-medium text-muted">+{items.length - 1}</span>}
           {items.length > 0 && (
-            <span className="ml-auto shrink-0 border-l border-ink/10 pl-2 text-muted">
+            <span className="shrink-0 border-l border-ink/10 pl-2 text-muted">
               Health <b className={healthTone(health)}>{health}</b>
             </span>
           )}
@@ -163,7 +157,7 @@ export function AlertStack({
           type="button"
           onClick={toggle}
           aria-expanded={open}
-          className="hidden h-8 items-center rounded-full border border-line bg-surface px-3 text-[13px] text-muted hover:text-ink md:flex"
+          className="mx-auto hidden h-9 items-center rounded-full border border-line bg-surface px-3 text-[13px] text-muted hover:text-ink md:flex"
         >
           {dismissedCount} dismissed
         </button>
@@ -174,7 +168,7 @@ export function AlertStack({
           className={cn(
             // Phones: above the page's own cards, and a long list scrolls between the top bar and the tabs.
             'z-[55] max-md:max-h-[calc(100dvh-8.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-md:overflow-y-auto max-md:overscroll-contain',
-            'fixed inset-x-3 top-[calc(3.25rem+env(safe-area-inset-top))] md:absolute md:inset-x-auto md:left-0 md:top-full md:w-[360px] md:pt-2',
+            'fixed inset-x-3 top-[calc(3.25rem+env(safe-area-inset-top))] md:absolute md:inset-x-auto md:left-1/2 md:top-full md:w-[360px] md:-translate-x-1/2 md:pt-2',
             // Two or three alerts sit side by side where the screen is wide enough.
             items.length >= 2 && 'lg:w-[600px]',
             items.length >= 3 && 'xl:w-[900px]',
@@ -245,6 +239,12 @@ function InfoLine({ item, wrap }: { item: UpNextItem; wrap?: boolean }) {
     <>
       <Icon className={cn('size-4 shrink-0 text-accent', wrap && 'mt-0.5')} aria-hidden />
       <span className={cn('min-w-0', !wrap && 'truncate')}>{item.text}</span>
+      {!wrap &&
+        item.then?.map((line, i) => (
+          <span key={line} className={cn('date-more hidden shrink-[20] truncate text-muted', i === 0 ? 'lg:block' : 'xl:block')}>
+            {line}
+          </span>
+        ))}
     </>
   );
 }

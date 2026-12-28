@@ -54,6 +54,14 @@ darkQuery()?.addEventListener('change', () => {
   if (read() === 'system') apply('system');
 });
 
+// Follow a change made in another tab, or by a restored backup.
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', (e) => {
+    if (e.key !== THEME_KEY) return;
+    apply(read());
+    listeners.forEach((l) => l());
+  });
+
 export function useTheme(): ThemeChoice {
   return useSyncExternalStore(
     (l) => {

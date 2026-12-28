@@ -8,13 +8,15 @@ export interface Extras {
   whackAMod: boolean;
   /** Decorations and greetings around Singapore holidays. */
   festiveTouches: boolean;
+  /** Phones: Home shows one day at a time instead of the whole timetable. */
+  compactPhone: boolean;
 }
 
 /** Device-wide, not per plan. localStorage, so other tabs follow through the storage event. */
 export const EXTRAS_KEY = 'plannerpromax:extras';
-export const EXTRAS_DEFAULTS: Extras = { cookedMeter: true, graduateOutcomes: true, homeHighlights: true, whackAMod: true, festiveTouches: true };
+export const EXTRAS_DEFAULTS: Extras = { cookedMeter: true, graduateOutcomes: true, homeHighlights: true, whackAMod: true, festiveTouches: true, compactPhone: false };
 
-/** Anything missing or not a boolean falls back to on. */
+/** Anything missing or not a boolean falls back to its default. */
 export function parseExtras(raw: string | null): Extras {
   let data: Record<string, unknown> = {};
   try {

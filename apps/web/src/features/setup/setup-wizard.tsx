@@ -9,7 +9,7 @@ import { ThemeMenu } from '@/components/theme-menu';
 import { Card } from '@/components/ui/card';
 import { PickLook } from '@/features/settings/personalise';
 import { wallpaper } from '@/lib/appearance';
-import { readJsonFile } from '@/lib/backup';
+import { importBackupFile } from '@/lib/backup';
 import { useCurriculum } from '@/lib/curriculum';
 import { db } from '@/lib/db';
 import { gradingBasis } from '@/lib/nusmods';
@@ -171,7 +171,7 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
   async function importFile(file: File | undefined) {
     if (!file) return;
     try {
-      await plans.importBackup(await readJsonFile(file), 'My plan');
+      await importBackupFile(file, 'My plan');
     } catch (e) {
       setError((e as Error).message);
     }

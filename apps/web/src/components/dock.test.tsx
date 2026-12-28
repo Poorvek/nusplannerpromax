@@ -189,3 +189,26 @@ it('starts on Plain with the sidebar, and shows dock options only for the dock',
   fireEvent.click(screen.getByRole('button', { name: 'Dock' }));
   expect(screen.getByRole('button', { name: 'Auto-hide' })).toBeTruthy();
 });
+
+it('shrinks to icons on phones while scrolling down, and comes back on the way up', () => {
+  wide = false;
+  vi.stubGlobal('innerHeight', 800);
+  vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(2000);
+  render(<Example />);
+  const dock = screen.getByRole('navigation', { name: 'Main' });
+  const scrollTo = (y: number) => {
+    vi.stubGlobal('scrollY', y);
+    fireEvent.scroll(window);
+    return dock.dataset.small;
+  };
+  expect(scrollTo(300)).toBe('true');
+  // The bounce at the end of an iPhone page is not scrolling up.
+  scrollTo(1200);
+  scrollTo(1260);
+  expect(scrollTo(1200)).toBe('true');
+  expect(scrollTo(1100)).toBe('false');
+  expect(scrollTo(1150)).toBe('true');
+  expect(scrollTo(0)).toBe('false');
+  expect(screen.getByRole('link', { name: 'Home' })).toBeTruthy();
+  vi.restoreAllMocks();
+});

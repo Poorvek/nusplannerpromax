@@ -47,6 +47,7 @@ describe('app', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Continue/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Create my plan' }));
 
+    fireEvent.click(await screen.findByRole('button', { name: 'Rest of the day and degree' }));
     expect(await screen.findByRole('link', { name: /short of your degree|of courses to pick|Every unit is planned/ }, { timeout: 10_000 })).toBeTruthy();
     // Only the selected navigation is mounted.
     expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(1);

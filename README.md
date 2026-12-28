@@ -174,7 +174,8 @@ Each programme shows a badge for how well it is verified.
 - Hover or tap the pill to drop the full list over the page.
 - Alerts are coloured by severity: errors and warnings.
 - On wide screens, two or three alerts sit side by side.
-- A new alert pops open briefly, then folds away.
+- On a computer, a new alert pops open briefly, then folds away.
+  On a phone, the count on the bell goes up instead.
 - Dismiss an alert with the cross.
   It stays hidden until it changes or a new term starts.
 - On Home the pill is a dynamic island.
@@ -206,16 +207,19 @@ Each programme shows a badge for how well it is verified.
 
 ### Timetable
 
-- Weekly timetable built from NUSMods lesson data.
+- **Normal view** shows every class of the semester, built from NUSMods lesson data.
+- **Weekly view** steps through real weeks, with only that week's classes, holidays, recess and your exams.
 - Vertical or horizontal layout, with 24-hour times.
-- A two-row header on phones.
+- Phones show the whole timetable too.
+  **Compact phone timetable** in Settings shows one day at a time instead.
 - Click or tap a lesson to see its other classes.
   For **Directions**, hover over it, or use the button above the timetable after a tap.
 - Directions shows the room on a map with the nearest bus stops and their buses.
 - Hide a course from the timetable without removing it from your plan, or remove it with the bin.
 - Teaching a course? **TA** lets you pick every class you teach. It adds no units. **Take** switches it back, just as it was in your plan.
 - NUSMods links carry hidden and TA courses both ways.
-- Home greets you with your next class and venue, with **Get there** for directions.
+- Home greets you with your next class and venue, with a button for directions.
+- A path shows how far through the semester you are, with recess, holidays and your own exams along the way.
   It moves on as each class ends.
 
 ### Exchange and internships
@@ -288,6 +292,7 @@ Internships have their own tab.
 - Keep several plans.
 - Share a read-only link to a plan.
 - Export a backup file and import it later, in Settings under **Backup and app**, or at setup.
+- Backups include your settings, such as the theme, background and timetable view.
 - A backup reminder appears once a term, when classes start or exams end.
 - The app asks the browser to keep your data safe, and says plainly when it cannot.
 
@@ -301,7 +306,7 @@ Internships have their own tab.
 - Six timetable colour sets, each spread so courses are easy to tell apart.
 - A sidebar or a floating dock on computers.
   Drag the dock to any edge, lock it, or let it hide until you need it.
-- On phones, the dock stays along the bottom.
+- On phones, the dock stays along the bottom and shrinks to icons as you scroll down.
 - Installable as an app on supported browsers.
   **Install app** in Settings shows the steps for the device you are on.
 - Basic offline support through a service worker.

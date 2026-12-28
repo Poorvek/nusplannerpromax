@@ -5,7 +5,9 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { ACTION } from '@/components/course-link';
 import { useHoverMenu } from '@/lib/use-hover-menu';
 import { cn } from '@/lib/utils';
+import { isoOf } from '../overview/next-class';
 import { assignLanes, spoken, timeSpan } from './layout';
+import type { DayOff, ExamBlock } from './weeks';
 import './timetable.css';
 
 export type GridLesson = PlacedLesson & { colour: string; selected: boolean; options: number; /** A class the student teaches: any number can be picked. */ ta?: boolean };
@@ -28,6 +30,56 @@ export interface GridProps {
   onDirections: (p: GridLesson) => void;
   /** Today and the minute of the day in Singapore, only on a teaching day of this semester. */
   now?: { day: string; minute: number } | null;
+  /** The date of each day (days since 1970), when a real week is shown. */
+  dates?: Record<string, number>;
+  /** Today's column or row. */
+  today?: string | null;
+  /** Days without classes: named and striped, with no lessons. */
+  off?: Record<string, DayOff>;
+  exams?: readonly ExamBlock[];
+  /** Phones: overlapping classes keep a readable width, and the week scrolls sideways if it must. */
+  narrow?: boolean;
+}
+
+/** "Mon" or "Monday" over the date. */
+function DayName({ day, grid, short }: { day: string; grid: GridProps; short?: boolean }) {
+  const date = grid.dates?.[day];
+  return (
+    <span className={cn('block', grid.today === day ? 'text-accent' : 'text-muted')} aria-current={grid.today === day ? 'date' : undefined}>
+      {short ? (
+        day.slice(0, 3)
+      ) : (
+        <>
+          <span className="sm:hidden">{day.slice(0, 3)}</span>
+          <span className="hidden sm:inline">{day}</span>
+        </>
+      )}
+      {date !== undefined && <b className={cn('block text-[17px] leading-tight', grid.today !== day && 'text-ink')}>{Number(isoOf(date).slice(8))}</b>}
+    </span>
+  );
+}
+
+function Off({ off, vertical }: { off: DayOff; vertical: boolean }) {
+  return (
+    <div className="day-off absolute inset-1 grid place-items-center rounded-[9px] text-center text-[13px] font-semibold" data-tone={off.tone}>
+      <span className={cn(vertical && 'max-sm:[writing-mode:vertical-rl]')}>{off.label}</span>
+    </div>
+  );
+}
+
+function Exam({ e, style }: { e: ExamBlock; style: CSSProperties }) {
+  const time = `${e.startTime.slice(0, 2)}:${e.startTime.slice(2)}`;
+  return (
+    <div
+      className={cn('lesson exam absolute overflow-hidden', e.clash && 'ring-2 ring-bad ring-offset-1 ring-offset-surface')}
+      style={{ ...style, '--c': e.colour } as CSSProperties}
+    >
+      <b className="l-code truncate">{e.code}</b>
+      <span className="l-type truncate">Exam</span>
+      <span className="l-type truncate">{time}</span>
+      {e.clash && <span className="sr-only">. Clashes</span>}
+    </div>
+  );
 }
 
 /** Where the current time sits, in hours from the top of the grid, or null outside it. */
@@ -51,7 +103,7 @@ function NowLine({ at, vertical, hours = 1 }: { at: number; vertical: boolean; h
 }
 
 export const HOUR_H = 52; // vertical: pixels per hour
-export const HOUR_W = 84; // horizontal: pixels per hour
+export const HOUR_W = 80; // horizontal: pixels per hour
 const LANE_H = 72; // horizontal: pixels per lane, room for four lines
 const LABEL_W = 52; // horizontal: day label column
 
@@ -155,30 +207,42 @@ const keyOf = (p: GridLesson) => JSON.stringify([p.code, p.lessonType, p.classNo
 export function VerticalGrid(grid: GridProps) {
   const { days, lessons, firstHour, hours } = grid;
   const height = hours.length * HOUR_H;
+  const columns = days.map((day) => ({ day, ...assignLanes(lessons.filter((p) => p.day === day)), exams: assignLanes(grid.exams?.filter((e) => e.day === day) ?? []) }));
+  // Overlapping classes side by side need more than a phone's column.
+  const widths = columns.map(({ lanes }) => (grid.narrow && columns.some((c) => c.lanes > 1) ? `minmax(${lanes * 62}px, 1fr)` : 'minmax(0, 1fr)'));
   return (
-    <div className="grid min-w-[340px]" style={{ gridTemplateColumns: `36px repeat(${days.length}, minmax(0, 1fr))` }}>
-      <div />
+    <div className={cn('grid', grid.narrow ? 'narrow min-w-[300px]' : 'min-w-[340px]')} style={{ gridTemplateColumns: `36px ${widths.join(' ')}` }}>
+      <div className={cn(grid.narrow && 'sticky left-0 z-20 bg-surface')} />
       {days.map((d) => (
-        <div key={d} className="pb-1.5 text-center text-xs font-semibold text-muted">
-          <span className="sm:hidden">{d.slice(0, 3)}</span>
-          <span className="hidden sm:inline">{d}</span>
+        <div key={d} className={cn('text-center text-xs font-semibold', grid.dates ? 'pb-2.5' : 'pb-1.5')}>
+          <DayName day={d} grid={grid} />
         </div>
       ))}
-      <div className="relative" style={{ height }}>
+      <div className={cn('relative', grid.narrow && 'sticky left-0 z-20 bg-surface')} style={{ height }}>
         {hours.map((h, i) => (
           <span key={h} className="absolute right-1.5 -translate-y-1/2 text-[10px] text-muted" style={{ top: i * HOUR_H }}>
             {pad(h)}
           </span>
         ))}
       </div>
-      {days.map((day) => {
-        const { placed, lanes } = assignLanes(lessons.filter((p) => p.day === day));
+      {columns.map(({ day, placed, lanes, exams }) => {
         return (
           <div key={day} data-whack-day={day} className="relative border-l border-line" style={{ height }}>
             {hours.map((h, i) => (
               <div key={h} className="absolute inset-x-0 border-t border-line/70" style={{ top: i * HOUR_H }} />
             ))}
             {nowOffset(grid, day) !== null && <NowLine at={nowOffset(grid, day)!} vertical />}
+            {grid.off?.[day] && <Off off={grid.off[day]} vertical />}
+            {exams.placed.map(({ item, lane }) => {
+              const { from, length } = timeSpan(item, firstHour);
+              return (
+                <Exam
+                  key={item.code}
+                  e={item}
+                  style={{ top: from * HOUR_H + 1, height: length * HOUR_H - 2, left: `calc(${(lane * 100) / exams.lanes}% + 2px)`, width: `calc(${100 / exams.lanes}% - 4px)` }}
+                />
+              );
+            })}
             {placed.map(({ item, lane }) => {
               const { from, length } = timeSpan(item, firstHour);
               return (
@@ -218,18 +282,26 @@ export function HorizontalGrid(grid: GridProps) {
       </div>
       {days.map((day) => {
         const { placed, lanes } = assignLanes(lessons.filter((p) => p.day === day));
-        const height = lanes * LANE_H;
+        const exams = assignLanes(grid.exams?.filter((e) => e.day === day) ?? []);
+        const height = Math.max(lanes, exams.lanes) * LANE_H;
         const now = nowOffset(grid, day);
         return (
           <div key={day} className="flex border-t border-line">
-            <div className="sticky left-0 z-20 flex shrink-0 items-center bg-surface pr-1 text-xs font-semibold text-muted" style={{ width: LABEL_W }}>
-              {day.slice(0, 3)}
+            <div className="sticky left-0 z-20 flex shrink-0 items-center bg-surface pr-1 text-xs font-semibold" style={{ width: LABEL_W }}>
+              <DayName day={day} grid={grid} short />
             </div>
             <div data-whack-day={day} className="relative flex-1" style={{ minWidth, height }}>
               {hours.map((h, i) => (
                 <div key={h} className="absolute inset-y-0 border-l border-line/70" style={{ left: pct(i) }} />
               ))}
               {now !== null && <NowLine at={now} vertical={false} hours={hours.length} />}
+              {grid.off?.[day] && <Off off={grid.off[day]} vertical={false} />}
+              {exams.placed.map(({ item, lane }) => {
+                const { from, length } = timeSpan(item, firstHour);
+                return (
+                  <Exam key={item.code} e={item} style={{ left: `calc(${pct(from)} + 1px)`, width: `calc(${pct(length)} - 2px)`, top: lane * LANE_H + 2, height: LANE_H - 4 }} />
+                );
+              })}
               {placed.map(({ item, lane }) => {
                 const { from, length } = timeSpan(item, firstHour);
                 return (

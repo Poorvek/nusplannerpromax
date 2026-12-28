@@ -13,7 +13,7 @@ const foldKey = (planId: string) => `plannerpromax:finish-setup-folded:${planId}
 /** What setup leaves for later: elective spaces to pick, requirements with no semester, and rules only the student can check. */
 export function FinishSetup({ plan, semesters, checks }: { plan: Plan; semesters: Semester[]; checks: ManualCheck[] }) {
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(key(plan.id)) === '1');
-  const [folded, setFolded] = useState(() => localStorage.getItem(foldKey(plan.id)) === '1');
+  const [folded, setFolded] = useState(() => localStorage.getItem(foldKey(plan.id)) !== '0');
   const [showChecks, setShowChecks] = useState(false);
   const unneeded = useUnneededSlots();
   const needed = plan.slots.filter((x) => !unneeded.has(x.id));
@@ -78,7 +78,14 @@ export function FinishSetup({ plan, semesters, checks }: { plan: Plan; semesters
         checks.length > 0 && {
           Icon: ClipboardCheck,
           step: (
-            <button type="button" aria-expanded={showChecks} onClick={() => setShowChecks(!showChecks)}>
+            <button
+              type="button"
+              aria-expanded={showChecks}
+              onClick={() => {
+                setShowChecks(!showChecks);
+                if (folded) fold();
+              }}
+            >
               {showChecks ? 'Hide rules' : 'Rules to check'}
             </button>
           ),
@@ -101,23 +108,30 @@ export function FinishSetup({ plan, semesters, checks }: { plan: Plan; semesters
         : [],
     },
   ];
-  const count = groups.reduce((n, g) => n + g.steps.length, 0);
+  const steps = groups.flatMap((g) => g.steps);
+  const count = steps.length;
 
   return (
-    <Card aria-label="Finish setting up" className={cn('relative flex flex-col px-4', folded ? 'py-1' : 'pb-4 pt-1')}>
-      <button type="button" onClick={dismiss} aria-label="Dismiss" className="absolute right-1 top-1 grid size-11 place-items-center rounded-lg text-muted hover:bg-canvas">
+    <Card aria-label="Finish setting up" className={cn('relative flex flex-col px-4', folded ? 'py-0' : 'pb-4 pt-0')}>
+      <button type="button" onClick={dismiss} aria-label="Dismiss" className="absolute right-1 top-0 grid size-11 place-items-center rounded-lg text-muted hover:bg-canvas">
         <X className="size-4" aria-hidden />
       </button>
-      <h2 className="m-0 mr-9 text-base font-semibold">
-        <button type="button" aria-expanded={!folded} onClick={fold} className="flex min-h-11 w-full items-center gap-2 text-left">
-          <ListChecks className="size-4 shrink-0 text-accent" aria-hidden />
-          <span className="shrink-0">Next steps</span>
-          <span className="min-w-0 truncate text-xs font-normal text-muted">
-            {folded || spaces === 0 ? `${count} ${count === 1 ? 'step' : 'steps'}` : `${spaces} ${spaces === 1 ? 'space' : 'spaces'} to fill`}
-          </span>
-          <ChevronDown className={cn('ml-auto size-4 shrink-0 text-muted transition-transform', !folded && 'rotate-180')} aria-hidden />
-        </button>
-      </h2>
+      <div className="mr-9 flex min-w-0 items-center gap-4">
+        <h2 className="m-0 min-w-0 shrink-0 text-sm font-semibold max-sm:flex-1">
+          <button type="button" aria-expanded={!folded} onClick={fold} className="flex min-h-11 w-full items-center gap-2 text-left">
+            <ListChecks className="size-4 shrink-0 text-accent" aria-hidden />
+            <span className="shrink-0">Next steps</span>
+            <span className="min-w-0 truncate text-xs font-normal text-muted">
+              {folded || spaces === 0 ? `${count} ${count === 1 ? 'step' : 'steps'}` : `${spaces} ${spaces === 1 ? 'space' : 'spaces'} to fill`}
+            </span>
+            <ChevronDown className={cn('size-4 shrink-0 text-muted transition-transform max-sm:ml-auto', !folded && 'rotate-180')} aria-hidden />
+          </button>
+        </h2>
+        {/* Folded, the first step is still one click away. */}
+        {folded && (
+          <span className="hidden min-w-0 truncate border-l border-line pl-4 text-[13px] font-medium text-accent sm:block [&>*]:py-2 [&>*]:hover:underline">{steps[0]?.step}</span>
+        )}
+      </div>
       {!folded && (
         <div className="mt-1 grid gap-2 text-sm sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
           {groups

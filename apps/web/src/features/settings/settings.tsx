@@ -11,7 +11,7 @@ import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers'
 import { openFeedback } from '@/features/feedback/feedback-store';
 import { InstallCard } from '@/features/install/install-card';
 import { openTour } from '@/features/tour/tour-store';
-import { exportPlanFile, readJsonFile } from '@/lib/backup';
+import { exportPlanFile, importBackupFile } from '@/lib/backup';
 import { useCurriculum } from '@/lib/curriculum';
 import { useMedia, useMeta } from '@/lib/hooks';
 import { requestPersistentStorage, type PersistenceState } from '@/lib/persistence';
@@ -105,9 +105,13 @@ export function SettingsPage() {
   async function importFile(file: File | undefined) {
     if (!file) return;
     try {
-      const imported = await plans.importBackup(await readJsonFile(file), file.name.replace(/\.json$/i, ''));
+      const { plan: imported, undoSettings } = await importBackupFile(file, file.name.replace(/\.json$/i, ''));
       // The new plan is now the active one: show it on Home, with a note that outlives the switch.
-      toast(`Imported “${imported.name}”. Switched to it.`, { undo: false });
+      toast(`Imported “${imported.name}”${undoSettings ? ' and its settings' : ''}. Switched to it.`, {
+        undo: false,
+        // Reload, since some views read their setting only when they open.
+        action: undoSettings && { label: 'Keep my settings', run: () => void undoSettings().then(() => location.reload()) },
+      });
       await navigate({ to: '/' });
     } catch (e) {
       setMessage((e as Error).message);
@@ -296,6 +300,12 @@ export function SettingsPage() {
                 checked={extras.homeHighlights}
                 onChange={(on) => setExtra('homeHighlights', on)}
               />
+              <Switch
+                label="Compact phone timetable"
+                hint="One day at a time on Home, phones only."
+                checked={extras.compactPhone}
+                onChange={(on) => setExtra('compactPhone', on)}
+              />
               <Switch label="Whack-a-Mod" hint="Mini game on Home, desktop only." checked={extras.whackAMod} onChange={(on) => setExtra('whackAMod', on)} />
               <Switch label="Festive touches" hint="Decorations around Singapore holidays." checked={extras.festiveTouches} onChange={(on) => setExtra('festiveTouches', on)} />
             </Card>
@@ -307,8 +317,8 @@ export function SettingsPage() {
             <Card aria-labelledby="data-settings" className="flex flex-col gap-4">
               <div>
                 <CardTitle id="data-settings">Backup and restore</CardTitle>
-                <p className="m-0 text-[13px] text-muted">Your plan is saved only in this browser.</p>
-                <p className="m-0 text-[13px] text-muted">A backup file brings it back, here or on another device.</p>
+                <p className="m-0 text-[13px] text-muted">Your plan and settings are saved only in this browser.</p>
+                <p className="m-0 text-[13px] text-muted">A backup file brings them back, here or on another device.</p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="flex flex-col items-start gap-3 rounded-xl border border-accent/30 bg-accent-soft p-4">
@@ -323,7 +333,8 @@ export function SettingsPage() {
                 <div className="flex flex-col items-start gap-3 rounded-xl border border-line bg-surface p-4">
                   <div>
                     <b className="text-sm">Restore a backup</b>
-                    <p className="m-0 text-[13px] text-muted">Added as a new plan, so nothing is replaced.</p>
+                    <p className="m-0 text-[13px] text-muted">Your plans stay. It is added as a new one.</p>
+                    <p className="m-0 text-[13px] text-muted">Your settings change to match the backup.</p>
                   </div>
                   <Button asChild className="mt-auto">
                     <label className="cursor-pointer">

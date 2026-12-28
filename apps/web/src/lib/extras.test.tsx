@@ -6,10 +6,10 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 describe('extras', () => {
-  it('are all on by default, including when storage is empty or corrupt', () => {
+  it('are on by default except the compact phone view, including when storage is empty or corrupt', () => {
     expect(parseExtras(null)).toEqual(EXTRAS_DEFAULTS);
     expect(parseExtras('{nope')).toEqual(EXTRAS_DEFAULTS);
-    expect(Object.values(EXTRAS_DEFAULTS).every(Boolean)).toBe(true);
+    expect(Object.entries(EXTRAS_DEFAULTS).filter(([, on]) => !on)).toEqual([['compactPhone', false]]);
     expect(Object.keys(EXTRAS_DEFAULTS)).toContain('whackAMod');
   });
 

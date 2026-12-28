@@ -14,11 +14,33 @@ export function nearestEdge(x: number, y: number, width: number, height: number)
   return x < width / 2 ? 'left' : 'right';
 }
 
+/** True while scrolling down the page. Scrolling up, or reaching the top, brings the full dock back. */
+function useScrolledDown(on: boolean) {
+  const [down, setDown] = useState(false);
+  useEffect(() => {
+    if (!on) return setDown(false);
+    // Kept within the page, so iPhones bouncing at either end don't count as a change of direction.
+    const at = () => Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
+    let from = at();
+    const scroll = () => {
+      const y = at();
+      if (y < 24) setDown(false);
+      else if (Math.abs(y - from) < 10) return;
+      else setDown(y > from);
+      from = y;
+    };
+    window.addEventListener('scroll', scroll, { passive: true });
+    return () => window.removeEventListener('scroll', scroll);
+  }, [on]);
+  return down;
+}
+
 export function Dock({ edge }: { edge: Edge }) {
   // Phones keep the dock at the bottom and always on screen, like a tab bar.
   const wide = useMedia('(min-width: 768px)');
   const locked = dockLock.useValue() === 'locked' || !wide;
   const touring = useTourOpen();
+  const small = useScrolledDown(!wide && !touring);
   const visibility = useDockVisibility(edge, dockMode.useValue() === 'auto' && wide && !touring);
   const start = useRef<{ id: number; x: number; y: number } | null>(null);
   const moved = useRef(false);
@@ -70,7 +92,7 @@ export function Dock({ edge }: { edge: Edge }) {
       onClick={visibility.wake} />}
     {drag && <div aria-hidden className="dock-target" data-edge={drag.target}>Drop {drag.target}</div>}
     <nav aria-label="Main" className="planner-dock" data-edge={edge} data-dragging={!!drag}
-      data-asleep={visibility.asleep} data-locked={locked}
+      data-asleep={visibility.asleep} data-locked={locked} data-small={small}
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') visibility.over(true); }}
       onPointerLeave={() => visibility.over(false)}
       onFocus={(e) => visibility.focus(e.target.matches(':focus-visible'))}
