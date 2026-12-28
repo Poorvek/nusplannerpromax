@@ -3,7 +3,6 @@ import type { Plan, Semester } from '@plannerpromax/domain';
 import { Link } from '@tanstack/react-router';
 import { ListChecks, X } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useUnneededSlots } from '@/lib/unneeded';
 
@@ -17,9 +16,15 @@ export function FinishSetup({ plan, semesters, checks }: { plan: Plan; semesters
   const needed = plan.slots.filter((x) => !unneeded.has(x.id));
   const open = needed.filter((x) => x.sem && (x.kind === 'elective' || x.kind === 'basket'));
   const spaces = open.length;
-  const firstOpen = semesters.find((s) => open.some((x) => x.sem === s.id));
+  const now = semesters.findIndex((s) => s.id === plan.currentSem);
+  const review = semesters.slice(0, Math.max(0, now)).find((s) =>
+    plan.modules.some((m) => m.assumed && m.sem === s.id) || open.some((x) => x.sem === s.id));
+  const current = semesters[now];
+  const thisTerm = current && open.some((x) => x.sem === current.id);
+  const futureTerms = semesters.slice(now + 1).filter((s) => open.some((x) => x.sem === s.id));
+  const future = futureTerms.find((s) => s.type !== 3) ?? futureTerms[0];
   const unscheduled = needed.filter((x) => !x.sem).length;
-  if (dismissed || (spaces === 0 && unscheduled === 0 && checks.length === 0)) return null;
+  if (dismissed || (!review && spaces === 0 && unscheduled === 0 && checks.length === 0)) return null;
 
   const dismiss = () => {
     localStorage.setItem(key(plan.id), '1');
@@ -36,31 +41,29 @@ export function FinishSetup({ plan, semesters, checks }: { plan: Plan; semesters
       >
         <X className="size-4" aria-hidden />
       </button>
-      <div className="flex items-start gap-2.5">
-        <ListChecks className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-        <div className="flex flex-col gap-1 text-[13px]">
-          <b className="text-sm">Finish setting up</b>
-          {spaces > 0 && <span>{spaces === 1 ? '1 elective space' : `${spaces} elective spaces`} to fill.</span>}
-          {unscheduled > 0 && <span>{unscheduled === 1 ? '1 requirement needs' : `${unscheduled} requirements need`} a semester.</span>}
-          {checks.length > 0 && <span>{checks.length === 1 ? '1 rule' : `${checks.length} rules`} to check yourself.</span>}
-        </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <ListChecks className="size-4 text-accent" aria-hidden />
+        <h2 className="m-0 text-base font-semibold">Next steps</h2>
+        {spaces > 0 && <span className="text-xs text-muted">{spaces} elective {spaces === 1 ? 'space' : 'spaces'} to fill</span>}
       </div>
-      <div className="flex flex-wrap gap-2">
-        {(spaces > 0 || unscheduled > 0) && (
-          <Button asChild variant="primary">
-            <Link to="/plan" search={firstOpen ? { sem: firstOpen.id } : { tray: 1 }}>
-              Open your plan
-            </Link>
-          </Button>
-        )}
-        {checks.length > 0 && (
-          <Button variant="outline" aria-expanded={showChecks} onClick={() => setShowChecks(!showChecks)}>
-            {showChecks ? 'Hide rules' : 'Rules to check'}
-          </Button>
-        )}
-        <Button variant="ghost" onClick={dismiss}>
-          Done
-        </Button>
+      <div className="grid gap-2 text-sm sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
+        {[
+          { when: 'Now', links: <>
+            {review && <Link to="/plan" search={{ sem: review.id }}>Review {review.label} history</Link>}
+            {!review && thisTerm && <Link to="/plan" search={{ sem: current.id }}>Choose courses for {current.label}</Link>}
+          </>, visible: review || thisTerm },
+          { when: 'This week', links: <>
+            {review && thisTerm && <Link to="/plan" search={{ sem: current.id }}>Choose courses for {current.label}</Link>}
+            {unscheduled > 0 && <Link to="/plan" search={{ tray: 1 }}>{unscheduled === 1 ? '1 requirement needs' : `${unscheduled} requirements need`} a semester</Link>}
+            {checks.length > 0 && <button type="button" aria-expanded={showChecks} onClick={() => setShowChecks(!showChecks)}>{showChecks ? 'Hide rules' : 'Rules to check'}</button>}
+          </>, visible: (review && thisTerm) || unscheduled || checks.length },
+          { when: 'Later', links: future && <Link to="/plan" search={{ sem: future.id }}>Plan {future.label}</Link>, visible: future },
+        ].filter((group) => group.visible).map(({ when, links }) => (
+          <div key={when} className="flex flex-col rounded-xl bg-canvas px-3 pt-2">
+            <span className="text-xs font-semibold text-muted">{when}</span>
+            <div className="flex flex-col font-medium text-accent [&>*]:flex [&>*]:min-h-11 [&>*]:items-center [&>*]:text-left [&>*]:hover:underline">{links}</div>
+          </div>
+        ))}
       </div>
       {showChecks && (
         <ul className="m-0 flex flex-col gap-2 pl-5 text-[13px]">

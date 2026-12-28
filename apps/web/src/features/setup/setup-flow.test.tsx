@@ -61,22 +61,20 @@ describe('setup history step', () => {
     const from = (await screen.findByText('IS1108')).closest('section')!.id.replace('history-', '');
     const usual = (id: string) => within(section(id)!).getByRole('radiogroup', { name: /^Usual courses in/ });
     const checked = (id: string, name: string) => within(usual(id)).getByRole('radio', { name }).getAttribute('aria-checked');
-    const snapshot = (id: string) => section(id)!.textContent;
-    // "I took these" is highlighted until something is different.
-    expect(checked(from, 'I took these')).toBe('true');
+    expect(within(section(from)!).getByText(/^Unconfirmed/)).toBeTruthy();
+    expect(checked(from, 'I took these')).toBe('false');
     expect(checked(from, 'Some are different')).toBe('false');
     expect(screen.queryByRole('button', { name: /^Move / })).toBeNull();
 
-    // Some are different and straight back changes nothing: still unanswered, so still a guess.
-    const before = snapshot(from);
+    // Opening edit mode alone leaves the semester unanswered. Confirming accepts the suggestions.
     fireEvent.click(within(usual(from)).getByRole('radio', { name: 'Some are different' }));
     expect(checked(from, 'I took these')).toBe('false');
     expect(checked(from, 'Some are different')).toBe('true');
     expect(screen.queryByRole('button', { name: 'Add IS1108' })).toBeNull();
     fireEvent.click(within(usual(from)).getByRole('radio', { name: 'I took these' }));
     expect(checked(from, 'I took these')).toBe('true');
-    expect(snapshot(from)).toBe(before);
-    expect(section(from)!.querySelector('[data-looks-right]')).toBeTruthy();
+    expect(within(section(from)!).getByText('Confirmed')).toBeTruthy();
+    expect(section(from)!.querySelector('[data-looks-right]')).toBeNull();
 
     // × then I took these keeps the course removed.
     fireEvent.click(within(usual(from)).getByRole('radio', { name: 'Some are different' }));

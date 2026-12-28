@@ -36,9 +36,8 @@ describe('app', () => {
     next();
 
     // Past semesters are suggested, not confirmed; one tap confirms them all.
-    // Each semester shows "I took these" highlighted until something is different.
     const groups = await screen.findAllByRole('radiogroup', { name: /^Usual courses in/ });
-    expect(screen.getAllByRole('radio', { name: 'I took these', checked: true })).toHaveLength(groups.length);
+    expect(screen.getAllByRole('radio', { name: 'I took these', checked: false })).toHaveLength(groups.length);
     fireEvent.click(screen.getByRole('button', { name: 'Took them all' }));
     expect(screen.queryByRole('button', { name: 'Took them all' })).toBeNull();
     expect(screen.getAllByRole('radio', { name: 'I took these', checked: true })).toHaveLength(groups.length);

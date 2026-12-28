@@ -18,6 +18,7 @@ import { useLandOn } from '@/lib/hooks';
 import { getModuleList } from '@/lib/nusmods';
 import { usePlan } from '@/lib/plan-context';
 import { cn } from '@/lib/utils';
+import { MajorBaskets } from './major-baskets';
 import { CheckBadge } from './check-badge';
 import { OpenRequirementRow, type OpenRequirement } from './open-requirement';
 
@@ -198,6 +199,13 @@ export function RequirementsView() {
         </div>
         <UnitBreakdownView b={breakdown} />
       </Card>
+
+      <MajorBaskets degree={progress.degree} plan={plan} semesters={semesters}
+        choose={(filter, codes) => setPicking({
+          slot: pickFor(filter.label, codes, 'Primary degree', filter.category),
+          filters: codes.length ? undefined : [filter],
+        })}
+      />
 
       {pillars.length > 0 && (
         <Card {...landing('pillars')} aria-labelledby="pillars-title" className="scroll-mt-20 flex flex-col gap-1">

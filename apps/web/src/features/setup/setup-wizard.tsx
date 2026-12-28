@@ -294,12 +294,16 @@ export function SetupWizard({ onCancel, onDone }: { onCancel?: () => void; onDon
               variant="primary"
               size="lg"
               disabled={!data || busy}
+              aria-label={busy ? 'Creating...' : 'Create my plan'}
+              aria-busy={busy}
+              className="relative overflow-hidden"
               onClick={() => {
                 // Semesters nobody checked: ask once whether to check them before the plan is made.
                 if (unchecked.length > 0 && !reviewLater) return setAskReview(true);
                 void create();
               }}
             >
+              {busy && <span aria-hidden className="creation-progress absolute inset-x-0 bottom-0 h-1 bg-current" />}
               {busy ? 'Creating...' : 'Create my plan'}
             </Button>
           )}
