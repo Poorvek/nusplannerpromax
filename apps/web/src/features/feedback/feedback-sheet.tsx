@@ -93,7 +93,7 @@ function PickPageBar() {
       aria-label="Screenshot for feedback"
       // Keeps an open course sheet open, so it can be in the picture too.
       onPointerDown={(e) => e.stopPropagation()}
-      className="pointer-events-auto fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-md animate-sheet-up flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-xl md:bottom-6"
+      className="pointer-events-auto dock-notice fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-md animate-sheet-up flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-xl md:bottom-6"
     >
       <p role={error ? 'alert' : 'status'} className={cn('m-0 text-sm font-medium', error && 'text-bad')}>
         {error || 'Go to the page you want to show, or take this one.'}

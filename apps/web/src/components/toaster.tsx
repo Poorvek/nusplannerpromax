@@ -54,7 +54,7 @@ export function Toaster({ planId }: { planId: string }) {
       role="status"
       aria-live="polite"
       className={cn(
-        'fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-6 z-[70] mx-auto flex max-w-md items-center gap-3 rounded-xl bg-ink px-4 py-3 text-[13px] text-canvas shadow-lg transition-[transform,opacity] duration-300 ease-out',
+        'dock-notice fixed inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-6 z-[70] mx-auto flex max-w-md items-center gap-3 rounded-xl bg-ink px-4 py-3 text-[13px] text-canvas shadow-lg transition-[transform,opacity] duration-300 ease-out',
         shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[150%] opacity-0',
       )}
     >

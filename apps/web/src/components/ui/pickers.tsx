@@ -287,7 +287,7 @@ export function SemesterPicker({
                   tabIndex={s.id === stop ? 0 : -1}
                   disabled={!allow(s)}
                   onClick={() => onChange(s.id)}
-                  className={chip(s.id === value, 'sm')}
+                  className={cn(chip(false, 'sm'), 'rounded-lg', s.id === value && 'border-accent bg-accent-soft text-ink dark:border-ink dark:bg-surface')}
                 >
                   {semShort(s)}
                 </button>

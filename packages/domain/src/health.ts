@@ -67,13 +67,13 @@ export function planHealth(
   const first = errorList[0];
   add(Math.min(40, errors * 8), {
     label: errors === 1 ? `Fix ${first!.code}` : `Fix ${errors} problems, starting with ${first?.code}`,
-    why: errors === 1 ? first!.message : 'Prerequisites, preclusions or semester offering do not work out.',
+    why: errors === 1 ? (first!.brief ?? first!.message) : 'Prerequisites, preclusions or semester offering do not work out.',
     href: first ? issueHref(plan, first) : '/plan',
   });
   const firstWarning = warningList[0];
   add(Math.min(10, warnings * 2), {
     label: warnings === 1 ? `Check ${firstWarning!.code}` : `Check ${warnings} things, starting with ${firstWarning?.code}`,
-    why: warnings === 1 ? firstWarning!.message : 'Some details could not be confirmed.',
+    why: warnings === 1 ? (firstWarning!.brief ?? firstWarning!.message) : 'Some details could not be confirmed.',
     href: firstWarning ? issueHref(plan, firstWarning) : '/plan',
   });
 

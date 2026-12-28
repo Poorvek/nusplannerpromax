@@ -4,11 +4,14 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import pkg from './package.json' with { type: 'json' };
 import { packCourses } from './src/lib/course-pack';
 
 // Each build gets an id. The app compares it with /version.json to spot an old copy a browser keeps serving.
 const BUILD_ID = process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now());
 process.env.VITE_BUILD_ID = BUILD_ID;
+// The version people see, from package.json: 2.0.0 shows as 2.0. Raise it with each release.
+process.env.VITE_APP_VERSION = pkg.version.replace(/\.0$/, '');
 
 export default defineConfig({
   plugins: [
@@ -32,7 +35,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'],
       manifest: {
         name: 'NUS PlannerProMax: degree planner',
         short_name: 'PlannerProMax',

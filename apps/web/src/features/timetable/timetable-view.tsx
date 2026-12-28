@@ -58,7 +58,7 @@ export function TimetableView({
   onAddCourse?: (sem: string) => void;
 }) {
   const choosable = semesters.filter((s) => !plan.exchangeSems.includes(s.id) && (s.type !== 3 || plan.modules.some((m) => activeInSemester(m, s.id))));
-  if (!choosable.length) return <Card className="p-4">No NUS semesters available for a timetable. Change your exchange semesters to plan classes here.</Card>;
+  if (!choosable.length) return <Card className="p-4">No NUS semesters available. All of yours are on exchange.</Card>;
   return <SemesterTimetable key={plan.id} plan={plan} semesters={semesters} choosable={choosable} openSem={openSem} onAddCourse={onAddCourse} />;
 }
 
@@ -85,6 +85,7 @@ function SemesterTimetable({
   const semId = sem.id;
   const { codes, taught, hidden, loaded, choices, startYear } = useSemesterLessons(plan, sem);
   const all = [...codes, ...taught];
+  const loadingClasses = all.some((code) => !loaded[code] || loaded[code]?.status === 'loading');
   const taughtOf = (code: string): TaughtClasses => (taught.includes(code) ? (plan.timetable[semId]?.ta?.[code] ?? {}) : {});
   // `venue` is the room of the lesson tapped, for directions.
   const [picking, setPicking] = useState<{ code: string; type: string; venue?: string } | null>(null);
@@ -561,13 +562,18 @@ function SemesterTimetable({
                 </>
               ) : (
                 <span role="status" aria-live="polite" className="text-muted">
-                  Tap a lesson for other classes or directions.
+                  {loadingClasses ? 'Loading classes…' : 'Tap a lesson for other classes or directions.'}
                 </span>
               )}
             </div>
             {/* Clicking empty grid space leaves switching mode. */}
             <div className="overflow-x-auto" onClick={(e) => picking && !(e.target as HTMLElement).closest('button') && setPicking(null)}>
-              <div ref={whack.gridRef} tabIndex={-1} className={cn('relative outline-none', horizontal && 'w-max min-w-full')}>
+              <div aria-busy={loadingClasses} ref={whack.gridRef} tabIndex={-1} className={cn('relative outline-none', horizontal && 'w-max min-w-full')}>
+                {loadingClasses && !placed.length && (
+                  <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10">
+                    <div className="loading-line w-full" />
+                  </div>
+                )}
                 {(() => {
                   const Grid = horizontal ? HorizontalGrid : VerticalGrid;
                   return (
@@ -674,9 +680,9 @@ function SemesterTimetable({
                     >
                       {ta && <Badge tone="accent">TA</Badge>}
                       <span className="min-w-0 truncate text-muted">
-                        {l?.status === 'loading' && 'Loading classes...'}
+                        {(!l || l.status === 'loading') && <span className="loading-line inline-block w-40 max-w-full"><span className="sr-only">Loading classes...</span></span>}
                         {l?.status === 'error' && l.message}
-                        {l?.status === 'ready' && l.detail.title}
+                        {l?.status === 'ready' && <span className="reveal-data">{l.detail.title}</span>}
                       </span>
                       {l?.status === 'ready' && !l.lessons.length && (
                         <Badge className="shrink-0 whitespace-nowrap font-medium text-muted" title={`No classes listed for ${sem.label}`}>

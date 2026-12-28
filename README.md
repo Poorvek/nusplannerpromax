@@ -86,6 +86,8 @@ A short guided setup builds your first plan.
   Tap one to remove it, and it is struck through.
   Courses that clear a requirement carry a **Needed for X** badge.
   Once a course clears a requirement, redundant suggestions for it drop away.
+- The last step picks the background and, on a computer, a sidebar or a floating dock.
+  Change either later in Settings under **Appearance**.
 - Already have a backup?
   Import it from the setup screen instead.
 
@@ -94,7 +96,8 @@ A short guided setup builds your first plan.
 - One reminder at a time, so Home stays calm.
 - A timetable for the current week.
 - Progress and GPA, folded away until you want them.
-- A guided tour of Home, Plan, Degree, search and backups.
+- **Next steps** lists what to do now, this week and later. Fold it, or dismiss it.
+- A guided tour of Home, Plan, Degree, the dock, search and settings.
 
 ### Semester board
 
@@ -133,10 +136,14 @@ The course picker helps you choose.
 
 - Browse lists appear before you type.
 - Search by code or title.
-- The search at the top also finds venues, with a map, bus stops and the classes held there.
+- One search at the top finds courses and venues together, best match first.
+  Venues open with a map, bus stops and the classes held there.
 - Progress rings show how far each requirement has come.
 - A course shows which requirements it counts for.
 - Courses already in your plan are marked.
+- Every course links to its NUSMods page and reviews, in search and in prerequisite trees.
+- Search opens a course first; choose the semester there if you want to add it.
+- Unmet prerequisites show as one short line. Open it for a tree of what's done, too late or missing.
 
 ### Degree requirements
 
@@ -244,7 +251,7 @@ Internships have their own tab.
 
 ### Feedback
 
-- Send feedback from the sidebar or Settings, with an optional screenshot of the page or your own image.
+- Send feedback from the sidebar or from Settings under **Help**, with an optional screenshot of the page or your own image.
 - A small card in the corner asks once a week, from three days after setup, until you send feedback.
 - Feedback goes to a small Vercel function and is stored in Supabase.
   Setup: run `supabase/feedback.sql` in the Supabase SQL editor, then set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in Vercel.
@@ -280,9 +287,8 @@ Internships have their own tab.
 
 - Keep several plans.
 - Share a read-only link to a plan.
-- Export a backup file and import it later, in Settings or at setup.
+- Export a backup file and import it later, in Settings under **Backup and app**, or at setup.
 - A backup reminder appears once a term, when classes start or exams end.
-- Import courses from a spreadsheet (CSV).
 - The app asks the browser to keep your data safe, and says plainly when it cannot.
 
 ### Appearance, phones and install
@@ -290,9 +296,14 @@ Internships have their own tab.
 ![Degree page on a phone](docs/screenshots/mobile.png)
 
 - Light, dark and system themes.
-- A phone layout with a bottom tab bar.
+- Six backgrounds, from plain to gradients.
+  Cards, the sidebar and menus pick up the one you choose.
+- Six timetable colour sets, each spread so courses are easy to tell apart.
+- A sidebar or a floating dock on computers.
+  Drag the dock to any edge, lock it, or let it hide until you need it.
+- On phones, the dock stays along the bottom.
 - Installable as an app on supported browsers.
-  **Install app** in Settings has the steps, including moving your plan across on iPhone.
+  **Install app** in Settings shows the steps for the device you are on.
 - Basic offline support through a service worker.
 
 ![Semester board in dark mode with an alert in the top pill](docs/screenshots/plan-dark.png)
@@ -304,7 +315,7 @@ There is no account, and the only server code is the feedback, inbox and visit e
 
 ```
 apps/web               React app (Vite, TanStack Router, Tailwind v4, Dexie)
-packages/domain        Plan schema, GPA, S/U, units, prerequisite and clash checks, plan health, CSV parsing
+packages/domain        Plan schema, GPA, S/U, units, prerequisite and clash checks, plan health
 packages/nusmods       NUSMods API client, course search, timetable helpers
 packages/curriculum    Degree data, plan generation, requirement progress, what-ifs
 config/                Degree, programme, calendar and credit-conversion data
@@ -384,6 +395,9 @@ To require CI before merging, the repository owner must configure protection for
 
 `vercel.json` is set up for [Vercel](https://vercel.com).
 Import the repository and deploy with the defaults.
+
+The version shown in the app comes from `apps/web/package.json`. Raise it with each release.
+Feedback includes it with the commit, for example `2.0 (940bf52)`.
 
 ## Privacy
 

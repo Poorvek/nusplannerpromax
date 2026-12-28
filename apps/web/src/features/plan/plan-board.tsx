@@ -44,7 +44,7 @@ export function PlanBoard() {
   );
   const stored = useMeta('planView');
   const view: PlanView = stored === 'list' ? 'list' : 'blocks';
-  const [picker, setPicker] = useState<{ sem?: string; slot?: Slot } | null>(null);
+  const [picker, setPicker] = useState<{ sem?: string; slot?: Slot; replacing?: PlanModule } | null>(null);
   /** Semesters whose folded elective spaces are shown one by one. */
   const [openSpaces, setOpenSpaces] = useState<string[]>([]);
   const [exchangeSem, setExchangeSem] = useState<string | null>(null);
@@ -175,7 +175,7 @@ export function PlanBoard() {
                 onClick={() => void db.meta.put({ key: 'planView', value })}
                 className={cn(
                   'flex min-h-10 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium sm:px-3 md:min-h-8',
-                  view === value ? 'bg-ink text-inverse' : 'text-muted hover:text-ink',
+                  view === value ? 'bg-accent-soft text-ink' : 'text-muted hover:text-ink',
                 )}
               >
                 <Icon className="size-4" aria-hidden /> <span className="hidden sm:inline">{label}</span>
@@ -331,6 +331,7 @@ export function PlanBoard() {
                                     tag={m.exchange ? undefined : countsTag(m.category, categoryNames)}
                                     issues={issues.get(m.id)}
                                     onOpen={() => !justDragged() && setOpenId(m.id)}
+                                    onReplace={() => setPicker({ sem: m.sem, replacing: m })}
                                     needsGrade={gradeDue}
                                     csu={facts(m.code)?.csu}
                                     su={suAllowed(m.code, facts(m.code))}
@@ -431,6 +432,7 @@ export function PlanBoard() {
         open={picker !== null}
         onOpenChange={(o) => !o && setPicker(null)}
         initialSem={picker?.sem}
+        replacing={picker?.replacing}
         slot={picker?.slot ?? null}
         onShowInPlan={showCourse}
       />

@@ -36,20 +36,20 @@ describe('app', () => {
     next();
 
     // Past semesters are suggested, not confirmed; one tap confirms them all.
-    // Each semester shows "I took these" highlighted until something is different.
     const groups = await screen.findAllByRole('radiogroup', { name: /^Usual courses in/ });
-    expect(screen.getAllByRole('radio', { name: 'I took these', checked: true })).toHaveLength(groups.length);
+    expect(screen.getAllByRole('radio', { name: 'I took these', checked: false })).toHaveLength(groups.length);
     fireEvent.click(screen.getByRole('button', { name: 'Took them all' }));
     expect(screen.queryByRole('button', { name: 'Took them all' })).toBeNull();
     expect(screen.getAllByRole('radio', { name: 'I took these', checked: true })).toHaveLength(groups.length);
     // A confirmed semester lists its courses as rows, each with an × to mark it not taken.
     expect(screen.getByRole('button', { name: 'Didn’t take IS1108' })).toBeTruthy();
     // The last step creates the plan; picking electives waits for the board.
-    fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Create my plan' }));
 
     expect(await screen.findByRole('link', { name: /short of your degree|of courses to pick|Every unit is planned/ }, { timeout: 10_000 })).toBeTruthy();
-    // Desktop sidebar and phone tab bar both render; CSS decides which one shows.
-    expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(2);
+    // Only the selected navigation is mounted.
+    expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(1);
     expect(screen.getAllByRole('link', { name: 'Home' }).length).toBeGreaterThan(0);
     // The timetable lives on Home, not on the plan board.
     expect(screen.getByRole('radiogroup', { name: 'Timetable semester' })).toBeTruthy();

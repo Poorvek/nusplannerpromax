@@ -1,6 +1,7 @@
 import { encodePlanForShare, type Plan } from '@plannerpromax/domain';
 import { trackingLink, validTrackingToken } from './tracking-link';
 import { db } from '@/lib/db';
+import { FULL_VERSION } from '@/lib/version';
 import type { Draft } from './feedback-store';
 
 export interface Outgoing extends Draft {
@@ -14,7 +15,7 @@ export function feedbackContext(plan: Plan, page: string) {
   const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Other';
   const os = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'macOS' : /Windows/.test(ua) ? 'Windows' : 'Other';
   return {
-    version: String(import.meta.env.VITE_BUILD_ID ?? 'dev').slice(0, 12),
+    version: FULL_VERSION,
     page,
     browser: `${browser} on ${os}`,
     screen: `${window.innerWidth}×${window.innerHeight}`,

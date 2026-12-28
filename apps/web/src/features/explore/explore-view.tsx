@@ -32,13 +32,22 @@ export function ExploreView() {
               key={id}
               type="button"
               role="tab"
+              tabIndex={tab === id ? 0 : -1}
+              onKeyDown={(event) => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                const first = event.key === 'Home' || (event.key !== 'End' && id === 'whatif');
+                const next = document.getElementById(first ? 'tab-dates' : 'tab-whatif');
+                next?.focus();
+                next?.click();
+              }}
               id={`tab-${id}`}
               aria-selected={tab === id}
               aria-controls={`panel-${id}`}
               onClick={() => void navigate({ to: '/explore', search: id === 'whatif' ? { tab: 'whatif' } : {}, replace: true })}
               className={cn(
                 'flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium sm:flex-none md:min-h-8',
-                tab === id ? 'bg-ink text-inverse' : 'text-muted hover:text-ink',
+                tab === id ? 'bg-accent-soft text-ink' : 'text-muted hover:text-ink',
               )}
             >
               <Icon className="size-4" aria-hidden /> {label}

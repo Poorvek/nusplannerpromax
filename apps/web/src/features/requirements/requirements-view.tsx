@@ -18,6 +18,7 @@ import { useLandOn } from '@/lib/hooks';
 import { getModuleList } from '@/lib/nusmods';
 import { usePlan } from '@/lib/plan-context';
 import { cn } from '@/lib/utils';
+import { MajorBaskets } from './major-baskets';
 import { CheckBadge } from './check-badge';
 import { OpenRequirementRow, type OpenRequirement } from './open-requirement';
 
@@ -199,6 +200,13 @@ export function RequirementsView() {
         <UnitBreakdownView b={breakdown} />
       </Card>
 
+      <MajorBaskets degree={progress.degree} plan={plan} semesters={semesters}
+        choose={(filter, codes) => setPicking({
+          slot: pickFor(filter.label, codes, 'Primary degree', filter.category),
+          filters: codes.length ? undefined : [filter],
+        })}
+      />
+
       {pillars.length > 0 && (
         <Card {...landing('pillars')} aria-labelledby="pillars-title" className="scroll-mt-20 flex flex-col gap-1">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -224,7 +232,7 @@ export function RequirementsView() {
               <>
                 <StatusIcon status={state} />
                 <span className="min-w-0 flex-1 font-medium">{u.name.replace(/^GE · /, '')}</span>
-                <span className="shrink-0 text-muted">
+                <span className={cn('text-muted', courses.length > 1 ? 'min-w-0 max-w-[55%] text-right' : 'shrink-0')}>
                   {courses.length === 0
                     ? state === 'done'
                       ? 'Cleared'

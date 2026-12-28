@@ -2,15 +2,16 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * Timetable colour themes. Each colour is mid-dark so the raised block (white text on the full colour) stays readable,
- * and the colours inside one theme differ enough in hue or lightness to tell courses apart.
+ * and the colours inside one theme are spread as far apart as the theme allows. The first six matter most: that is a usual semester.
+ * palettes.test.ts measures both.
  */
 export const PALETTES = {
-  classic: { label: 'Classic', colours: ['#c2410c', '#2563eb', '#047857', '#9333ea', '#dc2626', '#0369a1', '#a16207', '#db2777', '#0f766e', '#4f46e5', '#4d7c0f', '#be123c'] },
-  ocean: { label: 'Ocean', colours: ['#0369a1', '#0f766e', '#4338ca', '#0e7490', '#1d4ed8', '#047857', '#6d28d9', '#155e75', '#2563eb', '#115e59'] },
-  sunset: { label: 'Sunset', colours: ['#c2410c', '#be123c', '#b45309', '#9d174d', '#dc2626', '#a16207', '#c026d3', '#9a3412', '#e11d48', '#7c2d12'] },
-  forest: { label: 'Forest', colours: ['#15803d', '#4d7c0f', '#a16207', '#0f766e', '#166534', '#854d0e', '#3f6212', '#047857', '#78350f', '#065f46'] },
-  berry: { label: 'Berry', colours: ['#7e22ce', '#be185d', '#4338ca', '#a21caf', '#9f1239', '#6d28d9', '#db2777', '#5b21b6', '#c026d3', '#831843'] },
-  slate: { label: 'Slate', colours: ['#334155', '#57534e', '#1e40af', '#52525b', '#0f766e', '#44403c', '#475569', '#9a3412', '#3f3f46', '#374151'] },
+  classic: { label: 'Classic', colours: ['#9749d6', '#0e861e', '#0000a8', '#940500', '#104872', '#ab6139', '#d70372', '#7604b6', '#1c53e7', '#1a4901', '#833269', '#5a6ca3'] },
+  ocean: { label: 'Ocean', colours: ['#766786', '#0000a8', '#8829cb', '#067132', '#2c67fc', '#03397f', '#541081', '#0c78a4', '#2d37d2', '#9156c5'] },
+  sunset: { label: 'Sunset', colours: ['#d0138a', '#7a710d', '#721405', '#8f6698', '#610372', '#cf3a21', '#4b4713', '#843167', '#b0062d', '#ab3fc2'] },
+  forest: { label: 'Forest', colours: ['#66503f', '#017c1f', '#b45c03', '#267d80', '#274702', '#657917', '#1b5759', '#6b7359', '#356c38', '#7b5600'] },
+  berry: { label: 'Berry', colours: ['#2c407f', '#df0913', '#9a00c3', '#a66259', '#7452f5', '#24009d', '#721310', '#c62d91', '#005bfc', '#750569'] },
+  slate: { label: 'Slate', colours: ['#574f71', '#7c6f39', '#584109', '#045a4f', '#2e7b83', '#99657f', '#824e3f', '#465d3f', '#5e6d9b', '#67333a'] },
 } as const satisfies Record<string, { label: string; colours: readonly string[] }>;
 
 export type PaletteId = keyof typeof PALETTES;

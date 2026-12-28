@@ -325,7 +325,7 @@ function Segmented<T extends string>({ label, options, value, onChange }: { labe
 }
 
 /** Whether the usual courses of a semester were taken: two large buttons across its card, so the choice is hard to miss. */
-function UsualChoice({ label, different, onChange }: { label: string; different: boolean; onChange: (different: boolean) => void }) {
+function UsualChoice({ label, answered, different, onChange }: { label: string; answered: boolean; different: boolean; onChange: (different: boolean) => void }) {
   return (
     <div role="radiogroup" aria-label={label} className="flex gap-2">
       {[
@@ -336,16 +336,16 @@ function UsualChoice({ label, different, onChange }: { label: string; different:
           key={o.label}
           type="button"
           role="radio"
-          aria-checked={o.value === different}
+          aria-checked={(answered || different) && o.value === different}
           onClick={() => onChange(o.value)}
           className={cn(
             'flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] sm:flex-1 border px-2 text-[13px] font-semibold transition-colors',
-            o.value === different
+            (answered || different) && o.value === different
               ? 'border-accent bg-accent text-inverse dark:border-ink dark:bg-ink dark:text-canvas'
               : 'border-line-strong bg-surface text-ink hover:border-accent hover:text-accent',
           )}
         >
-          <o.Icon className="hidden size-4 shrink-0 sm:block" aria-hidden />
+          {(o.value || answered) && <o.Icon className="hidden size-4 shrink-0 sm:block" aria-hidden />}
           {o.label}
         </button>
       ))}
@@ -901,15 +901,15 @@ export function StepHistory({ data, a, set }: StepProps) {
                 </div>
                 {suggested.length > 0 && (
                   <div data-looks-right={answered ? undefined : true} className="flex flex-col gap-2">
+                    <span role="status" className="text-xs font-medium">{answered ? 'Confirmed' : 'Unconfirmed · Check the suggested courses below'}</span>
                     <UsualChoice
                       label={`Usual courses in ${s.label}`}
-                      // I took these until the student taps Some are different or marks a usual course not taken.
+                      answered={answered}
                       different={different}
-                      // Switching only shows or hides editing; answers change through × and Add.
-                      // Tapping I took these outside editing confirms a semester not answered yet.
+                      // Confirm suggestions once. Returning from edit mode preserves individual changes.
                       onChange={(v) => {
                         if (v) return edit(s.id);
-                        if (!editing.includes(s.id) && !answered) set((d) => tickAllUsual(d, [s.id], gone));
+                        if (!answered) set((d) => tickAllUsual(d, [s.id], gone));
                         edit(s.id, false);
                       }}
                     />

@@ -103,11 +103,8 @@ export function Overview() {
     <div className="flex flex-col gap-5">
       {current && <TodayCard plan={plan} semester={current} units={units} target={target} />}
 
-      {/* One reminder at a time: keeping the plan safe first, then finishing setup. */}
-      <div className="flex flex-col empty:hidden [&>*:not(:first-child)]:hidden">
-        <SafetyCard plan={plan} />
-        <FinishSetup plan={plan} semesters={semesters} checks={req?.degree.manualChecks ?? []} />
-      </div>
+      <FinishSetup key={plan.id} plan={plan} semesters={semesters} checks={req?.degree.manualChecks ?? []} />
+      <SafetyCard plan={plan} />
 
       {/* On desktop the alert pill at the top shows these; phones keep the card. */}
       {current && <UpNext plan={plan} semester={current} semesters={semesters} className="md:hidden" />}

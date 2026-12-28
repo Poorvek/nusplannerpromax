@@ -302,7 +302,7 @@ function ReportDetail({
     ['Page', pageName(context.page)],
     ['Degree', [degree, context.intake].filter(Boolean).join(', ')],
     ['Device', [context.browser, context.screen].filter(Boolean).join(', ')],
-    ['Version', context.version?.slice(0, 7)],
+    ['Version', context.version],
     ['Reply to', report.email],
   ];
 

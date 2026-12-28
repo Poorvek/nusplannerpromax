@@ -1,15 +1,16 @@
 /* Timetable lesson blocks. --c is the course colour, set inline on each block. */
 .lesson {
   /* Strong enough to tell courses apart; text colours below keep 4.5:1 on every palette colour. */
-  --tint: 30%;
+  --tint: 36%;
   --ct: color-mix(in srgb, var(--c) 15%, #000);
   --cv: color-mix(in srgb, var(--c) 20%, #3a3a3a);
   container-type: size;
   cursor: pointer;
-  padding: 3px 6px;
+  padding: 3px 6px 3px 8px;
   border-radius: 9px;
   border-bottom: 3px solid color-mix(in srgb, var(--c) 75%, #000);
-  background: color-mix(in srgb, var(--c) var(--tint), var(--color-surface));
+  /* The full colour down the side tells close tints apart. */
+  background: linear-gradient(to right, var(--c) 3px, transparent 3px) color-mix(in srgb, var(--c) var(--tint), var(--color-surface));
   color: var(--color-ink);
   line-height: 1.2;
   transition:
@@ -20,7 +21,7 @@
     background-color 0.2s;
 }
 .dark .lesson {
-  --tint: 45%;
+  --tint: 50%;
   --ct: color-mix(in srgb, var(--c) 40%, #fff);
   --cv: color-mix(in srgb, var(--c) 25%, #fff);
 }

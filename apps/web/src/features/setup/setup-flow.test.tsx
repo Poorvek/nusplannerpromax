@@ -61,22 +61,20 @@ describe('setup history step', () => {
     const from = (await screen.findByText('IS1108')).closest('section')!.id.replace('history-', '');
     const usual = (id: string) => within(section(id)!).getByRole('radiogroup', { name: /^Usual courses in/ });
     const checked = (id: string, name: string) => within(usual(id)).getByRole('radio', { name }).getAttribute('aria-checked');
-    const snapshot = (id: string) => section(id)!.textContent;
-    // "I took these" is highlighted until something is different.
-    expect(checked(from, 'I took these')).toBe('true');
+    expect(within(section(from)!).getByText(/^Unconfirmed/)).toBeTruthy();
+    expect(checked(from, 'I took these')).toBe('false');
     expect(checked(from, 'Some are different')).toBe('false');
     expect(screen.queryByRole('button', { name: /^Move / })).toBeNull();
 
-    // Some are different and straight back changes nothing: still unanswered, so still a guess.
-    const before = snapshot(from);
+    // Opening edit mode alone leaves the semester unanswered. Confirming accepts the suggestions.
     fireEvent.click(within(usual(from)).getByRole('radio', { name: 'Some are different' }));
     expect(checked(from, 'I took these')).toBe('false');
     expect(checked(from, 'Some are different')).toBe('true');
     expect(screen.queryByRole('button', { name: 'Add IS1108' })).toBeNull();
     fireEvent.click(within(usual(from)).getByRole('radio', { name: 'I took these' }));
     expect(checked(from, 'I took these')).toBe('true');
-    expect(snapshot(from)).toBe(before);
-    expect(section(from)!.querySelector('[data-looks-right]')).toBeTruthy();
+    expect(within(section(from)!).getByText('Confirmed')).toBeTruthy();
+    expect(section(from)!.querySelector('[data-looks-right]')).toBeNull();
 
     // × then I took these keeps the course removed.
     fireEvent.click(within(usual(from)).getByRole('radio', { name: 'Some are different' }));
@@ -89,7 +87,7 @@ describe('setup history step', () => {
     expect(checked(from, 'I took these')).toBe('true');
 
     // Other semesters have nothing confirmed: creating the plan asks first, and one tap confirms a whole semester.
-    fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
+    next();
     expect(await screen.findByText(/^Nothing ticked in/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Tick them now' }));
     expect(document.activeElement?.textContent).toBe('I took these');
@@ -111,8 +109,15 @@ describe('setup history step', () => {
     // Any course can be added from the search box.
     expect(within(section(ticked)!).getByRole('button', { name: /^Search to add a course/ })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
+    next();
     fireEvent.click(await screen.findByRole('button', { name: 'Continue anyway' }));
+
+    // The last step picks the look, starting from Plain.
+    await screen.findByRole('heading', { name: 'Pick your look' });
+    expect(screen.getByRole('button', { name: 'Plain', pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Meadow' }));
+    expect(screen.getByRole('button', { name: 'Meadow', pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 
     // Only what the student ticked counts as taken; nothing is a guess.
     await waitFor(async () => expect(await db.plans.count()).toBe(1), { timeout: 10_000 });

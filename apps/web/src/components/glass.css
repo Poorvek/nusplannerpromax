@@ -1,0 +1,236 @@
+/* The picker and full screen share the same gradient, including in dark mode. */
+.wallpaper {
+  background-color: var(--color-canvas);
+}
+.wallpaper[data-wallpaper="Lagoon"] { --a: #65dbce; --b: #a9afff; --c: #82c7fe; --d: #ebfcf8; }
+.wallpaper[data-wallpaper="Dusk"] { --a: #f998a8; --b: #8585ed; --c: #ffbb87; --d: #fff1eb; }
+.wallpaper[data-wallpaper="Apricot"] { --a: #ffb067; --b: #f7d976; --c: #ff9dab; --d: #fff9ec; }
+.wallpaper[data-wallpaper="Meadow"] { --a: #a8d666; --b: #64cebd; --c: #ffdd85; --d: #f4fff1; }
+.wallpaper[data-wallpaper="Iris"] { --a: #bb8eee; --b: #f8acca; --c: #859efa; --d: #fcf3ff; }
+.wallpaper:not([data-wallpaper="Plain"]) {
+  background-image:
+    radial-gradient(ellipse 82% 77% at 4% 0%, var(--a), transparent 78%),
+    radial-gradient(ellipse 85% 85% at 95% 88%, var(--b), transparent 74%),
+    radial-gradient(ellipse 65% 76% at 6% 110%, var(--c), transparent 77%),
+    linear-gradient(145deg, var(--d) 42%, var(--a));
+}
+.dark .wallpaper { filter: brightness(.32) saturate(1.4); }
+.dark .wallpaper[data-wallpaper="Plain"] { filter: none; }
+.planner-shell { isolation: isolate; }
+.planner-wallpaper { position: fixed; z-index: -1; inset: 0; pointer-events: none; }
+.planner-wallpaper:not([data-wallpaper="Plain"]) { opacity: .64; }
+.planner-shell { --glass-rim: #ffffffb8; --glass-shade: #29395612; }
+.dark .planner-shell { --glass-rim: #ffffff27; --glass-shade: #0003; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  /* Keep warnings, dialogs and nested inputs on their dedicated solid colours. */
+  .planner-shell .glass-card.bg-surface, .planner-dock, .dock-preview {
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    backdrop-filter: blur(22px) saturate(140%);
+    background-color: color-mix(in srgb, var(--color-surface) 66%, transparent);
+    background-image: linear-gradient(117deg, #ffffff25, transparent 30%, transparent 74%, #ffffff10);
+    border-color: var(--glass-rim);
+    box-shadow: inset 0 1px 1px var(--glass-rim), inset 0 -1px 2px var(--glass-shade), 0 7px 24px var(--glass-shade);
+  }
+  .dark .planner-shell .glass-card.bg-surface { background-image: linear-gradient(117deg, #ffffff08, transparent 40%); }
+}
+.planner-shell[data-dock="bottom"] #main { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+body:has([data-dock="bottom"]) .dock-notice { bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+.planner-dock, .dock-target {
+  position: fixed;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--glass-rim);
+  border-radius: 26px;
+  padding: 5px;
+  user-select: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.planner-dock, .dock-preview {
+  background-color: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  box-shadow: inset 0 1px 2px var(--glass-rim), 0 2px 5px #23324d12, 0 9px 34px #23324d26;
+}
+[data-edge="bottom"] {
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+}
+[data-edge="left"], [data-edge="right"] {
+  flex-direction: column;
+  top: 50%;
+  translate: 0 -50%;
+}
+[data-edge="left"] { left: max(8px, env(safe-area-inset-left)); }
+[data-edge="right"] { right: max(8px, env(safe-area-inset-right)); }
+.planner-dock:is([data-edge="top"], [data-edge="bottom"]) { width: min(460px, calc(100% - 16px)); }
+.planner-dock:is([data-edge="left"], [data-edge="right"]) { height: min(372px, calc(100dvh - 100px)); }
+.planner-dock button {
+  display: grid;
+  place-items: center;
+  color: var(--color-muted);
+  cursor: grab;
+  flex: none;
+  width: 28px;
+  height: 44px;
+}
+.planner-dock:is([data-edge="left"], [data-edge="right"]) button { rotate: 90deg; }
+.planner-dock a {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 54px;
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 550;
+  border-radius: 20px;
+}
+.planner-dock:is([data-edge="left"], [data-edge="right"]) a { width: 62px; min-height: 0; }
+.planner-dock a > *, .planner-dock button > * { pointer-events: none; }
+.planner-dock a svg { width: 21px; height: 21px; stroke-width: 1.85; }
+.planner-dock a.active {
+  background: var(--color-surface);
+  box-shadow: inset 0 1px 1px var(--glass-rim), 0 2px 7px var(--glass-shade);
+  color: var(--color-accent);
+}
+.planner-dock[data-dragging="true"], .planner-dock[data-dragging="true"] * { cursor: grabbing; }
+.dock-target { z-index: 44; color: var(--color-inverse); background: var(--color-ink); padding: 10px 16px; pointer-events: none; }
+.dock-target:is([data-edge="left"], [data-edge="right"]) { writing-mode: vertical-rl; }
+.dock-preview {
+  position: absolute;
+  pointer-events: none;
+  width: min(268px, calc(100vw - 116px));
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  border-radius: 18px;
+  border: 1px solid var(--glass-rim);
+  overflow-wrap: anywhere;
+  background-color: color-mix(in srgb, var(--color-surface) 96%, transparent);
+}
+[data-edge="bottom"] .dock-preview { bottom: calc(100% + 12px); left: 50%; translate: -50% 0; }
+[data-edge="left"] .dock-preview { left: calc(100% + 12px); }
+[data-edge="right"] .dock-preview { right: calc(100% + 12px); }
+@media (prefers-reduced-motion: no-preference) {
+  .planner-dock a svg { transition: transform .19s cubic-bezier(.2,.85,.3,1.4); }
+  .planner-dock[data-dragging="false"] a:is(:hover,:focus-visible) svg { transform: translateY(-2px) scale(1.18); }
+  .dock-preview { animation: course-reveal .16s ease-out; }
+}
+@media (max-width: 550px), (max-height: 410px) {
+  .planner-dock:is([data-edge="left"], [data-edge="right"]) { padding: 3px; height: min(296px, calc(100dvh - 60px)); }
+  .planner-dock:is([data-edge="left"], [data-edge="right"]) a { width: 44px; }
+  .planner-dock:is([data-edge="left"], [data-edge="right"]) a span { display: none; }
+}
+@media (max-width: 355px) {
+  .planner-dock a span { font-size: 9px; }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active), print {
+  .planner-wallpaper { display: none; }
+  .planner-shell .glass-card.bg-surface, .planner-dock, .dock-preview { background: var(--color-surface); backdrop-filter: none; }
+}
+@media print { .planner-dock { display: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .planner-dock, .dock-preview { background: var(--color-surface); }
+}
+@media (min-width: 768px) and (max-width: 990px) {
+  .planner-shell:not([data-dock="sidebar"]) .planner-content > .md\:flex {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 767px) {
+  body:has([data-dock="left"]) .dock-notice { left: 88px; }
+  body:has([data-dock="right"]) .dock-notice { right: 88px; }
+}
+
+/* The dock floats above the existing page. Only move its own layer when it sleeps. */
+.planner-dock[data-locked="true"] { touch-action: auto; }
+.planner-dock[data-asleep="true"] { pointer-events: none; }
+.planner-dock[data-asleep="true"][data-edge="left"] { transform: translateX(calc(-100% - 24px - env(safe-area-inset-left))); }
+.planner-dock[data-asleep="true"][data-edge="right"] { transform: translateX(calc(100% + 24px + env(safe-area-inset-right))); }
+.planner-dock[data-asleep="true"][data-edge="bottom"] { transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom))); }
+@media (prefers-reduced-motion: no-preference) {
+  .planner-dock[data-dragging="false"] { transition: transform 270ms cubic-bezier(.22,.8,.26,1); }
+}
+.dock-reveal {
+  position: fixed;
+  z-index: 44;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  width: 24px;
+  height: 88px;
+  cursor: pointer;
+}
+.dock-reveal::before {
+  content: "";
+  border-radius: 8px;
+  width: 5px;
+  height: 58px;
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  box-shadow: 0 0 0 1px var(--glass-rim);
+}
+.dock-reveal[data-edge="left"] { left: env(safe-area-inset-left); }
+.dock-reveal[data-edge="right"] { right: env(safe-area-inset-right); }
+.dock-reveal[data-edge="bottom"] { width: 88px; height: 24px; bottom: env(safe-area-inset-bottom); }
+.dock-reveal:is([data-edge="top"], [data-edge="bottom"])::before { width: 58px; height: 5px; }
+@media screen and (forced-colors: none) {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .planner-dock {
+      background-color: color-mix(in srgb, var(--color-surface) 53%, transparent);
+      -webkit-backdrop-filter: blur(9px) saturate(165%);
+      backdrop-filter: blur(9px) saturate(165%);
+      backdrop-filter: url("#dock-glass") blur(8px) saturate(165%);
+      box-shadow: inset 0 2px 2px var(--glass-rim), inset 0 -2px 4px var(--glass-shade), 0 8px 26px #23324d26;
+    }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .planner-dock { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media print { .dock-reveal { display: none; } }
+
+/* Leave the plan switcher and notification controls accessible above the top dock. */
+[data-edge="top"] {
+  top: calc(56px + env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+}
+[data-edge="top"] .dock-preview { top: calc(100% + 12px); left: 50%; translate: -50% 0; }
+.planner-dock[data-asleep="true"][data-edge="top"] { transform: translateY(calc(-100% - 80px - env(safe-area-inset-top))); }
+.dock-reveal[data-edge="top"] { top: calc(44px + env(safe-area-inset-top)); width: 88px; height: 24px; }
+.glass-menu {
+  color: var(--color-ink);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+  box-shadow: 0 8px 30px #1827441a, inset 0 1px 1px #ffffff38;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .glass-menu {
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      backdrop-filter: blur(22px) saturate(155%);
+      background: linear-gradient(125deg, #ffffff12, transparent 50%), color-mix(in srgb, var(--color-surface) 78%, transparent);
+      border-color: color-mix(in srgb, var(--color-surface) 68%, var(--color-ink) 14%);
+    }
+    .notification-menu > .bg-surface { background-color: color-mix(in srgb, var(--color-surface) 45%, transparent); }
+  }
+}
+
+/* The sidebar shows the chosen background, like the cards do. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .planner-shell[data-tinted] .planner-sidebar {
+      background-color: color-mix(in srgb, var(--color-sidebar) 55%, transparent);
+      border-color: var(--glass-rim);
+    }
+    .planner-shell[data-tinted] .planner-sidebar .text-muted { color: color-mix(in srgb, var(--color-muted) 80%, var(--color-ink)); }
+  }
+}
+/* The timetable stays on a solid card, so no background can tint or hide a course's colour. */
+.planner-shell .glass-card.bg-surface[data-layout] { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }

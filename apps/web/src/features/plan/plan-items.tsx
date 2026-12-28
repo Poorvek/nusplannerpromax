@@ -19,6 +19,7 @@ import { AlertCircle, AlertTriangle, ChevronDown, MoreHorizontal, Plus } from 'l
 import { Link } from '@tanstack/react-router';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { savePlan } from '@/components/toaster';
+import { CourseActions } from './course-actions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlanContext } from '@/lib/plan-context';
@@ -177,7 +178,10 @@ export function issueCounts(issues: Iterable<Issue>): { problems: number; checks
 export interface FixItem {
   key: string;
   severity: Issue['severity'];
+  /** Also tells one alert from another, so it carries every detail. */
   text: string;
+  /** Shown instead of `text` when that is long. */
+  brief?: string;
   /** Deep link such as /plan?open=<id>, /plan?show=<id>, /plan?sem=<id>, /plan?tray=1, /requirements#core or /#su. */
   href?: string;
   /** Used instead of `href` when the fix can happen in place (the board opens the course sheet). */
@@ -225,7 +229,7 @@ export function IssueBadge({ issues }: { issues: Issue[] | undefined }) {
   if (!issues?.length) return null;
   const { problems, checks } = issueCounts(issues);
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-semibold" title={issues.map((i) => i.message).join('\n')}>
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold" title={issues.map((i) => i.brief ?? i.message).join('\n')}>
       {problems > 0 && (
         <span className="inline-flex items-center gap-0.5 text-bad">
           <IssueMark severity="error" />
@@ -264,6 +268,7 @@ export function countsTag(category: string, names: Record<string, string>): stri
 }
 
 export function ModuleRow({
+  onReplace,
   m,
   units,
   tag,
@@ -279,6 +284,7 @@ export function ModuleRow({
   tag?: string;
   issues?: Issue[];
   onOpen: () => void;
+  onReplace?: () => void;
   needsGrade?: boolean;
   /** NUSMods grades this course CS/CU only. */
   csu?: boolean;
@@ -294,8 +300,8 @@ export function ModuleRow({
       )}
     >
       {/* Phones: the title takes its own line and the tags wrap under it, so nothing is squeezed off the edge. */}
-      <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-2 text-left sm:flex-nowrap">
-        <span className="min-w-0 basis-full sm:basis-auto sm:flex-1">
+      <button type="button" onClick={onOpen} className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-2 text-left">
+        <span className="min-w-0 basis-full sm:flex-1 sm:basis-44">
           <b>{m.mappedAs || m.code}</b> <span className="text-muted">{m.title}</span>
         </span>
         {tag && (
@@ -323,6 +329,7 @@ export function ModuleRow({
         {result && <Badge className="shrink-0 whitespace-nowrap">{result}</Badge>}
         <span className="shrink-0 text-muted">{units}u</span>
       </button>
+      {onReplace && <CourseActions course={m} onReplace={onReplace} />}
       {needsGrade && !m.final && !m.grade && <GradeButton m={m} csu={csu} su={su} />}
     </div>
   );
@@ -362,7 +369,7 @@ export function SuggestionTray({
           <span className="px-1.5">
             {past
               ? 'Add what you took, or move it later.'
-              : 'These spaces count towards your degree requirements. Their semester placement is flexible; check course prerequisites and availability.'}
+              : 'Fill these in any semester.'}
           </span>
           {children}
         </div>
@@ -399,7 +406,7 @@ export function SpaceMenu({ slot, laterSem, onPick }: { slot: Slot; laterSem: { 
           align="end"
           sideOffset={4}
           collisionPadding={12}
-          className="z-[60] flex w-56 flex-col rounded-xl border border-line bg-surface p-1 shadow-lg data-[state=open]:animate-pop-in"
+          className="course-actions z-[60] flex w-56 flex-col rounded-xl border border-line bg-surface p-1 shadow-lg data-[state=open]:animate-pop-in"
         >
           <button type="button" className={item} onClick={() => (setOpen(false), onPick())}>
             Choose a course
