@@ -2,13 +2,15 @@ import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { toast } from '@/components/toaster';
 import { setExtra, useExtras } from '@/lib/extras';
+import { useNow } from '@/lib/hooks';
 import { festiveOn, type Festive, type FestivalId } from './festivals';
 import './festive.css';
 
-/** Today's celebration, or null when there is none or the student turned festive touches off. */
+/** Today's celebration, or null when there is none or the student turned festive touches off. Changes over at midnight in an open tab. */
 export function useFestive(): Festive | null {
   const [extras] = useExtras();
-  return extras.festiveTouches ? festiveOn(new Date()) : null;
+  const now = useNow();
+  return extras.festiveTouches ? festiveOn(now) : null;
 }
 
 // Hanging pieces, drawn on a 40x60 board and hung from (20, 0).
@@ -94,6 +96,53 @@ const pennants = (
 );
 
 const GOLD = '#e8bd45';
+/** A foil balloon of one digit of the new year. */
+const digit = (n: string) => (
+  <>
+    {cord(12)}
+    <text x="20" y="52" textAnchor="middle" fontSize="52" fontWeight="900" fill={GOLD} stroke="#a87b12" strokeWidth="1.5" strokeLinejoin="round">
+      {n}
+    </text>
+  </>
+);
+const discoBall = (
+  <>
+    {cord(14)}
+    <circle cx="20" cy="30" r="16" fill="#8f7bea" />
+    <path d="M4 30h32M6.5 21h27M6.5 39h27M20 14v32M20 14q-15 16 0 32M20 14q15 16 0 32" stroke="#d9d0ff" strokeWidth="1.2" fill="none" />
+    <circle cx="14" cy="23" r="3" fill="#fff" opacity=".8" />
+  </>
+);
+const confetti = (fill: string) => <path d="M12 26l12-5 4 9-12 5z" fill={fill} />;
+
+/** Where each firework bursts, in % of the screen, with its size in px and colours. */
+const BURSTS = [
+  { x: 22, y: 24, size: 260, ray: '#e2a81c', spark: '#ef6fa8' },
+  { x: 74, y: 20, size: 300, ray: '#8f7bea', spark: '#e8bd45' },
+  { x: 48, y: 44, size: 340, ray: '#e5487f', spark: '#4fb3d9' },
+  { x: 86, y: 58, size: 240, ray: '#2f9fcb', spark: '#e8bd45' },
+  { x: 12, y: 66, size: 280, ray: '#e5487f', spark: '#8f7bea' },
+];
+const RAYS = Array.from({ length: 14 }, (_, i) => (i * 360) / 14);
+
+/** Fireworks. `once` bursts over the page as it opens and is gone in seconds; the others carry on behind everything. */
+function Fireworks({ once = false }: { once?: boolean }) {
+  return (
+    <div aria-hidden className={once ? 'festive-fireworks festive-fireworks-once' : 'festive-fireworks'}>
+      {BURSTS.map((b, i) => (
+        <svg key={i} viewBox="-50 -50 100 100" style={{ left: `${b.x}%`, top: `${b.y}%`, width: b.size, animationDelay: `${0.3 + i * 0.9}s` }}>
+          {RAYS.map((deg) => (
+            <g key={deg} transform={`rotate(${deg})`}>
+              <path d="M0-14V-38" stroke={b.ray} strokeWidth="1.8" strokeLinecap="round" />
+              <circle cy="-45" r="2.2" fill={b.ray} />
+              <circle cy="-26" r="1.6" fill={b.spark} transform="rotate(13)" />
+            </g>
+          ))}
+        </svg>
+      ))}
+    </div>
+  );
+}
 /** What hangs (in turn), the string and its lights, and what drifts down. */
 const LOOKS: Record<FestivalId, { hang: ReactNode[]; string: string; lights: string[]; drift: [ReactNode, ReactNode] }> = {
   christmas: {
@@ -103,10 +152,10 @@ const LOOKS: Record<FestivalId, { hang: ReactNode[]; string: string; lights: str
     drift: [star(GOLD), bauble('#c62828')],
   },
   newYear: {
-    hang: [star(GOLD), star('#8f7bea'), star('#ef6fa8'), star('#4fb3d9')],
+    hang: [], // The digits of the year, set below.
     string: '#a89bd9',
-    lights: ['#ffc93c', '#b3a0ff', '#6fcdf2'],
-    drift: [star(GOLD), star('#8f7bea')],
+    lights: [],
+    drift: [confetti('#e5487f'), confetti('#2f9fcb')],
   },
   chineseNewYear: { hang: [lantern, orange], string: '#d9a62e', lights: ['#ffc93c'], drift: [orange, lantern] },
   hariRayaPuasa: { hang: [ketupat, moon, ketupat, star(GOLD)], string: '#d9a62e', lights: ['#ffc93c', '#7fd08e'], drift: [ketupat, star(GOLD)] },
@@ -121,9 +170,11 @@ const LIGHTS = [0.2, 0.36, 0.64, 0.8].map((t) => ({ x: 92 * t, y: 64 * t * (1 - 
 
 /** A garland across the top of the page, with small pieces drifting down behind everything, and a button to turn it all off. */
 export function FestiveDecor() {
-  const festival = useFestive()?.festival;
+  const festive = useFestive();
+  const festival = festive?.festival;
   if (!festival) return null;
   const look = LOOKS[festival];
+  const hang = festival === 'newYear' ? [...festive.greeting.replace(/\D/g, '')].map(digit).concat(discoBall) : look.hang;
   const hide = () => {
     setExtra('festiveTouches', false);
     toast('Decorations are off. Turn them back on in Settings, Extras.', { undo: false });
@@ -150,11 +201,17 @@ export function FestiveDecor() {
                 ))}
             </svg>
             <svg viewBox="0 0 40 60" className="festive-hang" style={{ animationDelay: `${-i * 0.7}s` }}>
-              {look.hang[i % look.hang.length]}
+              {hang[i % hang.length]}
             </svg>
           </div>
         ))}
       </div>
+      {festival === 'newYear' && (
+        <>
+          <Fireworks />
+          <Fireworks once />
+        </>
+      )}
       <div aria-hidden className="festive-drift">
         {DRIFTING.map((i) => (
           <svg key={i} viewBox="0 10 40 48" style={{ left: `${(i * 37 + 4) % 98}%`, animationDuration: `${14 + (i % 5) * 3}s`, animationDelay: `${-i * 2.3}s` }}>

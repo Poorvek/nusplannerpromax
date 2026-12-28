@@ -55,6 +55,16 @@ describe('FestiveDecor', () => {
     expect([...container.querySelectorAll('svg')].every((s) => s.closest('[aria-hidden]'))).toBe(true);
   });
 
+  it('changes from Christmas to New Year fireworks at midnight, in a tab left open', () => {
+    vi.setSystemTime(new Date('2026-12-27T23:59:00+08:00'));
+    const { container } = render(<FestiveDecor />);
+    expect(container.querySelector('.festive-fireworks')).toBeNull();
+    vi.setSystemTime(new Date('2026-12-28T00:00:10+08:00'));
+    fireEvent(document, new Event('visibilitychange'));
+    expect(container.querySelector('[data-festive="newYear"] .festive-fireworks')).toBeTruthy();
+    expect([...container.querySelectorAll('.festive-hang text')].slice(0, 4).map((t) => t.textContent)).toEqual(['2', '0', '2', '7']);
+  });
+
   it('turns off at once from its own button, and stays off', () => {
     const { container } = render(<FestiveDecor />);
     fireEvent.click(screen.getByRole('button', { name: 'Hide decorations' }));
