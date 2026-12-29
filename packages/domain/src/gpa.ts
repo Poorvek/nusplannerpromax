@@ -54,15 +54,6 @@ export function cumulativeGpa(plan: Plan, semesters: readonly Semester[], mode: 
   );
 }
 
-/** GPA for one semester's results. Future semesters have no GPA yet. */
-export function semesterGpa(plan: Plan, semesters: readonly Semester[], sem: string, mode: GpaMode): number | null {
-  if (semesterIndex(semesters, sem) > semesterIndex(semesters, plan.currentSem)) return null;
-  return accumulate(
-    withInternships(plan).filter((m) => resultSemester(m, semesters) === sem),
-    mode,
-  ).gpa;
-}
-
 /**
  * Average grade point needed over the remaining graded units to reach a target GPA.
  * Returns null when no graded units remain; a value above 5 means the target is out of reach.

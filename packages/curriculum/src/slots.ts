@@ -1,5 +1,5 @@
 import type { Semester } from '@plannerpromax/domain';
-import { loadBand, type DraftModule } from './generate';
+import { loadBand } from './generate';
 import { majorElectiveCategory } from './allocation';
 import { industryCategory, type ProgrammePart, type ResolvedDegree } from './resolve';
 
@@ -32,8 +32,6 @@ export interface SlotInput {
   taken: readonly { category: string; units: number; sem: string | null; code: string; open?: boolean }[];
 }
 
-/** Target load for a semester when spreading electives: the middle of the usual 18 to 23 band. */
-export const TARGET_LOAD = 20;
 /** Credit an exchange semester usually transfers back. */
 export const EXCHANGE_UNITS = 20;
 const SLOT = 4;
@@ -192,9 +190,4 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
     load.set(sem.id, (load.get(sem.id) ?? 0) + s.units);
   }
   return slots;
-}
-
-/** Helper for callers: what the draft's compulsory courses contribute, in SlotInput's shape. */
-export function takenFromDrafts(drafts: readonly DraftModule[]) {
-  return drafts.map((d) => ({ category: d.category, units: d.units, sem: d.sem, code: d.code }));
 }

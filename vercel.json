@@ -5,8 +5,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "apps/web/dist",
   "crons": [{ "path": "/api/summary", "schedule": "0 1 * * 1" }],
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }],
   "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
     { "source": "/feedback", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     {
       "source": "/(.*)",

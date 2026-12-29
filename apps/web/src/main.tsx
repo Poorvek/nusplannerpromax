@@ -2,6 +2,7 @@ import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
+import { warmUp } from './components/app-shell';
 import { toastInvalidPlan } from './components/toaster';
 import './features/install/install'; // catches the browser's install offer, which comes once and early
 import { db } from './lib/db';
@@ -33,12 +34,15 @@ void requestPersistentStorage();
 const root = createRoot(document.getElementById('root')!);
 // Plans live in IndexedDB. Some browsers block it (strict privacy settings, full disk), so say so instead of a blank page.
 db.open().then(
-  () =>
+  () => {
+    // These pages stand alone, without a plan.
+    if (!['/share', '/inbox', '/feedback'].includes(location.pathname)) void warmUp();
     root.render(
       <StrictMode>
         <RouterProvider router={router} />
       </StrictMode>,
-    ),
+    );
+  },
   () => root.render(<StorageUnavailable />),
 );
 

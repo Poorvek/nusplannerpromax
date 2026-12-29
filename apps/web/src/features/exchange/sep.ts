@@ -16,7 +16,6 @@ export interface SepUniversity {
 }
 
 export const SEP_UNIVERSITIES: readonly SepUniversity[] = data.universities;
-export const SEP_SOURCE = data.source;
 export const SEP_FAQ = data.faq;
 /** The system id saved on a semester's rate when it came from the calculator. */
 export const SEP_SYSTEM = 'SEP';

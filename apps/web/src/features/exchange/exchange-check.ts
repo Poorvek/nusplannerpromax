@@ -78,7 +78,7 @@ export function exchangeCheck(
   };
   for (const m of rows) {
     const names = hostCourses(m).map((c) => norm(c.name));
-    const again = hostCourses(m).find((c, i) => names[i] && names.indexOf(names[i]!) < i);
+    const again = hostCourses(m).find((_, i) => names[i] && names.indexOf(names[i]!) < i);
     if (again) warnings.push(`${again.name.trim()} is mapped twice.`);
   }
   twice((m) => (unnamed(m) ? '' : norm(nusName(m))), nusName);

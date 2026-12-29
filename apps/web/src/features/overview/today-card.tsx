@@ -7,6 +7,7 @@ import { useFestive } from '@/features/festive/festive-decor';
 import { hasRoom } from '@/features/timetable/timetable-grid';
 import { useTimetableColours } from '@/features/timetable/palettes';
 import { examOf, useSemesterLessons } from '@/features/timetable/use-semester-lessons';
+import { useExtras } from '@/lib/extras';
 import { useNow, usePhone } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 import { openVenue } from '@/features/venues/venue-store';
@@ -31,6 +32,7 @@ export function TodayCard({ plan, semester, units, target }: { plan: Plan; semes
     setOpen(!open);
   };
   const phone = usePhone();
+  const [{ compactPhone }] = useExtras();
   const colours = useTimetableColours();
   // Until every course is in, a later class could pass for the next one.
   const loading = [...codes, ...taught].some((c) => !loaded[c] || loaded[c].status === 'loading');
@@ -75,7 +77,7 @@ export function TodayCard({ plan, semester, units, target }: { plan: Plan; semes
                   Next exam · {exam.code}, {dayLabel(examDay(exam.date))} {examClock(exam.date)} ·{' '}
                   <b className="font-semibold text-accent">{away(examDay(exam.date) - sgt(now).dayNumber)}</b>
                 </>
-              ) : exams.length > 0 ? (
+              ) : exams.length > 0 && !progress?.outdated ? (
                 'All done. Enjoy the break!'
               ) : (
                 'No classes coming up.'
@@ -121,8 +123,8 @@ export function TodayCard({ plan, semester, units, target }: { plan: Plan; semes
               <SemesterPath progress={progress} />
             </div>
           )}
-          {/* Phones list the whole day right below. */}
-          {later.length > 0 && !phone && (
+          {/* The compact phone timetable lists the whole day right below. */}
+          {later.length > 0 && !(phone && compactPhone) && (
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
               <h2 className="m-0 text-xs font-semibold text-muted">After that</h2>
               <ul className="m-0 flex list-none flex-wrap gap-2 p-0">

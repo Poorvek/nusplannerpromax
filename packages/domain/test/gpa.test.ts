@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cumulativeGpa, gpaTrend, requiredAverage, semesterGpa } from '../src';
+import { cumulativeGpa, gpaTrend, requiredAverage } from '../src';
 import { mod, plan, sems } from './fixtures';
 
 // Mirrors the person's Year 1: four S/U'd modules and two CS/CU modules are excluded.
@@ -28,11 +28,6 @@ describe('GPA', () => {
     const r = cumulativeGpa(p, sems(), 'projected');
     expect(r.units).toBe(32);
     expect(r.gpa).toBeCloseTo((26 + 5 + 3) / 8, 5);
-  });
-
-  it('has no semester GPA for future semesters', () => {
-    expect(semesterGpa(p, sems(), 'Y2S2', 'projected')).toBeNull();
-    expect(semesterGpa(p, sems(), 'Y1S1', 'current')).toBe(5);
   });
 
   it('computes the average needed to hit a target', () => {

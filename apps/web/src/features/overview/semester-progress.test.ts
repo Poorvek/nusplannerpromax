@@ -34,6 +34,15 @@ describe('semesterProgress', () => {
     ).toEqual(['CS2109S exam', 'MA2001 exam']);
   });
 
+  it('says so when the plan is still on a semester that is over', () => {
+    const sem1 = semesters.find((s) => s.id === 'Y1S1')!;
+    const p = semesterProgress(sem1, [], at('2027-01-13'))!;
+    expect([p.label, p.term, p.outdated]).toEqual(['AY26/27 Sem 1 is over', 'Sem 2 is on', true]);
+    expect(semesterProgress(sem1, [], at('2026-12-29'))!.label).toBe('Vacation, week 4');
+    // Set ahead of time, the semester simply hasn't started.
+    expect(semesterProgress(sem2, [], at('2026-10-14'))!.label).toBe('Not started yet');
+  });
+
   it('is null without published dates', () => {
     expect(semesterProgress(buildSemesters(2020)[0]!, [], at('2020-09-01'))).toBeNull();
   });

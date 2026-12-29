@@ -4,11 +4,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { internshipSlotsMissing, syncInternshipSlots } from '@/features/exchange/internships';
-import { GlobalPicker } from '@/features/plan/global-picker';
 import { GradingSync } from './grading-sync';
 import { SetupReminder } from '@/features/setup/setup-reminder';
-import { SetupWizard } from '@/features/setup/setup-wizard';
-import { Tour } from '@/features/tour/tour';
+import { useTourOpen } from '@/features/tour/tour-store';
 import { db } from '@/lib/db';
 import { useActivePlan, useMedia } from '@/lib/hooks';
 import { setNewPlanOpen, useNewPlanOpen } from '@/lib/new-plan';
@@ -29,8 +27,28 @@ import { PlanAlerts } from '@/features/alerts/plan-alerts';
 import { FestiveDecor } from '@/features/festive/festive-decor';
 import { DayPromptCard } from '@/features/day-prompts/day-prompt-card';
 import { FeedbackPrompt } from '@/features/feedback/feedback-prompt';
-import { VenueSheet } from '@/features/venues/venue-sheet';
-import { FeedbackSheet } from '@/features/feedback/feedback-sheet';
+import { useOpenVenue } from '@/features/venues/venue-store';
+import { useFeedbackView } from '@/features/feedback/feedback-store';
+import { later } from '@/lib/later';
+
+// Opened on demand, so the first page doesn't wait for them.
+const SetupWizard = later(() => import('@/features/setup/setup-wizard').then((m) => m.SetupWizard));
+const GlobalPicker = later(() => import('@/features/plan/global-picker').then((m) => m.GlobalPicker));
+const VenueSheet = later(() => import('@/features/venues/venue-sheet').then((m) => m.VenueSheet));
+const FeedbackSheet = later(() => import('@/features/feedback/feedback-sheet').then((m) => m.FeedbackSheet));
+const Tour = later(() => import('@/features/tour/tour').then((m) => m.Tour));
+
+/** A new visitor goes to setup, so fetch it alongside the page's own code. */
+export async function warmUp() {
+  if (!(await db.plans.count())) void SetupWizard.preload();
+}
+
+/** True from the first time `now` is, so what was opened stays mounted and can slide away. */
+function useOnce(now: boolean) {
+  const [seen, setSeen] = useState(now);
+  if (now && !seen) setSeen(true);
+  return seen || now;
+}
 
 export function AppShell() {
   const state = useActivePlan();
@@ -55,6 +73,17 @@ export function AppShell() {
     setSearchOpen(true);
   };
   const creating = useNewPlanOpen();
+  const searched = useOnce(searchOpen);
+  const venueUsed = useOnce(useOpenVenue() !== null);
+  const feedbackUsed = useOnce(useFeedbackView() !== 'closed');
+  const touring = useTourOpen();
+  // Once the page has settled, fetch the rest so it opens at once.
+  const settled = state.status === 'ready';
+  useEffect(() => {
+    if (!settled) return;
+    const t = setTimeout(() => [GlobalPicker, VenueSheet, FeedbackSheet].forEach((c) => c.preload()), 3000);
+    return () => clearTimeout(t);
+  }, [settled]);
   const navigate = useNavigate();
   // Stored like planView. Undefined only while loading, so the shell waits for it and the rail never jumps on reload.
   const sidebar = useLiveQuery(async () => (await db.meta.get('sidebarCollapsed'))?.value ?? '0');
@@ -177,10 +206,10 @@ export function AppShell() {
           </PlanAlerts>
           {!sidebarMode && !hidden && <Dock edge={edge} />}
         </div>
-        <GlobalPicker plan={plan} semesters={semesters} open={searchOpen} onOpenChange={setSearchOpen} anchor={searchAnchor} />
-        <Tour />
-        <VenueSheet />
-        <FeedbackSheet plan={plan} />
+        {searched && <GlobalPicker plan={plan} semesters={semesters} open={searchOpen} onOpenChange={setSearchOpen} anchor={wide ? searchAnchor : null} />}
+        {touring && <Tour />}
+        {venueUsed && <VenueSheet />}
+        {feedbackUsed && <FeedbackSheet plan={plan} />}
         <DayPromptCard plan={plan} semesters={semesters} />
         <FeedbackPrompt />
       </PlanContext.Provider>

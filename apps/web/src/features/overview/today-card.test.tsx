@@ -1,21 +1,25 @@
 // @vitest-environment jsdom
 import { buildSemesters, emptyPlan } from '@plannerpromax/domain';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { useFestive } from '@/features/festive/festive-decor';
 import { useSemesterLessons } from '@/features/timetable/use-semester-lessons';
+import { setExtra } from '@/lib/extras';
 import { openVenue } from '@/features/venues/venue-store';
 import { TodayCard } from './today-card';
 
 vi.mock('@/features/timetable/use-semester-lessons', () => ({ useSemesterLessons: vi.fn(), examOf: () => undefined }));
 vi.mock('@tanstack/react-router', () => ({ Link: ({ children }: { children: ReactNode }) => <a href="/plan">{children}</a> }));
 vi.mock('@/features/festive/festive-decor', () => ({ useFestive: vi.fn(() => null) }));
+let phone = false;
+vi.mock('@/lib/hooks', async (load) => ({ ...(await load<object>()), usePhone: () => phone }));
 vi.mock('@/features/venues/venue-store', () => ({ openVenue: vi.fn() }));
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   localStorage.clear();
+  phone = false;
 });
 
 const lesson = (code: string, startTime: string, endTime: string, venue: string) => ({
@@ -55,6 +59,17 @@ it('shows the class next up with the way there, and the rest of the day', () => 
   // Nowhere to walk to for an online class.
   expect(screen.getByRole('listitem').textContent).toContain('IS2109 LEC · Online');
   expect(screen.getAllByRole('button')).toHaveLength(2);
+});
+
+it('lists the rest of the day on phones, unless the one-day timetable already does', () => {
+  vi.useFakeTimers({ now: new Date('2027-01-11T01:30:00Z') });
+  phone = true;
+  show('ready');
+  fireEvent.click(screen.getByRole('button', { name: 'Rest of the day and degree' }));
+  expect(screen.getByRole('listitem').textContent).toContain('IS2109');
+  act(() => setExtra('compactPhone', true));
+  expect(screen.queryByRole('listitem')).toBeNull();
+  act(() => setExtra('compactPhone', false));
 });
 
 it('waits for every course, so a later class never passes for the next one', () => {

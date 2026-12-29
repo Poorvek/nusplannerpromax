@@ -147,8 +147,6 @@ export function AppSidebar({ plan, collapsed, onToggle }: { plan: Plan; collapse
   );
 }
 
-/** Used only when the plan has no degree set. Same fallback as Home. */
-
 /** Quiet summary under the nav: current semester, degree progress and the next key date. */
 function ThisSemester() {
   const { plan, semesters } = usePlan();

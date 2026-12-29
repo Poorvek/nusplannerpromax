@@ -1,6 +1,6 @@
 import { buildSemesters } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
-import { additionalParts, basketCount, emptyCombination, generatePlan, generateSlots, HARD_CAP, resolveDegree, takenFromDrafts } from '../src';
+import { additionalParts, basketCount, emptyCombination, generatePlan, generateSlots, HARD_CAP, resolveDegree } from '../src';
 import { loadConfig } from './load';
 
 const data = loadConfig();
@@ -11,7 +11,7 @@ function build(id: string, year: number, o: { minors?: string[]; exchange?: stri
   const parts = additionalParts(data, { ...emptyCombination(), minors: o.minors ?? [] }, year);
   const blocked = [...(o.exchange ?? []), ...(o.internships ?? []).map((i) => i.sem)];
   const modules = generatePlan({ data, degree, parts, matricYear: year, semesters, currentSem: 'Y1S1', blockedSems: blocked, existingCodes: [] });
-  const slots = generateSlots({ degree, parts, semesters, currentSem: 'Y1S1', exchangeSems: o.exchange ?? [], internships: o.internships ?? [], taken: takenFromDrafts(modules) });
+  const slots = generateSlots({ degree, parts, semesters, currentSem: 'Y1S1', exchangeSems: o.exchange ?? [], internships: o.internships ?? [], taken: modules.map((d) => ({ category: d.category, units: d.units, sem: d.sem, code: d.code })) });
   return { degree, semesters, modules, slots };
 }
 

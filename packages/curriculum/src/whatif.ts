@@ -19,7 +19,7 @@ import {
 import { categoriesInOrder } from './allocation';
 import { asTaken, draftToPlanContent, splitChoices, type DraftPlan, type SetupAnswers } from './draft';
 import { generatePlan, loadBand } from './generate';
-import { additionalName, additionalParts, emptyCombination, requiredCategory, resolveDegree } from './resolve';
+import { additionalName, additionalParts, emptyCombination, resolveDegree } from './resolve';
 import { requirementProgress } from './requirements';
 import { generateSlots } from './slots';
 import type { CurriculumData } from './types';

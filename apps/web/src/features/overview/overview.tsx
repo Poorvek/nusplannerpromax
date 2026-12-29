@@ -14,7 +14,7 @@ import {
   unitBreakdown,
 } from '@plannerpromax/domain';
 import { Link, useRouterState } from '@tanstack/react-router';
-import { ArrowRight, ChevronDown, Minus, Plus } from 'lucide-react';
+import { ChevronDown, Minus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { savePlan, toast } from '@/components/toaster';
 import { Button } from '@/components/ui/button';

@@ -35,13 +35,6 @@ export const isSpecialResult = (grade: string): grade is keyof typeof SPECIAL_RE
 /** Marks that stand in until the real result: the course is not finished. */
 export const isPendingResult = (grade: string): boolean => grade === 'IC' || grade === 'IP';
 
-/** What a letter grade becomes when S/U is exercised: D and above is S. */
-export const suResult = (grade: string): 'S' | 'U' => {
-  if (grade === 'S' || grade === 'U') return grade;
-  const gp = gradePoint(grade);
-  return gp !== undefined && gp >= 1 ? 'S' : 'U';
-};
-
 /**
  * Courses saved as letter-graded that NUSMods grades CS/CU only. Courses are often added before NUSMods answers,
  * so this repairs them once it does.

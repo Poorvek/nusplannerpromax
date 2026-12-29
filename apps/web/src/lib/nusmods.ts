@@ -6,17 +6,20 @@ export const nusmods = createNusmodsClient();
 const DAY = 86_400_000;
 const LIST_TTL = DAY;
 const DETAIL_TTL = 3 * DAY;
+/** For this much longer an old copy is shown at once, while a new one is fetched for next time. */
+const DETAIL_GRACE = 3 * DAY;
 /** A finished year's list no longer changes. */
 const PAST_LIST_TTL = 60 * DAY;
 
 // Requests already on their way are shared, and a "not found" is kept for the session,
 // so many cards asking for one unpublished course make one request, not one each.
 const pending = new Map<string, Promise<unknown>>();
+const refreshing = new Set<string>();
 
-function cached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
+function cached<T>(key: string, ttl: number, load: () => Promise<T>, grace = 0): Promise<T> {
   let p = pending.get(key) as Promise<T> | undefined;
   if (!p) {
-    p = fetchCached(key, ttl, load);
+    p = fetchCached(key, ttl, load, grace);
     pending.set(key, p);
     p.then(
       () => pending.delete(key),
@@ -26,13 +29,26 @@ function cached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T>
   return p;
 }
 
-async function fetchCached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
+async function fetchCached<T>(key: string, ttl: number, load: () => Promise<T>, grace: number): Promise<T> {
   const hit = await db.cache.get(key);
-  if (hit && Date.now() - hit.fetchedAt < ttl) return hit.value as T;
-  try {
+  const age = hit ? Date.now() - hit.fetchedAt : Infinity;
+  if (hit && age < ttl) return hit.value as T;
+  const refresh = async () => {
     const value = await load();
     await db.cache.put({ key, fetchedAt: Date.now(), value });
     return value;
+  };
+  if (hit && age < ttl + grace) {
+    if (!refreshing.has(key)) {
+      refreshing.add(key);
+      void refresh()
+        .catch(() => undefined)
+        .finally(() => refreshing.delete(key));
+    }
+    return hit.value as T;
+  }
+  try {
+    return await refresh();
   } catch (error) {
     // offline or NUSMods down: an old copy beats nothing
     if (hit) return hit.value as T;
@@ -117,7 +133,7 @@ export async function getDroppedModules(startYear: number): Promise<DroppedModul
 export function getModule(startYear: number, code: string) {
   return withYearFallback(startYear, async (ay) => {
     if (await unpublished(ay)) throw new NusmodsError('NUSMods has not published this academic year.', 'not-found');
-    return cached(`module:${ay}:${code}`, DETAIL_TTL, () => nusmods.module(ay, code));
+    return cached(`module:${ay}:${code}`, DETAIL_TTL, () => nusmods.module(ay, code), DETAIL_GRACE);
   });
 }
 
@@ -125,7 +141,7 @@ export function getModule(startYear: number, code: string) {
 function semesterFile<T>(kind: string, startYear: number, semester: number, load: (ay: string) => Promise<T>) {
   return withYearFallback(startYear, async (ay) => {
     if (await unpublished(ay)) throw new NusmodsError('NUSMods has not published this academic year.', 'not-found');
-    return cached(`${kind}:${ay}:${semester}`, DETAIL_TTL, () => load(ay));
+    return cached(`${kind}:${ay}:${semester}`, DETAIL_TTL, () => load(ay), DETAIL_GRACE);
   });
 }
 

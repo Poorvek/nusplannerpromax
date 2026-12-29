@@ -85,5 +85,3 @@ export function createNusmodsClient(options: NusmodsClientOptions = {}) {
     },
   };
 }
-
-export type NusmodsClient = ReturnType<typeof createNusmodsClient>;

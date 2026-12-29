@@ -32,6 +32,8 @@ export interface Progress {
   /** "78 days to your last exam". */
   toGo: string;
   marks: Mark[];
+  /** Another semester is running, so the plan's current semester is out of date. */
+  outdated?: boolean;
   /** No classes today: recess or a holiday. */
   resting: boolean;
 }
@@ -91,13 +93,16 @@ export function semesterProgress(semester: Semester, exams: readonly OwnExam[], 
     );
     const iso = isoOf(today);
     const off = terms.find((t) => t.vacation && iso >= t.vacation[0] && iso <= t.vacation[1]);
+    const running = terms.find((t) => iso >= t.classesStart && iso <= t.exams[1]);
+    if (running && today > period[1])
+      return { ...base, label: `${base.term} is over`, term: `Sem ${running.type} is on`, toGo: 'Change your current semester in Settings', outdated: true, resting: false };
     const next =
       today < start
         ? { type: semester.type, classesStart: cal.classesStart }
         : terms.filter((t) => t.classesStart > iso).sort((a, b) => a.classesStart.localeCompare(b.classesStart))[0];
     return {
       ...base,
-      label: off ? `Vacation, week ${Math.floor((today - dayNumber(off.vacation![0])) / 7) + 1}` : 'Vacation',
+      label: off ? `Vacation, week ${Math.floor((today - dayNumber(off.vacation![0])) / 7) + 1}` : running ? 'Not started yet' : 'Vacation',
       term: off ? termName(off.year, off.type) : base.term,
       toGo: next ? `Sem ${next.type} starts ${away(dayNumber(next.classesStart) - today)}` : 'Semester done',
       resting: false,

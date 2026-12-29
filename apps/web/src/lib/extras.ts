@@ -4,7 +4,7 @@ export interface Extras {
   cookedMeter: boolean;
   graduateOutcomes: boolean;
   homeHighlights: boolean;
-  /** Mini game on Home. Not built yet; the game reads this flag. */
+  /** Mini game on Home. */
   whackAMod: boolean;
   /** Decorations and greetings around Singapore holidays. */
   festiveTouches: boolean;

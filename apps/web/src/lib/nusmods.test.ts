@@ -39,6 +39,25 @@ describe('NUSMods course list', () => {
   });
 });
 
+describe('course details', () => {
+  const detail = (title: string) => ({ acadYear: ay, moduleCode: 'CS1010', title, moduleCredit: 4 });
+  const saved = (days: number) => db.cache.put({ key: `module:${ay}:CS1010`, fetchedAt: Date.now() - days * 24 * HOUR, value: detail('Old') });
+
+  it('show at once when a few days old, with the new copy ready for next time', async () => {
+    await saved(4);
+    const { getModule, spy } = await load(async () => reply(detail('New')));
+    expect((await getModule(year, 'CS1010')).value.title).toBe('Old');
+    await vi.waitFor(async () => expect((await getModule(year, 'CS1010')).value.title).toBe('New'));
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('wait for the new copy when older than that', async () => {
+    await saved(7);
+    const { getModule } = await load(async () => reply(detail('New')));
+    expect((await getModule(year, 'CS1010')).value.title).toBe('New');
+  });
+});
+
 describe('a year NUSMods has not published', () => {
   const next = year + 1;
   const nextAy = academicYear(next);
