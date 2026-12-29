@@ -76,3 +76,17 @@ describe('share link', () => {
     expect((await decodeSharedPlan(await encodePlanForShare(bad))).ok).toBe(false);
   });
 });
+
+describe('NUS College in a share link', () => {
+  const combination = { secondDegree: null, secondMajors: [], minors: [], totalUnits: null };
+
+  it('travels with the plan', async () => {
+    const res = await decodeSharedPlan(await encodePlanForShare(plan({ degreeId: 'soc-cs', combination: { ...combination, nusCollege: true } })));
+    expect(res.ok && res.plan.combination?.nusCollege).toBe(true);
+  });
+
+  it('is absent from a link made without it', async () => {
+    const res = await decodeSharedPlan(await encodePlanForShare(plan({ degreeId: 'soc-cs', combination })));
+    expect(res.ok && res.plan.combination).toEqual(combination);
+  });
+});

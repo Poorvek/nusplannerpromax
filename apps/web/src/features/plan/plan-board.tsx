@@ -39,8 +39,8 @@ export function PlanBoard() {
   const categoryNames = useMemo(() => allocationCategories(curriculum.status === 'ready' ? curriculum.data : null, plan), [curriculum, plan]);
   // Part-time degrees plan fewer units every semester, so theirs are never "light".
   const partTime = useMemo(
-    () => curriculum.status === 'ready' && !!plan.degreeId && loadBand(resolveDegree(curriculum.data, plan.degreeId, plan.matricYear)).target < 20,
-    [curriculum, plan.degreeId, plan.matricYear],
+    () => curriculum.status === 'ready' && !!plan.degreeId && loadBand(resolveDegree(curriculum.data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege)).target < 20,
+    [curriculum, plan.degreeId, plan.matricYear, plan.combination?.nusCollege],
   );
   const stored = useMeta('planView');
   const view: PlanView = stored === 'list' ? 'list' : 'blocks';
@@ -137,7 +137,8 @@ export function PlanBoard() {
   const specialUsed = (sems: typeof semesters) => sems.some((s) => s.type === 3 && (plan.modules.some((m) => m.sem === s.id) || plan.slots.some((x) => x.sem === s.id)));
   // A year past the degree's usual length can be added for an extra semester or leave, and removed again while it is empty.
   const lastYear = plan.durationYears;
-  const usualYears = curriculum.status === 'ready' && plan.degreeId ? (resolveDegree(curriculum.data, plan.degreeId, plan.matricYear)?.durationYears ?? 4) : 4;
+  const usualYears =
+    curriculum.status === 'ready' && plan.degreeId ? (resolveDegree(curriculum.data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege)?.durationYears ?? 4) : 4;
   const inLast = (sem: string | null) => sem !== null && studyYear(sem) === lastYear;
   const spareYear =
     lastYear > usualYears &&

@@ -1,0 +1,934 @@
+{
+  "note": "NUS College requirements by home degree. Units are the official Table 1 figures, fitted to how this app counts each degree.",
+  "checks": [
+    {
+      "name": "NUSC courses",
+      "detail": "Read at least 8 NUSC-coded courses."
+    },
+    {
+      "name": "Letter grades",
+      "detail": "Letter-grade at least 6 NUSC courses."
+    },
+    {
+      "name": "Honours",
+      "detail": "Graduate with Honours (Merit) or better."
+    },
+    {
+      "name": "NOC or double degree",
+      "detail": "Some Making Connections courses may be waived."
+    }
+  ],
+  "culturesAndConnections": {
+    "id": "nusc-cc",
+    "name": "Cultures & Connections: listed NHS course or any GEC",
+    "codes": ["NHS2053", "NHS2057", "NHS2067", "NHS2070", "NHS2079", "NHS2082", "NHS2093", "NHS2098", "NHS2099", "NHS2107", "NHS2110"],
+    "prefixes": ["GEC"],
+    "category": "NUSC-HSS"
+  },
+  "components": {
+    "tww": {
+      "id": "nusc-tww",
+      "name": "NUSC · Thinking with Writing",
+      "units": 4,
+      "categories": ["NUSC-TWW"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-TWW",
+          "codes": [],
+          "prefixes": ["NTW"]
+        }
+      ],
+      "labels": {
+        "NUSC-TWW": "NUSC · Thinking with Writing"
+      },
+      "check": {
+        "name": "Thinking with Writing",
+        "detail": "It cannot be S/U’d."
+      }
+    },
+    "rwd": {
+      "id": "nusc-rwd",
+      "name": "NUSC · Reasoning with Data",
+      "units": 4,
+      "categories": ["NUSC-RWD"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-RWD",
+          "codes": ["GEA1000N"]
+        }
+      ],
+      "labels": {
+        "NUSC-RWD": "NUSC · Reasoning with Data"
+      }
+    },
+    "usw": {
+      "id": "nusc-usw",
+      "name": "NUSC · Understanding the Social World",
+      "units": 4,
+      "categories": ["NUSC-USW"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-USW",
+          "codes": [],
+          "prefixes": ["NSW"]
+        }
+      ],
+      "labels": {
+        "NUSC-USW": "NUSC · Understanding the Social World"
+      }
+    },
+    "cps": {
+      "id": "nusc-cps",
+      "name": "NUSC · Computational Problem Solving",
+      "units": 4,
+      "categories": ["NUSC-CPS"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-CPS",
+          "codes": [],
+          "prefixes": ["NPS"]
+        }
+      ],
+      "labels": {
+        "NUSC-CPS": "NUSC · Computational Problem Solving"
+      }
+    },
+    "gln": {
+      "id": "nusc-gln",
+      "name": "NUSC · Global Narratives",
+      "units": 4,
+      "categories": ["NUSC-GLN"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-GLN",
+          "codes": [],
+          "prefixes": ["NGN"]
+        }
+      ],
+      "labels": {
+        "NUSC-GLN": "NUSC · Global Narratives"
+      }
+    },
+    "gst": {
+      "id": "nusc-gst",
+      "name": "NUSC · Global Social Thought",
+      "units": 4,
+      "categories": ["NUSC-GST"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-GST",
+          "codes": [],
+          "prefixes": ["NGT"]
+        }
+      ],
+      "labels": {
+        "NUSC-GST": "NUSC · Global Social Thought"
+      }
+    },
+    "sns": {
+      "id": "nusc-sns",
+      "name": "NUSC · Science and Society",
+      "units": 4,
+      "categories": ["NUSC-SNS"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-SNS",
+          "codes": [],
+          "prefixes": ["NSS"]
+        }
+      ],
+      "labels": {
+        "NUSC-SNS": "NUSC · Science and Society"
+      }
+    },
+    "snsCde": {
+      "id": "nusc-sns",
+      "name": "NUSC · Science and Society, or CDE2501",
+      "units": 4,
+      "categories": ["NUSC-SNS"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-SNS",
+          "codes": ["CDE2501"],
+          "prefixes": ["NSS"]
+        }
+      ],
+      "labels": {
+        "NUSC-SNS": "NUSC · Science and Society"
+      }
+    },
+    "mc6": {
+      "id": "nusc-mc",
+      "name": "NUSC · Making Connections",
+      "units": 24,
+      "categories": ["NUSC-HSS", "NUSC-ST", "NUSC-MC"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-HSS",
+          "codes": [],
+          "prefixes": ["NHS", "NFB"]
+        },
+        {
+          "category": "NUSC-ST",
+          "codes": [],
+          "prefixes": ["NST", "NFC"]
+        },
+        {
+          "category": "NUSC-MC",
+          "codes": [],
+          "prefixes": ["NHT", "NEX", "NRM"]
+        }
+      ],
+      "labels": {
+        "NUSC-HSS": "NUSC · Making Connections (HSS)",
+        "NUSC-ST": "NUSC · Making Connections (ST)",
+        "NUSC-MC": "NUSC · Making Connections (other)"
+      },
+      "constraints": [
+        {
+          "categories": ["NUSC-HSS"],
+          "minCount": 2
+        },
+        {
+          "categories": ["NUSC-ST"],
+          "minCount": 2
+        }
+      ]
+    },
+    "mc3": {
+      "id": "nusc-mc",
+      "name": "NUSC · Making Connections",
+      "units": 12,
+      "categories": ["NUSC-HSS", "NUSC-ST", "NUSC-MC"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-HSS",
+          "codes": [],
+          "prefixes": ["NHS", "NFB"]
+        },
+        {
+          "category": "NUSC-ST",
+          "codes": [],
+          "prefixes": ["NST", "NFC"]
+        },
+        {
+          "category": "NUSC-MC",
+          "codes": [],
+          "prefixes": ["NHT", "NEX", "NRM"]
+        }
+      ],
+      "labels": {
+        "NUSC-HSS": "NUSC · Making Connections (HSS)",
+        "NUSC-ST": "NUSC · Making Connections (ST)",
+        "NUSC-MC": "NUSC · Making Connections (other)"
+      },
+      "constraints": [
+        {
+          "categories": ["NUSC-HSS"],
+          "minCount": 1
+        },
+        {
+          "categories": ["NUSC-ST"],
+          "minCount": 1
+        }
+      ]
+    },
+    "mc2": {
+      "id": "nusc-mc",
+      "name": "NUSC · Making Connections",
+      "units": 8,
+      "categories": ["NUSC-HSS", "NUSC-ST", "NUSC-MC"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-HSS",
+          "codes": [],
+          "prefixes": ["NHS", "NFB"]
+        },
+        {
+          "category": "NUSC-ST",
+          "codes": [],
+          "prefixes": ["NST", "NFC"]
+        },
+        {
+          "category": "NUSC-MC",
+          "codes": [],
+          "prefixes": ["NHT", "NEX", "NRM"]
+        }
+      ],
+      "labels": {
+        "NUSC-HSS": "NUSC · Making Connections (HSS)",
+        "NUSC-ST": "NUSC · Making Connections (ST)",
+        "NUSC-MC": "NUSC · Making Connections (other)"
+      },
+      "constraints": [
+        {
+          "categories": ["NUSC-HSS"],
+          "minCount": 1
+        },
+        {
+          "categories": ["NUSC-ST"],
+          "minCount": 1
+        }
+      ]
+    },
+    "iex4": {
+      "id": "nusc-iex",
+      "name": "NUSC · Impact Experience Project",
+      "units": 4,
+      "categories": ["NUSC-IEX"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-IEX",
+          "codes": [],
+          "prefixes": ["NEP"]
+        }
+      ],
+      "labels": {
+        "NUSC-IEX": "NUSC · Impact Experience Project"
+      }
+    },
+    "iex8": {
+      "id": "nusc-iex",
+      "name": "NUSC · Impact Experience Project",
+      "units": 8,
+      "categories": ["NUSC-IEX"],
+      "codes": [],
+      "lists": [
+        {
+          "category": "NUSC-IEX",
+          "codes": [],
+          "prefixes": ["NEP"]
+        }
+      ],
+      "labels": {
+        "NUSC-IEX": "NUSC · Impact Experience Project"
+      }
+    }
+  },
+  "tracks": [
+    {
+      "id": "chs-a",
+      "families": ["chs"],
+      "except": ["fass-social-work"],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "gst", "sns", "mc6", "iex4"],
+      "home": {
+        "common": 12
+      },
+      "drop": ["HSH1000", "HSS1000", "HSI1000", "HSI2001", "HS2904", "GEA1000", "COS1000", "FAS1101", "SP1541"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        },
+        {
+          "name": "Asian Studies",
+          "detail": "NHS2019 to NHS2053 can count for it."
+        }
+      ]
+    },
+    {
+      "id": "chs-science-a",
+      "families": ["chs"],
+      "programmes": [
+        "fos-chemistry",
+        "fos-food-science-technology",
+        "fos-life-sciences",
+        "fos-mathematics",
+        "fos-pharmaceutical-science",
+        "fos-physics",
+        "fos-quantitative-finance"
+      ],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "gst", "sns", "mc6", "iex4"],
+      "home": {
+        "common": 12
+      },
+      "drop": ["HSH1000", "HSS1000", "HSI1000", "HSI2001", "HS2904", "GEA1000", "COS1000", "FAS1101", "SP1541"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        },
+        {
+          "name": "Asian Studies",
+          "detail": "NHS2019 to NHS2053 can count for it."
+        },
+        {
+          "name": "Computational Problem Solving",
+          "detail": "Some science majors may take CS1010 instead."
+        },
+        {
+          "name": "Special Programme in Science",
+          "detail": "It maps NUSC courses differently."
+        }
+      ]
+    },
+    {
+      "id": "statistics-a",
+      "families": ["chs"],
+      "programmes": ["fos-statistics"],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "usw", "cps", "gln", "gst", "sns", "mc6", "iex4"],
+      "home": {
+        "common": 16
+      },
+      "drop": ["HSH1000", "HSS1000", "HSI1000", "HSI2001", "HS2904", "GEA1000", "COS1000", "FAS1101", "SP1541"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        },
+        {
+          "name": "Asian Studies",
+          "detail": "NHS2019 to NHS2053 can count for it."
+        },
+        {
+          "name": "Special Programme in Science",
+          "detail": "It maps NUSC courses differently."
+        }
+      ]
+    },
+    {
+      "id": "dsa-a",
+      "families": ["chs"],
+      "programmes": ["fos-dsa", "fos-dsaai"],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "usw", "gln", "gst", "sns", "mc6", "iex4"],
+      "home": {
+        "common": 20
+      },
+      "drop": ["HSH1000", "HSS1000", "HSI1000", "HSI2001", "HS2904", "GEA1000", "COS1000", "FAS1101", "SP1541"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        },
+        {
+          "name": "Asian Studies",
+          "detail": "NHS2019 to NHS2053 can count for it."
+        },
+        {
+          "name": "Special Programme in Science",
+          "detail": "It maps NUSC courses differently."
+        }
+      ]
+    },
+    {
+      "id": "ppe-a",
+      "families": ["ppe"],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "gst", "sns", "mc3", "iex4"],
+      "home": {
+        "common": 12
+      },
+      "drop": ["FAS1101", "HSI1000"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        },
+        {
+          "name": "Asian Studies",
+          "detail": "NHS2019 to NHS2053 can count for it."
+        }
+      ]
+    },
+    {
+      "id": "bes-a",
+      "families": ["bes"],
+      "from": 2024,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "gst", "sns", "mc3", "iex4"],
+      "home": {
+        "common": 12
+      },
+      "drop": ["HSH1000", "HSS1000", "HSI1000", "FAS1101", "GEA1000"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        },
+        {
+          "name": "Asian Studies",
+          "detail": "NHS2019 to NHS2053 can count for it."
+        }
+      ]
+    },
+    {
+      "id": "dse-a",
+      "families": ["dse"],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "usw", "gln", "gst", "sns", "mc3", "iex4"],
+      "home": {
+        "common": 16
+      },
+      "drop": ["HSH1000", "HSS1000", "HSI1000", "SP2271"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        },
+        {
+          "name": "Asian Studies",
+          "detail": "NHS2019 to NHS2053 can count for it."
+        }
+      ]
+    },
+    {
+      "id": "computing-a",
+      "families": ["soc"],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "gln", "gst", "sns", "mc6", "iex4"],
+      "home": {
+        "GE-DL": 4,
+        "ethics": 4
+      },
+      "drop": ["GEA1000", "ES2660"],
+      "dropChecks": ["Remaining common curriculum"]
+    },
+    {
+      "id": "computing-bt1101-a",
+      "families": ["soc"],
+      "programmes": ["soc-bza", "soc-is", "soc-bais"],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "usw", "gln", "gst", "sns", "mc6", "iex4"],
+      "home": {
+        "GE-DL": 4,
+        "ethics": 4
+      },
+      "drop": ["IS2101"],
+      "majorCourses": ["BT1101"],
+      "dropChecks": ["Remaining common curriculum"]
+    },
+    {
+      "id": "engineering-a",
+      "families": ["cde"],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "gln", "gst", "snsCde", "mc3", "iex4"],
+      "home": {
+        "common": 32
+      },
+      "drop": ["GEA1000", "ES2631", "CDE2501"]
+    },
+    {
+      "id": "ise-a",
+      "families": ["cde"],
+      "programmes": ["cde-industrial-systems-engineering"],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "usw", "gln", "gst", "snsCde", "mc3", "iex4"],
+      "home": {
+        "common": 32
+      },
+      "drop": ["ES2631", "CDE2501"]
+    },
+    {
+      "id": "design-a",
+      "families": ["cde"],
+      "programmes": ["cde-architecture", "cde-industrial-design", "cde-landscape-architecture"],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "gst", "snsCde", "mc3", "iex4"],
+      "home": {
+        "common": 28
+      },
+      "drop": ["GEA1000", "CDE2000", "ID2116", "AR2524", "CDE2501"]
+    },
+    {
+      "id": "business-a",
+      "families": ["business"],
+      "from": 2024,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "gst", "sns", "mc6", "iex4"],
+      "home": {
+        "common": 24
+      },
+      "drop": ["ES2002"],
+      "dropChecks": ["Other General Education pillars"]
+    },
+    {
+      "id": "accountancy-real-estate-a",
+      "families": ["business-accountancy", "business-real-estate"],
+      "from": 2024,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "gst", "sns", "mc3", "iex4"],
+      "home": {
+        "common": 24
+      },
+      "drop": ["ES2002"],
+      "dropChecks": ["Other General Education pillars"]
+    },
+    {
+      "id": "law-a",
+      "families": ["law"],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["rwd", "usw", "gln", "gst", "sns", "mc2", "iex4"],
+      "home": {
+        "total": 128
+      },
+      "drop": ["GEA1000"]
+    },
+    {
+      "id": "music-a",
+      "families": ["music"],
+      "from": 2023,
+      "to": 2024,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2022-AY2024_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gst", "sns", "mc3"],
+      "home": {
+        "common": 36
+      },
+      "drop": ["GEA1000"],
+      "dropChecks": ["Contextual studies and general education"],
+      "checks": [
+        {
+          "name": "Music history",
+          "detail": "Choose a 4-unit MUH course at level 2000 or higher."
+        }
+      ]
+    },
+    {
+      "id": "chs-b",
+      "families": ["chs"],
+      "except": ["fass-social-work"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "sns", "mc6", "iex8"],
+      "home": {
+        "common": 12
+      },
+      "drop": ["HSH1000", "HSS1000", "HSI1000", "HSI2001", "HS2904", "GEA1000", "COS1000", "FAS1101", "SP1541"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        }
+      ]
+    },
+    {
+      "id": "chs-science-b",
+      "families": ["chs"],
+      "programmes": [
+        "fos-chemistry",
+        "fos-food-science-technology",
+        "fos-life-sciences",
+        "fos-mathematics",
+        "fos-pharmaceutical-science",
+        "fos-physics",
+        "fos-quantitative-finance"
+      ],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "sns", "mc6", "iex8"],
+      "home": {
+        "common": 12
+      },
+      "drop": ["HSH1000", "HSS1000", "HSI1000", "HSI2001", "HS2904", "GEA1000", "COS1000", "FAS1101", "SP1541"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        },
+        {
+          "name": "Computational Problem Solving",
+          "detail": "Some science majors may take CS1010 instead."
+        },
+        {
+          "name": "Special Programme in Science",
+          "detail": "It maps NUSC courses differently."
+        }
+      ]
+    },
+    {
+      "id": "statistics-b",
+      "families": ["chs"],
+      "programmes": ["fos-statistics"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "usw", "cps", "gln", "sns", "mc6", "iex8"],
+      "home": {
+        "common": 16
+      },
+      "drop": ["HSH1000", "HSS1000", "HSI1000", "HSI2001", "HS2904", "GEA1000", "COS1000", "FAS1101", "SP1541"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        },
+        {
+          "name": "Special Programme in Science",
+          "detail": "It maps NUSC courses differently."
+        }
+      ]
+    },
+    {
+      "id": "dsa-b",
+      "families": ["chs"],
+      "programmes": ["fos-dsa", "fos-dsaai"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "usw", "gln", "sns", "mc6", "iex8"],
+      "home": {
+        "common": 20
+      },
+      "drop": ["HSH1000", "HSS1000", "HSI1000", "HSI2001", "HS2904", "GEA1000", "COS1000", "FAS1101", "SP1541"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        },
+        {
+          "name": "Special Programme in Science",
+          "detail": "It maps NUSC courses differently."
+        }
+      ]
+    },
+    {
+      "id": "ppe-b",
+      "families": ["ppe"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "sns", "mc3", "iex8"],
+      "home": {
+        "common": 12
+      },
+      "drop": ["FAS1101", "HSI1000"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        }
+      ]
+    },
+    {
+      "id": "bes-b",
+      "families": ["bes"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "sns", "mc3", "iex8"],
+      "home": {
+        "common": 12
+      },
+      "drop": ["HSH1000", "HSS1000", "HSI1000", "FAS1101", "GEA1000"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        }
+      ]
+    },
+    {
+      "id": "dse-b",
+      "families": ["dse"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "usw", "gln", "sns", "mc3", "iex8"],
+      "home": {
+        "common": 16
+      },
+      "drop": ["HSH1000", "HSS1000", "HSI1000", "SP2271"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        }
+      ]
+    },
+    {
+      "id": "computing-b",
+      "families": ["soc"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "gln", "sns", "mc6", "iex8"],
+      "home": {
+        "GE-DL": 4,
+        "ethics": 4
+      },
+      "drop": ["GEA1000", "ES2660"],
+      "dropChecks": ["Remaining common curriculum"],
+      "cc": true
+    },
+    {
+      "id": "computing-bt1101-b",
+      "families": ["soc"],
+      "programmes": ["soc-bza", "soc-is", "soc-bais"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "usw", "gln", "sns", "mc6", "iex8"],
+      "home": {
+        "GE-DL": 4,
+        "ethics": 4
+      },
+      "drop": ["IS2101"],
+      "majorCourses": ["BT1101"],
+      "dropChecks": ["Remaining common curriculum"],
+      "cc": true
+    },
+    {
+      "id": "engineering-b",
+      "families": ["cde"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "gln", "snsCde", "mc3", "iex8"],
+      "home": {
+        "common": 20
+      },
+      "drop": ["GEA1000", "ES2631", "CDE2501"],
+      "cc": true
+    },
+    {
+      "id": "ise-b",
+      "families": ["cde"],
+      "programmes": ["cde-industrial-systems-engineering"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "usw", "gln", "snsCde", "mc3", "iex8"],
+      "home": {
+        "common": 40
+      },
+      "drop": ["ES2631", "CDE2501"],
+      "cc": true
+    },
+    {
+      "id": "design-b",
+      "families": ["cde"],
+      "programmes": ["cde-architecture", "cde-industrial-design", "cde-landscape-architecture"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "snsCde", "mc3", "iex8"],
+      "home": {
+        "common": 16
+      },
+      "drop": ["GEA1000", "CDE2000", "ID2116", "AR2524", "CDE2501"],
+      "cc": true
+    },
+    {
+      "id": "business-b",
+      "families": ["business"],
+      "from": 2025,
+      "to": 2025,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "sns", "mc6", "iex8"],
+      "home": {
+        "common": 24
+      },
+      "drop": ["ES2002"],
+      "dropChecks": ["Other General Education pillars"],
+      "cc": true
+    },
+    {
+      "id": "accountancy-real-estate-b",
+      "families": ["business-accountancy", "business-real-estate"],
+      "from": 2025,
+      "to": 2025,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "gln", "sns", "mc3", "iex8"],
+      "home": {
+        "common": 24
+      },
+      "drop": ["ES2002"],
+      "dropChecks": ["Other General Education pillars"],
+      "cc": true
+    },
+    {
+      "id": "law-b",
+      "families": ["law"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["rwd", "usw", "gln", "sns", "mc2", "iex8"],
+      "home": {
+        "total": 128
+      },
+      "drop": ["GEA1000"]
+    },
+    {
+      "id": "music-b",
+      "families": ["music"],
+      "from": 2025,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "rwd", "usw", "cps", "sns", "mc3"],
+      "home": {
+        "common": 36
+      },
+      "drop": ["GEA1000"],
+      "dropChecks": ["Contextual studies and general education"],
+      "checks": [
+        {
+          "name": "Music history",
+          "detail": "Choose a 4-unit MUH course at level 2000 or higher."
+        }
+      ],
+      "cc": true
+    },
+    {
+      "id": "gi-b",
+      "families": ["gi"],
+      "from": 2026,
+      "to": 2026,
+      "source": "https://nuscollege.nus.edu.sg/wp-content/uploads/2026/07/NUSC-curriculum-requirements_AY2025onwards_v3_20260727.pdf",
+      "nusc": ["tww", "usw", "gln", "sns", "mc3", "iex8"],
+      "home": {
+        "common": 12
+      },
+      "drop": ["FAS1101", "HSH1000", "HSS1000", "HSI1000"],
+      "checks": [
+        {
+          "name": "Artificial Intelligence",
+          "detail": "NST2046, NST2056 or NST2062 can count for it."
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import { listCategory, type CurriculumData } from './types';
 
 /** Suggest a primary allocation from the selected curriculum, without changing saved choices. */
 export function suggestedCategory(data: CurriculumData | null, plan: Plan, code: string): string {
-  const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear) : null;
+  const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege) : null;
   return suggestedCategoryForDegree(data, degree, code);
 }
 
@@ -26,7 +26,7 @@ export function suggestedCategoryForDegree(data: CurriculumData | null, degree: 
 
 /** Preserve custom categories from older plans alongside the current degree's choices. */
 export function allocationCategories(data: CurriculumData | null, plan: Plan): Record<string, string> {
-  const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear) : null;
+  const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege) : null;
   return { ...Object.fromEntries(plan.modules.map((m) => [m.category, m.category])), ...degree?.categories, UE: 'Unrestricted electives' };
 }
 
@@ -62,7 +62,7 @@ export function requirementHasRoom(degree: ResolvedDegree, counted: readonly { c
  */
 export function categoryInElectiveSpace(data: CurriculumData | null, plan: Plan, code: string): string {
   const natural = suggestedCategory(data, plan, code);
-  const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear) : null;
+  const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege) : null;
   const req = degree?.requirements.find((r) => r.units && r.categories.includes(natural));
   if (!req) return natural;
   const have = plan.modules.filter((m) => req.categories.includes(m.category) && m.code !== code && !earnsNothing(m)).reduce((n, m) => n + m.units, 0);

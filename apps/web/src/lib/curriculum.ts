@@ -16,10 +16,11 @@ let pending: Promise<CurriculumData> | null = null;
 
 export function loadCurriculum(): Promise<CurriculumData> {
   pending ??= (async () => {
-    const [catalogue, additional, guidance, courses, frameworkList, bundleList] = await Promise.all([
+    const [catalogue, additional, guidance, nusCollege, courses, frameworkList, bundleList] = await Promise.all([
       import('../../../../config/catalogue.json').then((m) => m.default),
       import('../../../../config/additional-programmes.json').then((m) => m.default),
       import('../../../../config/study-guidance.json').then((m) => m.default),
+      import('../../../../config/nus-college.json').then((m) => m.default),
       import('../../../../config/course-catalogue.json').then((m) => unpackCourses(m.default)),
       Promise.all(Object.values(faculties).map((load) => load())),
       Promise.all(Object.values(research).map((load) => load())),
@@ -28,6 +29,7 @@ export function loadCurriculum(): Promise<CurriculumData> {
       catalogue,
       additional,
       guidance,
+      nusCollege,
       courses,
       frameworks: Object.fromEntries(frameworkList.map((f) => [f.family, f.versions])),
       courseBundles: bundleList.flat(),

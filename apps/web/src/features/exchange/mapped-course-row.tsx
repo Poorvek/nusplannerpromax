@@ -13,7 +13,7 @@ const STATUSES = [
 ] as const;
 const COMMON_UNITS = [2, 4, 5, 6, 8];
 const CATEGORY_LABELS: Record<string, string> = { UE: 'UE', CORE: 'Major', COMMON: 'Common core' };
-export const categoryLabel = (c: string) => CATEGORY_LABELS[c] ?? c.replace(/^GE-/, 'GE ');
+export const categoryLabel = (c: string) => CATEGORY_LABELS[c] ?? c.replace(/^(GE|NUSC)-/, '$1 ');
 
 /** Placeholder codes for host courses that map to no exact NUS course, such as "CS4xxx". */
 export const UNLISTED_PREFIX = 'UNLISTED-';

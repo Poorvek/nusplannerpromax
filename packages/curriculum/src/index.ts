@@ -8,3 +8,4 @@ export * from './whatif';
 export * from './allocation';
 export * from './planning-warnings';
 export * from './remove-minor';
+export * from './switch-nus-college';

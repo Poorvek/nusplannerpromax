@@ -1,3 +1,4 @@
+import { applyNusCollege, nusCollegeAdmits, nusCollegeTrack } from './nus-college';
 import { curriculumWarnings } from './planning-warnings';
 import type {
   AdditionalProgramme,
@@ -165,7 +166,7 @@ export function industryCategory(degree: ResolvedDegree): string | null {
   return degree.requirements.find((r) => r.categories.includes('CORE'))?.categories[0] ?? null;
 }
 
-export function resolveDegree(data: CurriculumData, id: string, year: number): ResolvedDegree | null {
+export function resolveDegree(data: CurriculumData, id: string, year: number, nusCollege = false): ResolvedDegree | null {
   const p = programmeById(data, id);
   if (!p || !programmeAvailable(p, year)) return null;
   const base = versionFor(data.frameworks[p.family], year);
@@ -199,7 +200,16 @@ export function resolveDegree(data: CurriculumData, id: string, year: number): R
   c.courseCohortVerified = courses.verified;
   c.sources = [...new Map([...c.sources, ...courses.sources].map((s) => [s[1], s])).values()];
   c.notes.push(...courses.notes);
-  return c as ResolvedDegree;
+  const track = nusCollege ? nusCollegeTrack(data, p.family, p.courseProgrammeId ?? id, year) : null;
+  return track ? applyNusCollege(data, c as ResolvedDegree, track) : (c as ResolvedDegree);
+}
+
+/** Whether "NUS College student" can be chosen: 'unpublished' when the degree is covered for other intakes only, null when not at all. */
+export function nusCollegeOffer(data: CurriculumData, id: string, year: number): 'available' | 'unpublished' | null {
+  const p = programmeById(data, id);
+  const programme = p?.courseProgrammeId ?? id;
+  if (!p || !programmeAvailable(p, year) || !nusCollegeAdmits(data, p.family, programme)) return null;
+  return nusCollegeTrack(data, p.family, programme, year) ? 'available' : 'unpublished';
 }
 
 /** How far the app's rules for a programme have been checked against NUS's published curriculum for this intake. */

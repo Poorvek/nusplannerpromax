@@ -82,3 +82,14 @@ it('covers every preference in appearance.ts', () => {
   expect(names.length).toBeGreaterThan(0);
   expect(BACKED_UP).toEqual(expect.arrayContaining(names));
 });
+
+it.each([true, undefined])('keeps NUS College as %s through a backup', async (nusCollege) => {
+  const combination = { secondDegree: null, secondMajors: [], minors: [], totalUnits: null, ...(nusCollege ? { nusCollege } : {}) };
+  const made = await plans.create({ name: 'NUSC', matricYear: 2025, currentSem: 'Y1S1', degreeId: 'soc-cs', combination });
+  let blob: Blob | undefined;
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: (b: Blob) => ((blob = b), 'blob:x'), revokeObjectURL: () => undefined }));
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+  await exportPlanFile(made);
+  const { plan } = await importBackupFile(fileOf(await readBlob(blob!)), 'x');
+  expect(plan.combination).toEqual(combination);
+});

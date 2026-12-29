@@ -1,5 +1,5 @@
 import { useGlide } from '@/components/ui/glide';
-import { resolveDegree } from '@plannerpromax/curriculum';
+import { nusCollegeOffer, resolveDegree, switchNusCollege } from '@plannerpromax/curriculum';
 import { buildSemesters } from '@plannerpromax/domain';
 import { useNavigate } from '@tanstack/react-router';
 import { Compass, Download, MessageSquare, Upload } from 'lucide-react';
@@ -10,6 +10,7 @@ import { Field, Input } from '@/components/ui/field';
 import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers';
 import { openFeedback } from '@/features/feedback/feedback-store';
 import { InstallCard } from '@/features/install/install-card';
+import { NusCollegeChoice } from '@/features/setup/nus-college-choice';
 import { openTour } from '@/features/tour/tour-store';
 import { exportPlanFile, importBackupFile } from '@/lib/backup';
 import { useCurriculum } from '@/lib/curriculum';
@@ -22,7 +23,7 @@ import { ThemeMenu } from '@/components/theme-menu';
 import { Switch } from '@/components/ui/switch';
 import { useExtras } from '@/lib/extras';
 import { toastImported } from '@/components/toaster';
-import { cn } from '@/lib/utils';
+import { cn, newId } from '@/lib/utils';
 import { APP_VERSION } from '@/lib/version';
 import { PALETTES, usePalette, type PaletteId } from '@/features/timetable/palettes';
 
@@ -62,11 +63,12 @@ export function SettingsPage() {
         ? Array.from(
             { length: curriculum.data.catalogue.latestResearchedCohort + 2 - curriculum.data.catalogue.supportedFrom },
             (_, i) => curriculum.data.catalogue.supportedFrom + i,
-          ).filter((y) => y === plan.matricYear || !plan.degreeId || resolveDegree(curriculum.data, plan.degreeId, y))
+          ).filter((y) => y === plan.matricYear || !plan.degreeId || resolveDegree(curriculum.data, plan.degreeId, y, plan.combination?.nusCollege))
         : []),
     ]),
   ].sort((x, y) => x - y);
-  const suDefaults = curriculum.status === 'ready' && plan.degreeId ? resolveDegree(curriculum.data, plan.degreeId, plan.matricYear)?.suDefaults : undefined;
+  const suDefaults =
+    curriculum.status === 'ready' && plan.degreeId ? resolveDegree(curriculum.data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege)?.suDefaults : undefined;
   const suTotal = suDefaults?.total ?? 32;
   const suFlex = suDefaults?.carryCap ?? 12;
   const navigate = useNavigate();
@@ -182,6 +184,15 @@ export function SettingsPage() {
                     onChange={(y) => void save('Changed matriculation year', (d) => void (d.matricYear = y))}
                   />
                 </ChoiceField>
+                {curriculum.status === 'ready' && plan.degreeId && (
+                  <div className="sm:col-span-2 empty:hidden">
+                    <NusCollegeChoice
+                      offer={nusCollegeOffer(curriculum.data, plan.degreeId, plan.matricYear)}
+                      on={!!plan.combination?.nusCollege}
+                      onChange={(on) => void save(on ? 'Added NUS College' : 'Removed NUS College', (d) => void Object.assign(d, switchNusCollege(curriculum.data, d, on, newId)))}
+                    />
+                  </div>
+                )}
                 <ChoiceField label="Current semester" className="sm:col-span-2">
                   <SemesterPicker
                     label="Current semester"

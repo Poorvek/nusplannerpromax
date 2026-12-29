@@ -124,7 +124,7 @@ type Fixed = { code: string; units: number; sem: string; category: string };
 
 /** Mirrors buildDraftPlan, with courses that stay where they are and an optional last semester. */
 function scenarioDraft(data: CurriculumData, a: SetupAnswers, fixed: readonly Fixed[], years: number, before: string | null): DraftPlan | null {
-  const degree = resolveDegree(data, a.degreeId, a.matricYear);
+  const degree = resolveDegree(data, a.degreeId, a.matricYear, a.combination.nusCollege);
   if (!degree) return null;
   const parts = additionalParts(data, { ...emptyCombination(), ...a.combination }, a.matricYear);
   const second = parts.find((p) => p.type === 'degree');
@@ -303,7 +303,7 @@ function blocker(data: CurriculumData, plan: Plan, change: WhatIfChange, semeste
  * (same requirement, programme and size) if that semester is still open; place the rest in the lightest
  * free semester, as the generator would. Exchange and internship spaces stay where the generator put them.
  */
-function keepSlotPlaces(
+export function keepSlotPlaces(
   plan: Plan,
   next: Plan,
   generated: readonly Slot[],

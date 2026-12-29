@@ -111,6 +111,8 @@ export const combinationSchema = z.object({
   /** Missing in plans saved before specialisations existed. */
   specialisations: z.array(z.string().max(120)).max(10).optional(),
   totalUnits: z.number().min(1).max(2000).nullable(),
+  /** NUS College requirements apply to the primary degree. */
+  nusCollege: z.boolean().optional(),
 });
 export type PlanCombination = z.infer<typeof combinationSchema>;
 

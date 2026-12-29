@@ -64,6 +64,7 @@ function toPayload(plan: Plan): Payload {
           minors: plan.combination.minors,
           ...(plan.combination.specialisations?.length ? { specialisations: plan.combination.specialisations } : {}),
           totalUnits: plan.combination.totalUnits,
+          ...(plan.combination.nusCollege ? { nusCollege: true } : {}),
         }
       : null,
     currentSem: plan.currentSem,

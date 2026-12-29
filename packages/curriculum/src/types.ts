@@ -13,6 +13,8 @@ export interface RequiredGroup {
   units?: number | null;
   category?: string;
   source?: string;
+  /** Any course with one of these prefixes also counts. Such an open group is never filled by the draft. */
+  prefixes?: string[];
 }
 
 export interface ManualCheck {
@@ -240,8 +242,46 @@ export interface CatalogueCourse {
 
 export type CourseCatalogue = Record<string, Record<string, CatalogueCourse>>;
 
+/** A requirement NUS College adds, with the names of its categories. */
+export interface NusCollegeComponent extends Requirement {
+  labels: Record<string, string>;
+  check?: ManualCheck;
+}
+
+/** NUS College requirements for one home degree track and range of matriculation years (config/nus-college.json). */
+export interface NusCollegeTrack {
+  id: string;
+  families: string[];
+  /** Only these programmes of the families, where one differs from the rest. */
+  programmes?: string[];
+  except?: string[];
+  from: number;
+  to: number;
+  source: string;
+  /** Keys of the components NUS College requires; one a home course fulfils is left out. */
+  nusc: string[];
+  /** Units of each home requirement that remains, by id. Others outside the major are fulfilled by NUS College. */
+  home: Record<string, number>;
+  /** A home compulsory group naming any of these courses is fulfilled by NUS College. */
+  drop: string[];
+  /** Home courses that count towards the major instead. */
+  majorCourses?: string[];
+  /** Whether GE Cultures & Connections still needs a listed NUS College course or a GEC course. */
+  cc?: boolean;
+  dropChecks?: string[];
+  checks?: ManualCheck[];
+}
+
+export interface NusCollege {
+  checks: ManualCheck[];
+  culturesAndConnections: RequiredGroup;
+  components: Record<string, NusCollegeComponent>;
+  tracks: NusCollegeTrack[];
+}
+
 /** Everything the resolver needs. Loaded once and passed in, so the logic stays pure and testable. */
 export interface CurriculumData {
+  nusCollege?: NusCollege;
   catalogue: Catalogue;
   frameworks: Record<string, FrameworkVersion[]>;
   courseBundles: CourseBundle[];

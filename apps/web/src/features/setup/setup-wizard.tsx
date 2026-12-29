@@ -75,8 +75,9 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
     });
 
   const data = curriculum.status === 'ready' ? curriculum.data : null;
-  const unchecked = data && step === HISTORY ? unreviewedSems(a, buildSemesters(a.matricYear, resolveDegree(data, a.degreeId, a.matricYear)?.durationYears ?? 4)) : [];
-  const canNext = step === 0 ? Boolean(data && a.degreeId && resolveDegree(data, a.degreeId, a.matricYear)) : true;
+  const unchecked =
+    data && step === HISTORY ? unreviewedSems(a, buildSemesters(a.matricYear, resolveDegree(data, a.degreeId, a.matricYear, a.combination.nusCollege)?.durationYears ?? 4)) : [];
+  const canNext = step === 0 ? Boolean(data && a.degreeId && resolveDegree(data, a.degreeId, a.matricYear, a.combination.nusCollege)) : true;
 
   function goNext() {
     setAskReview(false);

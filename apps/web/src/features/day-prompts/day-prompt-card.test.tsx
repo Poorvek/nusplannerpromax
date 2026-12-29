@@ -2,14 +2,16 @@
 import 'fake-indexeddb/auto';
 import { buildSemesters, emptyPlan } from '@plannerpromax/domain';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AlertStack } from '@/features/alerts/alert-stack';
 import { DayPromptCard } from './day-prompt-card';
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => () => {}, Link: () => null }));
 
 const semesters = buildSemesters(2025);
-// A task due today gives a prompt whatever the calendar says.
+// An ordinary teaching week, so no results or CourseReg prompt comes ahead of the task due today.
+vi.useFakeTimers({ shouldAdvanceTime: true });
+vi.setSystemTime(new Date('2026-09-09T12:00:00+08:00'));
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' });
 const plan = {
   ...emptyPlan({ id: 'p', name: 'P', matricYear: 2025, degreeId: 'soc-is', currentSem: 'Y2S1' }),
@@ -25,7 +27,6 @@ const card = () => document.querySelector('[data-day-prompt]')!;
 const onPhone = (phone: boolean) =>
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: phone && query.includes('max-width'), addEventListener: () => {}, removeEventListener: () => {} }));
 
-beforeAll(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
 afterAll(() => vi.useRealTimers());
 beforeEach(() => onPhone(true));
 afterEach(() => {

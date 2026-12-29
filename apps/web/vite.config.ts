@@ -67,7 +67,7 @@ export default defineConfig({
             // Libraries change far less often than the app, so browsers keep them across releases.
             { name: 'vendor', test: /node_modules\/(react|react-dom|scheduler|dexie|dexie-react-hooks|zod|@tanstack)\// },
             // Always needed together: one request in place of about 40.
-            { name: 'degree-rules', test: /\/config\/(faculties|course-research)\// },
+            { name: 'degree-rules', test: /\/config\/(faculties\/|course-research\/|nus-college)/ },
           ],
         },
       },

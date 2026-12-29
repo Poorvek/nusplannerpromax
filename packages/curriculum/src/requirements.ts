@@ -124,16 +124,17 @@ function statusOf(matched: PlanModule[], need: number, done: (m: PlanModule) => 
   return 'missing';
 }
 
-function groupLine(byCode: Map<string, PlanModule>, g: { id: string; name: string; codes: string[]; choose?: number }, isPassed: (m: PlanModule) => boolean): GroupLine {
+function groupLine(byCode: Map<string, PlanModule>, g: RequiredGroup, isPassed: (m: PlanModule) => boolean): GroupLine {
   const choose = g.choose ?? 1;
-  const matched = g.codes.map((c) => byCode.get(c)).filter((m): m is PlanModule => !!m);
+  const open = [...byCode.keys()].filter((c) => !g.codes.includes(c) && g.prefixes?.some((p) => new RegExp(`^${p}\\d`).test(c)));
+  const matched = [...g.codes, ...open].map((c) => byCode.get(c)).filter((m): m is PlanModule => !!m);
   matched.sort((a, b) => Number(isPassed(b)) - Number(isPassed(a)));
   return { id: g.id, name: g.name, codes: g.codes, choose, status: statusOf(matched, choose, isPassed), matched: matched.map((m) => m.code) };
 }
 
 export function requirementProgress(data: CurriculumData, plan: Plan): RequirementProgress | null {
   if (!plan.degreeId) return null;
-  const degree = resolveDegree(data, plan.degreeId, plan.matricYear);
+  const degree = resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege);
   if (!degree) return null;
   // A failed course or a rejected exchange mapping fills nothing: it has to be retaken or replaced, so it is not even planned.
   const modules = plan.modules.filter((m) => !earnsNothing(m));

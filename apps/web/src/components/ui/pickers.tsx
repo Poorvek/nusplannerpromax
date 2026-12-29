@@ -20,10 +20,10 @@ export interface Choice<T extends string | number> {
   group?: string;
 }
 
-/** A requirement category as a chip. GE pillars ("GE · Critique & Expression") fold into one GE chip. */
+/** A requirement category as a chip. GE pillars ("GE · Critique & Expression") fold into one GE chip, NUS College's into another. */
 export function categoryChoice(id: string, label: string): Choice<string> {
-  const ge = /^GE · (.+)$/.exec(label);
-  return ge ? { value: id, label: ge[1]!, group: 'GE' } : { value: id, label };
+  const ge = /^(GE|NUSC) · (.+)$/.exec(label);
+  return ge ? { value: id, label: ge[2]!, group: ge[1]! } : { value: id, label };
 }
 
 /** A labelled group of controls. Use instead of Field when the control is not a single input. */
@@ -98,7 +98,7 @@ export function ChipToggles({
   more,
 }: {
   label: string;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; disabled?: boolean }[];
   value: string[];
   onChange: (next: string[]) => void;
   /** A last chip that reveals the rest of the options. */
@@ -109,7 +109,14 @@ export function ChipToggles({
       {options.map((o) => {
         const on = value.includes(o.value);
         return (
-          <button key={o.value} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])} className={chip(on, 'sm')}>
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={on}
+            disabled={o.disabled}
+            onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}
+            className={chip(on, 'sm')}
+          >
             {o.label}
           </button>
         );

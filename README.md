@@ -62,7 +62,9 @@ The app aims to support every NUS undergraduate faculty and school.
 - Intakes from AY2023/24 onwards.
   Later intakes carry forward the latest framework.
 - Graduate-only schools are not offered as undergraduate degrees.
-  NUS College students pick their home degree.
+  NUS College students pick their home degree and switch on **NUS College student**.
+  It covers the published intakes of CHS, Computing, Design and Engineering, Business, Law and Music.
+  Communications and New Media and Social Work are not covered yet.
 
 How closely each programme is checked is shown in the app.
 See [Degree requirements](#degree-requirements).

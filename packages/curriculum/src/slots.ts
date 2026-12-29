@@ -162,8 +162,8 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
     load.set(sem.id, (load.get(sem.id) ?? 0) + s.units);
   }
   for (const sem of ahead.filter((s) => exchangeSems.includes(s.id))) {
-    // Unrestricted electives transfer most easily, then programme electives; GE pillars last.
-    const order = (s: DraftSlot) => (s.category === electiveCategory ? 0 : s.category.startsWith('GE') ? 2 : 1);
+    // Unrestricted electives transfer most easily, then programme electives; GE pillars and NUS College last.
+    const order = (s: DraftSlot) => (s.category === electiveCategory ? 0 : /^(GE|NUSC)-/.test(s.category) ? 2 : 1);
     for (const s of pool().sort((a, b) => order(a) - order(b))) {
       if ((load.get(sem.id) ?? 0) + s.units > Math.min(EXCHANGE_UNITS, band.target)) break;
       s.sem = sem.id;

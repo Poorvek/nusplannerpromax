@@ -171,7 +171,9 @@ export function generatePlan(input: GenerateInput): DraftModule[] {
   const lookupYear = input.matricYear + Math.floor(current.index / 3);
   const groups = [
     // A pillar course the degree names drops out once another course clears that pillar.
-    ...degree.requiredCourses.filter((group) => !pillarCoveredElsewhere(data, degree, group, existing, lookupYear)).map((group) => ({ group, programme: 'Primary degree' })),
+    ...degree.requiredCourses
+      .filter((group) => !group.prefixes && !pillarCoveredElsewhere(data, degree, group, existing, lookupYear))
+      .map((group) => ({ group, programme: 'Primary degree' })),
     ...parts.flatMap((p) => p.required.map((group) => ({ group, programme: `${p.kind}: ${p.name}` }))),
   ];
   const picks = pickCodes(groups, existing, input.prefer);

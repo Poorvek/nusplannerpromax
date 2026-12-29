@@ -88,7 +88,7 @@ export function CourseRegPanel({ plan, semesters, facts }: { plan: Plan; semeste
       const clashes = [...new Set(findClashes([...taking, ...teaching]).map(([a, b]) => `${when(a)} and ${when(b)}`))];
 
       const list = await getModuleList(year).catch(() => null);
-      const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear) : null;
+      const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege) : null;
       const ctx = filterContext(data, plan);
       const inPlan = new Set(plan.modules.filter((m) => !isFailed(m)).map((m) => m.code));
       const okFacts = async (c: string) => {

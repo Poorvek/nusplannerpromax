@@ -23,5 +23,6 @@ export function loadConfig(): CurriculumData {
     additional: read('additional-programmes.json'),
     guidance: read('study-guidance.json'),
     courses: read('course-catalogue.json'),
+    nusCollege: read('nus-college.json'),
   };
 }
