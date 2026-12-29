@@ -67,6 +67,16 @@ export function SettingsPage() {
         : []),
     ]),
   ].sort((x, y) => x - y);
+  // Changing the year keeps the plan's courses and spaces, so an NUS College student first switches it off
+  // to reach an intake with other NUS College requirements, or none published.
+  const nusCollegeRows = (y: number) =>
+    curriculum.status === 'ready' && plan.degreeId && plan.combination?.nusCollege
+      ? (resolveDegree(curriculum.data, plan.degreeId, y, true)?.requirements ?? [])
+          .filter((r) => r.id.startsWith('nusc-'))
+          .map((r) => `${r.id} ${r.units}`)
+          .join()
+      : '';
+  const needsSwitchOff = (y: number) => !!nusCollegeRows(plan.matricYear) && nusCollegeRows(y) !== nusCollegeRows(plan.matricYear);
   const suDefaults =
     curriculum.status === 'ready' && plan.degreeId ? resolveDegree(curriculum.data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege)?.suDefaults : undefined;
   const suTotal = suDefaults?.total ?? 32;
@@ -175,11 +185,15 @@ export function SettingsPage() {
                 />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <ChoiceField label="Matriculation year" hint="Changes the calendar labels; your courses stay where they are." className="sm:col-span-2">
+                <ChoiceField
+                  label="Matriculation year"
+                  hint={`Changes the calendar labels; your courses stay where they are.${matricYears.some(needsSwitchOff) ? '\nTurn off NUS College to pick a greyed-out year.' : ''}`}
+                  className="sm:col-span-2"
+                >
                   <ChipGroup
                     label="Matriculation year"
                     size="sm"
-                    options={matricYears.map((y) => ({ value: y, label: `AY${y}/${String(y + 1).slice(2)}` }))}
+                    options={matricYears.map((y) => ({ value: y, label: `AY${y}/${String(y + 1).slice(2)}`, disabled: needsSwitchOff(y) }))}
                     value={plan.matricYear}
                     onChange={(y) => void save('Changed matriculation year', (d) => void (d.matricYear = y))}
                   />

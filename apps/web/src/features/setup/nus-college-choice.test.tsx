@@ -53,4 +53,15 @@ describe('NUS College student in setup', () => {
     expect(chip()).toHaveProperty('disabled', true);
     screen.getByText('Not published for your intake yet.');
   });
+
+  it('drops the choice when the intake or degree changes to one it does not cover', () => {
+    render(<Step start={{ matricYear: 2025, facultyId: 'business', degreeId: 'biz-bba' }} />);
+    fireEvent.click(chip()!);
+    fireEvent.click(screen.getByRole('radio', { name: 'AY2024/25' }));
+    expect(answers.combination.nusCollege).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'AY2026/27' }));
+    expect(answers.combination).not.toHaveProperty('nusCollege');
+    fireEvent.click(screen.getByRole('radio', { name: 'AY2025/26' }));
+    expect(chip()!.getAttribute('aria-pressed')).toBe('false');
+  });
 });

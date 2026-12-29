@@ -47,6 +47,11 @@ export function StepDegree({ data, a, set }: StepProps) {
   const degrees = a.facultyId ? degreeOptions(data, a.facultyId, a.matricYear) : [];
   const degree = a.degreeId ? resolveDegree(data, a.degreeId, a.matricYear, a.combination.nusCollege) : null;
 
+  // A choice the new degree or intake cannot offer must not stay on unseen.
+  const dropNusCollege = (d: WizardState) => {
+    if (d.degreeId && nusCollegeOffer(data, d.degreeId, d.matricYear) !== 'available') delete d.combination.nusCollege;
+  };
+
   return (
     <div className="flex flex-col gap-4">
       <ChoiceField label="When did you matriculate?">
@@ -58,6 +63,7 @@ export function StepDegree({ data, a, set }: StepProps) {
             set((d) => {
               d.matricYear = y;
               if (d.degreeId && !resolveDegree(data, d.degreeId, d.matricYear, d.combination.nusCollege)) d.degreeId = '';
+              dropNusCollege(d);
               followDate(d, resolveDegree(data, d.degreeId, d.matricYear, d.combination.nusCollege)?.durationYears);
             })
           }
@@ -90,6 +96,7 @@ export function StepDegree({ data, a, set }: StepProps) {
             onChange={(id) =>
               set((d) => {
                 d.degreeId = id;
+                dropNusCollege(d);
                 followDate(d, resolveDegree(data, id, d.matricYear, d.combination.nusCollege)?.durationYears);
               })
             }
