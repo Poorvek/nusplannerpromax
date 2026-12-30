@@ -83,12 +83,12 @@ export function LookPreview({ className }: { className?: string }) {
             style={
               {
                 position: 'absolute',
-                backdropFilter: 'blur(9px) saturate(165%)',
                 ...(side && { height: 'calc(100% - 48px)' }),
                 ...(edge === 'top' && { top: 12 }),
               } as CSSProperties
             }
           >
+            <span className="dock-surface" style={{ backdropFilter: 'blur(9px) saturate(165%)' }} />
             {dockPages.map(({ to, short, icon: Icon }, i) => (
               <a key={to} className={i ? undefined : 'active'}>
                 <Icon />

@@ -11,6 +11,7 @@ import { dockPages } from './navigation';
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, activeOptions: _, ...props }: ComponentProps<'a'> & { to: string; activeOptions: unknown }) => <a href={to} {...props} />,
+  useRouterState: () => '/',
 }));
 vi.mock('@/lib/curriculum', () => ({ useCurriculum: () => ({ status: 'loading' }) }));
 
@@ -222,4 +223,40 @@ it('shrinks to icons on phones while scrolling down, and comes back on the way u
   expect(scrollTo(0)).toBe('false');
   expect(screen.getByRole('link', { name: 'Home' })).toBeTruthy();
   vi.restoreAllMocks();
+});
+
+it('opens the tab a finger slides to on phones, and nothing when the slide is interrupted', () => {
+  wide = false;
+  render(<Example />);
+  const nav = screen.getByRole('navigation');
+  nav.setPointerCapture = vi.fn();
+  const links = screen.getAllByRole('link');
+  links.forEach((link, i) => {
+    Object.defineProperties(link, { offsetLeft: { value: i * 60 }, offsetWidth: { value: 60 }, offsetHeight: { value: 50 } });
+  });
+  const opened: string[] = [];
+  nav.addEventListener('click', (e) => {
+    e.preventDefault();
+    opened.push((e.target as Element).closest('a')!.getAttribute('href')!);
+  });
+  const pointer = { pointerId: 7, isPrimary: true, button: 0, pointerType: 'touch' };
+  fireEvent.pointerDown(links[0]!, { ...pointer, clientX: 30, clientY: 25 });
+  expect(nav.dataset.gliding).toBe('true');
+  // The bubble's own icons are not extra links.
+  expect(screen.getAllByRole('link')).toHaveLength(dockPages.length);
+  fireEvent.pointerMove(links[0]!, { ...pointer, clientX: 260, clientY: 25 });
+  fireEvent.pointerUp(nav, { ...pointer, clientX: 260, clientY: 25 });
+  // The browser's own click after a slide is ignored.
+  fireEvent.click(links[0]!, { detail: 1 });
+  expect(opened).toEqual(['/explore']);
+  fireEvent.pointerDown(links[0]!, { ...pointer, clientX: 30, clientY: 25 });
+  fireEvent.pointerMove(links[0]!, { ...pointer, clientX: 200, clientY: 25 });
+  fireEvent.pointerCancel(nav, pointer);
+  fireEvent.pointerUp(nav, { ...pointer, clientX: 200, clientY: 25 });
+  expect(opened).toEqual(['/explore']);
+  // A tap opens its tab once, whether or not the browser also sends a click.
+  fireEvent.pointerDown(links[1]!, { ...pointer, clientX: 90, clientY: 25 });
+  fireEvent.pointerUp(links[1]!, { ...pointer, clientX: 90, clientY: 25 });
+  fireEvent.click(links[1]!, { detail: 1 });
+  expect(opened).toEqual(['/explore', '/plan']);
 });
