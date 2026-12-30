@@ -13,7 +13,7 @@ export const RELEASES: { version: string; date: string; changes: string[] }[] = 
     version: '2.2',
     date: '30 Dec 2026',
     changes: [
-      'Sync your plans and settings between devices',
+      'Sync a plan and your settings between devices',
       'Save your timetable as a PNG or PDF, with exam dates',
       'NUS College students can plan their degree',
       'See your theme and menu as you pick them in setup',

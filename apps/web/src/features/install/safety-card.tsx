@@ -23,8 +23,8 @@ export function SafetyCard({ plan }: { plan: Plan }) {
     const rows = await db.meta.bulkGet(['lastExportAt', 'installPromptDismissedAt', 'backupReminderDismissedAt']);
     return { lastExportAt: rows[0]?.value, install: rows[1]?.value, backup: rows[2]?.value };
   }, []);
-  const sync = useSyncState();
-  // Synced plans are kept off this device too.
+  const sync = useSyncState(plan.id);
+  // A synced plan is kept off this device too.
   if (!meta || sync === undefined || (sync?.on && !sync.gone)) return null;
   const now = Date.now();
   const showInstall = kind !== null && older(meta.install, RESHOW_AFTER_DAYS, now);

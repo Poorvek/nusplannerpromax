@@ -4,15 +4,16 @@ import { useSyncExternalStore } from 'react';
 import { toast } from '@/components/toaster';
 import { applySettings, BACKED_UP_META, readSettings, type Settings } from '@/lib/backup';
 import { db } from '@/lib/db';
-import { parseSyncState, type SyncState } from '@/lib/sync-state';
+import { plans } from '@/lib/plans';
+import { parseSyncStates, type SyncState } from '@/lib/sync-state';
 import { newId } from '@/lib/utils';
 import { keysFor, newCode, seal, unseal, type Keys } from './code';
-import { fingerprints, mergePlans, mergeSettings } from './merge';
+import { fingerprint, mergePlan, mergeSettings } from './merge';
 
-/** Everything that syncs, as it is before encryption. */
+/** What one code holds, as it is before encryption. Version 1 held every plan on the device. */
 export interface SyncDoc {
-  v: 1;
-  plans: Plan[];
+  v: 2;
+  plan: Plan;
   settings: Settings;
 }
 
@@ -25,23 +26,24 @@ const DATA_MAX = 400_000;
 /** Browsers allow about 64 KB for a request that outlives its page. */
 const KEEPALIVE_MAX = 60_000;
 
-// ── Status, for the screen ──
+// ── Status of each plan, for the screen ──
 
 /** 'ok' also covers never having synced this visit. */
 export type SyncStatus = { kind: 'ok' | 'busy' | 'offline' } | { kind: 'error'; message: string };
-let status: SyncStatus = { kind: 'ok' };
+const OK: SyncStatus = { kind: 'ok' };
+const statuses = new Map<string, SyncStatus>();
 const listeners = new Set<() => void>();
-function setStatus(next: SyncStatus) {
-  status = next;
+function setStatus(id: string, next: SyncStatus) {
+  statuses.set(id, next);
   listeners.forEach((l) => l());
 }
-export const useSyncStatus = () =>
+export const useSyncStatus = (id: string) =>
   useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => status,
+    () => statuses.get(id) ?? OK,
   );
 
 // ── Server ──
@@ -71,41 +73,44 @@ async function call(body: { action: 'read' | 'create' | 'save' | 'delete'; id: s
 
 async function openDoc(data: string, keys: Keys): Promise<SyncDoc> {
   const doc = (await unseal(data, keys)) as SyncDoc;
+  if ((doc.v as number) === 1) throw new Error('This code is from an older version. Turn sync on again on your other device.');
   // Saved by a newer version of the app. Reading it here could lose what this version does not know about.
-  if (doc.v !== 1 || doc.plans.some((p) => p.schemaVersion > PLAN_SCHEMA_VERSION)) throw new Error('Your other device has a newer version. Reload this page.');
+  if (doc.v !== 2 || doc.plan.schemaVersion > PLAN_SCHEMA_VERSION) throw new Error('Your other device has a newer version. Reload this page.');
   return doc;
 }
 
 async function sealDoc(doc: SyncDoc, keys: Keys): Promise<string> {
   const data = await seal(doc, keys);
-  if (data.length > DATA_MAX) throw new Error('Too much to sync. Delete a plan you no longer need.');
+  if (data.length > DATA_MAX) throw new Error('This plan is too big to sync.');
   return data;
 }
 
 // ── What this device remembers ──
 
-const getState = async () => parseSyncState((await db.meta.get('sync'))?.value);
-const putState = (state: SyncState) => db.meta.put({ key: 'sync', value: JSON.stringify(state) });
-
-/** Changes the saved state, unless the student moved to another code in the meantime. */
-const patchState = (code: string, patch: Partial<SyncState>) =>
+const getStates = async () => parseSyncStates((await db.meta.get('sync'))?.value);
+const getState = async (id: string): Promise<SyncState | undefined> => (await getStates())[id];
+/** Saves a plan's state, or forgets it. */
+const putState = (id: string, state: SyncState | undefined) =>
   db.transaction('rw', db.meta, async () => {
-    const now = await getState();
-    if (now?.code === code) await putState({ ...now, ...patch });
+    await db.meta.put({ key: 'sync', value: JSON.stringify({ ...(await getStates()), [id]: state }) });
   });
 
-const readDoc = async (keep: Settings | null = null): Promise<SyncDoc> => ({
-  v: 1,
-  plans: await db.plans.toArray(),
+/** Changes the saved state, unless the student moved to another code in the meantime. */
+const patchState = (id: string, code: string, patch: Partial<SyncState>) =>
+  db.transaction('rw', db.meta, async () => {
+    const now = await getState(id);
+    if (now?.code === code) await putState(id, { ...now, ...patch });
+  });
+
+const readDoc = async (plan: Plan, keep: Settings | null = null): Promise<SyncDoc> => ({
+  v: 2,
+  plan,
   // Settings only a newer version knows about are passed along.
   settings: { ...keep, ...(await readSettings()) },
 });
 
 function differs(doc: SyncDoc, state: SyncState): boolean {
-  const now = fingerprints(doc.plans);
-  const ids = Object.keys(now);
-  if (ids.length !== Object.keys(state.base).length || ids.some((id) => now[id] !== state.base[id])) return true;
-  return Object.keys(doc.settings).some((key) => doc.settings[key] !== (state.settings?.[key] ?? null));
+  return fingerprint(doc.plan) !== state.base || Object.keys(doc.settings).some((key) => doc.settings[key] !== (state.settings?.[key] ?? null));
 }
 
 // ── One round of syncing ──
@@ -118,96 +123,96 @@ function alone<T>(work: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** Sends this device's data if it changed. False when another device saved first, so its changes have to come in before. */
-async function push(state: SyncState, keys: Keys): Promise<boolean> {
-  const doc = await readDoc(state.settings);
+/** Sends this device's side if it changed. False when another device saved first, so its changes have to come in before. */
+async function push(id: string, state: SyncState, keys: Keys): Promise<boolean> {
+  const plan = await db.plans.get(id);
+  // Deleted meanwhile. The next round forgets it.
+  if (!plan) return true;
+  const doc = await readDoc(plan, state.settings);
   if (!differs(doc, state)) return true;
   const data = await sealDoc(doc, keys);
-  const sent = fingerprints(doc.plans);
-  await patchState(state.code, { pending: sent });
+  const sent = fingerprint(plan);
+  await patchState(id, state.code, { pending: sent });
   const reply = await call({ action: 'save', id: keys.id, revision: state.revision, data });
   if (reply.conflict) return false;
-  await patchState(state.code, { revision: reply.revision!, base: sent, settings: doc.settings, pending: undefined, at: new Date().toISOString() });
+  await patchState(id, state.code, { revision: reply.revision!, base: sent, settings: doc.settings, pending: undefined, at: new Date().toISOString() });
   return true;
 }
 
-/** Brings stored data into this device, keeping the older side of any plan that changed on both. */
-async function takeIn(state: SyncState, doc: SyncDoc, revision: number): Promise<void> {
+/** Brings the stored plan into this device, keeping the older side if it changed on both. Returns what the student should know. */
+async function takeIn(id: string, state: SyncState, doc: SyncDoc, revision: number): Promise<string[]> {
   const local = await readSettings();
   const settings = mergeSettings(local, doc.settings, state.settings);
   if (Object.keys(settings).some((key) => settings[key] !== local[key])) await applySettings(settings);
 
-  const notes = await db.transaction('rw', db.plans, db.snapshots, db.meta, async () => {
-    const plans = await db.plans.toArray();
-    const { put, remove, older } = mergePlans(plans, doc.plans, state.base, state.pending);
-    const now = new Date().toISOString();
-    const mine = new Map(plans.map((p) => [p.id, p]));
+  return db.transaction('rw', db.plans, db.snapshots, db.meta, async () => {
+    const mine = await db.plans.get(id);
+    // Deleted here while this was on its way.
+    if (!mine && state.base !== undefined) return [];
+    const { save, older } = mergePlan(mine, doc.plan, state.base, state.pending);
+    const at = new Date().toISOString();
     // Into the undo history, so Undo steps back over these changes instead of dropping them.
-    const replaced = put.flatMap((p) => mine.get(p.id) ?? []);
-    await db.snapshots.bulkAdd(replaced.map((plan) => ({ planId: plan.id, createdAt: now, reason: 'Changes from your other device', plan })));
-    await db.plans.bulkPut(put);
+    if (save && mine) await db.snapshots.add({ planId: id, createdAt: at, reason: 'Changes from your other device', plan: mine });
+    if (save) await db.plans.put(save);
+    await patchState(id, state.code, { revision, base: fingerprint(doc.plan), settings: doc.settings, pending: undefined, at });
+    if (!older) return [];
 
-    await db.plans.bulkDelete(remove);
-    await db.snapshots.where('planId').anyOf(remove).delete();
-    const active = await db.meta.get('activePlanId');
-    if (active && remove.includes(active.value)) await db.meta.delete('activePlanId');
-
-    const names = new Set([...plans, ...put].map((p) => p.name));
-    const copies = older.map((plan) => {
-      let name = `${plan.name.slice(0, 100)} (older copy)`;
-      for (let n = 2; names.has(name); n++) name = `${plan.name.slice(0, 100)} (older copy ${n})`;
-      names.add(name);
-      return { ...plan, id: newId(), name };
-    });
-    await db.plans.bulkAdd(copies);
-    await patchState(state.code, { revision, base: fingerprints(doc.plans), settings: doc.settings, pending: undefined, at: now });
-    return [
-      ...older.map((p, i) => `“${p.name}” was changed on two devices. The other version is “${copies[i]!.name}”.`),
-      ...remove.map((id) => `“${mine.get(id)!.name}” was deleted on your other device.`),
-    ];
+    const names = new Set((await db.plans.toArray()).map((p) => p.name));
+    let name = `${older.name.slice(0, 100)} (older copy)`;
+    for (let n = 2; names.has(name); n++) name = `${older.name.slice(0, 100)} (older copy ${n})`;
+    await db.plans.add({ ...older, id: newId(), name });
+    return [`“${older.name}” was changed on two devices. The other version is “${name}”.`];
   });
-  if (notes.length) toast(notes.join('\n'), { undo: false });
 }
 
+const tell = (notes: string[]) => void (notes.length && toast(notes.join('\n'), { undo: false }));
+
 /** `edits` only uploads, and does nothing if there is nothing new here. */
-async function round(edits: boolean): Promise<void> {
-  let state = await getState();
-  if (!state?.on || state.gone) return;
+async function round(id: string, edits: boolean): Promise<void> {
+  let state = await getState(id);
+  if (!state) return;
   const { code } = state;
-  const keys = await keysFor(code);
   if (state.retire) {
     await call({ action: 'delete', id: (await keysFor(state.retire)).id });
-    await patchState(code, { retire: undefined });
+    await patchState(id, code, { retire: undefined });
   }
-  if (edits && !differs(await readDoc(state.settings), state)) return;
-  setStatus({ kind: 'busy' });
+  const plan = await db.plans.get(id);
+  // Deleting a plan here only stops its sync here. The stored copy and the other devices keep it.
+  if (!plan) return putState(id, undefined);
+  if (!state.on || state.gone) return;
+  if (edits && !differs(await readDoc(plan, state.settings), state)) return;
+  const keys = await keysFor(code);
+  setStatus(id, { kind: 'busy' });
   // Usually nothing else changed, so an edit goes straight up. Otherwise bring the changes in, then try again.
-  let saved = edits && (await push(state, keys));
+  let saved = edits && (await push(id, state, keys));
   for (let tries = 0; !saved && tries < 5; tries++) {
-    state = (await getState())!;
+    state = (await getState(id))!;
     const reply = await call({ action: 'read', id: keys.id, revision: state.revision });
-    if (reply.missing) return patchState(code, { gone: true }).then(() => undefined);
-    if (reply.unchanged) await patchState(code, { at: new Date().toISOString() });
-    else await takeIn(state, await openDoc(reply.data!, keys), reply.revision!);
-    state = (await getState())!;
+    if (reply.missing) return patchState(id, code, { gone: true }).then(() => undefined);
+    if (reply.unchanged) await patchState(id, code, { at: new Date().toISOString() });
+    else tell(await takeIn(id, state, await openDoc(reply.data!, keys), reply.revision!));
+    state = await getState(id);
     // Turned off while this was running.
     if (state?.code !== code || !state.on) return;
-    saved = await push(state, keys);
+    saved = await push(id, state, keys);
   }
 }
 
 let failedAt = 0;
-/** Syncs now. Never throws: what went wrong is in the status. */
+/** Syncs every plan that is on. Never throws: what went wrong is in each plan's status. */
 export function syncNow({ edits = false } = {}): Promise<void> {
   return alone(async () => {
-    try {
-      await round(edits);
-      setStatus({ kind: 'ok' });
-      failedAt = 0;
-    } catch (e) {
-      failedAt = Date.now();
-      setStatus(e instanceof Offline ? { kind: 'offline' } : { kind: 'error', message: (e as Error).message });
+    let failed = false;
+    for (const id of Object.keys(await getStates())) {
+      try {
+        await round(id, edits);
+        setStatus(id, OK);
+      } catch (e) {
+        failed = true;
+        setStatus(id, e instanceof Offline ? { kind: 'offline' } : { kind: 'error', message: (e as Error).message });
+      }
     }
+    failedAt = failed ? Date.now() : 0;
   });
 }
 
@@ -257,50 +262,52 @@ export function startSync(): void {
 
 // ── What the student does ──
 
-/** Starts sync with a new code, or carries on with the one this device paused. */
-export async function turnOn(): Promise<void> {
-  const state = await getState();
-  if (state && !state.gone) await patchState(state.code, { on: true });
-  else await alone(() => store());
+/** Starts sync for a plan with a new code, or carries on with the one this device paused. */
+export async function turnOn(id: string): Promise<void> {
+  const state = await getState(id);
+  if (state && !state.gone) await patchState(id, state.code, { on: true });
+  else await alone(() => store(id));
   startSync();
   await syncNow();
 }
 
-/** Stops sync on this device. The code is kept, so turning it on again carries on. */
-export async function turnOff(): Promise<void> {
-  const state = await getState();
-  if (state) await patchState(state.code, { on: false });
+/** Stops sync for a plan on this device. The code is kept, so turning it on again carries on. */
+export async function turnOff(id: string): Promise<void> {
+  const state = await getState(id);
+  if (state) await patchState(id, state.code, { on: false });
 }
 
-/** Saves this device's data under a new code. */
-async function store(retire?: string): Promise<void> {
+/** Saves a plan under a new code. */
+async function store(id: string, retire?: string): Promise<void> {
   const code = newCode();
   const keys = await keysFor(code);
-  const doc = await readDoc();
+  const plan = await db.plans.get(id);
+  if (!plan) return;
+  const doc = await readDoc(plan);
   const { revision } = await call({ action: 'create', id: keys.id, data: await sealDoc(doc, keys) });
-  await putState({ code, on: true, revision: revision!, base: fingerprints(doc.plans), settings: doc.settings, at: new Date().toISOString(), retire });
+  await putState(id, { code, on: true, revision: revision!, base: fingerprint(plan), settings: doc.settings, at: new Date().toISOString(), retire });
 }
 
 /** Moves to a new code and deletes what the old one opened, so whoever has it gets nothing more. */
-export async function changeCode(): Promise<void> {
+export async function changeCode(id: string): Promise<void> {
   await alone(async () => {
     // The other devices' latest first, or it would go with the old code.
-    await round(false);
-    const state = await getState();
+    await round(id, false);
+    const state = await getState(id);
     if (!state || state.gone) return;
-    await store(state.code);
+    await store(id, state.code);
   });
   // Deletes the old data. Tried again on every sync until it works.
   await syncNow();
 }
 
-/** Deletes the stored data. The plans stay on every device. */
-export const deleteSynced = () =>
+/** Deletes a plan's stored data. The plan stays on every device. */
+export const deleteSynced = (id: string) =>
   alone(async () => {
-    const state = await getState();
+    const state = await getState(id);
     if (!state) return;
     for (const code of [state.code, state.retire]) if (code) await call({ action: 'delete', id: (await keysFor(code)).id });
-    await db.meta.delete('sync');
+    await putState(id, undefined);
   });
 
 export interface Found {
@@ -313,19 +320,24 @@ export interface Found {
 export async function findCode(code: string): Promise<Found> {
   const keys = await keysFor(code);
   const reply = await call({ action: 'read', id: keys.id });
-  if (reply.missing) throw new Error('No plans found for this code. Check each character.');
+  if (reply.missing) throw new Error('No plan found for this code. Check each character.');
   return { code, revision: reply.revision!, doc: await openDoc(reply.data!, keys) };
 }
 
-/** Joins this device to a code. Plans already here stay, and sync too. */
+/** Brings a code's plan onto this device, keeps it in step and switches to it. Other plans here stay as they are. */
 export async function join({ code, revision, doc }: Found): Promise<void> {
+  const { plan } = doc;
   await alone(async () => {
-    const state = await getState();
-    // Back to the code this device already had: carry on from where it was.
-    if (state?.code === code) return patchState(code, { on: true, gone: undefined });
-    const fresh: SyncState = { code, on: true, revision, base: {}, settings: null };
-    await putState(fresh);
-    await takeIn(fresh, doc, revision);
+    let notes: string[] = [];
+    // Back to the code this plan already had: carry on from where it was.
+    if ((await db.plans.get(plan.id)) && (await getState(plan.id))?.code === code) await patchState(plan.id, code, { on: true, gone: undefined });
+    else {
+      const fresh: SyncState = { code, on: true, revision, settings: null };
+      await putState(plan.id, fresh);
+      notes = await takeIn(plan.id, fresh, doc, revision);
+    }
+    await plans.setActive(plan.id);
+    tell([`Switched to “${plan.name}”. It now syncs on this device.`, ...notes]);
   });
   startSync();
   await syncNow();

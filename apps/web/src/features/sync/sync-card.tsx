@@ -1,3 +1,4 @@
+import type { Plan } from '@plannerpromax/domain';
 import { Copy, Eye, EyeOff, Lock, RefreshCw, Smartphone, WifiOff } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ import { changeCode, deleteSynced, turnOff, turnOn, useSyncStatus } from './sync
 const HIDDEN = 'XXXXXXXXXXXXXXXX';
 
 const FEATURES = [
-  [RefreshCw, 'Plans, timetables and settings'],
+  [RefreshCw, 'This plan, its timetable and your settings'],
   [Lock, 'Locked with your code. We can’t read it'],
   [Smartphone, 'Works offline, syncs later'],
 ] as const;
@@ -32,7 +33,7 @@ function OnOff({ on, disabled, onChange }: { on: boolean; disabled: boolean; onC
       type="button"
       role="switch"
       aria-checked={on}
-      aria-label="Sync on this device"
+      aria-label="Sync this plan"
       disabled={disabled}
       onClick={onChange}
       className="relative -my-1 flex min-h-11 shrink-0 items-center disabled:opacity-60"
@@ -58,9 +59,10 @@ const Pill = ({ warn = false, children }: { warn?: boolean; children: ReactNode 
   </span>
 );
 
-export function SyncCard() {
-  const state = useSyncState();
-  const status = useSyncStatus();
+/** Sync for the open plan. Every plan has its own switch and code. `onJoined` runs once another device's plan is open here. */
+export function SyncCard({ plan, onJoined }: { plan: Plan; onJoined: () => void }) {
+  const state = useSyncState(plan.id);
+  const status = useSyncStatus(plan.id);
   const now = useNow();
   const [entering, setEntering] = useState(() => codeFromLink() !== '');
   const [asking, setAsking] = useState<'code' | 'delete' | null>(null);
@@ -92,7 +94,7 @@ export function SyncCard() {
   if (entering)
     return (
       <Card aria-label="Sync devices">
-        <EnterCode onBack={() => setEntering(false)} onDone={() => setEntering(false)} />
+        <EnterCode onBack={() => setEntering(false)} onDone={onJoined} />
       </Card>
     );
 
@@ -101,13 +103,13 @@ export function SyncCard() {
       <Card aria-labelledby="sync-settings" className="flex flex-col gap-4">
         <CardTitle id="sync-settings">{asking === 'code' ? 'Make a new code?' : 'Delete synced data?'}</CardTitle>
         <div className="text-sm">
-          <p className="m-0">{asking === 'code' ? 'The old code stops working.' : 'Sync stops on all your devices.'}</p>
+          <p className="m-0">{asking === 'code' ? `The old code for “${plan.name}” stops working.` : `“${plan.name}” stops syncing on all your devices.`}</p>
           {asking === 'code' && <p className="m-0">Your other devices need the new one.</p>}
-          <p className="m-0">Plans already on them stay.</p>
+          <p className="m-0">The plan stays on each of them.</p>
         </div>
         {problem}
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button variant={asking === 'code' ? 'primary' : 'danger'} disabled={busy} onClick={() => void run(asking === 'code' ? changeCode : deleteSynced)}>
+          <Button variant={asking === 'code' ? 'primary' : 'danger'} disabled={busy} onClick={() => void run(() => (asking === 'code' ? changeCode : deleteSynced)(plan.id))}>
             {asking === 'code' ? 'Make a new code' : 'Delete synced data'}
           </Button>
           <Button
@@ -127,9 +129,12 @@ export function SyncCard() {
     <div className="flex items-start justify-between gap-4">
       <div>
         <CardTitle id="sync-settings">Sync devices</CardTitle>
-        {!on && <p className="m-0 text-[13px] text-muted">Same plans on your laptop and phone. No account.</p>}
+        <p className="m-0 text-[13px] text-muted">
+          {on ? 'Syncing' : 'Keep'} <b className="text-ink">“{plan.name}”</b>
+          {on ? ' only.' : ' the same on your laptop and phone.'}
+        </p>
       </div>
-      <OnOff on={on} disabled={busy} onChange={() => void run(on ? turnOff : turnOn)} />
+      <OnOff on={on} disabled={busy} onChange={() => void run(() => (on ? turnOff : turnOn)(plan.id))} />
     </div>
   );
 
@@ -159,14 +164,14 @@ export function SyncCard() {
         <Pill warn>Code no longer works</Pill>
         <div className="text-sm">
           <p className="m-0">It was replaced, deleted, or had no changes for a year.</p>
-          <p className="m-0">Your plans here are safe.</p>
+          <p className="m-0">Your plan here is safe.</p>
         </div>
         {problem}
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button variant="primary" disabled={busy} onClick={() => setEntering(true)}>
             Enter the new code
           </Button>
-          <Button disabled={busy} onClick={() => void run(turnOn)}>
+          <Button disabled={busy} onClick={() => void run(() => turnOn(plan.id))}>
             <RefreshCw aria-hidden /> Start a new code
           </Button>
         </div>
@@ -226,7 +231,7 @@ export function SyncCard() {
         <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
         <div>
           <b>Treat it like a password.</b>
-          <p className="m-0">Anyone with it can see your plans and grades.</p>
+          <p className="m-0">Anyone with it can see this plan and its grades.</p>
           <p className="m-0">We can’t recover it if you lose it.</p>
         </div>
       </div>

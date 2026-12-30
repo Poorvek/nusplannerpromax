@@ -293,17 +293,21 @@ Internships have their own tab.
 
 ### Sync devices
 
-Keep the same plans and settings on your laptop and phone, without an account.
+Keep a plan and your settings the same on your laptop and phone, without an account.
 
 - Turn it on in Settings under **Backup and app**.
   It is off until you do.
+- Each plan has its own switch and code, so only the ones you turn on are synced.
 - You get a 16-character code and a QR code.
   Type or scan it on your other device, during setup or in Settings.
+  That device switches to the plan. Its other plans stay as they are.
 - Edits upload a few seconds after you make them, and arrive when the other device opens the app.
 - If a plan changes on two devices at once, the newest version wins and the other is kept as a copy.
-- Deleting a plan deletes it on every synced device.
+  The copy does not sync.
+- Deleting a plan only deletes it on that device.
+  Your other devices keep it, and its code brings it back.
 - **New code** stops the old one.
-  **Delete synced data** removes what is stored and leaves the plans on your devices.
+  **Delete synced data** removes what is stored and leaves the plan on your devices.
 - Synced data with no changes for a year is deleted the next time anyone makes a new code.
   Plans stay on your devices, and you can start a new code.
 - A lost code cannot be recovered.
@@ -441,7 +445,7 @@ Feedback includes it with the commit, for example `2.0 (940bf52)`.
 - There are no accounts.
 - Your courses, grades and GPA are not uploaded, unless you turn on sync.
 - Sync is optional.
-  Your plans and settings, grades included, are encrypted on your device before they are sent.
+  The plans you sync and your settings, grades included, are encrypted on your device before they are sent.
   The key is made from your code, which is never sent, so we cannot read them.
   We store the encrypted data, a scrambled ID, a save count and the time it last changed.
   Data with no changes for a year is deleted.

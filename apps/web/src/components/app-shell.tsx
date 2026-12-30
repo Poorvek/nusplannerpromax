@@ -204,6 +204,7 @@ export function AppShell() {
               </>
             )}
           </PlanAlerts>
+          <div aria-hidden className="dock-ground" />
           {!sidebarMode && !hidden && <Dock edge={edge} />}
         </div>
         {searched && <GlobalPicker plan={plan} semesters={semesters} open={searchOpen} onOpenChange={setSearchOpen} anchor={wide ? searchAnchor : null} />}

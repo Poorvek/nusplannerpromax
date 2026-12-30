@@ -37,8 +37,9 @@ export function EnterCode({ setup = false, onBack, onDone }: { setup?: boolean; 
   const look = (value: string) => run(async () => setFound(await findCode(value)));
   const accept = () =>
     run(async () => {
-      await join(found!);
+      // Before joining: that switches plans, and the new page would open this again.
       forgetLinkCode();
+      await join(found!);
       onDone();
     });
   const back = () => {
@@ -58,9 +59,12 @@ export function EnterCode({ setup = false, onBack, onDone }: { setup?: boolean; 
         <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-good-soft px-2.5 py-1 text-xs font-semibold text-good">
           <Check className="size-3.5" aria-hidden /> Code accepted
         </span>
-        <Title className={title}>{setup ? 'Welcome back' : 'Found your plans'}</Title>
+        <Title className={title}>{setup ? 'Welcome back' : 'Found your plan'}</Title>
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {[...found.doc.plans.map((p) => [p.id, p.name, edited(p.updatedAt)]), ['settings', 'Theme, dock and timetable settings', '']].map(([id, name, note]) => (
+          {[
+            [found.doc.plan.id, found.doc.plan.name, edited(found.doc.plan.updatedAt)],
+            ['settings', 'Your theme and settings', ''],
+          ].map(([id, name, note]) => (
             <li key={id} className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-3">
               <Check className="size-4 shrink-0 text-good" aria-hidden />
               <span className="min-w-0">
@@ -72,7 +76,7 @@ export function EnterCode({ setup = false, onBack, onDone }: { setup?: boolean; 
         </ul>
         {!setup && (
           <div className="text-[13px] text-muted">
-            <p className="m-0">Plans on this device stay, and join the sync.</p>
+            <p className="m-0">This opens it here. Your other plans stay, and don’t sync.</p>
             <p className="m-0">Only continue if this code is yours.</p>
           </div>
         )}
@@ -82,7 +86,7 @@ export function EnterCode({ setup = false, onBack, onDone }: { setup?: boolean; 
             <ArrowLeft aria-hidden /> Back
           </Button>
           <Button variant="primary" size={setup ? 'lg' : 'default'} disabled={busy} onClick={() => void accept()}>
-            {busy ? 'Opening...' : setup ? 'Open my plan' : 'Start syncing'} <ArrowRight aria-hidden />
+            {busy ? 'Opening...' : 'Open my plan'} <ArrowRight aria-hidden />
           </Button>
         </div>
       </div>
@@ -113,7 +117,7 @@ export function EnterCode({ setup = false, onBack, onDone }: { setup?: boolean; 
           <ArrowLeft aria-hidden /> Back
         </Button>
         <Button variant="primary" size={setup ? 'lg' : 'default'} disabled={busy || code.length < CODE_LENGTH} onClick={() => void look(code)}>
-          {busy ? 'Looking...' : 'Get my plans'}
+          {busy ? 'Looking...' : 'Get my plan'}
         </Button>
       </div>
       {scanning && (

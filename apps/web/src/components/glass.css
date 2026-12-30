@@ -289,3 +289,30 @@ body:has([data-dock="bottom"]) .dock-notice { bottom: calc(5.75rem + env(safe-ar
   .planner-dock a { transition: height .28s cubic-bezier(.32,.72,0,1), gap .28s; }
   .planner-dock a span { transition: height .28s cubic-bezier(.32,.72,0,1), opacity .16s; }
 }
+
+/* iPhone browsers: Safari's see-through bottom bar shows the page running on below the dock. Safari fills that area with
+   the colour of a solid element touching the bottom edge (it must be a real one that takes taps), so the page fades out
+   behind the dock instead. The home-screen app has no such bar. */
+.dock-ground { display: none; }
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 767px) and (display-mode: browser) {
+    .planner-shell[data-dock="bottom"] .dock-ground {
+      display: block;
+      position: fixed;
+      z-index: 44;
+      inset: auto 0 0;
+      height: 12px;
+      background-color: var(--color-canvas);
+    }
+    /* Safari cuts everything off at the bottom edge, so a shadow falling there would end in a line. */
+    .planner-dock[data-edge="bottom"] { box-shadow: inset 0 1px 1px var(--glass-rim), inset 0 -1px 2px var(--glass-shade), 0 -4px 10px var(--glass-shade); }
+    .dock-ground::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 100%;
+      height: 64px;
+      background: linear-gradient(transparent, var(--color-canvas));
+      pointer-events: none;
+    }
+  }
+}

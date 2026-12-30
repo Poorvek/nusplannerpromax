@@ -12,7 +12,7 @@ import { INSTALL_STEP, installHint, isStandalone, promptInstall, useInstallKind 
 export function InstallCard({ plan, onMessage }: { plan: Plan; onMessage: (message: string) => void }) {
   const kind = useInstallKind();
   const several = (useLiveQuery(() => db.plans.count(), []) ?? 0) > 1;
-  const synced = useSyncState()?.on;
+  const synced = useSyncState(plan.id)?.on;
   if (isStandalone()) return null;
   return (
     <Card aria-labelledby="install-settings" className="flex flex-col gap-3">

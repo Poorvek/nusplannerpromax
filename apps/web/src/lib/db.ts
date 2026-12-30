@@ -23,7 +23,7 @@ export interface MetaEntry {
     | 'feedbackSentAt'
     | 'feedbackPromptDismissedAt'
     | 'dayPromptsDismissed'
-    /** The sync code and what was last synced. See sync-state.ts. */
+    /** Each synced plan's code and what was last synced. See sync-state.ts. */
     | 'sync';
   value: string;
 }

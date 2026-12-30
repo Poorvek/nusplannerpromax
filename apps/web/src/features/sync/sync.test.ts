@@ -4,9 +4,10 @@ import { handleSync } from '../../../../../api/_lib/sync';
 import { syncTestStorage } from '../../../../../api/_lib/testing/sync-storage';
 import { db, type MetaEntry } from '@/lib/db';
 import { plans } from '@/lib/plans';
-import { parseSyncState } from '@/lib/sync-state';
+import { parseSyncStates } from '@/lib/sync-state';
 import { CODE_LENGTH, keysFor, newCode, readCode, seal, showCode, unseal } from './code';
-import { fingerprint, fingerprints, mergePlans, mergeSettings } from './merge';
+import { fingerprint, mergePlan, mergeSettings } from './merge';
+import { toast } from '@/components/toaster';
 import { changeCode, deleteSynced, findCode, join, syncNow, turnOff, turnOn } from './sync';
 
 vi.mock('@/components/toaster', () => ({ toast: vi.fn() }));
@@ -38,34 +39,27 @@ describe('codes', () => {
   });
 });
 
-describe('mergePlans', () => {
+describe('mergePlan', () => {
   const was = plan('p', 'Plan');
-  const base = fingerprints([was]);
+  const base = fingerprint(was);
   const mine = plan('p', 'Mine', later);
   const theirs = plan('p', 'Theirs', '2026-01-03T00:00:00.000Z');
-  const nothing = { put: [], remove: [], older: [] };
 
   it('takes whichever side changed', () => {
-    expect(mergePlans([was], [theirs], base)).toEqual({ ...nothing, put: [theirs] });
-    expect(mergePlans([mine], [was], base)).toEqual(nothing);
+    expect(mergePlan(was, theirs, base)).toEqual({ save: theirs });
+    expect(mergePlan(mine, was, base)).toEqual({});
+    expect(mergePlan(undefined, theirs)).toEqual({ save: theirs });
     // Only the save time differs.
-    expect(mergePlans([{ ...was, updatedAt: later }], [was], {})).toEqual(nothing);
+    expect(mergePlan({ ...was, updatedAt: later }, was)).toEqual({});
   });
 
   it('keeps both sides of a plan changed on both', () => {
-    expect(mergePlans([mine], [theirs], base)).toEqual({ ...nothing, put: [theirs], older: [mine] });
-    expect(mergePlans([theirs], [mine], base)).toEqual({ ...nothing, older: [mine] });
-  });
-
-  it('follows deletions, except of a plan edited since', () => {
-    expect(mergePlans([was], [], base)).toEqual({ ...nothing, remove: ['p'] });
-    expect(mergePlans([], [was], base)).toEqual(nothing);
-    expect(mergePlans([mine], [], base)).toEqual(nothing);
-    expect(mergePlans([], [theirs], base)).toEqual({ ...nothing, put: [theirs] });
+    expect(mergePlan(mine, theirs, base)).toEqual({ save: theirs, older: mine });
+    expect(mergePlan(theirs, mine, base)).toEqual({ older: mine });
   });
 
   it('knows its own upload when the reply was lost', () => {
-    expect(mergePlans([theirs], [mine], base, fingerprints([mine]))).toEqual(nothing);
+    expect(mergePlan(theirs, mine, base, fingerprint(mine))).toEqual({});
   });
 
   it('ignores the order of fields', () => {
@@ -96,7 +90,7 @@ describe('two devices', () => {
     next.local.forEach(([k, v]) => localStorage.setItem(k, v));
     current = next;
   }
-  const state = async () => parseSyncState((await db.meta.get('sync'))?.value);
+  const state = async (id = 'p') => parseSyncStates((await db.meta.get('sync'))?.value)[id];
   const names = async () => (await db.plans.toArray()).map((p) => p.name).sort();
   const rename = (id: string, name: string) => plans.update(id, 'Renamed', (p) => void (p.name = name));
 
@@ -121,7 +115,7 @@ describe('two devices', () => {
     a.plans = [plan('p', 'Plan')];
     a.local = [['timetableView', 'weekly']];
     await use(a);
-    await turnOn();
+    await turnOn('p');
     const { code } = (await state())!;
     await use(b);
     await join(await findCode(code));
@@ -148,16 +142,58 @@ describe('two devices', () => {
     expect(await names()).toEqual(['Plan']);
   });
 
-  it('keeps plans the new device already had, on both', async () => {
+  it('syncs only the plan it was turned on for, and switches to it on the new device', async () => {
     const { a, code } = await pair();
+    await use(a);
+    await plans.create({ name: 'Private to A', matricYear: 2025, currentSem: 'Y2S1' });
+    await syncNow({ edits: true });
+    expect([...store.rows.values()][0]!.revision).toBe(1);
     const c = blank();
-    c.plans = [plan('q', 'Already here')];
+    c.plans = [plan('q', 'Already here', later)];
     await use(c);
+    expect(await plans.activePlanId()).toBe('q');
+    vi.mocked(toast).mockClear();
     await join(await findCode(code));
     expect(await names()).toEqual(['Already here', 'Plan']);
+    expect(await plans.activePlanId()).toBe('p');
+    expect(vi.mocked(toast).mock.calls).toEqual([['Switched to “Plan”. It now syncs on this device.', { undo: false }]]);
+    expect(await state('q')).toBeUndefined();
+    await rename('q', 'Edited here');
+    await syncNow({ edits: true });
     await use(a);
     await syncNow();
-    expect(await names()).toEqual(['Already here', 'Plan']);
+    expect(await names()).toEqual(['Plan', 'Private to A']);
+  });
+
+  it('gives each plan its own code, and stops one without the other', async () => {
+    const { b, code } = await pair();
+    const { id } = await plans.create({ name: 'Second', matricYear: 2025, currentSem: 'Y2S1' });
+    await turnOn(id);
+    const second = (await state(id))!.code;
+    expect(second).not.toBe(code);
+    const c = blank();
+    await use(c);
+    await join(await findCode(second));
+    expect(await names()).toEqual(['Second']);
+    await use(b);
+    await turnOff('p');
+    await rename('p', 'Not sent');
+    await rename(id, 'Sent');
+    await syncNow({ edits: true });
+    expect((await findCode(code)).doc.plan.name).toBe('Plan');
+    expect((await findCode(second)).doc.plan.name).toBe('Sent');
+  });
+
+  it('starts off again after the first release, which had one code for everything', async () => {
+    const a = blank();
+    a.plans = [plan('p', 'Plan')];
+    a.meta = [{ key: 'sync', value: JSON.stringify({ code: newCode(), on: true, revision: 3, base: {}, settings: {} }) }];
+    await use(a);
+    await syncNow();
+    expect(await state()).toBeUndefined();
+    await turnOn('p');
+    expect((await state())!.on).toBe(true);
+    expect(await names()).toEqual(['Plan']);
   });
 
   it('keeps both versions when a plan was edited on both while offline', async () => {
@@ -173,29 +209,45 @@ describe('two devices', () => {
     await use(a);
     await syncNow();
     expect(await names()).toEqual(['A offline (older copy)', 'B later']);
+    // The copy is a plan of its own, so it stays where it was made.
     await use(b);
     await syncNow();
-    expect(await names()).toEqual(['A offline (older copy)', 'B later']);
+    expect(await names()).toEqual(['B later']);
   });
 
-  it('follows a deletion', async () => {
-    const { a } = await pair();
-    await plans.create({ name: 'Second', matricYear: 2025, currentSem: 'Y2S1' });
+  it('deletes a plan on this device only, and its code brings it back', async () => {
+    const { a, b, code } = await pair();
     await plans.remove('p');
     await syncNow({ edits: true });
+    await syncNow();
+    expect(await names()).toEqual([]);
+    expect(await state()).toBeUndefined();
     await use(a);
     await syncNow();
-    expect(await names()).toEqual(['Second']);
+    expect(await names()).toEqual(['Plan']);
+    expect((await state())!.on).toBe(true);
+    await rename('p', 'Still syncing');
+    await syncNow({ edits: true });
+    await use(b);
+    await syncNow();
+    expect(await names()).toEqual([]);
+    await join(await findCode(code));
+    expect(await names()).toEqual(['Still syncing']);
+    // Deleted and joined again before the deletion was noticed.
+    await plans.remove('p');
+    await join(await findCode(code));
+    expect(await names()).toEqual(['Still syncing']);
+    expect(await plans.activePlanId()).toBe('p');
   });
 
   it('stops the old code after a new one, and leaves the other device’s plans alone', async () => {
     const { a, code } = await pair();
-    await changeCode();
+    await changeCode('p');
     const next = (await state())!;
     expect(next.code).not.toBe(code);
     expect(next.retire).toBeUndefined();
     expect(store.rows.size).toBe(1);
-    await expect(findCode(code)).rejects.toThrow('No plans found');
+    await expect(findCode(code)).rejects.toThrow('No plan found');
     await use(a);
     await rename('p', 'Kept here');
     await syncNow({ edits: true });
@@ -208,11 +260,11 @@ describe('two devices', () => {
 
   it('sends nothing while off, and carries on when turned on again', async () => {
     const { a } = await pair();
-    await turnOff();
+    await turnOff('p');
     await rename('p', 'While off');
     await syncNow();
     expect([...store.rows.values()][0]!.revision).toBe(1);
-    await turnOn();
+    await turnOn('p');
     await use(a);
     await syncNow();
     expect(await names()).toEqual(['While off']);
@@ -220,16 +272,16 @@ describe('two devices', () => {
 
   it('deletes the stored data and keeps the plans', async () => {
     await pair();
-    await deleteSynced();
+    await deleteSynced('p');
     expect(store.rows.size).toBe(0);
-    expect(await state()).toBeNull();
+    expect(await state()).toBeUndefined();
     expect(await names()).toEqual(['Plan']);
   });
 
   it('never replaces data from a newer version of the app', async () => {
     const { code } = await pair();
     const row = [...store.rows.values()][0]!;
-    row.data = await seal({ v: 1, plans: [{ ...plan('p', 'Newer'), schemaVersion: 99 }], settings: {} }, await keysFor(code));
+    row.data = await seal({ v: 2, plan: { ...plan('p', 'Newer'), schemaVersion: 99 }, settings: {} }, await keysFor(code));
     row.revision = 9;
     const { data } = row;
     await rename('p', 'Older app');

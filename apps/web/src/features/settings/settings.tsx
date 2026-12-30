@@ -86,7 +86,7 @@ export function SettingsPage() {
   const suFlex = suDefaults?.carryCap ?? 12;
   const navigate = useNavigate();
   const lastExport = useMeta('lastExportAt');
-  const synced = useSyncState()?.on ?? false;
+  const synced = useSyncState(plan.id)?.on ?? false;
   const [persistence, setPersistence] = useState<PersistenceState | null>(null);
   const [message, setMessage] = useState('');
   const [extras, setExtra] = useExtras();
@@ -131,7 +131,12 @@ export function SettingsPage() {
   }
 
   async function removePlan() {
-    if (!window.confirm(`Delete “${plan.name}” from ${synced ? 'all your synced devices' : 'this device'}?\n\nThis cannot be undone.\nExport it first if you may need it.`)) return;
+    if (
+      !window.confirm(
+        `Delete “${plan.name}” from this device?\n\n${synced ? 'Sync stops here. Your other devices keep it.' : 'This cannot be undone.'}\nExport it first if you may need it.`,
+      )
+    )
+      return;
     await plans.remove(plan.id);
     await navigate({ to: '/' });
   }
@@ -339,7 +344,7 @@ export function SettingsPage() {
 
         {tab === 'data' && (
           <>
-            <SyncCard />
+            <SyncCard key={plan.id} plan={plan} onJoined={() => void navigate({ to: '/' })} />
 
             <Card aria-labelledby="data-settings" className="flex flex-col gap-4">
               <div>
@@ -382,7 +387,7 @@ export function SettingsPage() {
 
             <Card aria-labelledby="privacy-settings" className="flex flex-col gap-1">
               <CardTitle id="privacy-settings">Privacy</CardTitle>
-              <p className="m-0 text-[13px] text-muted">{synced ? 'Synced plans are encrypted. Only your code opens them.' : 'Your courses and grades are not uploaded.'}</p>
+              <p className="m-0 text-[13px] text-muted">{synced ? 'This plan is synced, encrypted. Only your code opens it.' : 'Your courses and grades are not uploaded.'}</p>
               <p className="m-0 text-[13px] text-muted">We count anonymous visits, with your faculty.</p>
             </Card>
           </>

@@ -13,7 +13,7 @@ export function CodeInput({ value, onChange, onEnter }: { value: string; onChang
         value={showCode(value)}
         onChange={(e) => onChange(readCode(e.target.value))}
         onKeyDown={(e) => e.key === 'Enter' && value.length === CODE_LENGTH && onEnter()}
-        // The boxes only show typing at the end, so the caret stays there.
+        // The boxes only show typing at the end, so the caret stays there. It is invisible: iPhones draw it even at zero opacity.
         onSelect={(e) => {
           const { value: text, selectionStart, selectionEnd } = e.currentTarget;
           if (selectionStart === selectionEnd && selectionEnd !== text.length) e.currentTarget.setSelectionRange(text.length, text.length);
@@ -23,7 +23,7 @@ export function CodeInput({ value, onChange, onEnter }: { value: string; onChang
         autoCapitalize="characters"
         autoCorrect="off"
         spellCheck={false}
-        className="absolute inset-0 z-10 size-full cursor-text text-base opacity-0"
+        className="absolute inset-0 z-10 size-full cursor-text text-base caret-transparent opacity-0"
       />
       {[0, 4, 8, 12].map((from) => (
         <div key={from} aria-hidden className="grid flex-[1_1_40%] grid-cols-4 gap-1 sm:flex-1">
