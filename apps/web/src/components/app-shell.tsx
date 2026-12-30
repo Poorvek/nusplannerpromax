@@ -103,7 +103,7 @@ export function AppShell() {
     void facultyOf(degreeId).then((faculty) => recordVisit({ page: pathname, hasPlan: true, faculty }));
   }, [pathname, degreeId]);
 
-  // Ctrl/Cmd+K opens course search from anywhere; Ctrl/Cmd+B collapses the desktop sidebar
+  // Ctrl/Cmd+K opens course search from anywhere; Ctrl/Cmd+B collapses the desktop sidebar, where that is the chosen menu
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
@@ -111,9 +111,8 @@ export function AppShell() {
       if (k === 'k') {
         e.preventDefault();
         openSearch();
-      } else if (k === 'b' && window.matchMedia?.('(min-width: 768px)').matches) {
+      } else if (k === 'b' && sidebarMode) {
         e.preventDefault();
-        if (!sidebarMode) return desktopNav.set('sidebar');
         void db.meta.get('sidebarCollapsed').then((m) => db.meta.put({ key: 'sidebarCollapsed', value: m?.value === '1' ? '0' : '1' }));
       }
     };
@@ -154,7 +153,7 @@ export function AppShell() {
         <div className="planner-shell min-h-dvh md:flex" data-dock={sidebarMode ? 'sidebar' : hidden ? 'hidden' : edge} data-tinted={background !== 'Plain' || undefined}>
           <div aria-hidden className="wallpaper planner-wallpaper" data-wallpaper={background} />
           {sidebarMode && <AppSidebar plan={plan} collapsed={collapsed} onToggle={toggleSidebar} />}
-          <PlanAlerts plan={plan} semesters={semesters} home={pathname === '/'}>
+          <PlanAlerts plan={plan} semesters={semesters}>
             {(bell, stack) => (
               <>
                 <MobileTopBar plan={plan} onSearch={openSearch} bell={bell} />

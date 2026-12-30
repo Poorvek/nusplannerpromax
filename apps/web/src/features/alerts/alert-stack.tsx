@@ -66,7 +66,7 @@ const SLIDE_MS = 5000;
 
 /**
  * What needs sorting out, folded into one slim pill in the empty strip at the top of the page, so it covers nothing.
- * On Home it is a dynamic island: it also cycles through the next key date and exam.
+ * It is a dynamic island: it also cycles through the next key date and exam.
  * Hover (or tap) drops everything down over the page. × hides an alert until it changes or a new term starts.
  * On phones the pill is replaced by the bell in the top bar.
  */
@@ -82,7 +82,7 @@ export function AlertStack({
   className,
 }: {
   items: FixItem[];
-  /** Useful lines for Home: key date, exam. */
+  /** Useful lines: key date, exam. */
   info?: UpNextItem[];
   health: number;
   dismissedCount: number;

@@ -327,8 +327,8 @@ export function SettingsPage() {
               <Switch label="Cooked meter" hint="Workload toaster in Compare." checked={extras.cookedMeter} onChange={(on) => setExtra('cookedMeter', on)} />
               <Switch label="Graduate outcomes" hint="Survey figures in Compare." checked={extras.graduateOutcomes} onChange={(on) => setExtra('graduateOutcomes', on)} />
               <Switch
-                label="Home highlights"
-                hint="Key dates and exams in the top pill on Home."
+                label="Dates in the top pill"
+                hint="Next key date and exam, on computers."
                 checked={extras.homeHighlights}
                 onChange={(on) => setExtra('homeHighlights', on)}
               />

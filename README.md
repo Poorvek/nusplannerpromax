@@ -182,7 +182,7 @@ Each programme shows a badge for how well it is verified.
   On a phone, the count on the bell goes up instead.
 - Dismiss an alert with the cross.
   It stays hidden until it changes or a new term starts.
-- On Home the pill is a dynamic island.
+- The pill is a dynamic island.
   It also cycles through the next key date and the next exam.
 - On phones the pill becomes a bell in the top bar.
 - A plan health score starts at 100.

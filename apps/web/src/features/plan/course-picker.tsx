@@ -569,6 +569,8 @@ export function CoursePicker({
   const focused = phone && listing && searching;
   const inBar = Boolean(anchor) && !phone && listing;
   const allocates = !space && !slot;
+  const hint = !query && ranked.length === 0 && !limited && !waiting && `${activeFilter?.hint ? `${activeFilter.hint}. ` : ''}Type a code or title.`;
+  const noMatch = !waiting && query && ranked.length === 0 && rooms.length === 0 && `Nothing matches “${query}”.`;
   const ringsRow = !limited && (
     <ProgressRings
       rings={rings}
@@ -1029,6 +1031,8 @@ export function CoursePicker({
                   )}
                   <div className={inBar ? 'flex min-h-9 items-center justify-between gap-3 pl-2.5' : 'contents'}>
                     <p className="m-0 text-[13px] text-muted empty:hidden">
+                      {/* Beside the menu here, rather than in a list of its own under an empty row. */}
+                      {inBar && (hint || noMatch || (query.trim() && 'Results'))}
                       {!query.trim() &&
                         !space &&
                         !chosenFilter &&
@@ -1045,7 +1049,7 @@ export function CoursePicker({
                   )}
                   <ul
                     aria-busy={waiting}
-                    className="m-0 list-none overflow-y-auto p-0 max-sm:-mx-2 max-sm:min-h-0 max-sm:flex-1 max-sm:pb-[max(12px,env(safe-area-inset-bottom))] sm:max-h-[45vh]"
+                    className="m-0 list-none overflow-y-auto p-0 empty:hidden max-sm:-mx-2 max-sm:min-h-0 max-sm:flex-1 max-sm:pb-[max(12px,env(safe-area-inset-bottom))] sm:max-h-[45vh]"
                     aria-label="Results"
                   >
                     {waiting && !ranked.length && (
@@ -1126,11 +1130,9 @@ export function CoursePicker({
                         </Fragment>
                       );
                     })}
-                    {!query && ranked.length === 0 && !limited && !waiting && (
-                      <li className="p-3 text-sm text-muted">{activeFilter?.hint ? `${activeFilter.hint}. ` : ''}Type a code or title.</li>
-                    )}
+                    {!inBar && hint && <li className="p-3 text-sm text-muted">{hint}</li>}
                     {!query && limited && !ranked.length && <li className="p-3 text-sm text-muted">All listed courses are already in your plan. Check their categories.</li>}
-                    {!waiting && query && ranked.length === 0 && rooms.length === 0 && <li className="p-3 text-sm text-muted">Nothing matches “{query}”.</li>}
+                    {!inBar && noMatch && <li className="p-3 text-sm text-muted">{noMatch}</li>}
                   </ul>
                 </div>
               </>

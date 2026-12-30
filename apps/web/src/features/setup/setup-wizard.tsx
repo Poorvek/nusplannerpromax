@@ -217,7 +217,7 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
 
       {syncing && (
         <Card className="w-full max-w-2xl p-4 sm:p-7">
-          <EnterCode setup onBack={() => setSyncing(false)} onDone={() => onImported?.()} />
+          <EnterCode setup={firstRun} onBack={() => setSyncing(false)} onDone={() => onImported?.()} />
         </Card>
       )}
       <Card className={cn('flex w-full max-w-2xl flex-col gap-5 p-4 sm:p-7', wide && 'lg:max-w-4xl', syncing && 'hidden')}>
@@ -241,7 +241,7 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
           {(step === 0 || current.lead || lead) && <p className="mb-0 mt-1.5 text-muted">{step === 0 ? 'A few questions, then your full plan.' : lead || current.lead}</p>}
         </div>
 
-        {firstRun && step === 0 && (
+        {step === 0 && (
           <button
             type="button"
             onClick={() => setSyncing(true)}
@@ -249,8 +249,8 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
           >
             <Smartphone className="size-4.5 shrink-0 text-accent" aria-hidden />
             <span className="min-w-0 flex-1">
-              <b className="block text-sm">Already set up on another device?</b>
-              <span className="text-[13px] text-muted">Enter your code and skip setup.</span>
+              <b className="block text-sm">{firstRun ? 'Already set up on another device?' : 'Have a plan on another device?'}</b>
+              <span className="text-[13px] text-muted">{firstRun ? 'Enter your code and skip setup.' : 'Enter its code to open it here.'}</span>
             </span>
             <ArrowRight className="size-4.5 shrink-0 text-accent" aria-hidden />
           </button>

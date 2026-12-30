@@ -16,9 +16,9 @@ const PEEK_MS = 4000;
  * and the slim pill at the start of the strip at the top on desktop, so neither covers or moves anything.
  * A new alert opens the list for a moment; ones already seen stay folded.
  * Not on phones, where the list would cover the page: the count on the bell goes up instead.
- * On Home it is a dynamic island: it also cycles through the next key date and exam.
+ * It is a dynamic island: it also cycles through the next key date and exam.
  */
-export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; semesters: Semester[]; home: boolean; children: (bell: ReactNode, stack: ReactNode) => ReactNode }) {
+export function PlanAlerts({ plan, semesters, children }: { plan: Plan; semesters: Semester[]; children: (bell: ReactNode, stack: ReactNode) => ReactNode }) {
   const [{ homeHighlights }] = useExtras();
   const { items, health } = useAlerts(plan, semesters);
   const upNext = useUpNext(plan, semesters.find((s) => s.id === plan.currentSem) ?? semesters[0]!, semesters);
@@ -76,7 +76,7 @@ export function PlanAlerts({ plan, semesters, home, children }: { plan: Plan; se
   const stack = (
     <AlertStack
       items={shown}
-      info={home && homeHighlights ? upNext : []}
+      info={homeHighlights ? upNext : []}
       health={health}
       dismissedCount={hidden}
       open={open}
