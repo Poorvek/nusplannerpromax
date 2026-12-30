@@ -1,5 +1,5 @@
 import type { CourseList, CurriculumData } from '@plannerpromax/curriculum';
-import { electiveCategoryOf, listCategory, majorPrefixes, resolveDegree } from '@plannerpromax/curriculum';
+import { electiveCategoryOf, listCategory, majorPrefixes, residentialPillarCategory, resolveDegree } from '@plannerpromax/curriculum';
 import type { Plan } from '@plannerpromax/domain';
 import { searchModules, type ModuleSummary } from '@plannerpromax/nusmods';
 
@@ -20,6 +20,8 @@ export const GE_PREFIX: Record<string, string> = {
 export interface FilterContext {
   /** Degree family, for approved GE overlaps (for example CS1010 counts as Digital Literacy in computing). */
   family: string;
+  cohort?: number;
+  categories?: Record<string, string>;
   overlaps: readonly { families: string[]; codes: string[]; category: string }[];
   /** Subject prefixes of the major's electives (researched, else those of its compulsory courses), for the soft major-elective filter. */
   majorPrefixes: string[];
@@ -52,6 +54,8 @@ export function filterContext(data: CurriculumData | null, plan: Plan): FilterCo
   if (!degree) return null;
   return {
     family: degree.family,
+    cohort: degree.requestedCohort,
+    categories: degree.categories,
     overlaps: data.guidance.overlaps ?? [],
     majorPrefixes: degree.majorElectives.length ? degree.majorElectives.flatMap((l) => l.prefixes ?? []) : majorPrefixes(degree.requiredCourses),
     majorCodes: degree.majorElectives.flatMap((l) => l.codes),
@@ -64,7 +68,16 @@ export function categoryFilter(category: string, label: string, ctx: FilterConte
   const geCode = GE_PREFIX[category];
   if (geCode) {
     const extra = new Set((ctx?.overlaps ?? []).filter((o) => o.category === category && o.families.includes(ctx!.family)).flatMap((o) => o.codes));
-    return { category, label, test: (c) => new RegExp(`^${geCode}\\d`).test(c) || extra.has(c), browse: true, hint: `${geCode} courses` };
+    return {
+      category,
+      label,
+      test: (c) =>
+        new RegExp(`^${geCode}\\d`).test(c) ||
+        extra.has(c) ||
+        (!!ctx && residentialPillarCategory({ family: ctx.family, categories: ctx.categories ?? { [category]: label }, requestedCohort: ctx.cohort ?? 2023 }, c) === category),
+      browse: true,
+      hint: `${geCode} courses`,
+    };
   }
   const list = ctx?.lists?.find((l) => l.category === category);
   if (list) {

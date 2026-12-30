@@ -1,3 +1,4 @@
+import { Activity, ArrowDownRight, ArrowUpRight, CalendarDays, ChartNoAxesCombined, Files, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { ChipGroup } from '@/components/ui/pickers';
@@ -5,8 +6,8 @@ import { cn } from '@/lib/utils';
 import { change, deviceRows, facultyRows, pageRows, percent, RANGES, setupRows, shortDay, sourceRows, ticks, type Range, type Row, type Stats } from './analytics';
 import { loadStats, type InboxError } from './inbox';
 
-const VISITS = 'text-[#2a78d6] dark:text-[#3987e5]';
-const VISITORS = 'text-[#ad5200] dark:text-[#d9730d]';
+const VISITS = 'text-[#087f8c] dark:text-[#64d8dc]';
+const VISITORS = 'text-[#7560c2] dark:text-[#b3a0ff]';
 
 /** Anonymous visit counts, on the inbox's second tab. */
 export function AnalyticsView({ refresh, onSignedOut }: { refresh: number; onSignedOut: () => void }) {
@@ -32,9 +33,19 @@ export function AnalyticsView({ refresh, onSignedOut }: { refresh: number; onSig
   }, [days, refresh, again]);
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto flex max-w-5xl flex-col gap-3.5 p-4 pb-[max(24px,env(safe-area-inset-bottom))] md:p-5">
-        <ChipGroup label="Period" size="sm" options={RANGES.map((d) => ({ value: d, label: `${d} days` }))} value={days} onChange={setDays} />
+    <div className="min-h-0 flex-1 overflow-y-auto" aria-label="Analytics dashboard">
+      <div className="admin-content">
+        <div className="admin-page-heading">
+          <div>
+            <p className="admin-eyebrow">THE BIG PICTURE</p>
+            <h1>Analytics overview</h1>
+            <p>Understand how students discover, plan and return.</p>
+          </div>
+          <div className="admin-period">
+            <CalendarDays aria-hidden className="size-4 text-muted" />
+            <ChipGroup label="Period" size="sm" options={RANGES.map((d) => ({ value: d, label: `${d} days` }))} value={days} onChange={setDays} />
+          </div>
+        </div>
         {error && (
           <div role="alert" className="flex flex-wrap items-center gap-3 text-bad">
             {error}
@@ -49,8 +60,8 @@ export function AnalyticsView({ refresh, onSignedOut }: { refresh: number; onSig
             <p className="m-0 text-[13px] text-muted">Your own visits on this device are not counted.</p>
           </div>
         )}
-        {stats?.since && (
-          <div className={cn('flex flex-col gap-3.5 transition-opacity', busy && 'opacity-60')} aria-busy={busy}>
+        {stats?.since && !error && (
+          <div className={cn('flex flex-col gap-5 transition-opacity', busy && 'opacity-60')} aria-busy={busy}>
             <Figures stats={stats} />
           </div>
         )}
@@ -63,37 +74,46 @@ function Figures({ stats }: { stats: Stats }) {
   const { now, active, returned } = stats;
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Tile label="Unique visitors" value={now.visitors} change={change(stats, 'visitors')} days={stats.days} />
-        <Tile label="Visits" value={now.visits} change={change(stats, 'visits')} days={stats.days} />
-        <Tile label="New visitors" value={now.new} change={change(stats, 'new')} days={stats.days} />
-        <Tile label="Plans created" value={now.plans} change={change(stats, 'plans')} days={stats.days} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Tile icon={Users} label="Unique visitors" value={now.visitors} change={change(stats, 'visitors')} days={stats.days} />
+        <Tile icon={Activity} label="Visits" value={now.visits} change={change(stats, 'visits')} days={stats.days} />
+        <Tile icon={UserPlus} label="New visitors" value={now.new} change={change(stats, 'new')} days={stats.days} />
+        <Tile icon={Files} label="Plans created" value={now.plans} change={change(stats, 'plans')} days={stats.days} />
       </div>
-      <Panel title="Visits and visitors each day" note={`Counting since ${shortDay(stats.since!)}.`}>
-        <DailyChart daily={stats.daily} />
-      </Panel>
-      <div className="grid items-start gap-3.5 md:grid-cols-2">
-        <Panel title="Active students" note="Opened the app and have a plan.">
-          <dl className="m-0 grid grid-cols-3">
-            {(
-              [
-                ['Today', active.day],
-                ['Last 7 days', active.week],
-                ['Last 30 days', active.month],
-              ] as const
-            ).map(([label, value], i) => (
-              <div key={label} className={cn('flex flex-col-reverse', i > 0 && 'border-l border-line pl-3.5')}>
-                <dt className="text-xs text-muted">{label}</dt>
-                <dd className="m-0 text-2xl font-semibold tracking-tight">{value.toLocaleString('en-GB')}</dd>
-              </div>
-            ))}
-          </dl>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,2.15fr)_minmax(260px,1fr)]">
+        <Panel title="Audience activity" note={`Daily visits and unique visitors · tracking since ${shortDay(stats.since!)}.`}>
+          <DailyChart daily={stats.daily} />
         </Panel>
-        <Panel title="Came back within a week" note="Of students who made a plan at least 7 days ago.">
-          <p className="m-0 text-2xl font-semibold tracking-tight">{returned.of ? percent(returned.back, returned.of) : 'Too early'}</p>
-          <p className="m-0 text-xs text-muted">{returned.of ? `${returned.back} of ${returned.of}` : 'Nobody to count yet.'}</p>
-        </Panel>
-        <Panel title="Setup: where people stop" note="Visitors who reached each step.">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
+          <Panel title="Active students" note="Opened the app and have a plan.">
+            <dl className="m-0 grid grid-cols-3">
+              {(
+                [
+                  ['Today', active.day],
+                  ['Last 7 days', active.week],
+                  ['Last 30 days', active.month],
+                ] as const
+              ).map(([label, value], i) => (
+                <div key={label} className={cn('flex flex-col-reverse', i > 0 && 'border-l border-line pl-3.5')}>
+                  <dt className="text-xs text-muted">{label}</dt>
+                  <dd className="m-0 text-2xl font-semibold tracking-tight">{value.toLocaleString('en-GB')}</dd>
+                </div>
+              ))}
+            </dl>
+          </Panel>
+          <Panel title="Weekly return rate" note="Of students who made a plan at least 7 days ago.">
+            <p className="m-0 text-2xl font-semibold tracking-tight">{returned.of ? percent(returned.back, returned.of) : 'Too early'}</p>
+            <p className="m-0 text-xs text-muted">{returned.of ? `${returned.back} of ${returned.of}` : 'Nobody to count yet.'}</p>
+          </Panel>
+        </div>
+      </div>
+      <div className="admin-section-label">
+        <ChartNoAxesCombined aria-hidden className="size-4" />
+        <h2>The student journey</h2>
+        <span>From first visit to a working plan</span>
+      </div>
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <Panel title="Setup funnel" note="Visitors who reached each step.">
           <Bars rows={setupRows(stats)} total={stats.setup[0] ?? 0} />
         </Panel>
         <Panel title="Pages used" note="Students with a plan who opened each page.">
@@ -109,33 +129,54 @@ function Figures({ stats }: { stats: Stats }) {
           <Bars rows={deviceRows(stats)} total={now.visitors} />
         </Panel>
       </div>
+      <p className="admin-footnote">
+        Anonymous browser counts, not verified individuals. Your visits on this device are excluded. Active students and return rates use their own time windows.
+      </p>
     </>
   );
 }
 
-function Tile({ label, value, change: by, days }: { label: string; value: number; change: number | null; days: number }) {
+function Tile({ icon: Icon, label, value, change: by, days }: { icon: LucideIcon; label: string; value: number; change: number | null; days: number }) {
+  const Trend = by !== null && by < 0 ? ArrowDownRight : ArrowUpRight;
   return (
-    <div className="rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3">
-      <p className="m-0 text-[13px] text-muted">{label}</p>
-      <p className="m-0 text-[28px] font-semibold leading-tight tracking-tight">{value.toLocaleString('en-GB')}</p>
-      {by !== null && (
-        <p className="m-0 text-xs text-muted">
-          <span className={by > 0 ? 'text-good' : by < 0 ? 'text-bad' : undefined}>
-            {by > 0 ? 'Up ' : by < 0 ? 'Down ' : ''}
-            {Math.abs(by)}%
-          </span>{' '}
-          vs {days} days before
-        </p>
-      )}
-    </div>
+    <section aria-label={label} className="admin-panel admin-kpi">
+      <div className="flex items-center justify-between gap-2">
+        <p className="m-0 text-[13px] font-medium text-muted">{label}</p>
+        <span className="admin-kpi-icon">
+          <Icon aria-hidden className="size-4" />
+        </span>
+      </div>
+      <p className="mb-3 mt-1 text-[clamp(28px,3vw,38px)] font-semibold leading-tight tracking-[-0.045em] tabular-nums">{value.toLocaleString('en-GB')}</p>
+      <p className="m-0 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+        {by !== null ? (
+          <>
+            <span
+              className={cn(
+                'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-semibold',
+                by > 0 ? 'bg-good-soft text-good' : by < 0 ? 'bg-bad-soft text-bad' : 'bg-canvas text-muted',
+              )}
+            >
+              <Trend aria-hidden className="size-3" />
+              {Math.abs(by)}%
+            </span>
+            <span>vs previous {days} days</span>
+          </>
+        ) : (
+          <>
+            <Sparkles aria-hidden className="size-3" />
+            <span>Comparison available after a full prior period</span>
+          </>
+        )}
+      </p>
+    </section>
   );
 }
 
 function Panel({ title, note, children }: { title: string; note: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="min-w-0 rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3.5">
-      <h2 className="m-0 text-sm font-semibold">{title}</h2>
-      <p className="mb-2.5 mt-0 text-xs text-muted">{note}</p>
+    <section aria-label={title} className="admin-panel min-w-0 p-5">
+      <h2 className="m-0 text-[14px] font-semibold tracking-tight">{title}</h2>
+      <p className="mb-5 mt-1 text-xs leading-relaxed text-muted">{note}</p>
       {children}
     </section>
   );
@@ -145,7 +186,7 @@ function Bars({ rows, total }: { rows: Row[]; total: number }) {
   const max = Math.max(...rows.map((r) => r.count), 1);
   if (!rows.some((r) => r.count)) return <p className="m-0 text-[13px] text-muted">Nothing yet.</p>;
   return (
-    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+    <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
       {rows.map((r) => (
         <li key={r.name} className="text-[13px]">
           <span className="flex gap-3">
@@ -154,14 +195,16 @@ function Bars({ rows, total }: { rows: Row[]; total: number }) {
               {r.count.toLocaleString('en-GB')} <span className="ml-1 text-muted">{percent(r.count, total)}</span>
             </span>
           </span>
-          <span aria-hidden className={cn('mt-0.5 block h-2 rounded-r bg-current', VISITORS)} style={{ width: `${(r.count / max) * 100}%` }} />
+          <span aria-hidden className="admin-bar-track">
+            <span className="admin-bar-fill" style={{ width: `${(r.count / max) * 100}%` }} />
+          </span>
         </li>
       ))}
     </ul>
   );
 }
 
-const HEIGHT = 210;
+const HEIGHT = 240;
 const PAD = { left: 34, right: 8, top: 10, bottom: 24 };
 
 function DailyChart({ daily }: { daily: Stats['daily'] }) {
@@ -177,8 +220,8 @@ function DailyChart({ daily }: { daily: Stats['daily'] }) {
   useEffect(() => setAt(null), [daily]);
 
   const last = daily.length - 1;
-  const lines = ticks(Math.max(...daily.map((d) => d.visits)));
-  const x = (i: number) => PAD.left + (i * (width - PAD.left - PAD.right)) / last;
+  const lines = ticks(Math.max(0, ...daily.flatMap((d) => [d.visits, d.visitors])));
+  const x = (i: number) => PAD.left + (i * (width - PAD.left - PAD.right)) / Math.max(last, 1);
   const y = (v: number) => PAD.top + (HEIGHT - PAD.top - PAD.bottom) * (1 - v / lines.at(-1)!);
   const path = (key: 'visits' | 'visitors') => daily.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(d[key]).toFixed(1)}`).join('');
   const labels = width < 420 ? 3 : 5;
@@ -195,9 +238,11 @@ function DailyChart({ daily }: { daily: Stats['daily'] }) {
     setAt(Math.min(last, Math.max(0, (at ?? last) + by)));
   };
 
+  if (!daily.length) return <p className="text-sm text-muted">No daily activity for this period.</p>;
+
   return (
     <>
-      <div className="mb-2 flex gap-4 text-xs text-muted">
+      <div className="mb-4 flex gap-4 text-xs text-muted">
         <Key className={VISITS}>Visits</Key>
         <Key className={VISITORS}>Unique visitors</Key>
       </div>
@@ -216,9 +261,16 @@ function DailyChart({ daily }: { daily: Stats['daily'] }) {
           onBlur={() => setAt(null)}
           onKeyDown={onKey}
         >
+          <defs>
+            <linearGradient id="visits-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="var(--admin-chart-color)" stopOpacity="0.18" />
+              <stop offset="1" stopColor="var(--admin-chart-color)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d={`${path('visits')}L${x(last)} ${HEIGHT - PAD.bottom}L${x(0)} ${HEIGHT - PAD.bottom}Z`} fill="url(#visits-fill)" className={VISITS} />
           {lines.map((v) => (
             <g key={v}>
-              <line x1={PAD.left} x2={width - PAD.right} y1={y(v)} y2={y(v)} className="stroke-line" />
+              <line x1={PAD.left} x2={width - PAD.right} y1={y(v)} y2={y(v)} className="stroke-line" strokeDasharray="3 5" />
               <text x={PAD.left - 6} y={y(v) + 4} textAnchor="end" className="fill-muted text-[11px] tabular-nums">
                 {v.toLocaleString('en-GB')}
               </text>
@@ -232,8 +284,8 @@ function DailyChart({ daily }: { daily: Stats['daily'] }) {
               </text>
             );
           })}
-          <path d={path('visits')} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className={VISITS} />
-          <path d={path('visitors')} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className={VISITORS} />
+          <path d={path('visits')} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className={VISITS} />
+          <path d={path('visitors')} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className={VISITORS} />
           {point && (
             <>
               <line x1={x(at!)} x2={x(at!)} y1={PAD.top} y2={HEIGHT - PAD.bottom} className="stroke-line-strong" />
@@ -257,7 +309,7 @@ function DailyChart({ daily }: { daily: Stats['daily'] }) {
           </div>
         )}
       </div>
-      <details className="mt-1 text-xs">
+      <details className="mt-3 border-t border-line pt-2 text-xs">
         <summary className="cursor-pointer py-1.5 text-muted">Show as a table</summary>
         <div className="max-h-52 overflow-y-auto">
           <table className="w-full border-collapse tabular-nums">

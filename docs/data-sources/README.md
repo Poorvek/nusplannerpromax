@@ -12,3 +12,5 @@ The adjacent `*-data.json` files preserve research snapshots. The maintained app
 For2027+ matriculation years the app carries forward the latest available framework and prominently says **Unverified cohort**. Earlier cohorts whose detailed version could not be confirmed also show a baseline notice. A future-support feature is not evidence that NUS has published that future cohort's rules.
 
 Do not add graduate-only schools as fabricated undergraduate degrees. NUS College is an additional curriculum, so its students select their actual home degree and switch on the NUS College option, which applies `config/nus-college.json` (NUS College's published mappings). Other approved substitutions are arranged separately. Double degrees and specialised routes need a custom resolved config rather than an unchecked generic combination.
+
+Residential college course coverage and mapping boundaries: [residential-colleges.md](residential-colleges.md).

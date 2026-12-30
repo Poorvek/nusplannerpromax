@@ -1,3 +1,4 @@
+import { residentialChecks } from './residential-college';
 import { buildSemesters, earnsNothing, isDeclaredSpace, isDone, isFailedInternship, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { additionalParts, industryCategory, partCheck, resolveDegree, type CheckStatus, type ResolvedDegree } from './resolve';
 import { basketCount } from './slots';
@@ -311,7 +312,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
         ...(shared.length ? { shared } : {}),
       };
     }),
-    manual: degree.manualChecks,
+    manual: [...degree.manualChecks, ...residentialChecks(plan.modules.map((m) => m.code))],
     unneeded: [...unneeded],
   };
 }

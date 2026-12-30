@@ -1,3 +1,4 @@
+import { residentialPillarCategory } from './residential-college';
 import { earnsNothing, type Plan } from '@plannerpromax/domain';
 import { electiveCategoryOf, requiredCategory, resolveDegree, type ResolvedDegree } from './resolve';
 import { listCategory, type CurriculumData } from './types';
@@ -20,6 +21,8 @@ export function suggestedCategoryForDegree(data: CurriculumData | null, degree: 
   if (listed && degree.categories[listed]) return listed;
   const elective = majorElectiveCategory(degree, code);
   if (elective) return elective;
+  const residential = residentialPillarCategory(degree, code);
+  if (residential) return residential;
   const pillar = { GEA: 'GE-DA', GEI: 'GE-DL', GEX: 'GE-CE', GEC: 'GE-CC', GES: 'GE-SS', GEN: 'GE-CN' }[code.slice(0, 3)];
   return pillar && degree.categories[pillar] ? pillar : 'UE';
 }

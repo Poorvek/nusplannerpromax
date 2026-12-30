@@ -8,7 +8,9 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { API, acadYear, compulsoryGroups, fetchJson, inParallel } from './nusmods-data.mjs';
 
-const { values } = parseArgs({ options: { year: { type: 'string' }, cache: { type: 'string' }, out: { type: 'string' }, codes: { type: 'string' } } });
+const { values } = parseArgs({
+  options: { year: { type: 'string' }, cache: { type: 'string' }, out: { type: 'string' }, codes: { type: 'string' }, residential: { type: 'boolean' } },
+});
 const year = Number(values.year);
 if (!Number.isInteger(year) || !values.cache || !values.out) {
   console.error('Usage: node scripts/build-course-catalogue.mjs --year 2026 --cache <dir> --out <file> [--codes A,B]');
@@ -64,7 +66,12 @@ const base = Object.keys(catalogue)
   .map(Number)
   .filter((y) => y <= year);
 const sample = values.codes?.split(',').map((c) => c.trim());
-const wanted = sample ?? [...Object.keys(catalogue[Math.max(...base)] ?? {}), ...compulsoryGroups(year).flatMap((g) => g.codes)];
+// RC courses are not generally compulsory for a degree, so discover their offerings separately.
+const residential = values.residential
+  ? (await fetchJson(`${API}/${acadYear(year)}/moduleList.json`))?.filter((m) => /^(UT[CSW]|RV[CNX]|RVSS)\d/.test(m.moduleCode)).map((m) => m.moduleCode)
+  : null;
+if (values.residential && !residential?.length) throw new Error(`No residential courses published for ${acadYear(year)}`);
+const wanted = sample ?? residential ?? [...Object.keys(catalogue[Math.max(...base)] ?? {}), ...compulsoryGroups(year).flatMap((g) => g.codes)];
 
 const section = {};
 const missing = [];
@@ -78,7 +85,7 @@ while (queue.length) {
     if (!d) return missing.push(code);
     section[code] = entry(d, code);
     // a full build also pulls in prerequisites of prerequisites
-    if (!sample) next.push(...codesInTree(d.prereqTree));
+    if (!sample && !values.residential) next.push(...codesInTree(d.prereqTree));
   });
   queue = [...new Set(next)].filter((c) => !seen.has(c));
 }
@@ -88,11 +95,13 @@ if (!Object.keys(section).length) {
   process.exit(1);
 }
 
+const merged = values.residential ? { ...catalogue[year], ...section } : section;
 const sorted = Object.fromEntries(
-  Object.keys(section)
+  Object.keys(merged)
     .sort()
-    .map((c) => [c, section[c]]),
+    .map((c) => [c, merged[c]]),
 );
 writeFileSync(resolve(values.out), `${JSON.stringify(sample ? { [year]: sorted } : { ...catalogue, [year]: sorted }, null, 2)}\n`);
 console.log(`${Object.keys(sorted).length} courses for AY${acadYear(year)} written to ${resolve(values.out)}`);
+if (values.residential) console.log(`${Object.keys(section).length} residential course offerings refreshed.`);
 if (missing.length) console.log(`Not on NUSMods for that year (left out): ${missing.sort().join(', ')}`);

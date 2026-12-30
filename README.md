@@ -59,6 +59,7 @@ The app aims to support every NUS undergraduate faculty and school.
 - Requirement frameworks in `config/faculties/`: **27 faculty and programme families**, each with versions by matriculation year.
   They include CHS, Computing, CDE, Business (including Accountancy and Real Estate), Law, Medicine, Dentistry, Nursing, Pharmacy, Music, SCALE and more.
 - Add-ons in `config/additional-programmes.json`: **65 second majors, 112 minors and 85 specialisations**.
+- RC and UTCP courses for Tembusu, CAPT, RC4, Acacia and RVRC are included in course lookup. RVRC GE suggestions are supported; UTCP block and faculty substitutions remain approval checks. See [coverage details](docs/data-sources/residential-colleges.md).
 - Intakes from AY2023/24 onwards.
   Later intakes carry forward the latest framework.
 - Graduate-only schools are not offered as undergraduate degrees.

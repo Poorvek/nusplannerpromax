@@ -1,3 +1,4 @@
+import { ResidentialCourseNote } from '@/components/residential-course-note';
 import { allocationCategories, categoryInElectiveSpace, suggestedCategory, courseInfo } from '@plannerpromax/curriculum';
 import {
   BEFORE_NUS,
@@ -783,6 +784,7 @@ export function CoursePicker({
               <b>{countAs.c.code}</b> <span className="text-muted">{countAs.c.title}</span>
             </p>
             <NusmodsLinks code={countAs.c.code} />
+            <ResidentialCourseNote code={countAs.c.code} />
             {onVenue && (
               <>
                 {stepIssues.length > 0 && <Problems issues={stepIssues} />}
@@ -874,7 +876,7 @@ export function CoursePicker({
                 <p className="m-0">
                   <b>{confirm.code}</b> <span className="text-muted">{confirm.title}</span>
                 </p>
-                <p className="m-0 text-muted">Counts as {categories[categoryFor(confirm.code)] ?? categoryFor(confirm.code)}.</p>
+                <p className="m-0 text-muted">Counts as {categories[categoryFor(confirm.code)] ?? categoryFor(confirm.code)}.</p><ResidentialCourseNote code={confirm.code} />
                 {placesFor(confirm.code).all.length === 0 ? (
                   <p className="m-0 text-muted">{spaceNote(slot, other, spaceFor, semLabel)}</p>
                 ) : (

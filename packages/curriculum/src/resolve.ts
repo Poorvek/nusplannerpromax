@@ -1,3 +1,4 @@
+import { residentialPillarCategory } from './residential-college';
 import { applyNusCollege, nusCollegeAdmits, nusCollegeTrack } from './nus-college';
 import { curriculumWarnings } from './planning-warnings';
 import type {
@@ -404,6 +405,8 @@ const GE_PILLAR_PREFIX: readonly [string, string][] = [
 export function pillarFor(data: CurriculumData, degree: ResolvedDegree, code: string): string | null {
   const overlap = data.guidance.overlaps?.find((x) => x.families.includes(degree.family) && x.codes.includes(code));
   if (overlap?.pillar) return overlap.pillar;
+  const residential = residentialPillarCategory(degree, code);
+  if (residential) return { 'GE-CC': 'Cultures & Connections', 'GE-CN': 'Communities & Engagement', 'GE-CE': 'Critique & Expression', 'GE-SS': 'Singapore Studies' }[residential] ?? null;
   const pillar = GE_PILLAR_PREFIX.find(([p]) => code.startsWith(p))?.[1] ?? null;
   // Law, Medicine, Dentistry and part-time degrees have no GE pillars, so a GE course clears nothing there.
   return pillar && hasPillar(degree, pillar) ? pillar : null;

@@ -1,3 +1,4 @@
+import { ResidentialCourseNote } from '@/components/residential-course-note';
 import { allocationCategories, courseInfo, suggestedCategory, requirementProgress } from '@plannerpromax/curriculum';
 import {
   BEFORE_NUS,
@@ -159,6 +160,7 @@ export function ModuleSheet({
         <DialogTitle className="pr-10">
           {m.code} <span className="font-normal text-muted">{m.title}</span>
         </DialogTitle>
+        <ResidentialCourseNote code={m.code} />
         <DialogDescription id="sheet-desc" className="flex flex-wrap items-center gap-2">
           <label className="inline-flex items-center gap-1">
             <Input
