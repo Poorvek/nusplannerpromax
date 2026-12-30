@@ -17,6 +17,7 @@ import * as PopoverPrimitive from '@radix-ui/react-popover';
 import {
   AlertCircle,
   CalendarCheck,
+  CalendarPlus,
   ChevronLeft,
   ChevronRight,
   Columns3,
@@ -41,6 +42,7 @@ import { savePlan, toast } from '@/components/toaster';
 import { Input } from '@/components/ui/field';
 import { ChipGroup } from '@/components/ui/pickers';
 import { isHover } from '@/lib/hover';
+import { saveIcs, toIcs } from '@/lib/ics';
 import { getModule } from '@/lib/nusmods';
 import { useCurriculum } from '@/lib/curriculum';
 import { examOf, nusmodsSem, termData, useSemesterLessons } from './use-semester-lessons';
@@ -48,6 +50,7 @@ import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
 import { DAYS, hourRange, readLayout, readView, saveLayout, saveView, type Layout, type View } from './layout';
 import { useTimetableColours } from './palettes';
+import { timetableEvents } from './timetable-calendar';
 import { saveTimetable, type ExportKind } from './timetable-export';
 import { hasRoom, HorizontalGrid, VerticalGrid, type GridLesson } from './timetable-grid';
 import { useWhack } from '../whack/use-whack';
@@ -473,6 +476,22 @@ function SemesterTimetable({
     }
   }
 
+  /** The whole semester's lessons and exams, as repeating events for the student's own calendar. */
+  function addToCalendar() {
+    const { events, undated } = timetableEvents(
+      sem,
+      chosen,
+      exams.map((e) => {
+        const l = loaded[e.code];
+        return { ...e, title: l?.status === 'ready' ? l.detail.title : '' };
+      }),
+    );
+    const missing = [...new Set([...undated, ...all.filter((code) => loaded[code]?.status === 'error')])];
+    if (!events.length) return setMessage('NUS has not published the dates for this semester yet.');
+    saveIcs(toIcs(events, `${sem.label} timetable`, new Date()), `${semId}-timetable`);
+    setMessage(missing.length ? `Calendar file ready, without lessons for ${missing.join(', ')}.` : 'Calendar file ready. If it didn’t open, look in your downloads.');
+  }
+
   const share = (open: boolean, onOpenChange: (open: boolean) => void) => (
     <PopoverPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <PopoverPrimitive.Trigger asChild>
@@ -500,6 +519,9 @@ function SemesterTimetable({
                   <Icon aria-hidden /> {kind}
                 </Button>
               ))}
+              <Button className="col-span-2" onClick={addToCalendar} disabled={loadingClasses || (chosen.length === 0 && exams.length === 0)}>
+                <CalendarPlus aria-hidden /> Add to calendar
+              </Button>
             </div>
           </div>
           <Button onClick={() => void copyLink()} disabled={Object.keys(choices).length === 0 && taught.length === 0}>

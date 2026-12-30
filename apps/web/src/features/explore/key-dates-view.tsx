@@ -7,6 +7,7 @@ import { Card, CardTitle } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/field';
 import { examOf, useSemesterLessons } from '@/features/timetable/use-semester-lessons';
 import { academicCalendar } from '@/lib/academic-calendar';
+import { saveIcs } from '@/lib/ics';
 import { cn, newId } from '@/lib/utils';
 import { KeyDatesCalendar } from './key-dates-calendar';
 import { keyDates, keyDatesToIcs, lookOutFor, shortDate, todaySgt, type KeyDate, type KeyDateKind } from './key-dates';
@@ -87,12 +88,7 @@ export function KeyDates({ plan, semesters, update }: { plan: Plan; semesters: S
 
   function exportIcs() {
     const mine = ahead.filter((d) => !(d.kind === 'mine' && d.done) && d.kind !== 'holiday');
-    const blob = new Blob([keyDatesToIcs(mine, plan.name, new Date())], { type: 'text/calendar' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${plan.name.replace(/[^\w-]+/g, '-').toLowerCase()}-key-dates.ics`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    saveIcs(keyDatesToIcs(mine, plan.name, new Date()), `${plan.name.replace(/[^\w-]+/g, '-').toLowerCase()}-key-dates`);
   }
 
   function addOwn(e: React.FormEvent) {

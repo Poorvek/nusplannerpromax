@@ -221,6 +221,7 @@ Each programme shows a badge for how well it is verified.
 - Directions shows the room on a map with the nearest bus stops and their buses.
 - Hide a course from the timetable without removing it from your plan, or remove it with the bin.
 - Teaching a course? **TA** lets you pick every class you teach. It adds no units. **Take** switches it back, just as it was in your plan.
+- **Add to calendar** in the share menu saves a semester's lessons and exams for any calendar app, without recess week and holidays.
 - NUSMods links carry hidden and TA courses both ways.
 - Home greets you with your next class and venue, with a button for directions.
 - A path shows how far through the semester you are, with recess, holidays and your own exams along the way.

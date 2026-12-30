@@ -14,7 +14,7 @@ export const RELEASES: { version: string; date: string; changes: string[] }[] = 
     date: '30 Dec 2026',
     changes: [
       'Sync a plan and your settings between devices',
-      'Save your timetable as a PNG or PDF, with exam dates',
+      'Add your timetable to your calendar, or save it as a PNG or PDF',
       'NUS College students can plan their degree',
       'See your theme and menu as you pick them in setup',
     ],

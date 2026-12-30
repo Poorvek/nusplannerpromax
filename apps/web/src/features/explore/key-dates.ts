@@ -1,6 +1,7 @@
 import type { Plan, Semester } from '@plannerpromax/domain';
 import windows from '../../../../../config/application-windows.json';
 import { academicCalendar, type AcademicCalendar, type DateRange } from '@/lib/academic-calendar';
+import { toIcs } from '@/lib/ics';
 import { sepFacultyOf } from '../exchange/sep';
 
 export type KeyDateKind = 'classes' | 'break' | 'exams' | 'results' | 'coursereg' | 'deadline' | 'holiday' | 'plan' | 'mine';
@@ -294,27 +295,12 @@ export const nextKeyDate = (plan: Plan, semesters: readonly Semester[], now: Dat
 
 /** One .ics file with all-day events, or timed events when a time is known. */
 export function keyDatesToIcs(items: readonly KeyDate[], calendarName: string, now: Date): string {
-  const compact = (iso: string) => iso.replace(/[-:]/g, '');
-  const stamp = now
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\.\d+Z$/, 'Z');
-  const esc = (t: string) => t.replace(/[\\,;]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
-  const utc = (local: string) => `${compact(new Date(Date.parse(`${local}:00Z`) - SGT_OFFSET).toISOString().slice(0, 19))}Z`;
+  const instant = (local: string) => new Date(Date.parse(`${local}:00Z`) - SGT_OFFSET);
   const events = items.map((d) => {
     const timed = d.date.includes('T');
-    const when = timed
-      ? [`DTSTART:${utc(d.date)}`, `DTEND:${d.end?.includes('T') ? utc(d.end) : utc(new Date(Date.parse(`${d.date}:00Z`) + 3_600_000).toISOString().slice(0, 16))}`]
-      : [`DTSTART;VALUE=DATE:${compact(d.date)}`, `DTEND;VALUE=DATE:${compact(addDays(d.end ?? d.date, 1))}`];
-    return [
-      'BEGIN:VEVENT',
-      `UID:${d.id}@plannerpromax`,
-      `DTSTAMP:${stamp}`,
-      ...when,
-      `SUMMARY:${esc(d.title)}`,
-      ...(d.note ? [`DESCRIPTION:${esc(d.note)}`] : []),
-      'END:VEVENT',
-    ].join('\r\n');
+    const start = timed ? instant(d.date) : d.date;
+    const end = timed ? (d.end?.includes('T') ? instant(d.end) : new Date((start as Date).getTime() + 3_600_000)) : (d.end ?? d.date);
+    return { uid: d.id, title: d.title, start, end, note: d.note };
   });
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PlannerProMax//EN', `X-WR-CALNAME:${esc(calendarName)}`, ...events, 'END:VCALENDAR'].join('\r\n');
+  return toIcs(events, calendarName, now);
 }

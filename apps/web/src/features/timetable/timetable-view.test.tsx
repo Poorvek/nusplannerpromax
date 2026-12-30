@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { useLiveQuery } from 'dexie-react-hooks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/lib/db';
+import * as ics from '@/lib/ics';
 import { plans } from '@/lib/plans';
 import { LAYOUT_KEY } from './layout';
 import * as timetableExport from './timetable-export';
@@ -239,6 +240,30 @@ describe('TimetableView layout', () => {
     // A hidden course gives up its classes, but its exam still has to be sat.
     expect(page.lessons.map((p) => p.code)).toEqual(['CS1010']);
     expect(page.exams).toMatchObject([{ code: 'ST2334', title: 'Test course', clash: false }]);
+    saved.mockRestore();
+  });
+
+  it('says so when a semester has no dates to add to a calendar', async () => {
+    const saved = vi.spyOn(ics, 'saveIcs').mockReturnValue();
+    await live(['CS1010']);
+    await screen.findByRole('button', { name: /CS1010 Lecture 1/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Share / import' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to calendar' }));
+    expect(await screen.findByText('NUS has not published the dates for this semester yet.')).toBeTruthy();
+    expect(saved).not.toHaveBeenCalled();
+    saved.mockRestore();
+  });
+
+  it('adds the exam to a calendar, naming the courses without dates', async () => {
+    const saved = vi.spyOn(ics, 'saveIcs').mockReturnValue();
+    await live(['CS1010', 'ST2334']);
+    await screen.findByRole('button', { name: /CS1010 Lecture 1/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Share / import' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to calendar' }));
+    expect(await screen.findByText('Calendar file ready, without lessons for CS1010, ST2334.')).toBeTruthy();
+    const [file, name] = saved.mock.calls[0]!;
+    expect(name).toBe('Y1S1-timetable');
+    expect(file).toContain('SUMMARY:ST2334 exam');
     saved.mockRestore();
   });
 

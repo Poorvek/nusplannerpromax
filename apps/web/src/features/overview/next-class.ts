@@ -62,7 +62,11 @@ export function teachingWeek(day: number, term: TeachingTerm): number | null {
 /** Whether a lesson meets on a day of the given teaching week. */
 export function meetsOn(l: PlacedLesson, day: number, week: number): boolean {
   if (Array.isArray(l.weeks)) return l.weeks.length === 0 || l.weeks.includes(week);
-  return day >= dayNumber(l.weeks.start) && day <= dayNumber(l.weeks.end);
+  const { start, end, weekInterval = 1, weeks } = l.weeks;
+  if (day < dayNumber(start) || day > dayNumber(end)) return false;
+  // Weeks since the first one: some of these lessons meet every other week, or in listed weeks only.
+  const since = Math.floor((day - dayNumber(start)) / 7);
+  return weeks?.length ? weeks.includes(since + 1) : since % weekInterval === 0;
 }
 
 /** "Mon 11 Jan", with the year when it is months away in another year. */

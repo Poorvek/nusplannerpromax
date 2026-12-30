@@ -1,4 +1,5 @@
 import { abbreviate, formatWeeks } from '@plannerpromax/nusmods';
+import { saveFile } from '@/lib/ics';
 import { assignLanes, DAYS, hourRange, timeSpan, type Layout } from './layout';
 import type { GridLesson } from './timetable-grid';
 
@@ -268,10 +269,5 @@ export async function saveTimetable(kind: ExportKind, page: ExportPage, name: st
   const picture = await new Promise<Blob | null>((done) => canvas.toBlob(done, kind === 'PNG' ? 'image/png' : 'image/jpeg', 0.95));
   if (!picture) throw new Error('This browser could not make the file.');
   const file = kind === 'PNG' ? picture : pdfOf(new Uint8Array(await picture.arrayBuffer()), canvas.width, canvas.height);
-  const url = URL.createObjectURL(file);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${name}.${kind.toLowerCase()}`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saveFile(file, `${name}.${kind.toLowerCase()}`);
 }
