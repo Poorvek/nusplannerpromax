@@ -143,15 +143,17 @@ export function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Settings and data</h1>
-      <p role="status" aria-live="polite" className="m-0 min-h-5 text-[13px] text-muted">
-        {message}
-      </p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Settings and data</h1>
+        <p role="status" aria-live="polite" className="m-0 text-[13px] text-muted">
+          {message}
+        </p>
+      </div>
 
       <div
         role="tablist"
         aria-label="Settings"
-        className="-mt-3 flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)]"
+        className="-mt-2 flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)]"
         onKeyDown={(e) => {
           const i = TABS.findIndex((t) => t.id === tab);
           const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : null;
