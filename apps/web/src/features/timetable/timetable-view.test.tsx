@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/lib/db';
 import { plans } from '@/lib/plans';
 import { LAYOUT_KEY } from './layout';
+import * as timetableExport from './timetable-export';
 import { TimetableView } from './timetable-view';
 
 vi.mock('@/lib/nusmods', () => ({
@@ -224,6 +225,21 @@ describe('TimetableView layout', () => {
     await screen.findByText(/Imported 1 course.*Teaching: ST2334/);
     expect((await saved()).timetable.Y1S1).toMatchObject({ hidden: ['CS1010'], ta: { ST2334: { Tutorial: ['30', '31'] } } });
     expect((await saved()).modules.map((m) => m.code)).toEqual(['CS1010']);
+  });
+
+  it('saves the normal timetable with its exams from the share menu', async () => {
+    const saved = vi.spyOn(timetableExport, 'saveTimetable').mockResolvedValue();
+    await live(['CS1010', 'ST2334'], { Y1S1: { modules: { ST2334: { Tutorial: '30' } }, hidden: ['ST2334'] } });
+    await screen.findByRole('button', { name: /CS1010 Lecture 1/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Share / import' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Save timetable' })).getByRole('button', { name: 'PDF' }));
+    expect(await screen.findByText('Timetable saved.')).toBeTruthy();
+    const [kind, page, name] = saved.mock.calls[0]!;
+    expect([kind, name, page.title, page.layout]).toEqual(['PDF', 'Y1S1-timetable', 'Y1 Sem 1 timetable', 'vertical']);
+    // A hidden course gives up its classes, but its exam still has to be sat.
+    expect(page.lessons.map((p) => p.code)).toEqual(['CS1010']);
+    expect(page.exams).toMatchObject([{ code: 'ST2334', title: 'Test course', clash: false }]);
+    saved.mockRestore();
   });
 
   it('follows a shorter plan without keeping a missing semester selected', async () => {

@@ -117,6 +117,11 @@ describe('setup history step', () => {
     expect(screen.getByRole('button', { name: 'Plain', pressed: true })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Meadow' }));
     expect(screen.getByRole('button', { name: 'Meadow', pressed: true })).toBeTruthy();
+    // The preview follows each choice, and the theme is picked here too, once.
+    expect(screen.getByRole('img', { name: 'Preview: dock, Meadow background' })).toBeTruthy();
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Theme' })).getByRole('radio', { name: 'Dark' }));
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'Light' }));
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 
     // Only what the student ticked counts as taken; nothing is a guess.

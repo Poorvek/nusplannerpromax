@@ -14,7 +14,24 @@ import {
 } from '@plannerpromax/nusmods';
 import { activeInSemester, fillOpenSpace, newModule } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { AlertCircle, CalendarCheck, ChevronLeft, ChevronRight, Columns3, Eye, EyeOff, Link2, Navigation, Plus, Rows3, Share2, Trash2, Upload } from 'lucide-react';
+import {
+  AlertCircle,
+  CalendarCheck,
+  ChevronLeft,
+  ChevronRight,
+  Columns3,
+  Eye,
+  EyeOff,
+  FileText,
+  Image,
+  Link2,
+  Navigation,
+  Plus,
+  Rows3,
+  Share2,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +48,7 @@ import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
 import { DAYS, hourRange, readLayout, readView, saveLayout, saveView, type Layout, type View } from './layout';
 import { useTimetableColours } from './palettes';
+import { saveTimetable, type ExportKind } from './timetable-export';
 import { hasRoom, HorizontalGrid, VerticalGrid, type GridLesson } from './timetable-grid';
 import { useWhack } from '../whack/use-whack';
 import { openVenue } from '../venues/venue-store';
@@ -430,6 +448,31 @@ function SemesterTimetable({
     }
   }
 
+  /** The normal timetable, even while one week is shown. Exams of hidden courses stay: they still have to be sat. */
+  async function save(kind: ExportKind) {
+    const missing = all.filter((code) => loaded[code]?.status === 'error');
+    try {
+      await saveTimetable(
+        kind,
+        {
+          title: `${sem.label} timetable`,
+          subtitle: sem.academicLabel,
+          layout,
+          lessons: chosen,
+          clashing,
+          exams: exams.map((e) => {
+            const l = loaded[e.code];
+            return { ...e, title: l?.status === 'ready' ? l.detail.title : '', colour: colourOf(e.code), clash: examClash(e) };
+          }),
+        },
+        `${semId}-timetable`,
+      );
+      setMessage(missing.length ? `Timetable saved without ${missing.join(', ')}, which could not load.` : 'Timetable saved.');
+    } catch (e) {
+      setMessage((e as Error).message);
+    }
+  }
+
   const share = (open: boolean, onOpenChange: (open: boolean) => void) => (
     <PopoverPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <PopoverPrimitive.Trigger asChild>
@@ -444,6 +487,21 @@ function SemesterTimetable({
           collisionPadding={12}
           className="z-[60] flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-xl border border-line bg-surface p-3 shadow-lg data-[state=open]:animate-pop-in"
         >
+          <div role="group" aria-label="Save timetable" className="flex flex-col gap-1.5 border-b border-line pb-3">
+            <span className="text-[13px] font-semibold">Save timetable</span>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ['PNG', Image],
+                  ['PDF', FileText],
+                ] as const
+              ).map(([kind, Icon]) => (
+                <Button key={kind} onClick={() => void save(kind)} disabled={loadingClasses || (chosen.length === 0 && exams.length === 0)}>
+                  <Icon aria-hidden /> {kind}
+                </Button>
+              ))}
+            </div>
+          </div>
           <Button onClick={() => void copyLink()} disabled={Object.keys(choices).length === 0 && taught.length === 0}>
             <Link2 aria-hidden /> Copy NUSMods link
           </Button>

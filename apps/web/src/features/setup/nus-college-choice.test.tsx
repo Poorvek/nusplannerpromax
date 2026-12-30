@@ -1,6 +1,6 @@
 import { loadCurriculum } from '@/lib/curriculum';
 import type { CurriculumData } from '@plannerpromax/curriculum';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { initialAnswers, type WizardState } from './answers';
@@ -30,16 +30,19 @@ function Step({ start }: { start: Partial<WizardState> }) {
     />
   );
 }
-const chip = () => screen.queryByRole('button', { name: 'NUS College student' });
+const chip = (answer = 'Yes') => {
+  const group = screen.queryByRole('radiogroup', { name: 'Are you a NUSC student?' });
+  return group && within(group).getByRole('radio', { name: answer });
+};
 
-describe('NUS College student in setup', () => {
+describe('the NUS College question in setup', () => {
   it('is offered for a covered degree and switches on and off', () => {
     render(<Step start={{ matricYear: 2025, facultyId: 'computing', degreeId: 'soc-cs' }} />);
-    expect(chip()!.getAttribute('aria-pressed')).toBe('false');
+    expect(chip()!.getAttribute('aria-checked')).toBe('false');
     fireEvent.click(chip()!);
-    expect(chip()!.getAttribute('aria-pressed')).toBe('true');
+    expect(chip()!.getAttribute('aria-checked')).toBe('true');
     expect(answers.combination.nusCollege).toBe(true);
-    fireEvent.click(chip()!);
+    fireEvent.click(chip('No')!);
     expect(answers.combination).not.toHaveProperty('nusCollege');
   });
 
@@ -62,6 +65,6 @@ describe('NUS College student in setup', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'AY2026/27' }));
     expect(answers.combination).not.toHaveProperty('nusCollege');
     fireEvent.click(screen.getByRole('radio', { name: 'AY2025/26' }));
-    expect(chip()!.getAttribute('aria-pressed')).toBe('false');
+    expect(chip()!.getAttribute('aria-checked')).toBe('false');
   });
 });

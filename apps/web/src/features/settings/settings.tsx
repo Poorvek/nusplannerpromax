@@ -187,7 +187,7 @@ export function SettingsPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <ChoiceField
                   label="Matriculation year"
-                  hint={`Changes the calendar labels; your courses stay where they are.${matricYears.some(needsSwitchOff) ? '\nTurn off NUS College to pick a greyed-out year.' : ''}`}
+                  hint={`Changes the calendar labels; your courses stay where they are.${matricYears.some(needsSwitchOff) ? '\nAnswer No to the NUSC question to pick a greyed-out year.' : ''}`}
                   className="sm:col-span-2"
                 >
                   <ChipGroup

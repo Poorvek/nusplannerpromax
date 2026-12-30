@@ -1,9 +1,11 @@
 import { Check, PanelTop, PanelBottom, PanelLeft, PanelRight } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ThemeMenu } from '@/components/theme-menu';
 import { ChoiceField } from '@/components/ui/pickers';
 import { useMedia } from '@/lib/hooks';
 import { backgrounds, desktopNav, dockLock, dockMode, edges, position, wallpaper } from '@/lib/appearance';
 import { cn } from '@/lib/utils';
+import { LookPreview } from './look-preview';
 
 const icons = { top: PanelTop, left: PanelLeft, right: PanelRight, bottom: PanelBottom };
 const option =
@@ -154,13 +156,19 @@ export function MenuSettings() {
   );
 }
 
-/** The last step of first-time setup. */
+/** The last step of first-time setup. The preview stays in view and changes with every choice. */
 export function PickLook() {
   const wide = useMedia('(min-width: 768px)');
   return (
-    <div className="flex flex-col gap-6">
-      {wide && <MenuPicker />}
-      <BackgroundPicker />
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-start">
+      <LookPreview className="sticky top-3 z-20 lg:top-6 lg:order-last" />
+      <div className="flex min-w-0 flex-col gap-6">
+        <ChoiceField label="Theme">
+          <ThemeMenu labels className="max-w-none" />
+        </ChoiceField>
+        {wide && <MenuPicker />}
+        <BackgroundPicker />
+      </div>
     </div>
   );
 }

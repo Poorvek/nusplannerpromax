@@ -184,8 +184,8 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
   const current = steps[step]!;
   const background = wallpaper.useValue();
   const festive = useFestive();
-  // The courses-taken step has long rows; it gets more room on wide screens.
-  const wide = step === HISTORY;
+  // The courses-taken step has long rows, and the look step a preview beside the choices: both get more room on wide screens.
+  const wide = step >= HISTORY;
   const lead = step === HISTORY && a.assumedPool.length > 0 ? 'Confirm what you took.' : '';
   return (
     <main
@@ -199,7 +199,8 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
           <b className="whitespace-nowrap text-[15px]">NUS PlannerProMax</b>
         </div>
         <div className="flex items-center gap-2">
-          <ThemeMenu />
+          {/* The look step has its own theme choice, next to the preview. */}
+          {step !== HISTORY + 1 && <ThemeMenu />}
           {onCancel && (
             <Button variant="ghost" size="sm" onClick={onCancel}>
               Cancel
