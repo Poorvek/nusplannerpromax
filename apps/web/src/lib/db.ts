@@ -22,7 +22,9 @@ export interface MetaEntry {
     | 'sidebarCollapsed'
     | 'feedbackSentAt'
     | 'feedbackPromptDismissedAt'
-    | 'dayPromptsDismissed';
+    | 'dayPromptsDismissed'
+    /** The sync code and what was last synced. See sync-state.ts. */
+    | 'sync';
   value: string;
 }
 
@@ -33,7 +35,7 @@ export interface CacheEntry {
 }
 
 /**
- * All user data lives in this IndexedDB database, on the user's device only.
+ * All user data lives in this IndexedDB database, on the user's device only, unless they turn on sync (features/sync).
  * Bump the version and add an upgrade() step for every schema change; never edit an old version.
  */
 export class PlannerDatabase extends Dexie {

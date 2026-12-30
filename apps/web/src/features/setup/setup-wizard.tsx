@@ -1,7 +1,7 @@
 import { PlanningWarnings } from '@/components/planning-warnings';
 import { buildDraftPlan, apcCourses, draftToPlanContent, resolveDegree } from '@plannerpromax/curriculum';
 import { buildSemesters } from '@plannerpromax/domain';
-import { ArrowLeft, ArrowRight, Upload } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Smartphone, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useFestive } from '@/features/festive/festive-decor';
@@ -15,6 +15,8 @@ import { db } from '@/lib/db';
 import { gradingBasis } from '@/lib/nusmods';
 import { plans } from '@/lib/plans';
 import { cn, newId } from '@/lib/utils';
+import { later } from '@/lib/later';
+import { codeFromLink } from '@/lib/sync-state';
 import { recordVisit } from '@/lib/visits';
 import { startTourAfterSetup } from '@/features/tour/tour-store';
 import { fillAssumedHistory, initialAnswers, unreviewedSems, type Update, type WizardState } from './answers';
@@ -22,6 +24,8 @@ import { StepAway, StepDegree, StepHistory, StepNow, StepProgrammes } from './st
 import { Logo } from '@/components/logo';
 import { toastImported } from '@/components/toaster';
 import '@/components/glass.css';
+
+const EnterCode = later(() => import('@/features/sync/enter-code').then((m) => m.EnterCode));
 
 const STEPS = [
   { title: 'Your degree', lead: '' },
@@ -52,6 +56,8 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
   /** Asking whether to check the semesters that still hold only guesses, before leaving the history step. */
   const [askReview, setAskReview] = useState(false);
   const [reviewLater, setReviewLater] = useState(false);
+  /** Entering a sync code instead of answering the questions. */
+  const [syncing, setSyncing] = useState(() => !onCancel && codeFromLink() !== '');
   // Only first-run setup is counted, not extra plans.
   const firstRun = !onCancel;
   const steps = firstRun ? STEPS : STEPS.slice(0, HISTORY + 1);
@@ -93,7 +99,7 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.defaultPrevented || step >= HISTORY || !canNext || askReview || busy) return;
+      if (e.key !== 'Enter' || e.defaultPrevented || step >= HISTORY || !canNext || syncing || askReview || busy) return;
       const t = e.target as HTMLElement;
       if (t.closest?.('[role="dialog"]')) return;
       const picked = t.getAttribute?.('role') === 'radio' && t.getAttribute('aria-checked') === 'true' && mainRef.current?.contains(t);
@@ -209,7 +215,12 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
         </div>
       </div>
 
-      <Card className={cn('flex w-full max-w-2xl flex-col gap-5 p-4 sm:p-7', wide && 'lg:max-w-4xl')}>
+      {syncing && (
+        <Card className="w-full max-w-2xl p-4 sm:p-7">
+          <EnterCode setup onBack={() => setSyncing(false)} onDone={() => onImported?.()} />
+        </Card>
+      )}
+      <Card className={cn('flex w-full max-w-2xl flex-col gap-5 p-4 sm:p-7', wide && 'lg:max-w-4xl', syncing && 'hidden')}>
         <div>
           <ol aria-label="Setup steps" className="m-0 mb-4 flex list-none gap-1.5 p-0">
             {steps.map((s, i) => (
@@ -229,6 +240,21 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
           {step === 0 && festive && <p className="mb-0 mt-1.5 font-semibold text-muted">{festive.greeting}</p>}
           {(step === 0 || current.lead || lead) && <p className="mb-0 mt-1.5 text-muted">{step === 0 ? 'A few questions, then your full plan.' : lead || current.lead}</p>}
         </div>
+
+        {firstRun && step === 0 && (
+          <button
+            type="button"
+            onClick={() => setSyncing(true)}
+            className="flex w-full items-center gap-3 rounded-xl border border-accent bg-accent-soft p-3.5 text-left hover:bg-accent/15"
+          >
+            <Smartphone className="size-4.5 shrink-0 text-accent" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <b className="block text-sm">Already set up on another device?</b>
+              <span className="text-[13px] text-muted">Enter your code and skip setup.</span>
+            </span>
+            <ArrowRight className="size-4.5 shrink-0 text-accent" aria-hidden />
+          </button>
+        )}
 
         {curriculum.status === 'loading' && <p className="m-0 text-muted">Loading degree data...</p>}
         {curriculum.status === 'error' && (

@@ -11,14 +11,17 @@ import { ChipGroup, ChoiceField, SemesterPicker } from '@/components/ui/pickers'
 import { openFeedback } from '@/features/feedback/feedback-store';
 import { InstallCard } from '@/features/install/install-card';
 import { NusCollegeChoice } from '@/features/setup/nus-college-choice';
+import { SyncCard } from '@/features/sync/sync-card';
 import { openTour } from '@/features/tour/tour-store';
 import { exportPlanFile, importBackupFile } from '@/lib/backup';
 import { useCurriculum } from '@/lib/curriculum';
 import { useMedia, useMeta } from '@/lib/hooks';
+import { useSyncState } from '@/lib/sync-state';
 import { requestPersistentStorage, type PersistenceState } from '@/lib/persistence';
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
 import { BackgroundPicker, MenuSettings } from './personalise';
+import { WhatsNew } from './whats-new';
 import { ThemeMenu } from '@/components/theme-menu';
 import { Switch } from '@/components/ui/switch';
 import { useExtras } from '@/lib/extras';
@@ -83,6 +86,7 @@ export function SettingsPage() {
   const suFlex = suDefaults?.carryCap ?? 12;
   const navigate = useNavigate();
   const lastExport = useMeta('lastExportAt');
+  const synced = useSyncState()?.on ?? false;
   const [persistence, setPersistence] = useState<PersistenceState | null>(null);
   const [message, setMessage] = useState('');
   const [extras, setExtra] = useExtras();
@@ -127,7 +131,7 @@ export function SettingsPage() {
   }
 
   async function removePlan() {
-    if (!window.confirm(`Delete “${plan.name}” from this device?\n\nThis cannot be undone.\nExport it first if you may need it.`)) return;
+    if (!window.confirm(`Delete “${plan.name}” from ${synced ? 'all your synced devices' : 'this device'}?\n\nThis cannot be undone.\nExport it first if you may need it.`)) return;
     await plans.remove(plan.id);
     await navigate({ to: '/' });
   }
@@ -335,11 +339,17 @@ export function SettingsPage() {
 
         {tab === 'data' && (
           <>
+            <SyncCard />
+
             <Card aria-labelledby="data-settings" className="flex flex-col gap-4">
               <div>
                 <CardTitle id="data-settings">Backup and restore</CardTitle>
-                <p className="m-0 text-[13px] text-muted">Your plan and settings are saved only in this browser.</p>
-                <p className="m-0 text-[13px] text-muted">A backup file brings them back, here or on another device.</p>
+                <p className="m-0 text-[13px] text-muted">
+                  {synced ? 'A backup still works if you lose your sync code.' : 'Your plan and settings are saved only in this browser.'}
+                </p>
+                <p className="m-0 text-[13px] text-muted">
+                  {synced ? 'It brings back this plan and your settings.' : 'A backup file brings them back, here or on another device.'}
+                </p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="flex flex-col items-start gap-3 rounded-xl border border-accent/30 bg-accent-soft p-4">
@@ -372,7 +382,7 @@ export function SettingsPage() {
 
             <Card aria-labelledby="privacy-settings" className="flex flex-col gap-1">
               <CardTitle id="privacy-settings">Privacy</CardTitle>
-              <p className="m-0 text-[13px] text-muted">Your courses and grades are not uploaded.</p>
+              <p className="m-0 text-[13px] text-muted">{synced ? 'Synced plans are encrypted. Only your code opens them.' : 'Your courses and grades are not uploaded.'}</p>
               <p className="m-0 text-[13px] text-muted">We count anonymous visits, with your faculty.</p>
             </Card>
           </>
@@ -391,7 +401,7 @@ export function SettingsPage() {
               </Button>
               <div className="text-xs text-muted">
                 <p className="m-0">Feedback you send is stored so we can read it.</p>
-                <p className="m-0">Your plan stays on this device unless you attach it.</p>
+                <p className="m-0">We only see your plan if you attach it.</p>
               </div>
             </Card>
 
@@ -402,6 +412,8 @@ export function SettingsPage() {
                 <Compass aria-hidden /> Replay tour
               </Button>
             </Card>
+
+            <WhatsNew />
 
             <Card aria-labelledby="about-creators" className="flex flex-col gap-3">
               <CardTitle id="about-creators">About the creators</CardTitle>

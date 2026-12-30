@@ -32,6 +32,12 @@ export function blurGrades(root: Node) {
   }
 }
 
+/** The sync code opens every plan and grade, so it is never in a picture, whatever the student picks. */
+export function hideSecrets(root: Node) {
+  if (!(root instanceof Element)) return;
+  for (const el of root.querySelectorAll<HTMLElement>('[data-secret]')) el.style.opacity = '0';
+}
+
 /** Parts of the page that belong to the feedback UI itself and are left out of the picture. */
 const isFeedbackUi = (n: Node) => n instanceof Element && n.closest('[data-feedback-ui]') !== null;
 
@@ -59,6 +65,7 @@ async function captureScreen({ showGrades }: { showGrades: boolean }): Promise<s
     onCloneNode: (clone) => {
       if (clone instanceof Element) scrollTo(clone, scrolled);
       if (!showGrades) blurGrades(clone);
+      hideSecrets(clone);
     },
     backgroundColor: getComputedStyle(document.body).backgroundColor || '#ffffff',
     scale: 1,

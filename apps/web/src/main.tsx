@@ -1,3 +1,4 @@
+import './lib/sync-state'; // first: takes a sync code out of the address before the router reads it
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -37,6 +38,8 @@ db.open().then(
   () => {
     // These pages stand alone, without a plan.
     if (!['/share', '/inbox', '/feedback'].includes(location.pathname)) void warmUp();
+    // Loaded only on devices that use sync.
+    void db.meta.get('sync').then((sync) => sync && import('./features/sync/sync').then((m) => m.startSync()));
     root.render(
       <StrictMode>
         <RouterProvider router={router} />

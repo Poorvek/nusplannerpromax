@@ -4,7 +4,8 @@ import { plans } from './plans';
 
 /**
  * The settings and preferences a backup carries, by where they are kept.
- * A list, not everything stored: people share backups, so visit ids, feedback drafts and dismissed notes stay out.
+ * A list, not everything stored: people share backups, so visit ids, feedback drafts, dismissed notes and the sync code stay out.
+ * Sync carries the same list.
  * Add new preferences here.
  */
 export const BACKED_UP = [
@@ -23,12 +24,12 @@ export const BACKED_UP = [
   'timetableView',
   'keyDatesView',
 ];
-const BACKED_UP_META = ['planView', 'sidebarCollapsed'] as const satisfies readonly MetaEntry['key'][];
+export const BACKED_UP_META = ['planView', 'sidebarCollapsed'] as const satisfies readonly MetaEntry['key'][];
 
 /** Null means never changed, so restoring brings back the default too. */
-type Settings = Record<string, string | null>;
+export type Settings = Record<string, string | null>;
 
-async function readSettings(): Promise<Settings> {
+export async function readSettings(): Promise<Settings> {
   const out: Settings = {};
   try {
     for (const key of BACKED_UP) out[key] = localStorage.getItem(key);
@@ -40,7 +41,7 @@ async function readSettings(): Promise<Settings> {
 }
 
 /** Only known settings are taken from the file. Each reader falls back to its default on a value it does not know. */
-async function applySettings(settings: Record<string, unknown>): Promise<void> {
+export async function applySettings(settings: Record<string, unknown>): Promise<void> {
   const usable = (key: string) => settings[key] === null || (typeof settings[key] === 'string' && settings[key].length < 1000);
   try {
     for (const key of BACKED_UP.filter(usable)) {

@@ -47,8 +47,8 @@ The app drafts a semester-by-semester plan, then keeps it honest as you change i
 - Requirements, prerequisites, offerings and clashes are checked as you plan.
 - Problems are surfaced early, each with a way to fix it.
 - Dates that matter (classes, exams, CourseReg, applications) sit next to your plan.
-- Nothing is uploaded.
-  Your plan lives in your browser.
+- Your plan lives in your browser.
+  Nothing is uploaded unless you turn on sync, which encrypts it first.
 
 ## Coverage
 
@@ -90,6 +90,8 @@ A short guided setup builds your first plan.
   Once a course clears a requirement, redundant suggestions for it drop away.
 - The last step picks the background and, on a computer, a sidebar or a floating dock.
   Change either later in Settings under **Appearance**.
+- Already set up on another device?
+  Enter or scan your sync code and skip setup.
 - Already have a backup?
   Import it from the setup screen instead.
 
@@ -289,6 +291,26 @@ Internships have their own tab.
 - Add `?from=name` to a link you post, such as `?from=linkedin`, to see how many people it brought.
 - Devices that have opened the inbox are not counted.
 
+### Sync devices
+
+Keep the same plans and settings on your laptop and phone, without an account.
+
+- Turn it on in Settings under **Backup and app**.
+  It is off until you do.
+- You get a 16-character code and a QR code.
+  Type or scan it on your other device, during setup or in Settings.
+- Edits upload a few seconds after you make them, and arrive when the other device opens the app.
+- If a plan changes on two devices at once, the newest version wins and the other is kept as a copy.
+- Deleting a plan deletes it on every synced device.
+- **New code** stops the old one.
+  **Delete synced data** removes what is stored and leaves the plans on your devices.
+- Synced data with no changes for a year is deleted the next time anyone makes a new code.
+  Plans stay on your devices, and you can start a new code.
+- A lost code cannot be recovered.
+  Any device that is still syncing can show it.
+- Setup: run `supabase/sync.sql` in the Supabase SQL editor.
+  It uses the same two Vercel variables as feedback.
+
 ### Plans, sharing and backups
 
 - Keep several plans.
@@ -318,7 +340,7 @@ Internships have their own tab.
 ## How it works
 
 PlannerProMax is a static single-page app.
-There is no account, and the only server code is the feedback, inbox and visit endpoints in `api/`.
+There is no account, and the only server code is the feedback, inbox, visit and sync endpoints in `api/`.
 
 ```
 apps/web               React app (Vite, TanStack Router, Tailwind v4, Dexie)
@@ -327,8 +349,8 @@ packages/nusmods       NUSMods API client, course search, timetable helpers
 packages/curriculum    Degree data, plan generation, requirement progress, what-ifs
 config/                Degree, programme, calendar and credit-conversion data
 docs/data-sources      Research notes behind the degree data
-api/                   Feedback, inbox and visit endpoints (Vercel functions)
-supabase/              Database setup for feedback and analytics
+api/                   Feedback, inbox, visit and sync endpoints (Vercel functions)
+supabase/              Database setup for feedback, analytics and sync
 ```
 
 Data flow:
@@ -403,14 +425,29 @@ To require CI before merging, the repository owner must configure protection for
 `vercel.json` is set up for [Vercel](https://vercel.com).
 Import the repository and deploy with the defaults.
 
-The version shown in the app comes from `apps/web/package.json`. Raise it with each release.
+The version shown in the app comes from `apps/web/package.json`. Raise it once per release, not per change:
+
+- Third number (2.2.1): fixes and small additions.
+- Second number (2.3): a new feature worth telling students about.
+- First number (3.0): a redesign.
+
+**What's new** in Settings has one entry per feature version, so 2.2.1 and 2.2.2 are part of 2.2.
+Its limits are in `apps/web/src/features/settings/whats-new.tsx`, and a test checks them.
 Feedback includes it with the commit, for example `2.0 (940bf52)`.
 
 ## Privacy
 
 - Your plan is stored in your browser (IndexedDB).
 - There are no accounts.
-- Your courses, grades and GPA are not uploaded.
+- Your courses, grades and GPA are not uploaded, unless you turn on sync.
+- Sync is optional.
+  Your plans and settings, grades included, are encrypted on your device before they are sent.
+  The key is made from your code, which is never sent, so we cannot read them.
+  We store the encrypted data, a scrambled ID, a save count and the time it last changed.
+  Data with no changes for a year is deleted.
+  Anyone with your code can open your plans, so treat it like a password.
+- Scanning a QR code uses your camera only while the scanner is open.
+  The picture is not saved or sent.
 - We count anonymous visits to see how the app is used.
   Each visit stores a random browser ID kept in a cookie, the time, the pages opened, how far you got in setup, whether you have a plan, your faculty, phone or computer, and the site that linked you here.
   It does not store your name, email, IP address, degree, courses or grades.
@@ -426,7 +463,7 @@ Feedback includes it with the commit, for example `2.0 (940bf52)`.
   A screenshot, your email and your plan (without grades) are sent only if you add them.
   We also get it as a Telegram message, so it passes through Telegram.
   Grades in a page screenshot are blurred unless you choose to show them.
-  To stop floods, sending feedback or signing in to the inbox stores a scrambled form of your IP address for a short time, never the address itself.
+  To stop floods, sending feedback, signing in to the inbox or turning on sync stores a scrambled form of your IP address for a short time, never the address itself.
 
 ## Creators
 

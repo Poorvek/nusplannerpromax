@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { lastTermMilestone } from '@/lib/academic-calendar';
 import { exportPlanFile } from '@/lib/backup';
 import { db, type MetaEntry } from '@/lib/db';
+import { useSyncState } from '@/lib/sync-state';
 import { promptInstall, useInstallKind } from './install';
 
 const DAY = 86_400_000;
@@ -22,7 +23,9 @@ export function SafetyCard({ plan }: { plan: Plan }) {
     const rows = await db.meta.bulkGet(['lastExportAt', 'installPromptDismissedAt', 'backupReminderDismissedAt']);
     return { lastExportAt: rows[0]?.value, install: rows[1]?.value, backup: rows[2]?.value };
   }, []);
-  if (!meta) return null;
+  const sync = useSyncState();
+  // Synced plans are kept off this device too.
+  if (!meta || sync === undefined || (sync?.on && !sync.gone)) return null;
   const now = Date.now();
   const showInstall = kind !== null && older(meta.install, RESHOW_AFTER_DAYS, now);
   // Once a semester: a new term starting or exams ending since the last backup asks again, as does a month without one.
