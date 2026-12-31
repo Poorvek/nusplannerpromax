@@ -11,6 +11,7 @@ afterEach(async () => {
   cleanup();
   await act(() => finishTour());
   await db.meta.delete('tourDoneAt');
+  await db.meta.delete('releaseNoticeSeen');
 });
 
 describe('guided tour', () => {
@@ -63,5 +64,14 @@ describe('guided tour', () => {
     next.focus();
     fireEvent.keyDown(next, { key: 'Tab' });
     expect(document.activeElement?.textContent).toBe('Skip');
+  });
+
+  it('shows new users where to find release notes in Settings', async () => {
+    render(<Tour />);
+    await act(() => startTourAfterSetup());
+    for (let i = 0; i < TOUR_STEPS.findIndex((s) => s.title === 'Settings and data'); i++) {
+      fireEvent.click(screen.getByRole('button', { name: /Next/ }));
+    }
+    expect(screen.getByRole('dialog', { name: 'Settings and data' }).textContent).toContain('Help → What’s new');
   });
 });

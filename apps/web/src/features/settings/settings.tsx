@@ -2,7 +2,7 @@ import { ResidentialCollegeChoice } from '@/features/setup/residential-college-c
 import { useGlide } from '@/components/ui/glide';
 import { nusCollegeOffer, resolveDegree, switchNusCollege, switchUtcp, refileCurriculum } from '@plannerpromax/curriculum';
 import { buildSemesters } from '@plannerpromax/domain';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { Compass, Download, MessageSquare, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -48,7 +48,10 @@ const SOURCES = [
   ['Graduate Employment Survey', 'graduate outcomes', 'https://data.gov.sg/datasets/d_3c55210de27fcccda2ed0c63fdd2b352/view'],
   ['Ministry of Manpower', 'public holidays', 'https://www.mom.gov.sg/employment-practices/public-holidays'],
 ] as const;
-const tabFromHash = (): Tab => TABS.find((t) => `#${t.id}` === window.location.hash)?.id ?? 'plan';
+const tabFromHash = (hash: string): Tab => {
+  const id = hash.replace(/^#/, '');
+  return id === 'whats-new' ? 'help' : (TABS.find((t) => t.id === id)?.id ?? 'plan');
+};
 
 const persistenceText: Record<PersistenceState, string> = {
   persistent: 'Your browser keeps this data when you close it.',
@@ -94,19 +97,12 @@ export function SettingsPage() {
   const [message, setMessage] = useState('');
   const [extras, setExtra] = useExtras();
   const [palette, setPalette] = usePalette();
-  // The tab lives in the URL hash, so a link or reload lands on it.
-  const [tab, setTab] = useState<Tab>(tabFromHash);
+  // the router keeps direct links, tab changes and browser history in sync
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  const tab = tabFromHash(hash);
   const marker = useGlide(tab);
   const wide = useMedia('(min-width: 768px)');
-  useEffect(() => {
-    const onHash = () => setTab(tabFromHash());
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
-  const pick = (t: Tab) => {
-    setTab(t);
-    history.replaceState(history.state, '', `#${t}`);
-  };
+  const pick = (t: Tab) => void navigate({ to: '/settings', hash: t, replace: true });
 
   useEffect(() => {
     void requestPersistentStorage().then(setPersistence);

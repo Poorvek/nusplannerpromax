@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import pkg from '../../../package.json';
-import { RELEASES } from './whats-new';
+import { RELEASES } from './releases';
 
 it('starts with the version being released', () => {
   expect(pkg.version.startsWith(`${RELEASES[0]!.version}.`)).toBe(true);

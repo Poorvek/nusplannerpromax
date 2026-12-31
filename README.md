@@ -438,7 +438,11 @@ The version shown in the app comes from `apps/web/package.json`. Raise it once p
 - First number (3.0): a redesign.
 
 **What's new** in Settings has one entry per feature version, so 2.2.1 and 2.2.2 are part of 2.2.
-Its limits are in `apps/web/src/features/settings/whats-new.tsx`, and a test checks them.
+The entries and their limits are in `apps/web/src/features/settings/releases.ts`, and a test checks them.
+Existing users see a dismissible banner with the latest entry and a link to Settings → Help → What's new.
+Dismissing it or opening the notes marks that entry as seen in this browser, across all plans.
+Changing the latest entry shows it again; new users start with the current entry marked as seen during setup.
+The tour also points out where to find the notes.
 Feedback includes it with the commit, for example `2.0 (940bf52)`.
 
 ## Privacy

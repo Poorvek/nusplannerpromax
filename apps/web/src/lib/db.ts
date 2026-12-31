@@ -17,6 +17,7 @@ export interface MetaEntry {
     | 'backupReminderDismissedAt'
     | 'planView'
     | 'tourDoneAt'
+    | 'releaseNoticeSeen'
     | 'installPromptDismissedAt'
     | 'setupReminderDismissedAt'
     | 'sidebarCollapsed'

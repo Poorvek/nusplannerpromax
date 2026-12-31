@@ -26,6 +26,7 @@ import { CategorySync } from './category-sync';
 import { PlanAlerts } from '@/features/alerts/plan-alerts';
 import { FestiveDecor } from '@/features/festive/festive-decor';
 import { DayPromptCard } from '@/features/day-prompts/day-prompt-card';
+import { ReleaseNotice } from '@/features/settings/release-notice';
 import { FeedbackPrompt } from '@/features/feedback/feedback-prompt';
 import { useOpenVenue } from '@/features/venues/venue-store';
 import { useFeedbackView } from '@/features/feedback/feedback-store';
@@ -193,6 +194,7 @@ export function AppShell() {
                   >
                     {problems && <PlanProblem plan={plan} problem={problems[0]!} />}
                     <PlanPlanningWarnings plan={plan} />
+                    <ReleaseNotice />
                     <SetupReminder plan={plan} />
                     {/* Each page fades in when you switch tabs; the same page with new search params stays put. */}
                     <div key={pathname} className="flex min-w-0 animate-page-in flex-col gap-5">
