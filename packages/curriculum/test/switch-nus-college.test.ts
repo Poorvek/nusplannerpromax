@@ -1,6 +1,18 @@
-import { emptyPlan, newModule, type Plan } from '@plannerpromax/domain';
+import { emptyPlan, newModule, planSchema, type Plan } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
-import { buildDraftPlan, draftToPlanContent, emptyCombination, requirementProgress, switchNusCollege, type SetupAnswers } from '../src';
+import {
+  buildDraftPlan,
+  draftToPlanContent,
+  emptyCombination,
+  nusCollegeOffer,
+  requirementProgress,
+  resolveDegree,
+  suggestedCategory,
+  switchNusCollege,
+  switchUtcp,
+  utcpAvailable,
+  type SetupAnswers,
+} from '../src';
 import { loadConfig } from './load';
 
 const data = loadConfig();
@@ -123,4 +135,59 @@ it('drafts NUS College with a second degree', () => {
   const r = requirementProgress(data, plan)!;
   expect(r.units.some((u) => u.id.startsWith('nusc-'))).toBe(true);
   expect(r.parts.map((p) => p.kind)).toContain('Second degree');
+});
+
+describe('GE courses after switching a college on and off again', () => {
+  /** A plan with its GE pillars taken, one of them as two halves. */
+  const taken = (degreeId: string) => {
+    const a = { matricYear: 2025, degreeId, combination: emptyCombination(), currentSem: 'Y2S2', exchangeSems: [], internships: [], history: [], prefer: [] };
+    const plan = planSchema.parse({
+      ...emptyPlan({ id: 'p', name: 'GE', matricYear: 2025, degreeId, currentSem: 'Y2S2' }),
+      combination: emptyCombination(),
+      ...draftToPlanContent(data, a, buildDraftPlan(data, a)!, newId),
+    });
+    const ge: [string, string, number][] = [
+      ['GEC1015', 'Y1S1', 4],
+      ['GESS1025', 'Y2S1', 4],
+      ['GEN2061X', 'Y2S1', 2],
+      ['GEN2061X', 'Y2S2', 2],
+    ];
+    for (const [code, sem, units] of ge) {
+      const category = suggestedCategory(data, plan, code);
+      plan.slots = plan.slots.filter((s) => s.category !== category || category === 'UE');
+      plan.modules.push(newModule({ id: newId(), code, sem, units, category }));
+    }
+    return plan;
+  };
+  const ge = (p: Plan) => p.modules.filter((m) => /^GE[CSN]/.test(m.code)).map((m) => `${m.code} ${m.category}`);
+  const toPlan = (p: Plan) => p.slots.filter((s) => s.category.startsWith('GE-')).map((s) => s.category);
+
+  // Every degree with these three pillars, whatever the faculty.
+  const degrees = data.catalogue.faculties
+    .flatMap((f) => f.degrees.map((d) => d.id))
+    .filter((id) => ['GE-CC', 'GE-SS', 'GE-CN'].every((c) => resolveDegree(data, id, 2025)?.categories[c]) && !!buildDraftPlan(data, answers(id)));
+
+  it('counts them for their pillars again, in every degree', () => {
+    let tried = 0;
+    for (const id of degrees) {
+      const before = taken(id);
+      const degree = resolveDegree(data, id, 2025)!;
+      const off: Plan[] = [];
+      if (utcpAvailable(degree, 'rc4')) {
+        const on = switchUtcp(data, before, 'rc4', true, newId);
+        off.push(switchUtcp(data, on, undefined, false, newId), switchUtcp(data, on, 'rc4', false, newId));
+      }
+      if (nusCollegeOffer(data, id, 2025) === 'available') off.push(switchNusCollege(data, switchNusCollege(data, before, true, newId), false, newId));
+      for (const after of off) {
+        tried++;
+        expect(ge(after), id).toEqual(ge(before));
+        expect(toPlan(after).sort(), id).toEqual(toPlan(before).sort());
+        expect(
+          after.slots.reduce((n, s) => n + s.units, 0),
+          id,
+        ).toBe(before.slots.reduce((n, s) => n + s.units, 0));
+      }
+    }
+    expect(tried).toBeGreaterThan(20);
+  }, 30_000);
 });

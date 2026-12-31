@@ -46,6 +46,9 @@ export function refileCurriculum(data: CurriculumData, plan: Plan, next: Plan, n
     if (m.category !== 'UE' && !after.categories[m.category]) return !!before.categories[m.category];
     // A course filed under the major was put there on purpose.
     if (listCategory(nusLists, m.code)) return m.category === 'UE' || (m.category !== 'CORE' && m.category !== major);
+    // A course the switch had turned into an elective, whose own requirement (a GE pillar, say) is now back.
+    const natural = suggestedCategoryForDegree(data, after, m.code);
+    if (m.category === 'UE' && !before.categories[natural]) return true;
     // A compulsory course NUS College replaces, restores or moves, still filed where the app put it.
     return requiredCategory(data, before, m.code).category !== requiredCategory(data, after, m.code).category && m.category === suggestedCategoryForDegree(data, before, m.code);
   };

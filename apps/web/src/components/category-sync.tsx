@@ -1,10 +1,13 @@
-import { categoryInElectiveSpace } from '@plannerpromax/curriculum';
+import { categoryInElectiveSpace, refileCurriculum } from '@plannerpromax/curriculum';
 import { semesterIndex, type Plan, type Semester } from '@plannerpromax/domain';
 import { useEffect } from 'react';
 import { useCurriculum } from '@/lib/curriculum';
+import { db } from '@/lib/db';
 import { plans } from '@/lib/plans';
+import { newId } from '@/lib/utils';
 
 const KEY = 'category-repair-v1:';
+const COLLEGE_KEY = 'college-repair-v1:';
 
 /**
  * Setup once saved taken courses as unrestricted electives unless they were compulsory, so GE pillars, ID/CD and
@@ -28,5 +31,24 @@ export function CategorySync({ plan, semesters }: { plan: Plan; semesters: Semes
       })
       .catch(() => localStorage.removeItem(KEY + plan.id));
   }, [plan, semesters, curriculum]);
+
+  /**
+   * Before 2.2.7, switching NUS College or a residential college's programme off left GE courses as electives.
+   * Files them again, once, in plans whose undo history shows they were in one.
+   */
+  useEffect(() => {
+    if (curriculum.status !== 'ready' || localStorage.getItem(COLLEGE_KEY + plan.id)) return;
+    const data = curriculum.data;
+    localStorage.setItem(COLLEGE_KEY + plan.id, '1');
+    if (plan.combination?.nusCollege || plan.combination?.utcp) return;
+    void (async () => {
+      const history = await db.snapshots.where('planId').equals(plan.id).sortBy('createdAt');
+      const inCollege = history.findLast((s) => s.plan.combination?.nusCollege || s.plan.combination?.utcp)?.plan.combination;
+      if (!inCollege) return;
+      const refiled = (p: Plan) => refileCurriculum(data, { ...p, combination: inCollege }, structuredClone(p), newId);
+      if (refiled(plan).modules.every((m, i) => m.category === plan.modules[i]!.category)) return;
+      await plans.update(plan.id, 'Counted GE courses towards their requirements again', (d) => void Object.assign(d, refiled(d)));
+    })().catch(() => localStorage.removeItem(COLLEGE_KEY + plan.id));
+  }, [plan, curriculum]);
   return null;
 }
