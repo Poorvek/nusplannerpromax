@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { finishTour } from '@/features/tour/tour-store';
 import { Tour } from '@/features/tour/tour';
 import { db } from '@/lib/db';
@@ -28,8 +28,13 @@ describe('setup history step', () => {
     fireEvent.change(await screen.findByRole('combobox', { name: 'Degree or major' }), { target: { value: 'artificial intelligence systems' } });
     fireEvent.click(screen.getByRole('button', { name: /Business Artificial Intelligence Systems/ }));
     await screen.findByText(/checked against NUS/i);
+    // Chrome returns a promise from scrollTo.
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => Promise.resolve() as never);
     next();
     await screen.findByLabelText('Search minors');
+    // The next step opens at its top.
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    scrollTo.mockRestore();
     next();
     fireEvent.click(await screen.findByRole('radio', { name: /^Y3 Sem 1/ }));
     next();

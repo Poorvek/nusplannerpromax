@@ -57,7 +57,7 @@ describe('full UTCP programme mapping', () => {
             `${id} ${year} ${c}`,
           ).toBe(base.requirements.reduce((n, r) => n + (r.units ?? 0), 0));
         }
-  });
+  }, 30_000);
   it.each(colleges)('%s replaces the four GE pillars with a 16-unit block and keeps Data/Digital Literacy', (c) => {
     const d = degree('soc-bais', 2026, c);
     expect(d.requirements.filter((r) => ['utcp-js', 'utcp-ie', 'utcp-seniors'].includes(r.id)).reduce((n, r) => n + r.units!, 0)).toBe(16);

@@ -66,6 +66,10 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
     // Storage counts steps 1 to 5, then 6 for a finished plan. Picking a look still counts as step 5.
     if (firstRun) recordVisit({ setupStep: Math.min(step, HISTORY) + 1 });
   }, [firstRun, step]);
+  useEffect(() => {
+    // Each step opens at its top, not wherever the last one was scrolled to. (Chrome returns a promise here, so return nothing.)
+    window.scrollTo(0, 0);
+  }, [step]);
   const reviewRef = useRef<HTMLButtonElement>(null);
   // The prompt sits below the list; on phones the footer is sticky, so bring it into view.
   useEffect(() => {

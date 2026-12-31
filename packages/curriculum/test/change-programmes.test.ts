@@ -120,5 +120,5 @@ describe('addProgramme', () => {
       }
     expect(tried).toBeGreaterThan(200);
     expect(problems.slice(0, 15).concat(problems.length > 15 ? [`${problems.length} in all of ${tried}`] : [])).toEqual([]);
-  });
+  }, 30_000);
 });

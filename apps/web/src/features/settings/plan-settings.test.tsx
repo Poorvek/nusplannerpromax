@@ -32,7 +32,8 @@ it('changing the intake year, or living in a college without its programme, adds
   const made = await plans.create({ name: 'Mine', matricYear: 2024, currentSem: 'Y2S1', degreeId: 'soc-cs', modules: [course()], slots: [space] });
   const saved = async () => (await db.plans.get(made.id))!;
   open();
-  fireEvent.click(within(await group('Matriculation year')).getByRole('radio', { name: 'AY2025/26' }));
+  // The other years show once the degree data has loaded.
+  fireEvent.click(await screen.findByRole('radio', { name: 'AY2025/26' }, { timeout: 10_000 }));
   await waitFor(async () => expect((await saved()).matricYear).toBe(2025));
   expect((await saved()).slots).toEqual(made.slots);
   await plans.update(
