@@ -1,3 +1,5 @@
+import { db } from '@/lib/db';
+
 /**
  * What students see, newest first. Rules, checked by whats-new.test.ts:
  * - One entry per feature version (2.2). Small releases (2.2.1, 2.2.2) add to it or say nothing; they never get their own.
@@ -8,12 +10,12 @@
 export const RELEASES: { version: string; date: string; changes: string[] }[] = [
   {
     version: '2.2',
-    date: '30 Dec 2026',
+    date: '31 Dec 2026',
     changes: [
       'Sync a plan and your settings between devices',
       'Add your timetable to your calendar, or save it as a PNG or PDF',
       'NUS College students can plan their degree',
-      'See your theme and menu as you pick them in setup',
+      'Add or remove a minor, second major or specialisation any time',
     ],
   },
   { version: '2.1', date: '29 Dec 2026', changes: ['Weekly timetable with dates', 'Simpler Home page', 'Backups include your settings', 'Faster loading'] },
@@ -23,3 +25,5 @@ export const RELEASES: { version: string; date: string; changes: string[] }[] = 
 // include the notes so additions to a feature version can be announced too
 export const LATEST_RELEASE = RELEASES[0]!;
 export const RELEASE_NOTICE_ID = JSON.stringify(LATEST_RELEASE);
+
+export const markReleaseSeen = () => db.meta.put({ key: 'releaseNoticeSeen', value: RELEASE_NOTICE_ID });

@@ -11,7 +11,6 @@ afterEach(async () => {
   cleanup();
   await act(() => finishTour());
   await db.meta.delete('tourDoneAt');
-  await db.meta.delete('releaseNoticeSeen');
 });
 
 describe('guided tour', () => {

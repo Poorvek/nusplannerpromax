@@ -18,6 +18,7 @@ import { cn, newId } from '@/lib/utils';
 import { later } from '@/lib/later';
 import { codeFromLink } from '@/lib/sync-state';
 import { recordVisit } from '@/lib/visits';
+import { markReleaseSeen } from '@/features/settings/releases';
 import { startTourAfterSetup } from '@/features/tour/tour-store';
 import { fillAssumedHistory, initialAnswers, unreviewedSems, type Update, type WizardState } from './answers';
 import { StepAway, StepDegree, StepHistory, StepNow, StepProgrammes } from './steps';
@@ -70,6 +71,10 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
     // Each step opens at its top, not wherever the last one was scrolled to. (Chrome returns a promise here, so return nothing.)
     window.scrollTo(0, 0);
   }, [step]);
+  useEffect(() => {
+    // A new browser starts on this release, however setup ends (a plan, a backup or a sync code), so there is no update to announce.
+    if (firstRun) void markReleaseSeen();
+  }, [firstRun]);
   const reviewRef = useRef<HTMLButtonElement>(null);
   // The prompt sits below the list; on phones the footer is sticky, so bring it into view.
   useEffect(() => {

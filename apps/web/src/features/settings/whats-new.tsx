@@ -2,9 +2,8 @@ import { useRouterState } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
 import { useEffect } from 'react';
 import { Card, CardTitle } from '@/components/ui/card';
-import { db } from '@/lib/db';
 import { useLandOn } from '@/lib/hooks';
-import { RELEASES, RELEASE_NOTICE_ID } from './releases';
+import { markReleaseSeen, RELEASES } from './releases';
 
 export { RELEASES } from './releases';
 
@@ -12,12 +11,12 @@ export function WhatsNew() {
   const hash = useRouterState({ select: (s) => s.location.hash });
   useLandOn(hash === 'whats-new' ? 'whats-new' : '');
   useEffect(() => {
-    void db.meta.put({ key: 'releaseNoticeSeen', value: RELEASE_NOTICE_ID });
+    void markReleaseSeen();
   }, []);
 
   return (
     <Card aria-labelledby="whats-new" className="flex flex-col gap-1">
-      <CardTitle id="whats-new" tabIndex={-1}>
+      <CardTitle id="whats-new" tabIndex={-1} className="scroll-mt-20">
         What’s new
       </CardTitle>
       {RELEASES.map(({ version, date, changes }, i) => (
