@@ -2,7 +2,7 @@ import { emptyPlan } from '@plannerpromax/domain';
 import { buildSemesters } from '@plannerpromax/domain';
 import { describe, expect, it } from 'vitest';
 import { categoryFilter } from '../plan/course-filter';
-import { backupPool, nextRegularSem, selectBackups } from './backups';
+import { backupPool, registeringSem, selectBackups } from './backups';
 
 const list = [
   { moduleCode: 'GEA1000', title: '', semesters: [1, 2] },
@@ -46,15 +46,21 @@ describe('selectBackups', () => {
   });
 });
 
-describe('nextRegularSem', () => {
-  const semesters = buildSemesters(2024);
-  it('skips special terms, but not past an exchange or internship semester', () => {
-    const plan = emptyPlan({ id: 'p', name: 'p', matricYear: 2024, currentSem: 'Y1S2', exchangeSems: ['Y2S1'] });
-    // The next semester is exchange: nothing to register for, and Y2S2's CourseReg is a year away.
-    expect(nextRegularSem(plan, semesters)).toBeNull();
-    expect(nextRegularSem({ ...plan, currentSem: 'Y1S1' }, semesters)?.id).toBe('Y1S2');
+describe('registeringSem', () => {
+  const semesters = buildSemesters(2025);
+  const plan = emptyPlan({ id: 'p', name: 'p', matricYear: 2025, currentSem: 'Y2S2' });
+  const at = (time: string, p = plan) => registeringSem(p, semesters, new Date(`${time}+08:00`))?.id ?? null;
+  it('is the semester being registered for, from the first round to the last', () => {
+    expect(at('2026-12-28T08:59')).toBeNull();
+    expect(at('2026-12-28T09:00')).toBe('Y2S2');
+    // Between rounds, and whichever semester the plan is on.
+    expect(at('2027-01-01T03:00')).toBe('Y2S2');
+    expect(at('2027-01-01T03:00', { ...plan, currentSem: 'Y2S1' })).toBe('Y2S2');
+    expect(at('2027-01-21T18:00')).toBe('Y2S2');
+    expect(at('2027-01-21T18:01')).toBeNull();
   });
-  it('is null in the last semester', () => {
-    expect(nextRegularSem(emptyPlan({ id: 'p', name: 'p', matricYear: 2024, currentSem: 'Y4S2' }), semesters)).toBeNull();
+  it('is null for exchange or an internship, and once the degree is over', () => {
+    expect(at('2027-01-01T03:00', { ...plan, exchangeSems: ['Y2S2'] })).toBeNull();
+    expect(registeringSem(plan, buildSemesters(2021), new Date('2027-01-01T03:00+08:00'))).toBeNull();
   });
 });

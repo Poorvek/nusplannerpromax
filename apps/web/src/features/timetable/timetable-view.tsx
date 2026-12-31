@@ -38,7 +38,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CourseLink } from '@/components/course-link';
-import { savePlan, toast } from '@/components/toaster';
+import { note, savePlan, toast } from '@/components/toaster';
 import { Input } from '@/components/ui/field';
 import { ChipGroup } from '@/components/ui/pickers';
 import { isHover } from '@/lib/hover';
@@ -118,7 +118,6 @@ function SemesterTimetable({
     if (openSem) pickSem(openSem);
   }, [openSem]);
   const [settled, setSettled] = useState<{ code: string; type: string; classNo: string } | null>(null);
-  const [message, setMessage] = useState('');
   const [importText, setImportText] = useState('');
   const [shareOpen, setShareOpen] = useState(false);
   const gridTop = useRef<HTMLDivElement>(null);
@@ -367,7 +366,7 @@ function SemesterTimetable({
 
   async function importLink() {
     const parsed = parseShareUrl(importText);
-    if (!parsed) return setMessage('Not a NUSMods share link.');
+    if (!parsed) return note('Not a NUSMods share link.');
     const added: string[] = [];
     const problems: string[] = [];
     const resolved: Record<string, { choice: ClassChoice; title: string; units: number }> = {};
@@ -420,7 +419,7 @@ function SemesterTimetable({
       if (hide.length) entry.hidden = [...new Set([...(entry.hidden ?? []), ...hide])];
     });
     setImportText('');
-    setMessage(
+    note(
       [
         `Imported ${imported} course(s).`,
         added.length ? `Added to your plan: ${added.join(', ')}.` : '',
@@ -445,9 +444,9 @@ function SemesterTimetable({
     });
     try {
       await navigator.clipboard.writeText(url);
-      setMessage('Link copied.');
+      note('Link copied.');
     } catch {
-      setMessage(url);
+      note(url);
     }
   }
 
@@ -470,9 +469,9 @@ function SemesterTimetable({
         },
         `${semId}-timetable`,
       );
-      setMessage(missing.length ? `Timetable saved without ${missing.join(', ')}, which could not load.` : 'Timetable saved.');
+      note(missing.length ? `Timetable saved without ${missing.join(', ')}, which could not load.` : 'Timetable saved.');
     } catch (e) {
-      setMessage((e as Error).message);
+      note((e as Error).message);
     }
   }
 
@@ -487,9 +486,9 @@ function SemesterTimetable({
       }),
     );
     const missing = [...new Set([...undated, ...all.filter((code) => loaded[code]?.status === 'error')])];
-    if (!events.length) return setMessage('NUS has not published the dates for this semester yet.');
+    if (!events.length) return note('NUS has not published the dates for this semester yet.');
     saveIcs(toIcs(events, `${sem.label} timetable`, new Date()), `${semId}-timetable`);
-    setMessage(missing.length ? `Calendar file ready, without lessons for ${missing.join(', ')}.` : 'Calendar file ready. If it didn’t open, look in your downloads.');
+    note(missing.length ? `Calendar file ready, without lessons for ${missing.join(', ')}.` : 'Calendar file ready. If it didn’t open, look in your downloads.');
   }
 
   const share = (open: boolean, onOpenChange: (open: boolean) => void) => (
@@ -715,9 +714,6 @@ function SemesterTimetable({
           {share(shareOpen, setShareOpen)}
         </div>
         {whack.hud}
-        <p role="status" aria-live="polite" className="m-0 text-[13px] text-muted empty:hidden">
-          {message}
-        </p>
       </div>
 
       {clashes.length > 0 && (
@@ -798,7 +794,6 @@ function SemesterTimetable({
               )
             }
           >
-            {message && <p className="m-0 px-2 pb-3 text-[13px] text-muted">{message}</p>}
             <div data-layout={layout} className="overflow-x-auto" onClick={(e) => picking && !(e.target as HTMLElement).closest('button') && setPicking(null)}>
               <div aria-busy={loadingClasses} className={cn('relative', horizontal && 'w-max min-w-full')}>
                 {grid}

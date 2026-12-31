@@ -204,11 +204,11 @@ Each programme shows a badge for how well it is verified.
 
 ### CourseReg preparation
 
-- Before CourseReg opens for the next semester, a short list checks each planned course.
+- While CourseReg is open, a short list on the Plan page checks each course planned for that semester.
 - It confirms the course is offered.
 - It suggests backups from the same requirement that are offered and not already planned.
-- It appears only for the next semester.
-  It is hidden for exchange and internship semesters.
+- It follows the CourseReg dates and is hidden the rest of the year.
+  It is also hidden for exchange and internship semesters.
 
 ### Timetable
 

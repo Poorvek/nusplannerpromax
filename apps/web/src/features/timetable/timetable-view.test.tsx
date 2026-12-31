@@ -2,6 +2,7 @@ import { buildSemesters, emptyPlan, newModule } from '@plannerpromax/domain';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Toaster } from '@/components/toaster';
 import { db } from '@/lib/db';
 import * as ics from '@/lib/ics';
 import { plans } from '@/lib/plans';
@@ -149,7 +150,12 @@ describe('TimetableView layout', () => {
     });
     function Live() {
       const current = useLiveQuery(() => db.plans.get(stored.id), [stored.id]);
-      return current ? <TimetableView plan={current} semesters={semesters} /> : null;
+      return (
+        <>
+          {current && <TimetableView plan={current} semesters={semesters} />}
+          <Toaster planId={stored.id} />
+        </>
+      );
     }
     render(<Live />);
     return async () => (await db.plans.get(stored.id))!;
@@ -228,6 +234,20 @@ describe('TimetableView layout', () => {
     expect((await saved()).modules.map((m) => m.code)).toEqual(['CS1010']);
   });
 
+  it('says a copied NUSMods link is copied in the pop-up note, with nothing to undo', async () => {
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { clipboard: { writeText } }));
+    await live(['CS1010']);
+    await screen.findByRole('button', { name: /CS1010 Lecture 1/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Share / import' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy NUSMods link' }));
+    const said = await screen.findByText('Link copied.');
+    expect(said.closest('.dock-notice')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('nusmods.com'));
+    vi.unstubAllGlobals();
+  });
+
   it('saves the normal timetable with its exams from the share menu', async () => {
     const saved = vi.spyOn(timetableExport, 'saveTimetable').mockResolvedValue();
     await live(['CS1010', 'ST2334'], { Y1S1: { modules: { ST2334: { Tutorial: '30' } }, hidden: ['ST2334'] } });
@@ -294,7 +314,12 @@ describe('TimetableView layout', () => {
 
   it('imports the actual course credits and reports only courses applied to this semester', async () => {
     const stored = await plans.create({ name: 'Import test', matricYear: 2025, currentSem: 'Y1S1', modules: [newModule({ id: 'elsewhere', code: 'CS2030', sem: 'Y2S1' })] });
-    render(<TimetableView plan={stored} semesters={semesters} />);
+    render(
+      <>
+        <TimetableView plan={stored} semesters={semesters} />
+        <Toaster planId={stored.id} />
+      </>,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Share / import' }));
     fireEvent.change(screen.getByLabelText('NUSMods share link'), { target: { value: 'https://nusmods.com/timetable/sem-1/share?CS1010=LEC:1&CS2030=LEC:1' } });
     fireEvent.click(screen.getByRole('button', { name: /^Import$/ }));

@@ -1,16 +1,17 @@
 import type { Plan, Semester } from '@plannerpromax/domain';
 import type { ModuleSummary } from '@plannerpromax/nusmods';
+import { academicCalendar, semesterCalendar, type AcademicCalendar } from '@/lib/academic-calendar';
 import { levelOf, type CategoryFilter } from '../plan/course-filter';
 
-/** The regular semester after the current one (special terms skipped), or null when it is exchange, an internship, or none is left. */
-export function nextRegularSem(plan: Plan, semesters: readonly Semester[]): Semester | null {
-  const now = semesters.find((s) => s.id === plan.currentSem);
-  if (!now) return null;
-  // Only the semester right after this one: CourseReg for a later one is a year or more away. Exchange and
-  // internship semesters have nothing to register for, so then there is no list yet.
-  const next = semesters.find((s) => s.index > now.index && s.type !== 3);
-  if (!next || plan.exchangeSems.includes(next.id) || plan.internships.some((i) => i.sem === next.id)) return null;
-  return next;
+/** The semester whose CourseReg is open now, from its first round to its last, or null when it is exchange or an internship. */
+export function registeringSem(plan: Plan, semesters: readonly Semester[], now: Date, calendar: AcademicCalendar = academicCalendar): Semester | null {
+  const time = new Date(now.getTime() + 8 * 3_600_000).toISOString().slice(0, 16); // Singapore time, as the rounds are written
+  const sem = semesters.find((s) => {
+    const rounds = semesterCalendar(s, calendar)?.courseReg ?? [];
+    return rounds.some((r) => r.start <= time) && rounds.some((r) => time <= r.end);
+  });
+  if (!sem || plan.exchangeSems.includes(sem.id) || plan.internships.some((i) => i.sem === sem.id)) return null;
+  return sem;
 }
 
 export interface PoolInput {

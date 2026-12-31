@@ -9,8 +9,9 @@ import { Card } from '@/components/ui/card';
 import { categoryFilter, filterContext } from '@/features/plan/course-filter';
 import { factsFromDetail } from '@/lib/course-facts';
 import { catalogueFacts, useCurriculum } from '@/lib/curriculum';
+import { useNow } from '@/lib/hooks';
 import { getModule, getModuleList } from '@/lib/nusmods';
-import { backupPool, nextRegularSem, selectBackups } from './backups';
+import { backupPool, registeringSem, selectBackups } from './backups';
 
 interface Row {
   module: PlanModule;
@@ -28,7 +29,7 @@ interface Result {
 const when = (l: PlacedLesson) => `${l.code} ${abbreviate(l.lessonType)} ${l.day.slice(0, 3)} ${l.startTime.slice(0, 2)}:${l.startTime.slice(2)}`;
 
 /**
- * A short list to work through before CourseReg opens for the next semester: is each planned course offered,
+ * A short list to work through while CourseReg is open, for the semester it is for: is each planned course offered,
  * do the lessons clash, and what could replace it. NUSMods has no demand or bidding data, so none is shown.
  */
 /** "2026-2027" or "2026/2027" as "AY2026/27". */
@@ -37,7 +38,7 @@ const ay = (y: string) => `AY${y.slice(0, 4)}/${y.slice(-2)}`;
 export function CourseRegPanel({ plan, semesters, facts }: { plan: Plan; semesters: Semester[]; facts: (code: string) => CourseFacts | undefined }) {
   const curriculum = useCurriculum();
   const data = curriculum.status === 'ready' ? curriculum.data : null;
-  const next = nextRegularSem(plan, semesters);
+  const next = registeringSem(plan, semesters, useNow());
   const modules = useMemo(() => (next ? plan.modules.filter((m) => m.sem === next.id && !m.final && !m.exchange) : []), [plan.modules, next]);
   const [result, setResult] = useState<Result | null>(null);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');

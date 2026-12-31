@@ -27,7 +27,7 @@ import { WhatsNew } from './whats-new';
 import { ThemeMenu } from '@/components/theme-menu';
 import { Switch } from '@/components/ui/switch';
 import { useExtras } from '@/lib/extras';
-import { toastImported } from '@/components/toaster';
+import { note, toastImported } from '@/components/toaster';
 import { cn, newId } from '@/lib/utils';
 import { APP_VERSION } from '@/lib/version';
 import { PALETTES, usePalette, type PaletteId } from '@/features/timetable/palettes';
@@ -94,7 +94,6 @@ export function SettingsPage() {
   const lastExport = useMeta('lastExportAt');
   const synced = useSyncState(plan.id)?.on ?? false;
   const [persistence, setPersistence] = useState<PersistenceState | null>(null);
-  const [message, setMessage] = useState('');
   const [extras, setExtra] = useExtras();
   const [palette, setPalette] = usePalette();
   // the router keeps direct links, tab changes and browser history in sync
@@ -111,9 +110,9 @@ export function SettingsPage() {
   async function save(reason: string, change: Parameters<typeof plans.update>[2]) {
     try {
       await plans.update(plan.id, reason, change);
-      setMessage('Saved.');
+      note('Saved.');
     } catch (e) {
-      setMessage((e as Error).message);
+      note((e as Error).message);
     }
   }
 
@@ -125,7 +124,7 @@ export function SettingsPage() {
       toastImported(imported.name, undoSettings);
       await navigate({ to: '/' });
     } catch (e) {
-      setMessage((e as Error).message);
+      note((e as Error).message);
     }
   }
 
@@ -142,12 +141,7 @@ export function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Settings and data</h1>
-        <p role="status" aria-live="polite" className="m-0 text-[13px] text-muted">
-          {message}
-        </p>
-      </div>
+      <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">Settings and data</h1>
 
       <div
         role="tablist"
@@ -392,7 +386,7 @@ export function SettingsPage() {
                     <b className="text-sm">Save a backup</b>
                     <p className="m-0 text-[13px] text-muted">{lastExport ? `Last one: ${new Date(lastExport).toLocaleString()}` : 'You have none yet.'}</p>
                   </div>
-                  <Button variant="primary" className="mt-auto" onClick={() => void exportPlanFile(plan).then(() => setMessage('Backup downloaded.'))}>
+                  <Button variant="primary" className="mt-auto" onClick={() => void exportPlanFile(plan).then(() => note('Backup downloaded.'))}>
                     <Download aria-hidden /> Export backup
                   </Button>
                 </div>
@@ -413,7 +407,7 @@ export function SettingsPage() {
               {persistence && <p className="m-0 whitespace-pre-line text-[13px] text-muted">{persistenceText[persistence]}</p>}
             </Card>
 
-            <InstallCard plan={plan} onMessage={setMessage} />
+            <InstallCard plan={plan} onMessage={note} />
 
             <Card aria-labelledby="privacy-settings" className="flex flex-col gap-1">
               <CardTitle id="privacy-settings">Privacy</CardTitle>

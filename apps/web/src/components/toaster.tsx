@@ -16,6 +16,9 @@ export function toast(text: string, { undo = true, action }: { undo?: boolean; a
   else waiting = note;
 }
 
+/** Says how something went, when there is nothing to undo. */
+export const note = (text: string) => toast(text, { undo: false });
+
 /** After a backup is opened. Offers the settings it replaced. */
 export function toastImported(name: string, undoSettings?: () => Promise<void>): void {
   toast(`Imported “${name}”${undoSettings ? ' and its settings' : ''}. Switched to it.`, {
@@ -56,7 +59,7 @@ export function Toaster({ planId }: { planId: string }) {
   }, []);
   useEffect(() => {
     if (!shown) return;
-    const t = setTimeout(() => setShown(false), current?.action ? 10_000 : 5000);
+    const t = setTimeout(() => setShown(false), current?.action || (current?.text.length ?? 0) > 80 ? 10_000 : 5000);
     return () => clearTimeout(t);
   }, [shown, current]);
 
@@ -75,7 +78,7 @@ export function Toaster({ planId }: { planId: string }) {
         shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0',
       )}
     >
-      <span className="min-w-0 flex-1">{current?.text}</span>
+      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{current?.text}</span>
       {current?.undo && (
         <button type="button" onClick={() => void undo()} className="min-h-9 shrink-0 font-semibold text-accent-soft hover:underline">
           Undo
