@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../../../../packages/curriculum/test/load';
 import { db } from '@/lib/db';
 import { plans } from '@/lib/plans';
-import { RemoveMinorDialog } from './remove-minor-dialog';
+import { RemoveProgrammeDialog } from './remove-programme-dialog';
 const data = loadConfig();
 afterEach(async () => {
   cleanup();
@@ -24,7 +24,7 @@ describe('direct minor removal', () => {
       modules: [newModule({ id: 'm', code: 'MA1521', sem: 'Y1S1', final: true, grade: 'A' })],
     });
     const close = vi.fn();
-    render(<RemoveMinorDialog data={data} plan={plan} id="minor-mathematics" onClose={close} />);
+    render(<RemoveProgrammeDialog data={data} plan={plan} kind="minor" id="minor-mathematics" onClose={close} />);
     expect(screen.getByText(/All courses, grades and semester placements are kept/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Remove minor' }));
     await waitFor(() => expect(close).toHaveBeenCalled());
@@ -44,7 +44,7 @@ describe('direct minor removal', () => {
       combination: { secondDegree: null, secondMajors: [], minors: ['minor-mathematics'], totalUnits: null },
     });
     const close = vi.fn();
-    render(<RemoveMinorDialog data={data} plan={plan} id="minor-mathematics" onClose={close} />);
+    render(<RemoveProgrammeDialog data={data} plan={plan} kind="minor" id="minor-mathematics" onClose={close} />);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(close).toHaveBeenCalled();
     expect(await db.plans.get(plan.id)).toEqual(plan);

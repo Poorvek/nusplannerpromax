@@ -24,12 +24,12 @@ afterEach(() => {
 });
 
 describe('theme before the first paint', () => {
-  it.each([true, false])('follows the device and persists System on a fresh visit (dark=%s)', (dark) => {
-    boot(dark);
-    expect(document.documentElement.classList.contains('dark')).toBe(dark);
-    expect(document.documentElement.style.colorScheme).toBe(dark ? 'dark' : 'light');
-    expect(document.querySelector('meta')?.content).toBe(dark ? '#0f0f11' : '#fbfbf9');
-    expect(localStorage.getItem(key)).toBe('system');
+  it('starts light on a dark device until the student chooses, and saves nothing', () => {
+    boot(true);
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(document.documentElement.style.colorScheme).toBe('light');
+    expect(document.querySelector('meta')?.content).toBe('#fbfbf9');
+    expect(localStorage.getItem(key)).toBeNull();
   });
   it.each([
     ['light', true, false],
@@ -40,21 +40,10 @@ describe('theme before the first paint', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(dark);
     expect(localStorage.getItem(key)).toBe(saved);
   });
-  it('still paints the device theme when storage is blocked', () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('blocked');
-    });
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('blocked');
-    });
-    boot(true);
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
-  });
   it('uses the same default in React when the early script did not run', async () => {
     localStorage.clear();
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn() }));
     await import('./theme');
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
-    expect(localStorage.getItem(key)).toBe('system');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 });

@@ -205,8 +205,8 @@ export function SetupWizard({ onCancel, onDone, onImported }: { onCancel?: () =>
           <b className="whitespace-nowrap text-[15px]">NUS PlannerProMax</b>
         </div>
         <div className="flex items-center gap-2">
-          {/* The look step has its own theme choice, next to the preview. */}
-          {step !== HISTORY + 1 && <ThemeMenu />}
+          {/* First-time setup starts light and asks at its look step, next to the preview. */}
+          {!firstRun && <ThemeMenu />}
           {onCancel && (
             <Button variant="ghost" size="sm" onClick={onCancel}>
               Cancel

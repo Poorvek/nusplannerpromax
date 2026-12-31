@@ -1,6 +1,6 @@
 import { ResidentialCollegeChoice } from '@/features/setup/residential-college-choice';
 import { useGlide } from '@/components/ui/glide';
-import { nusCollegeOffer, resolveDegree, switchNusCollege, switchUtcp, refileCurriculum, utcpAvailable } from '@plannerpromax/curriculum';
+import { nusCollegeOffer, resolveDegree, switchNusCollege, switchUtcp, refileCurriculum } from '@plannerpromax/curriculum';
 import { buildSemesters } from '@plannerpromax/domain';
 import { useNavigate } from '@tanstack/react-router';
 import { Compass, Download, MessageSquare, Upload } from 'lucide-react';
@@ -22,6 +22,7 @@ import { requestPersistentStorage, type PersistenceState } from '@/lib/persisten
 import { usePlan } from '@/lib/plan-context';
 import { plans } from '@/lib/plans';
 import { BackgroundPicker, MenuSettings } from './personalise';
+import { ProgrammesCard } from './programmes-card';
 import { WhatsNew } from './whats-new';
 import { ThemeMenu } from '@/components/theme-menu';
 import { Switch } from '@/components/ui/switch';
@@ -82,6 +83,8 @@ export function SettingsPage() {
       : '';
   const needsSwitchOff = (y: number) => !!nusCollegeRows(plan.matricYear) && nusCollegeRows(y) !== nusCollegeRows(plan.matricYear);
   const suDefaults = curriculum.status === 'ready' && plan.degreeId ? resolveDegree(curriculum.data, plan.degreeId, plan.matricYear, plan.combination)?.suDefaults : undefined;
+  // Null for a degree the app does not know, such as one from an old or imported plan.
+  const homeDegree = curriculum.status === 'ready' && plan.degreeId ? resolveDegree(curriculum.data, plan.degreeId, plan.matricYear) : null;
   const suTotal = suDefaults?.total ?? 32;
   const suFlex = suDefaults?.carryCap ?? 12;
   const navigate = useNavigate();
@@ -210,23 +213,7 @@ export function SettingsPage() {
                       disabled: needsSwitchOff(y) || (!!plan.combination?.residentialCollege && plan.combination.residentialCollege === 'acacia' && y < 2025),
                     }))}
                     value={plan.matricYear}
-                    onChange={(y) =>
-                      void save('Changed matriculation year', (d) => {
-                        if (curriculum.status !== 'ready' || !d.degreeId) {
-                          d.matricYear = y;
-                          return;
-                        }
-                        const next = structuredClone(d);
-                        next.matricYear = y;
-                        const home = resolveDegree(curriculum.data, d.degreeId, y);
-                        if (home && next.combination?.residentialCollege && !utcpAvailable(home, next.combination.residentialCollege)) {
-                          next.combination.utcp = false;
-                          delete next.combination.utcpEngagement;
-                          delete next.combination.utcpAcaciaApc;
-                        }
-                        Object.assign(d, refileCurriculum(curriculum.data, d, next, newId));
-                      })
-                    }
+                    onChange={(y) => void save('Changed matriculation year', (d) => void (d.matricYear = y))}
                   />
                 </ChoiceField>
                 {curriculum.status === 'ready' && plan.degreeId && (
@@ -238,10 +225,10 @@ export function SettingsPage() {
                     />
                   </div>
                 )}
-                {curriculum.status === 'ready' && plan.degreeId && (
+                {curriculum.status === 'ready' && homeDegree && (
                   <div className="sm:col-span-2">
                     <ResidentialCollegeChoice
-                      degree={resolveDegree(curriculum.data, plan.degreeId, plan.matricYear)!}
+                      degree={homeDegree}
                       combination={plan.combination}
                       onChange={(college, full) =>
                         void save('Changed residential college programme', (d) => void Object.assign(d, switchUtcp(curriculum.data, d, college, full, newId)))
@@ -283,6 +270,8 @@ export function SettingsPage() {
                 </ChoiceField>
               </div>
             </Card>
+
+            {curriculum.status === 'ready' && homeDegree && <ProgrammesCard data={curriculum.data} plan={plan} />}
 
             <Card aria-labelledby="grade-settings" className="flex flex-col gap-4">
               <CardTitle id="grade-settings">Grades and S/U</CardTitle>

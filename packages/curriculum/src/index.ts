@@ -7,7 +7,7 @@ export * from './requirements';
 export * from './whatif';
 export * from './allocation';
 export * from './planning-warnings';
-export * from './remove-minor';
+export * from './change-programmes';
 export * from './switch-nus-college';
 export * from './residential-college';
 export * from './utcp';

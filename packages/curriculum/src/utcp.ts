@@ -217,5 +217,7 @@ export function switchUtcp(data: CurriculumData, plan: Plan, college: Residentia
     delete next.combination.utcpEngagement;
     delete next.combination.utcpAcaciaApc;
   }
+  // Living in a college without its programme changes no requirement, so courses and spaces stay as they are.
+  if (!full && !plan.combination?.utcp && !plan.combination?.nusCollege) return next;
   return refileCurriculum(data, plan, next, newId);
 }

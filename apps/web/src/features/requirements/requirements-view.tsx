@@ -1,10 +1,19 @@
-import { degreeCheck, requirementProgress, type BasketLine, type GroupLine, type ItemStatus, type ProgrammeProgress, type UnitLine } from '@plannerpromax/curriculum';
+import {
+  degreeCheck,
+  requirementProgress,
+  type AdditionalKind,
+  type BasketLine,
+  type GroupLine,
+  type ItemStatus,
+  type ProgrammeProgress,
+  type UnitLine,
+} from '@plannerpromax/curriculum';
 import { isRejected, semesterLoad, unitBreakdown, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { CheckCircle2, ChevronDown, ChevronRight, Circle, CircleDashed, ExternalLink, Plus } from 'lucide-react';
 import type { ModuleSummary } from '@plannerpromax/nusmods';
 import { useEffect, useMemo, useState } from 'react';
-import { RemoveMinorDialog } from './remove-minor-dialog';
+import { RemoveProgrammeDialog } from './remove-programme-dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CourseLink, useCourseInPlan } from '@/components/course-link';
@@ -61,7 +70,7 @@ export function RequirementsView() {
   const { plan, semesters } = usePlan();
   const facts = useCourseFacts(plan, semesters);
   const curriculum = useCurriculum();
-  const [removingMinor, setRemovingMinor] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<{ kind: AdditionalKind; id: string } | null>(null);
   const [picking, setPicking] = useState<{ slot: Slot; filters?: CategoryFilter[] } | null>(null);
   const setPick = (slot: Slot) => setPicking({ slot });
   const ctx = useMemo(() => filterContext(curriculum.status === 'ready' ? curriculum.data : null, plan), [curriculum, plan]);
@@ -333,10 +342,20 @@ export function RequirementsView() {
         <ProgrammeCard
           key={p.key}
           p={p}
-          onRemove={plan.combination?.minors.some((id) => p.key === `minor-${id}`) ? () => setRemovingMinor(p.key.slice('minor-'.length)) : undefined}
+          onRemove={
+            /^(minor|major|specialisation)-/.test(p.key) ? () => setRemoving({ kind: p.key.split('-')[0] as AdditionalKind, id: p.key.slice(p.key.indexOf('-') + 1) }) : undefined
+          }
           onAdd={(label, codes) => setPick(pickFor(label, codes, `${p.kind}: ${p.name}`))}
         />
       ))}
+
+      <Link
+        to="/settings"
+        hash="programmes"
+        className="flex min-h-11 items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-4 text-[13px] font-medium text-accent hover:bg-accent-soft"
+      >
+        <Plus className="size-4 shrink-0" aria-hidden /> Add a minor, second major or specialisation
+      </Link>
 
       {progress.manual.length > 0 && (
         <Card aria-labelledby="manual-title" className="p-0">
@@ -366,7 +385,7 @@ export function RequirementsView() {
 
       <p className="m-0 text-xs text-muted">Unofficial: confirm on EduRec before you register.</p>
 
-      {removingMinor && curriculum.status === 'ready' && <RemoveMinorDialog data={curriculum.data} plan={plan} id={removingMinor} onClose={() => setRemovingMinor(null)} />}
+      {removing && curriculum.status === 'ready' && <RemoveProgrammeDialog data={curriculum.data} plan={plan} {...removing} onClose={() => setRemoving(null)} />}
       <CoursePicker
         plan={plan}
         semesters={semesters}
@@ -558,8 +577,8 @@ export function ProgrammeCard({ p, onAdd, onRemove }: { p: ProgrammeProgress; on
         </span>
       </div>
       {onRemove && (
-        <Button className="self-end" variant="ghost" onClick={onRemove}>
-          Remove minor
+        <Button className="self-end" variant="ghost" onClick={onRemove} aria-label={`Remove ${p.name}`}>
+          Remove
         </Button>
       )}
       <CheckBadge status={p.check} label="your intake" href={p.sources[0]?.[1]} />

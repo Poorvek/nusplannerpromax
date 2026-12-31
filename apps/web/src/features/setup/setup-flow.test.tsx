@@ -112,16 +112,18 @@ describe('setup history step', () => {
     next();
     fireEvent.click(await screen.findByRole('button', { name: 'Continue anyway' }));
 
-    // The last step picks the look, starting from Plain.
+    // The last step picks the look, starting from Light and Plain. The steps before it have no theme switch.
+    expect(screen.queryByRole('radiogroup', { name: 'Theme' })).toBeNull();
     await screen.findByRole('heading', { name: 'Pick your look' });
+    expect(screen.getByRole('button', { name: 'Light', pressed: true })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Plain', pressed: true })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Meadow' }));
     expect(screen.getByRole('button', { name: 'Meadow', pressed: true })).toBeTruthy();
     // The preview follows each choice, and the theme is picked here too, once.
     expect(screen.getByRole('img', { name: 'Preview: dock, Meadow background' })).toBeTruthy();
-    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Theme' })).getByRole('radio', { name: 'Dark' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
     expect(document.documentElement.classList.contains('dark')).toBe(true);
-    fireEvent.click(screen.getByRole('radio', { name: 'Light' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Light' }));
     fireEvent.click(screen.getByRole('button', { name: 'Create my plan' }));
 
     // Only what the student ticked counts as taken; nothing is a guess.

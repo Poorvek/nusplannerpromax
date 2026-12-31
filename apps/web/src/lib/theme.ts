@@ -15,9 +15,10 @@ const darkQuery = () => (typeof window !== 'undefined' && typeof window.matchMed
 function read(): ThemeChoice {
   try {
     const v = localStorage.getItem(THEME_KEY);
-    return v === 'light' || v === 'dark' || v === 'system' ? v : 'system';
+    // Light unless the student chose otherwise: following a dark phone by default surprised people.
+    return v === 'dark' || v === 'system' ? v : 'light';
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 
@@ -46,15 +47,7 @@ export function setTheme(choice: ThemeChoice) {
 }
 
 // Apply the saved choice on load too, in case public/theme-init.js did not run.
-if (typeof document !== 'undefined') {
-  const choice = read();
-  try {
-    localStorage.setItem(THEME_KEY, choice);
-  } catch {
-    /* still follow the device when storage is blocked */
-  }
-  apply(choice);
-}
+if (typeof document !== 'undefined') apply(read());
 
 // Follow the device when the choice is System.
 darkQuery()?.addEventListener('change', () => {
@@ -76,7 +69,7 @@ export function useTheme(): ThemeChoice {
       return () => listeners.delete(l);
     },
     read,
-    () => 'system',
+    () => 'light',
   );
 }
 

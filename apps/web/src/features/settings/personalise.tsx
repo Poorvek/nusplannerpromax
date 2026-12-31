@@ -1,9 +1,9 @@
 import { Check, PanelTop, PanelBottom, PanelLeft, PanelRight } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { ThemeMenu } from '@/components/theme-menu';
 import { ChoiceField } from '@/components/ui/pickers';
 import { useMedia } from '@/lib/hooks';
 import { backgrounds, desktopNav, dockLock, dockMode, edges, position, wallpaper } from '@/lib/appearance';
+import { setTheme, THEME_OPTIONS, useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { LookPreview } from './look-preview';
 
@@ -43,6 +43,32 @@ export function BackgroundPicker({ hint }: { hint?: string }) {
                 {line('w-1/2 bg-ink/45')}
                 {line('w-full bg-ink/15')}
               </span>
+            </span>
+          </PreviewButton>
+        ))}
+      </div>
+    </ChoiceField>
+  );
+}
+
+/** Light, dark or the device's own, each drawn in its own colours whatever is on now. */
+function ThemePicker() {
+  const theme = useTheme();
+  const page = (dark: boolean) => (
+    <span className={cn('flex h-full flex-1 flex-col justify-center gap-1.5 px-3', dark ? 'bg-[#0f0f11]' : 'bg-[#fbfbf9]')}>
+      {line(cn('w-1/2', dark ? 'bg-white/70' : 'bg-black/60'))}
+      {line(cn('w-full', dark ? 'bg-white/25' : 'bg-black/15'))}
+      {line('w-1/3 bg-accent')}
+    </span>
+  );
+  return (
+    <ChoiceField label="Theme">
+      <div className="grid grid-cols-3 gap-3">
+        {THEME_OPTIONS.map(({ value, label }) => (
+          <PreviewButton key={value} name={value === 'system' ? 'Match device' : label} on={theme === value} onPick={() => setTheme(value)} className="h-20">
+            <span aria-hidden className="flex size-full">
+              {value !== 'dark' && page(false)}
+              {value !== 'light' && page(true)}
             </span>
           </PreviewButton>
         ))}
@@ -163,9 +189,7 @@ export function PickLook() {
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-start">
       <LookPreview className="sticky top-3 z-20 lg:top-6 lg:order-last" />
       <div className="flex min-w-0 flex-col gap-6">
-        <ChoiceField label="Theme">
-          <ThemeMenu labels className="max-w-none" />
-        </ChoiceField>
+        <ThemePicker />
         {wide && <MenuPicker />}
         <BackgroundPicker />
       </div>

@@ -58,7 +58,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: 'Settings and data',
-    body: 'Change the background, menu and timetable colours here.\nYour plan is saved in this browser only.\nTurn on sync or export a backup to keep it safe.\nFound a problem? Send feedback under Help.',
+    body: 'Add or remove a minor, second major or specialisation here.\nChange the theme, background and menu too.\nYour plan is saved in this browser only.\nTurn on sync or export a backup to keep it safe.\nFound a problem? Send feedback under Help.',
     anchors: ['a[href="/settings"]', MENU],
   },
   {

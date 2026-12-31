@@ -158,8 +158,8 @@ The course picker helps you choose.
 - General Education pillars, with a named pillar course dropping out once another clears the pillar.
 - Compulsory courses and choice groups.
 - Specialisation, minor and second-major lists with an "N of M picked" count.
-- Remove a minor directly from its Degree card with a preview and Undo.
-  Courses and grades stay in place, and unfilled minor spaces become unrestricted electives.
+- Add or remove a minor, second major or specialisation at any time, in Settings or from Degree.
+  Courses and grades stay in place: a new programme uses free elective spaces, and removing it gives them back.
 - Units beyond a requirement count as electives.
 - Taken GE, ID/CD and elective courses count towards their requirements.
 - School of Computing Interdisciplinary (ID) and Cross-disciplinary (CD) rules are checked against the [official lists](https://www.comp.nus.edu.sg/cug/soc-22-23).
