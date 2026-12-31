@@ -90,3 +90,11 @@ describe('NUS College in a share link', () => {
     expect(res.ok && res.plan.combination).toEqual(combination);
   });
 });
+
+it('round-trips the RC pathway, APC route and engagement confirmation', async () => {
+  const p = sample();
+  p.combination = { secondDegree: null, secondMajors: [], minors: [], totalUnits: null, residentialCollege: 'acacia', utcp: true, utcpAcaciaApc: true, utcpEngagement: true };
+  const decoded = await decodeSharedPlan(await encodePlanForShare(p));
+  if (!decoded.ok) throw new Error(decoded.error);
+  expect(decoded.plan.combination).toEqual(p.combination);
+});

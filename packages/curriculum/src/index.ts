@@ -10,3 +10,4 @@ export * from './planning-warnings';
 export * from './remove-minor';
 export * from './switch-nus-college';
 export * from './residential-college';
+export * from './utcp';

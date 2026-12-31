@@ -1,5 +1,6 @@
+import { ResidentialCollegeChoice } from '@/features/setup/residential-college-choice';
 import { useGlide } from '@/components/ui/glide';
-import { nusCollegeOffer, resolveDegree, switchNusCollege } from '@plannerpromax/curriculum';
+import { nusCollegeOffer, resolveDegree, switchNusCollege, switchUtcp, refileCurriculum, utcpAvailable } from '@plannerpromax/curriculum';
 import { buildSemesters } from '@plannerpromax/domain';
 import { useNavigate } from '@tanstack/react-router';
 import { Compass, Download, MessageSquare, Upload } from 'lucide-react';
@@ -66,7 +67,7 @@ export function SettingsPage() {
         ? Array.from(
             { length: curriculum.data.catalogue.latestResearchedCohort + 2 - curriculum.data.catalogue.supportedFrom },
             (_, i) => curriculum.data.catalogue.supportedFrom + i,
-          ).filter((y) => y === plan.matricYear || !plan.degreeId || resolveDegree(curriculum.data, plan.degreeId, y, plan.combination?.nusCollege))
+          ).filter((y) => y === plan.matricYear || !plan.degreeId || resolveDegree(curriculum.data, plan.degreeId, y, plan.combination))
         : []),
     ]),
   ].sort((x, y) => x - y);
@@ -80,8 +81,7 @@ export function SettingsPage() {
           .join()
       : '';
   const needsSwitchOff = (y: number) => !!nusCollegeRows(plan.matricYear) && nusCollegeRows(y) !== nusCollegeRows(plan.matricYear);
-  const suDefaults =
-    curriculum.status === 'ready' && plan.degreeId ? resolveDegree(curriculum.data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege)?.suDefaults : undefined;
+  const suDefaults = curriculum.status === 'ready' && plan.degreeId ? resolveDegree(curriculum.data, plan.degreeId, plan.matricYear, plan.combination)?.suDefaults : undefined;
   const suTotal = suDefaults?.total ?? 32;
   const suFlex = suDefaults?.carryCap ?? 12;
   const navigate = useNavigate();
@@ -204,9 +204,29 @@ export function SettingsPage() {
                   <ChipGroup
                     label="Matriculation year"
                     size="sm"
-                    options={matricYears.map((y) => ({ value: y, label: `AY${y}/${String(y + 1).slice(2)}`, disabled: needsSwitchOff(y) }))}
+                    options={matricYears.map((y) => ({
+                      value: y,
+                      label: `AY${y}/${String(y + 1).slice(2)}`,
+                      disabled: needsSwitchOff(y) || (!!plan.combination?.residentialCollege && plan.combination.residentialCollege === 'acacia' && y < 2025),
+                    }))}
                     value={plan.matricYear}
-                    onChange={(y) => void save('Changed matriculation year', (d) => void (d.matricYear = y))}
+                    onChange={(y) =>
+                      void save('Changed matriculation year', (d) => {
+                        if (curriculum.status !== 'ready' || !d.degreeId) {
+                          d.matricYear = y;
+                          return;
+                        }
+                        const next = structuredClone(d);
+                        next.matricYear = y;
+                        const home = resolveDegree(curriculum.data, d.degreeId, y);
+                        if (home && next.combination?.residentialCollege && !utcpAvailable(home, next.combination.residentialCollege)) {
+                          next.combination.utcp = false;
+                          delete next.combination.utcpEngagement;
+                          delete next.combination.utcpAcaciaApc;
+                        }
+                        Object.assign(d, refileCurriculum(curriculum.data, d, next, newId));
+                      })
+                    }
                   />
                 </ChoiceField>
                 {curriculum.status === 'ready' && plan.degreeId && (
@@ -215,6 +235,29 @@ export function SettingsPage() {
                       offer={nusCollegeOffer(curriculum.data, plan.degreeId, plan.matricYear)}
                       on={!!plan.combination?.nusCollege}
                       onChange={(on) => void save(on ? 'Added NUS College' : 'Removed NUS College', (d) => void Object.assign(d, switchNusCollege(curriculum.data, d, on, newId)))}
+                    />
+                  </div>
+                )}
+                {curriculum.status === 'ready' && plan.degreeId && (
+                  <div className="sm:col-span-2">
+                    <ResidentialCollegeChoice
+                      degree={resolveDegree(curriculum.data, plan.degreeId, plan.matricYear)!}
+                      combination={plan.combination}
+                      onChange={(college, full) =>
+                        void save('Changed residential college programme', (d) => void Object.assign(d, switchUtcp(curriculum.data, d, college, full, newId)))
+                      }
+                      onApc={(on) =>
+                        void save('Changed Acacia APC pathway', (d) => {
+                          const next = structuredClone(d);
+                          if (next.combination) next.combination.utcpAcaciaApc = on;
+                          Object.assign(d, refileCurriculum(curriculum.data, d, next, newId));
+                        })
+                      }
+                      onEngagement={(on) =>
+                        void save('Updated college engagement', (d) => {
+                          if (d.combination) d.combination.utcpEngagement = on;
+                        })
+                      }
                     />
                   </div>
                 )}

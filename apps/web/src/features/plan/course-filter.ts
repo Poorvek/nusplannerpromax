@@ -50,7 +50,7 @@ export const levelOf = (code: string) => Number(/\d/.exec(code)?.[0] ?? '0');
 /** Filter context for a plan's degree, or null when the plan has no degree or the data is not loaded. */
 export function filterContext(data: CurriculumData | null, plan: Plan): FilterContext | null {
   if (!data || !plan.degreeId) return null;
-  const degree = resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege);
+  const degree = resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination);
   if (!degree) return null;
   return {
     family: degree.family,
@@ -130,7 +130,7 @@ export function browseModules(list: readonly ModuleSummary[], data: CurriculumDa
     const f = categoryFilter(category, category, filterContext(data, plan));
     if (f.browse) return filterModules(list, f, '', inPlan, limit);
   }
-  const degree = plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege) : null;
+  const degree = plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination) : null;
   const codes = new Set([
     ...plan.slots.filter((s) => s.codes.length && (!category || s.category === category)).flatMap((s) => s.codes),
     ...(degree?.requiredCourses ?? []).filter((g) => (!category || g.category === category) && !g.codes.some((c) => inPlan.has(c))).flatMap((g) => g.codes),

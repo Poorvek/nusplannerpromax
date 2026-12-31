@@ -15,20 +15,34 @@ const sum = (xs: readonly { units: number }[]) => xs.reduce((n, x) => n + x.unit
 export function switchNusCollege(data: CurriculumData, plan: Plan, on: boolean, newId: () => string): Plan {
   const next = structuredClone(plan);
   const combination = { ...emptyCombination(), ...next.combination };
-  if (on) combination.nusCollege = true;
-  else delete combination.nusCollege;
+  if (on) {
+    combination.nusCollege = true;
+    delete combination.residentialCollege;
+    delete combination.utcp;
+    delete combination.utcpEngagement;
+    delete combination.utcpAcaciaApc;
+  } else delete combination.nusCollege;
   next.combination = combination;
   const { degreeId, matricYear } = plan;
   // An intake NUS College has not published resolves the same either way, so there is nothing to re-file.
   if (!degreeId || on === !!plan.combination?.nusCollege || nusCollegeOffer(data, degreeId, matricYear) !== 'available') return next;
-  const before = resolveDegree(data, degreeId, matricYear, !on)!;
-  const after = resolveDegree(data, degreeId, matricYear, on)!;
+  return refileCurriculum(data, plan, next, newId);
+}
+
+/** share one reconciliation path so RC/NUSC switches preserve courses, grades and slot placement */
+export function refileCurriculum(data: CurriculumData, plan: Plan, next: Plan, newId: () => string): Plan {
+  const { degreeId, matricYear } = plan;
+  if (!degreeId) return next;
+  const before = resolveDegree(data, degreeId, matricYear, plan.combination)!;
+  const after = resolveDegree(data, next.degreeId ?? degreeId, next.matricYear, next.combination)!;
+  if (!before || !after) return next;
   const semesters = buildSemesters(matricYear, plan.durationYears);
   const at = (sem: string | null) => (sem === null ? Infinity : semesterIndex(semesters, sem));
 
-  const nusLists = (on ? after : before).requirements.filter((r) => r.id.startsWith('nusc-')).flatMap((r) => r.lists ?? []);
+  const nusLists = [...before.requirements, ...after.requirements].filter((r) => /^(nusc-|utcp-)/.test(r.id)).flatMap((r) => r.lists ?? []);
   const major = electiveCategoryOf(before.categories);
   const wrong = (m: PlanModule) => {
+    if (m.category.startsWith('UTCP-') && m.category !== suggestedCategoryForDegree(data, after, m.code)) return true;
     if (m.category !== 'UE' && !after.categories[m.category]) return !!before.categories[m.category];
     // A course filed under the major was put there on purpose.
     if (listCategory(nusLists, m.code)) return m.category === 'UE' || (m.category !== 'CORE' && m.category !== major);

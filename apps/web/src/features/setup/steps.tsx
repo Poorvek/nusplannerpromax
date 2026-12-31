@@ -1,5 +1,7 @@
+import { ResidentialCollegeChoice } from './residential-college-choice';
 import {
   additionalOptions,
+  utcpAvailable,
   buildDraftPlan,
   courseInfo,
   degreeCheck,
@@ -45,10 +47,22 @@ export function StepDegree({ data, a, set }: StepProps) {
   const first = data.catalogue.supportedFrom;
   const years = Array.from({ length: data.catalogue.latestResearchedCohort + 2 - first }, (_, i) => first + i);
   const degrees = a.facultyId ? degreeOptions(data, a.facultyId, a.matricYear) : [];
-  const degree = a.degreeId ? resolveDegree(data, a.degreeId, a.matricYear, a.combination.nusCollege) : null;
+  const degree = a.degreeId ? resolveDegree(data, a.degreeId, a.matricYear, a.combination) : null;
 
   // A choice the new degree or intake cannot offer must not stay on unseen.
   const dropNusCollege = (d: WizardState) => {
+    if (d.combination.residentialCollege && d.combination.residentialCollege === 'acacia' && d.matricYear < 2025) {
+      delete d.combination.residentialCollege;
+      delete d.combination.utcp;
+      delete d.combination.utcpEngagement;
+      delete d.combination.utcpAcaciaApc;
+    }
+    const home = resolveDegree(data, d.degreeId, d.matricYear);
+    if (home && d.combination.residentialCollege && !utcpAvailable(home, d.combination.residentialCollege)) {
+      d.combination.utcp = false;
+      delete d.combination.utcpEngagement;
+      delete d.combination.utcpAcaciaApc;
+    }
     if (d.degreeId && nusCollegeOffer(data, d.degreeId, d.matricYear) !== 'available') delete d.combination.nusCollege;
   };
 
@@ -62,9 +76,9 @@ export function StepDegree({ data, a, set }: StepProps) {
           onChange={(y) =>
             set((d) => {
               d.matricYear = y;
-              if (d.degreeId && !resolveDegree(data, d.degreeId, d.matricYear, d.combination.nusCollege)) d.degreeId = '';
+              if (d.degreeId && !resolveDegree(data, d.degreeId, d.matricYear, d.combination)) d.degreeId = '';
               dropNusCollege(d);
-              followDate(d, resolveDegree(data, d.degreeId, d.matricYear, d.combination.nusCollege)?.durationYears);
+              followDate(d, resolveDegree(data, d.degreeId, d.matricYear, d.combination)?.durationYears);
             })
           }
         />
@@ -97,7 +111,7 @@ export function StepDegree({ data, a, set }: StepProps) {
               set((d) => {
                 d.degreeId = id;
                 dropNusCollege(d);
-                followDate(d, resolveDegree(data, id, d.matricYear, d.combination.nusCollege)?.durationYears);
+                followDate(d, resolveDegree(data, id, d.matricYear, d.combination)?.durationYears);
               })
             }
           />
@@ -109,8 +123,43 @@ export function StepDegree({ data, a, set }: StepProps) {
           on={!!a.combination.nusCollege}
           onChange={(on) =>
             set((d) => {
-              if (on) d.combination.nusCollege = true;
-              else delete d.combination.nusCollege;
+              if (on) {
+                d.combination.nusCollege = true;
+                delete d.combination.residentialCollege;
+                delete d.combination.utcp;
+                delete d.combination.utcpEngagement;
+                delete d.combination.utcpAcaciaApc;
+              } else delete d.combination.nusCollege;
+            })
+          }
+        />
+      )}
+      {degree && (
+        <ResidentialCollegeChoice
+          degree={degree}
+          combination={a.combination}
+          onChange={(college, full) =>
+            set((d) => {
+              if (college) {
+                d.combination.residentialCollege = college;
+                d.combination.utcp = full;
+                delete d.combination.nusCollege;
+              } else {
+                delete d.combination.residentialCollege;
+                delete d.combination.utcp;
+              }
+              delete d.combination.utcpEngagement;
+              delete d.combination.utcpAcaciaApc;
+            })
+          }
+          onApc={(on) =>
+            set((d) => {
+              d.combination.utcpAcaciaApc = on;
+            })
+          }
+          onEngagement={(on) =>
+            set((d) => {
+              d.combination.utcpEngagement = on;
             })
           }
         />
@@ -189,7 +238,16 @@ export function StepProgrammes({ data, a, set }: StepProps) {
                   placeholder="Search degrees"
                   options={secondDegrees.map((d) => ({ value: d.id, label: d.name }))}
                   value={a.combination.secondDegree ?? ''}
-                  onChange={(id) => set((d) => void (d.combination.secondDegree = id))}
+                  onChange={(id) =>
+                    set((d) => {
+                      d.combination.secondDegree = id;
+                      if (id) {
+                        d.combination.utcp = false;
+                        delete d.combination.utcpEngagement;
+                        delete d.combination.utcpAcaciaApc;
+                      }
+                    })
+                  }
                 />
               </ChoiceField>
             )}
@@ -215,7 +273,7 @@ export function StepProgrammes({ data, a, set }: StepProps) {
 }
 
 function studySemesters(data: CurriculumData, a: WizardState) {
-  const degree = resolveDegree(data, a.degreeId, a.matricYear, a.combination.nusCollege);
+  const degree = resolveDegree(data, a.degreeId, a.matricYear, a.combination);
   return buildSemesters(a.matricYear, degree?.durationYears ?? 4);
 }
 
@@ -587,7 +645,7 @@ export function StepHistory({ data, a, set }: StepProps) {
   const [exemptCode, setExemptCode] = useState('');
   const [exemptMsg, setExemptMsg] = useState('');
 
-  const degree = resolveDegree(data, a.degreeId, a.matricYear, a.combination.nusCollege);
+  const degree = resolveDegree(data, a.degreeId, a.matricYear, a.combination);
   const yearOf = (sem: string) => a.matricYear + Math.floor(semesters.findIndex((x) => x.id === sem) / 3);
   // A usual course whose pillar another course already clears (GEX1000 for ES2660) drops out,
   // unless a required course needs it first: then it stays, saying which.
@@ -754,7 +812,9 @@ export function StepHistory({ data, a, set }: StepProps) {
     setExemptMsg(info.found ? `Added ${upper}.` : `${upper} not found, so added as 4 units.`);
   };
 
-  const ueRoom = (resolveDegree(data, a.degreeId, a.matricYear, a.combination.nusCollege)?.requirements ?? []).filter((r) => r.categories.includes('UE')).reduce((n, r) => n + (r.units ?? 0), 0);
+  const ueRoom = (resolveDegree(data, a.degreeId, a.matricYear, a.combination)?.requirements ?? [])
+    .filter((r) => r.categories.includes('UE'))
+    .reduce((n, r) => n + (r.units ?? 0), 0);
   return (
     <div className="flex flex-col gap-5">
       <ChoiceField label="How did you get into NUS?">
@@ -922,7 +982,9 @@ export function StepHistory({ data, a, set }: StepProps) {
                 </div>
                 {suggested.length > 0 && (
                   <div data-looks-right={answered ? undefined : true} className="flex flex-col gap-2">
-                    <span role="status" className="text-xs font-medium">{answered ? 'Confirmed' : 'Unconfirmed · Check the suggested courses below'}</span>
+                    <span role="status" className="text-xs font-medium">
+                      {answered ? 'Confirmed' : 'Unconfirmed · Check the suggested courses below'}
+                    </span>
                     <UsualChoice
                       label={`Usual courses in ${s.label}`}
                       answered={answered}

@@ -113,6 +113,10 @@ export const combinationSchema = z.object({
   totalUnits: z.number().min(1).max(2000).nullable(),
   /** NUS College requirements apply to the primary degree. */
   nusCollege: z.boolean().optional(),
+  residentialCollege: z.enum(['tembusu', 'rc4', 'capt', 'acacia']).optional(),
+  utcp: z.boolean().optional(),
+  utcpEngagement: z.boolean().optional(),
+  utcpAcaciaApc: z.boolean().optional(),
 });
 export type PlanCombination = z.infer<typeof combinationSchema>;
 

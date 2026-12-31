@@ -1,3 +1,5 @@
+import type { PlanCombination } from '@plannerpromax/domain';
+import { applyUtcp, type UtcpTrack } from './utcp';
 import { residentialPillarCategory } from './residential-college';
 import { applyNusCollege, nusCollegeAdmits, nusCollegeTrack } from './nus-college';
 import { curriculumWarnings } from './planning-warnings';
@@ -63,6 +65,7 @@ export function degreeOptions(data: CurriculumData, facultyId: string, year: num
 }
 
 export interface ResolvedDegree extends FrameworkConfig {
+  utcp?: UtcpTrack;
   programmeId: string;
   programmeName: string;
   facultyId: string;
@@ -167,7 +170,7 @@ export function industryCategory(degree: ResolvedDegree): string | null {
   return degree.requirements.find((r) => r.categories.includes('CORE'))?.categories[0] ?? null;
 }
 
-export function resolveDegree(data: CurriculumData, id: string, year: number, nusCollege = false): ResolvedDegree | null {
+export function resolveDegree(data: CurriculumData, id: string, year: number, choice: boolean | PlanCombination | null = false): ResolvedDegree | null {
   const p = programmeById(data, id);
   if (!p || !programmeAvailable(p, year)) return null;
   const base = versionFor(data.frameworks[p.family], year);
@@ -201,8 +204,9 @@ export function resolveDegree(data: CurriculumData, id: string, year: number, nu
   c.courseCohortVerified = courses.verified;
   c.sources = [...new Map([...c.sources, ...courses.sources].map((s) => [s[1], s])).values()];
   c.notes.push(...courses.notes);
+  const nusCollege = typeof choice === 'boolean' ? choice : choice?.nusCollege;
   const track = nusCollege ? nusCollegeTrack(data, p.family, p.courseProgrammeId ?? id, year) : null;
-  return track ? applyNusCollege(data, c as ResolvedDegree, track) : (c as ResolvedDegree);
+  return track ? applyNusCollege(data, c as ResolvedDegree, track) : applyUtcp(data, c as ResolvedDegree, typeof choice === 'object' ? choice : null);
 }
 
 /** Whether "NUS College student" can be chosen: 'unpublished' when the degree is covered for other intakes only, null when not at all. */
@@ -240,6 +244,10 @@ export function partCheck(p: Pick<ProgrammePart, 'coverage' | 'verified'>): Chec
 export type AdditionalKind = 'major' | 'minor' | 'specialisation';
 
 export interface Combination {
+  residentialCollege?: PlanCombination['residentialCollege'];
+  utcp?: boolean;
+  utcpEngagement?: boolean;
+  utcpAcaciaApc?: boolean;
   secondDegree: string | null;
   secondMajors: string[];
   minors: string[];
@@ -406,7 +414,8 @@ export function pillarFor(data: CurriculumData, degree: ResolvedDegree, code: st
   const overlap = data.guidance.overlaps?.find((x) => x.families.includes(degree.family) && x.codes.includes(code));
   if (overlap?.pillar) return overlap.pillar;
   const residential = residentialPillarCategory(degree, code);
-  if (residential) return { 'GE-CC': 'Cultures & Connections', 'GE-CN': 'Communities & Engagement', 'GE-CE': 'Critique & Expression', 'GE-SS': 'Singapore Studies' }[residential] ?? null;
+  if (residential)
+    return { 'GE-CC': 'Cultures & Connections', 'GE-CN': 'Communities & Engagement', 'GE-CE': 'Critique & Expression', 'GE-SS': 'Singapore Studies' }[residential] ?? null;
   const pillar = GE_PILLAR_PREFIX.find(([p]) => code.startsWith(p))?.[1] ?? null;
   // Law, Medicine, Dentistry and part-time degrees have no GE pillars, so a GE course clears nothing there.
   return pillar && hasPillar(degree, pillar) ? pillar : null;
@@ -442,6 +451,13 @@ function hasPillar(degree: ResolvedDegree, pillar: string): boolean {
 }
 
 export function requiredCategory(data: CurriculumData, degree: ResolvedDegree, code: string, group?: RequiredGroup): { category: string; pillar: string | null } {
+  const utcpCategory =
+    degree.utcp &&
+    degree.requirements
+      .filter((r) => r.id.startsWith('utcp-'))
+      .flatMap((r) => r.lists ?? [])
+      .find((l) => l.codes.includes(code))?.category;
+  if (utcpCategory) return { category: utcpCategory, pillar: null };
   const r = degree.requiredCourses.find((x) => x.codes.includes(code)) ?? group;
   const overlap = r ? data.guidance.overlaps?.find((x) => x.families.includes(degree.family) && x.codes.includes(code)) : undefined;
   let cat = overlap?.category ?? r?.category ?? '';

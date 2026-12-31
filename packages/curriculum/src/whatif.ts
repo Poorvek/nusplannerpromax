@@ -124,7 +124,7 @@ type Fixed = { code: string; units: number; sem: string; category: string };
 
 /** Mirrors buildDraftPlan, with courses that stay where they are and an optional last semester. */
 function scenarioDraft(data: CurriculumData, a: SetupAnswers, fixed: readonly Fixed[], years: number, before: string | null): DraftPlan | null {
-  const degree = resolveDegree(data, a.degreeId, a.matricYear, a.combination.nusCollege);
+  const degree = resolveDegree(data, a.degreeId, a.matricYear, a.combination);
   if (!degree) return null;
   const parts = additionalParts(data, { ...emptyCombination(), ...a.combination }, a.matricYear);
   const second = parts.find((p) => p.type === 'degree');

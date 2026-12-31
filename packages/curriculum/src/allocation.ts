@@ -5,13 +5,20 @@ import { listCategory, type CurriculumData } from './types';
 
 /** Suggest a primary allocation from the selected curriculum, without changing saved choices. */
 export function suggestedCategory(data: CurriculumData | null, plan: Plan, code: string): string {
-  const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege) : null;
+  const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination) : null;
   return suggestedCategoryForDegree(data, degree, code);
 }
 
 /** Share category suggestions between setup generation and later course additions. */
 export function suggestedCategoryForDegree(data: CurriculumData | null, degree: ResolvedDegree | null, code: string): string {
   if (!data || !degree) return 'UE';
+  const utcpListed =
+    degree.utcp &&
+    listCategory(
+      degree.requirements.filter((r) => r.id.startsWith('utcp-')).flatMap((r) => r.lists ?? []),
+      code,
+    );
+  if (utcpListed) return utcpListed;
   const required = requiredCategory(data, degree, code).category;
   if (required) return required;
   const listed = listCategory(
@@ -29,7 +36,7 @@ export function suggestedCategoryForDegree(data: CurriculumData | null, degree: 
 
 /** Preserve custom categories from older plans alongside the current degree's choices. */
 export function allocationCategories(data: CurriculumData | null, plan: Plan): Record<string, string> {
-  const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege) : null;
+  const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination) : null;
   return { ...Object.fromEntries(plan.modules.map((m) => [m.category, m.category])), ...degree?.categories, UE: 'Unrestricted electives' };
 }
 
@@ -65,7 +72,7 @@ export function requirementHasRoom(degree: ResolvedDegree, counted: readonly { c
  */
 export function categoryInElectiveSpace(data: CurriculumData | null, plan: Plan, code: string): string {
   const natural = suggestedCategory(data, plan, code);
-  const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege) : null;
+  const degree = data && plan.degreeId ? resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination) : null;
   const req = degree?.requirements.find((r) => r.units && r.categories.includes(natural));
   if (!req) return natural;
   const have = plan.modules.filter((m) => req.categories.includes(m.category) && m.code !== code && !earnsNothing(m)).reduce((n, m) => n + m.units, 0);

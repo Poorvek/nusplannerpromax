@@ -140,7 +140,16 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
     if (!r.units || r.categories.length === 0) continue;
     const left = r.units - unitsIn(r.categories) - (r.categories.includes('UE') ? overflow() : 0);
     for (const u of chunks(left)) {
-      slots.push({ sem: null, units: u, category: r.categories[0]!, label: r.name, detail: '', programme: 'Primary degree', codes: [], kind: 'elective' });
+      slots.push({
+        sem: null,
+        units: u,
+        category: r.categories[0]!,
+        label: r.name,
+        detail: '',
+        programme: 'Primary degree',
+        codes: r.id.startsWith('utcp-') ? [...new Set((r.lists ?? []).flatMap((l) => l.codes))] : [],
+        kind: 'elective',
+      });
     }
   }
 

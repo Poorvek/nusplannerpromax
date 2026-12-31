@@ -200,12 +200,33 @@ export function RequirementsView() {
         <UnitBreakdownView b={breakdown} />
       </Card>
 
-      <MajorBaskets degree={progress.degree} plan={plan} semesters={semesters}
-        choose={(filter, codes) => setPicking({
-          slot: pickFor(filter.label, codes, 'Primary degree', filter.category),
-          filters: codes.length ? undefined : [filter],
-        })}
+      <MajorBaskets
+        degree={progress.degree}
+        plan={plan}
+        semesters={semesters}
+        choose={(filter, codes) =>
+          setPicking({
+            slot: pickFor(filter.label, codes, 'Primary degree', filter.category),
+            filters: codes.length ? undefined : [filter],
+          })
+        }
       />
+
+      {progress.utcp.length > 0 && (
+        <Card className="flex flex-col gap-3" aria-label="UTCP programme progress">
+          <CardTitle>{progress.utcp[0]!.name}</CardTitle>
+          <p className="m-0 text-sm text-muted">{progress.utcp[0]!.detail}</p>
+          <Badge>{progress.utcp[0]!.status === 'done' ? 'Completed' : progress.utcp[0]!.status === 'planned' ? 'Fully planned' : 'Requirements remaining'}</Badge>
+          {progress.utcp.slice(1).map((row) => (
+            <p key={row.name} className="m-0 text-sm">
+              {row.name}
+            </p>
+          ))}
+          <Link to="/settings" className="text-sm text-accent underline">
+            Update college or engagement in Settings
+          </Link>
+        </Card>
+      )}
 
       {pillars.length > 0 && (
         <Card {...landing('pillars')} aria-labelledby="pillars-title" className="scroll-mt-20 flex flex-col gap-1">

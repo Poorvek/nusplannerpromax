@@ -1,3 +1,4 @@
+import { utcpProgress } from './utcp';
 import { residentialChecks } from './residential-college';
 import { buildSemesters, earnsNothing, isDeclaredSpace, isDone, isFailedInternship, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { additionalParts, industryCategory, partCheck, resolveDegree, type CheckStatus, type ResolvedDegree } from './resolve';
@@ -107,6 +108,7 @@ export interface ProgrammeProgress {
 }
 
 export interface RequirementProgress {
+  utcp: ReturnType<typeof utcpProgress>;
   degree: ResolvedDegree;
   total: { target: number | null; done: number; planned: number; toPick: number };
   units: UnitLine[];
@@ -135,10 +137,20 @@ function groupLine(byCode: Map<string, PlanModule>, g: RequiredGroup, isPassed: 
 
 export function requirementProgress(data: CurriculumData, plan: Plan): RequirementProgress | null {
   if (!plan.degreeId) return null;
-  const degree = resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination?.nusCollege);
+  const degree = resolveDegree(data, plan.degreeId, plan.matricYear, plan.combination);
   if (!degree) return null;
   // A failed course or a rejected exchange mapping fills nothing: it has to be retaken or replaced, so it is not even planned.
-  const modules = plan.modules.filter((m) => !earnsNothing(m));
+  const modules = plan.modules
+    .filter((m) => !earnsNothing(m))
+    .map((m) => {
+      const category =
+        degree.utcp &&
+        degree.requirements
+          .filter((r) => r.id.startsWith('utcp-'))
+          .flatMap((r) => r.lists ?? [])
+          .find((l) => l.codes.includes(m.code))?.category;
+      return category ? { ...m, category } : m;
+    });
   const planSlots = plan.slots.filter((s) => !isFailedInternship(plan, s));
   const byCode = new Map(modules.map((m) => [m.code, m]));
   const semesters = buildSemesters(plan.matricYear, plan.durationYears);
@@ -260,6 +272,8 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
   }
 
   const compulsory = degree.requiredCourses.map((g) => groupLine(byCode, g, isPassed));
+  const rcProgress = utcpProgress(data, degree, plan);
+  if (rcProgress[0]) compulsory.push({ id: 'utcp-completion', name: rcProgress[0].name, codes: [], choose: 1, matched: [], status: rcProgress[0].status });
   // What the degree itself uses: its compulsory courses and its requirements, unrestricted electives aside.
   const ownCategories = new Set(degree.requirements.filter((r) => r.units).flatMap((r) => r.categories));
   ownCategories.delete('UE');
@@ -271,6 +285,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
   const combination = plan.combination;
 
   return {
+    utcp: utcpProgress(data, degree, plan),
     degree,
     total: {
       target: combination?.totalUnits ?? degree.totalUnits,
@@ -312,7 +327,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
         ...(shared.length ? { shared } : {}),
       };
     }),
-    manual: [...degree.manualChecks, ...residentialChecks(plan.modules.map((m) => m.code))],
+    manual: [...degree.manualChecks, ...(degree.utcp ? [] : residentialChecks(plan.modules.map((m) => m.code)))],
     unneeded: [...unneeded],
   };
 }

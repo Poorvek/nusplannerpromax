@@ -49,7 +49,7 @@ export interface DraftPlan {
 
 /** The degree, its add-on programmes and every semester of study, long enough for a second degree. */
 function draftFrame(data: CurriculumData, a: SetupAnswers): { degree: ResolvedDegree; parts: ProgrammePart[]; semesters: Semester[] } | null {
-  const degree = resolveDegree(data, a.degreeId, a.matricYear, a.combination.nusCollege);
+  const degree = resolveDegree(data, a.degreeId, a.matricYear, a.combination);
   if (!degree) return null;
   const parts = additionalParts(data, { ...emptyCombination(), ...a.combination }, a.matricYear);
   const second = parts.find((p) => p.type === 'degree');

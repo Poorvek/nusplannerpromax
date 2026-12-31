@@ -167,7 +167,10 @@ export function CoursePicker({
     chosenFilter?.category ?? (space && (space.programme === 'Primary degree' || space.kind === 'exchange' || space.category !== 'UE') ? space.category : null);
   // An unrestricted elective space takes any course, but a GE course there still clears its pillar.
   const categoryFor = (code: string) =>
-    countRef.current || category || (defaultCategory === 'UE' || !space ? categoryInElectiveSpace(data, plan, code) : defaultCategory) || suggestedCategory(data, plan, code);
+    countRef.current ||
+    category ||
+    (defaultCategory === 'UE' || defaultCategory?.startsWith('UTCP-') || !space ? categoryInElectiveSpace(data, plan, code) : defaultCategory) ||
+    suggestedCategory(data, plan, code);
   // A failed course met no requirement, so the course taken instead can fill any open space.
   const replacedSpace = replacing && !earnsNothing(replacing) ? replacing : undefined;
   // What a course added on its own will count towards: a listed open space it fills decides, else the usual rules.
@@ -876,7 +879,8 @@ export function CoursePicker({
                 <p className="m-0">
                   <b>{confirm.code}</b> <span className="text-muted">{confirm.title}</span>
                 </p>
-                <p className="m-0 text-muted">Counts as {categories[categoryFor(confirm.code)] ?? categoryFor(confirm.code)}.</p><ResidentialCourseNote code={confirm.code} />
+                <p className="m-0 text-muted">Counts as {categories[categoryFor(confirm.code)] ?? categoryFor(confirm.code)}.</p>
+                <ResidentialCourseNote code={confirm.code} />
                 {placesFor(confirm.code).all.length === 0 ? (
                   <p className="m-0 text-muted">{spaceNote(slot, other, spaceFor, semLabel)}</p>
                 ) : (

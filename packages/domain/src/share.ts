@@ -65,6 +65,14 @@ function toPayload(plan: Plan): Payload {
           ...(plan.combination.specialisations?.length ? { specialisations: plan.combination.specialisations } : {}),
           totalUnits: plan.combination.totalUnits,
           ...(plan.combination.nusCollege ? { nusCollege: true } : {}),
+          ...(plan.combination.residentialCollege
+            ? {
+                residentialCollege: plan.combination.residentialCollege,
+                utcp: plan.combination.utcp,
+                utcpEngagement: plan.combination.utcpEngagement,
+                utcpAcaciaApc: plan.combination.utcpAcaciaApc,
+              }
+            : {}),
         }
       : null,
     currentSem: plan.currentSem,
