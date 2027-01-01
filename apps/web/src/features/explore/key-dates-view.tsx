@@ -82,7 +82,6 @@ export function KeyDates({ plan, semesters, update }: { plan: Plan; semesters: S
   const lookOut = useMemo(() => lookOutFor(plan, semesters), [plan, semesters]);
   const today = todaySgt(now);
   const isPast = (d: KeyDate) => (d.end ?? d.date).slice(0, 10) < today;
-  const past = items.filter(isPast);
   const ahead = items.filter((d) => !isPast(d));
   const label = (id?: string) => semesters.find((s) => s.id === id)?.label;
 
@@ -144,17 +143,34 @@ export function KeyDates({ plan, semesters, update }: { plan: Plan; semesters: S
     );
   }
 
+  /** Dates by month, with today's line in this month, after everything that has already started. */
   function groups(list: KeyDate[]) {
-    const byMonth = new Map<string, KeyDate[]>();
+    const month = today.slice(0, 7);
+    const byMonth = new Map<string, KeyDate[]>([[month, []]]);
     for (const d of list) byMonth.set(d.date.slice(0, 7), [...(byMonth.get(d.date.slice(0, 7)) ?? []), d]);
-    return [...byMonth].map(([key, ds]) => (
-      <section key={key} className="flex flex-col gap-1.5">
-        <h3 className="m-0 mt-2 text-xs font-semibold uppercase tracking-wider text-muted">
-          {MONTHS[Number(key.slice(5)) - 1]} {key.slice(0, 4)}
-        </h3>
-        <ul className="m-0 flex list-none flex-col gap-1.5 p-0">{ds.map(row)}</ul>
-      </section>
-    ));
+    return [...byMonth]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([key, ds]) => {
+        const started = key === month ? ds.filter((d) => d.date.slice(0, 10) < today) : [];
+        return (
+          <section key={key} className="flex flex-col gap-1.5">
+            <h3 className="m-0 mt-2 text-xs font-semibold uppercase tracking-wider text-muted">
+              {MONTHS[Number(key.slice(5)) - 1]} {key.slice(0, 4)}
+            </h3>
+            <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+              {started.map(row)}
+              {key === month && (
+                <li className="flex items-center gap-2 py-1" aria-label={`Today, ${shortDate(today)}`}>
+                  <Badge tone="accent">Now</Badge>
+                  <span className="text-[13px] text-muted">{shortDate(today)}</span>
+                  <span aria-hidden className="h-px flex-1 bg-accent" />
+                </li>
+              )}
+              {ds.slice(started.length).map(row)}
+            </ul>
+          </section>
+        );
+      });
   }
 
   return (
@@ -201,19 +217,8 @@ export function KeyDates({ plan, semesters, update }: { plan: Plan; semesters: S
             </button>
           </div>
 
-          {showPast && past.length > 0 && <div className="flex flex-col gap-2">{groups(past)}</div>}
-
-          <div className="flex items-center gap-2" role="separator" aria-label="Today">
-            <Badge tone="accent">Now</Badge>
-            <span className="text-[13px] text-muted">{shortDate(today)}</span>
-            <span aria-hidden className="h-px flex-1 bg-accent" />
-          </div>
-
-          {ahead.length > 0 ? (
-            <div className="flex flex-col gap-2">{groups(ahead)}</div>
-          ) : (
-            <p className="m-0 text-[13px] text-muted">Nothing coming up. NUS adds new dates once it publishes them.</p>
-          )}
+          <div className="flex flex-col gap-2">{groups(showPast ? items : ahead)}</div>
+          {ahead.length === 0 && <p className="m-0 text-[13px] text-muted">Nothing coming up. NUS adds new dates once it publishes them.</p>}
         </>
       )}
 

@@ -256,7 +256,10 @@ describe('TimetableView layout', () => {
     fireEvent.click(within(screen.getByRole('group', { name: 'Save timetable' })).getByRole('button', { name: 'PDF' }));
     expect(await screen.findByText('Timetable saved.')).toBeTruthy();
     const [kind, page, name] = saved.mock.calls[0]!;
-    expect([kind, name, page.title, page.layout]).toEqual(['PDF', 'Y1S1-timetable', 'Y1 Sem 1 timetable', 'vertical']);
+    expect([kind, name, page.title, page.layout, page.paper]).toEqual(['PDF', 'Y1S1-timetable', 'Y1 Sem 1 timetable', 'vertical', 'light']);
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Save timetable' })).getByRole('button', { name: 'PNG' }));
+    await waitFor(() => expect(saved.mock.calls[1]?.[1].paper).toBe('dark'));
     // A hidden course gives up its classes, but its exam still has to be sat.
     expect(page.lessons.map((p) => p.code)).toEqual(['CS1010']);
     expect(page.exams).toMatchObject([{ code: 'ST2334', title: 'Test course', clash: false }]);

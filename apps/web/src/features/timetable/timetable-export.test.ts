@@ -20,6 +20,7 @@ const page = (over: Partial<ExportPage> = {}): ExportPage => ({
   title: 'Y1 Sem 1 timetable',
   subtitle: 'AY2025/26 Sem 1',
   layout: 'vertical',
+  paper: 'light',
   lessons: [lesson()],
   clashing: new Set(),
   exams: [{ code: 'ST2334', title: 'Probability and Statistics', colour: '#92091b', date: '2025-11-24T01:00:00.000Z', duration: 120, clash: false }],
@@ -63,6 +64,20 @@ describe('timetable export', () => {
     expect(words).toEqual(expect.arrayContaining(['Saturday', 'CS1010 (TA)', 'Probability and Statistics (clash)']));
   });
 
+  it.each([
+    ['light', '#ffffff', '#fafafa'],
+    ['dark', '#1c1c1f', '#18181b'],
+  ] as const)('draws on a %s page with its own text colours', (paper, background, otherInk) => {
+    const fills: unknown[] = [];
+    const ctx = new Proxy({} as Record<string, unknown>, {
+      get: (t, key: string) => (key === 'measureText' ? () => ({ width: 6 }) : (t[key] ?? (() => undefined))),
+      set: (t, key: string, value) => (key === 'fillStyle' && fills.push(value), (t[key] = value), true),
+    });
+    drawTimetable(ctx as unknown as CanvasRenderingContext2D, page({ paper }));
+    expect(fills[0]).toBe(background);
+    expect(fills).not.toContain(otherInk);
+  });
+
   it('says so when no course has an exam date', () => {
     expect(draw(page({ exams: [] })).map((w) => w.text)).toContain('No exam dates listed for these courses.');
   });
@@ -71,8 +86,9 @@ describe('timetable export', () => {
     const bytes = await new Promise<string>((done) => {
       const reader = new FileReader();
       reader.onload = () => done(reader.result as string);
-      reader.readAsBinaryString(pdfOf(new Uint8Array([255, 216, 0, 200, 255, 217]), 2382, 3369));
+      reader.readAsBinaryString(pdfOf(new Uint8Array([255, 216, 0, 200, 255, 217]), 2382, 3369, 'dark'));
     });
+    expect(bytes).toContain('0.110 0.110 0.122 rg'); // the page around the picture is dark too
     const offsets = [...bytes.matchAll(/^(\d{10}) 00000 n/gm)].map((m) => Number(m[1]));
     expect(offsets).toHaveLength(5);
     offsets.forEach((at, i) => expect(bytes.slice(at).startsWith(`${i + 1} 0 obj`)).toBe(true));

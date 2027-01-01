@@ -51,7 +51,7 @@ import { cn, newId } from '@/lib/utils';
 import { DAYS, hourRange, readLayout, readView, saveLayout, saveView, type Layout, type View } from './layout';
 import { useTimetableColours } from './palettes';
 import { timetableEvents } from './timetable-calendar';
-import { saveTimetable, type ExportKind } from './timetable-export';
+import { saveTimetable, type ExportKind, type Paper } from './timetable-export';
 import { hasRoom, HorizontalGrid, VerticalGrid, type GridLesson } from './timetable-grid';
 import { useWhack } from '../whack/use-whack';
 import { openVenue } from '../venues/venue-store';
@@ -120,6 +120,9 @@ function SemesterTimetable({
   const [settled, setSettled] = useState<{ code: string; type: string; classNo: string } | null>(null);
   const [importText, setImportText] = useState('');
   const [shareOpen, setShareOpen] = useState(false);
+  // A saved timetable looks like the app does now, unless the student picks the other.
+  const [pickedPaper, setPickedPaper] = useState<Paper | null>(null);
+  const paper = pickedPaper ?? (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
   const gridTop = useRef<HTMLDivElement>(null);
   // Semesters stay on one line and scroll sideways if they must; the one shown is kept in view.
   const top = useRef<HTMLDivElement>(null);
@@ -460,6 +463,7 @@ function SemesterTimetable({
           title: `${sem.label} timetable`,
           subtitle: sem.academicLabel,
           layout,
+          paper,
           lessons: chosen,
           clashing,
           exams: exams.map((e) => {
@@ -506,7 +510,19 @@ function SemesterTimetable({
           className="z-[60] flex w-[min(22rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-xl border border-line bg-surface p-3 shadow-lg data-[state=open]:animate-pop-in"
         >
           <div role="group" aria-label="Save timetable" className="flex flex-col gap-1.5 border-b border-line pb-3">
-            <span className="text-[13px] font-semibold">Save timetable</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-semibold">Save timetable</span>
+              <ChipGroup
+                label="Saved timetable colours"
+                size="sm"
+                options={[
+                  { value: 'light', label: 'Light' },
+                  { value: 'dark', label: 'Dark' },
+                ]}
+                value={paper}
+                onChange={setPickedPaper}
+              />
+            </div>
             <div className="grid grid-cols-2 gap-2">
               {(
                 [
