@@ -63,7 +63,7 @@ interface CoursePickerProps {
   slot?: Slot | null;
   /** Requirement being filled: limits the search to what counts, and decides the category the course is tagged with. */
   filters?: CategoryFilter[];
-  /** Replaces this course in one undoable edit. */
+  /** Replaces this course in one undoable edit. With a `slot`, the new course counts there and the old one's requirement keeps an empty space. */
   replacing?: PlanModule;
   /** Takes the pick instead of saving it to the plan, e.g. during setup before the plan exists. */
   onAdd?: (pick: { code: string; title: string; units: number; sem: string; category: string; programmes: string[]; taken: Taken }) => void;
@@ -137,7 +137,7 @@ export function CoursePicker({
   };
   const lastTry = (code: string) => plan.modules.filter((m) => m.code === code && isFailed(m)).at(-1);
   // Students often take requirements in a different order than the template. Offer every other open requirement, once each.
-  const swappable = Boolean(slot && (slot.kind === 'elective' || slot.kind === 'basket'));
+  const swappable = Boolean(slot && !replacing && (slot.kind === 'elective' || slot.kind === 'basket'));
   const others = useMemo(() => {
     if (!slot || !swappable) return [];
     const now = semesterIndex(semesters, plan.currentSem);
@@ -535,6 +535,19 @@ export function CoursePicker({
           if (!slot || !draft.slots.some((x) => x.id === slot.id)) {
             filled = fillOpenSpace(draft, added, semesters, replacedSpace);
             if (countRef.current || category) added.category = countRef.current || category;
+            // Swapped for a programme's course: the space it filled now waits for what the old course counted towards, so the degree loses no units.
+            if (slot && replacing && filled)
+              draft.slots.push({
+                id: newId(),
+                sem: filled.sem,
+                units: Math.min(added.units, replacing.units),
+                category: replacing.category,
+                label: categories[replacing.category] ?? replacing.category,
+                detail: '',
+                programme: 'Primary degree',
+                codes: [],
+                kind: 'elective',
+              });
           }
           if (away && !reserved) place(draft, added);
           if (slot) {
@@ -1151,7 +1164,7 @@ export function CoursePicker({
               {status}
             </p>
             {/* Any saved space can go: the student may not need it, or plans to cover it some other way. Undo brings it back. */}
-            {!focused && slot && !onAdd && slot.kind !== 'internship' && (
+            {!focused && slot && !onAdd && slot.kind !== 'internship' && plan.slots.some((x) => x.id === slot.id) && (
               // Stays in view at the bottom of the picker however long the list is.
               <div className="sticky -bottom-4 -mx-4 -mb-4 flex justify-start border-t border-line bg-surface px-4 py-3 sm:-bottom-5 sm:-mx-5 sm:-mb-5 sm:px-5">
                 <Button

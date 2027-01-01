@@ -15,7 +15,7 @@ import {
   type Slot,
 } from '@plannerpromax/domain';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { AlertCircle, AlertTriangle, ChevronDown, MoreHorizontal, Plus } from 'lucide-react';
+import { AlertCircle, AlertTriangle, ChevronDown, GripVertical, MoreHorizontal, Plus } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { savePlan } from '@/components/toaster';
@@ -338,42 +338,78 @@ export function ModuleRow({
 /** Empty elective and programme spaces: suggestions for a semester, not courses it must have. */
 export const suggestionSpace = (x: Slot) => x.kind === 'elective' || x.kind === 'basket';
 
-/** What a space is for, when it isn't the primary degree, e.g. "Minor". */
-const spaceFor = (x: Slot) => (x.programme && x.programme !== 'Primary degree' ? x.programme.split(':')[0] : '');
+const TONES = {
+  elective: 'bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200',
+  programme: 'bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-200',
+  ge: 'bg-teal-100 text-teal-900 dark:bg-teal-950 dark:text-teal-200',
+  major: 'bg-accent-soft text-accent',
+};
 
-/** A semester's suggested spaces in one tray. They never count in its units, and can move to any later semester. */
-export function SuggestionTray({
-  spaces,
-  past,
-  open,
-  onToggle,
-  children,
-}: {
-  spaces: readonly Slot[];
-  /** A finished semester: its spaces are courses not filled in yet, not suggestions. */
-  past?: boolean;
-  open: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-}) {
+/** How an empty space reads: its name, what it is for underneath, and the colour of its kind. */
+export function spaceLook(x: Pick<Slot, 'label' | 'programme' | 'category' | 'kind'>): { name: string; sub: string; tone: string } {
+  if (x.programme && x.programme !== 'Primary degree') {
+    const [kind = '', programme = ''] = x.programme.split(': ');
+    const own = x.label.startsWith(`${programme}: `);
+    return { name: own ? x.label.slice(programme.length + 2) : x.label, sub: own ? `${kind} · ${programme}` : kind, tone: TONES.programme };
+  }
+  const name = x.label === 'Unrestricted electives' ? 'Unrestricted elective' : x.label.replace(/^GE · /, '');
+  const sub = [name !== x.label && x.label.startsWith('GE · ') && 'GE', x.kind === 'exchange' && 'Exchange'].filter(Boolean).join(' · ');
+  return { name, sub, tone: x.category === 'UE' ? TONES.elective : x.category.startsWith('GE-') ? TONES.ge : TONES.major };
+}
+
+/** Spaces asking for the same thing, together, in the order they first appear. One with a suggested course stands alone. */
+export function groupSpaces(spaces: readonly Slot[]): Slot[][] {
+  const groups = new Map<string, Slot[]>();
+  for (const x of spaces) {
+    const key = x.suggest ? x.id : JSON.stringify([x.programme, x.label, x.category, x.units, x.kind, x.codes]);
+    groups.set(key, [...(groups.get(key) ?? []), x]);
+  }
+  return [...groups.values()];
+}
+
+const SPACE_ROW = 'flex min-h-11 w-full items-center gap-1 rounded-[10px] bg-ink/5 pr-1.5 text-[13px]';
+const SPACE_PICK = 'group/pick flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-[10px] py-1.5 pl-2 text-left';
+
+/** The coloured plus and name that start every empty space. */
+function SpaceName({ slot, note }: { slot: Slot; note?: string }) {
+  const { name, sub, tone } = spaceLook(slot);
   return (
-    <div className="flex flex-col gap-1.5 rounded-[10px] border-[1.5px] border-dashed border-line-dashed p-1.5 text-[13px] text-muted">
-      <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-9 w-full items-center gap-2 rounded-lg px-1.5 text-left hover:text-accent">
-        <span className="min-w-0 flex-1">
-          <span className="font-medium text-ink">{past ? 'Not filled in' : 'Courses still to choose'}</span> · {spaces.length}
-        </span>
-        <ChevronDown className={cn('size-4 shrink-0 transition-transform', open && 'rotate-180')} aria-hidden />
-      </button>
-      <div className={cn('grid transition-[grid-template-rows,opacity] duration-300 ease-out', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
-        <div className="flex min-h-0 flex-col gap-1.5 overflow-hidden">
-          <span className="px-1.5">
-            {past
-              ? 'Add what you took, or move it later.'
-              : 'Fill these in any semester.'}
-          </span>
-          {children}
-        </div>
+    <>
+      <span className={cn('grid size-7 shrink-0 place-items-center rounded-[9px]', tone)}>
+        <Plus className="size-4" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="font-medium group-hover/pick:text-accent">{name}</span>
+        {(note || sub) && <span className="block text-xs text-muted">{note || sub}</span>}
+      </span>
+    </>
+  );
+}
+
+/** Several spaces for the same thing as one row. Tapping it picks for the first; the count opens them one by one. */
+export function SpaceGroup({ spaces, onPick, children }: { spaces: readonly Slot[]; onPick: () => void; /** The spaces as their own rows. */ children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const first = spaces[0]!;
+  const { name, tone } = spaceLook(first);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className={SPACE_ROW}>
+        <button type="button" onClick={onPick} className={SPACE_PICK}>
+          <SpaceName slot={first} />
+        </button>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-label={`${spaces.length} spaces for ${name}: ${open ? 'group' : 'show each'}`}
+          onClick={() => setOpen(!open)}
+          className={cn('flex min-h-9 shrink-0 items-center gap-1 rounded-[9px] px-2.5 font-semibold sm:min-h-7', tone)}
+        >
+          × {spaces.length}
+          <ChevronDown className={cn('size-3.5 transition-transform', open && 'rotate-180')} aria-hidden />
+        </button>
+        <span className="shrink-0 px-1.5 text-muted">{spaces.reduce((n, x) => n + x.units, 0)}u</span>
       </div>
+      {open && <ul className="m-0 flex list-none flex-col gap-1.5 p-0 pl-4">{children}</ul>}
     </div>
   );
 }
@@ -397,6 +433,7 @@ export function SpaceMenu({ slot, laterSem, onPick }: { slot: Slot; laterSem: { 
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
       <PopoverPrimitive.Trigger
         aria-label={`Options for ${slot.label}`}
+        onPointerDown={(e) => e.stopPropagation()}
         className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-canvas hover:text-ink"
       >
         <MoreHorizontal className="size-4" aria-hidden />
@@ -406,6 +443,7 @@ export function SpaceMenu({ slot, laterSem, onPick }: { slot: Slot; laterSem: { 
           align="end"
           sideOffset={4}
           collisionPadding={12}
+          onPointerDown={(e) => e.stopPropagation()}
           className="course-actions z-[60] flex w-56 flex-col rounded-xl border border-line bg-surface p-1 shadow-lg data-[state=open]:animate-pop-in"
         >
           <button type="button" className={item} onClick={() => (setOpen(false), onPick())}>
@@ -429,12 +467,28 @@ export function SpaceMenu({ slot, laterSem, onPick }: { slot: Slot; laterSem: { 
 }
 
 /** An elective or basket space still to be filled. Internship credit is fixed, so it shows as a plain row. */
-export function SlotRow({ slot, onPick, internship, gradeDue }: { slot: Slot; onPick: () => void; internship?: Internship; gradeDue?: boolean }) {
+export function SlotRow({
+  slot,
+  onPick,
+  internship,
+  gradeDue,
+  menu,
+  nth,
+}: {
+  slot: Slot;
+  onPick: () => void;
+  internship?: Internship;
+  gradeDue?: boolean;
+  /** Its ⋯ menu, at the end of the row. */
+  menu?: ReactNode;
+  /** Its number in an opened group, whose row above already says what it is for. */
+  nth?: number;
+}) {
   const planId = useContext(PlanContext)?.plan.id;
   const unneeded = useUnneededSlots().has(slot.id);
   if (unneeded && planId)
     return (
-      <div className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-[13px] text-muted">
+      <div className="flex min-h-11 w-full items-center gap-2 rounded-[10px] bg-ink/5 px-2.5 py-2 text-[13px] text-muted">
         <span className="min-w-0 flex-1 line-through">{slot.label}</span>
         <Badge>Not needed</Badge>
         <Button
@@ -480,10 +534,9 @@ export function SlotRow({ slot, onPick, internship, gradeDue }: { slot: Slot; on
   const { suggest, sem } = slot;
   if (suggest && planId && sem)
     return (
-      <div className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-1.5 text-[13px] text-muted hover:border-accent">
-        <button type="button" onClick={onPick} className="flex min-h-9 min-w-0 flex-1 flex-col text-left hover:text-accent">
-          <span>{slot.label}</span>
-          <span className="text-xs">Suggested: {suggest.code}</span>
+      <div className={SPACE_ROW}>
+        <button type="button" onClick={onPick} className={SPACE_PICK}>
+          <SpaceName slot={slot} note={`Suggested: ${suggest.code}`} />
         </button>
         <Button
           size="sm"
@@ -510,21 +563,25 @@ export function SlotRow({ slot, onPick, internship, gradeDue }: { slot: Slot; on
         >
           <Plus aria-hidden /> Add {suggest.code}
         </Button>
+        {menu}
       </div>
     );
   return (
-    <button
-      type="button"
-      onClick={onPick}
-      className="flex min-h-11 w-full items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-2.5 py-2 text-left text-[13px] text-muted hover:border-accent hover:text-accent"
-    >
-      <Plus className="size-4 shrink-0" aria-hidden />
-      <span className="min-w-0 flex-1">
-        {slot.label}
-        {slot.kind === 'exchange' && ' (exchange)'}
-      </span>
-      {spaceFor(slot) && <Badge>{spaceFor(slot)}</Badge>}
-      <span className="shrink-0">{slot.units}u</span>
-    </button>
+    <div className={SPACE_ROW}>
+      <button type="button" onClick={onPick} className={SPACE_PICK}>
+        {nth ? (
+          <>
+            <GripVertical className="ml-1 size-4 shrink-0 text-muted" aria-hidden />
+            <span className="min-w-0 flex-1 group-hover/pick:text-accent">
+              {slot.category === 'UE' && slot.programme === 'Primary degree' ? 'Elective' : spaceLook(slot).name} {nth}
+            </span>
+          </>
+        ) : (
+          <SpaceName slot={slot} />
+        )}
+        <span className={cn('shrink-0 text-muted', !menu && 'pr-1')}>{slot.units}u</span>
+      </button>
+      {menu}
+    </div>
   );
 }

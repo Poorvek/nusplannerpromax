@@ -12,7 +12,7 @@ import { CoursePicker } from './course-picker';
 
 const data = loadConfig();
 const getList = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/curriculum', () => ({ useCurriculum: () => ({ status: 'ready', data }) }));
+vi.mock('@/lib/curriculum', () => ({ useCurriculum: () => ({ status: 'ready', data }), loadedCurriculum: () => data }));
 vi.mock('@/lib/nusmods', () => ({ getModuleList: getList, getModule: async () => { throw new Error('offline'); } }));
 
 const semesters = buildSemesters(2025, 4);

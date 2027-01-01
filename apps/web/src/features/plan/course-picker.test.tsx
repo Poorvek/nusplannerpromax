@@ -507,6 +507,30 @@ describe('courses not offered this year', () => {
 });
 
 describe('replacing courses', () => {
+  it('swaps an elective for a minor course in its semester, and the minor’s space becomes the elective one', async () => {
+    const p = makePlan();
+    const old = newModule({ id: 'old', code: 'PL1101E', sem: 'Y3S1', units: 4, category: 'UE' });
+    p.modules = [old];
+    const space: Slot = { id: 'm', sem: 'Y4S2', units: 4, category: 'UE', programme: 'Minor: Management', label: 'Management', detail: '', kind: 'basket', codes: ['MNO1706X'] };
+    p.slots = [space];
+    saved.plan = p;
+    render(
+      <CoursePicker
+        plan={p}
+        semesters={buildSemesters(2025, 4)}
+        facts={() => undefined}
+        open
+        onOpenChange={() => {}}
+        initialSem="Y3S1"
+        replacing={old}
+        slot={{ ...space, id: 'req', sem: null }}
+      />,
+    );
+    await choose('MNO1706X');
+    await waitFor(() => expect(p.modules).toMatchObject([{ code: 'MNO1706X', sem: 'Y3S1', category: 'UE', programmes: ['Minor: Management'] }]));
+    expect(p.slots).toMatchObject([{ sem: 'Y4S2', units: 4, category: 'UE', programme: 'Primary degree', label: 'Unrestricted electives', codes: [] }]);
+  });
+
   it.each(['Y1S1', 'Y2S2'])('replaces a graded course into %s without copying its grade, filling the open space it now fits', async (target) => {
     const p = makePlan();
     const original = newModule({ id: 'old', code: 'IS1108', sem: 'Y1S1', final: true, grade: 'A', su: true });

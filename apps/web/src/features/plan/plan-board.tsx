@@ -1,6 +1,6 @@
 import { BEFORE_NUS, checkPlan, isDeclaredSpace, semesterLoad, semesterUnits, studyYear, suAllowed, underloadAllowed, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { ChevronDown, LayoutGrid, List, Plus, Undo2 } from 'lucide-react';
+import { ChevronDown, LayoutGrid, List, Plus, Sun, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from '@/components/toaster';
 import { allocationCategories, loadBand, resolveDegree } from '@plannerpromax/curriculum';
@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 import { BoardDnd, Draggable, DropSemester, justDragged } from './board-dnd';
 import { CoursePicker } from './course-picker';
 import { ModuleSheet } from './module-sheet';
-import { countsTag, ModuleRow, SlotRow, SpaceMenu, suggestionSpace, SuggestionTray } from './plan-items';
+import { countsTag, groupSpaces, ModuleRow, SlotRow, SpaceGroup, SpaceMenu, suggestionSpace } from './plan-items';
 import { useUnneededSlots } from '@/lib/unneeded';
 
 import { PlanList } from './plan-list';
@@ -45,14 +45,14 @@ export function PlanBoard() {
   const stored = useMeta('planView');
   const view: PlanView = stored === 'list' ? 'list' : 'blocks';
   const [picker, setPicker] = useState<{ sem?: string; slot?: Slot; replacing?: PlanModule } | null>(null);
-  /** Semesters whose folded elective spaces are shown one by one. */
-  const [openSpaces, setOpenSpaces] = useState<string[]>([]);
   const [exchangeSem, setExchangeSem] = useState<string | null>(null);
   // Plan changes are told in the toast at the bottom, with Undo, so they show however far down the page you are.
   const setMessage = (text: string) => toast(text, { undo: !/^(Undid|Nothing to undo)/.test(text) });
   const currentIndex = semesters.findIndex((s) => s.id === plan.currentSem);
   const issues = useMemo(() => checkPlan(plan, semesters, facts), [plan, semesters, facts]);
-  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  /** Years opened or folded by hand. The rest start open, except finished ones. */
+  const [folds, setFolds] = useState<Record<number, boolean>>({});
+  const openYears = (ys: number[]) => setFolds((f) => ({ ...f, ...Object.fromEntries(ys.map((y) => [y, true])) }));
   const semLabel = (id: string) => (id === BEFORE_NUS ? 'Before NUS' : (semesters.find((s) => s.id === id)?.label ?? id));
   // Exemptions such as polytechnic advanced placement credits sit before the first semester.
   const beforeNus = plan.modules.filter((m) => m.sem === BEFORE_NUS);
@@ -65,7 +65,7 @@ export function PlanBoard() {
     const m = plan.modules.find((x) => x.id === id);
     if (!m) return;
     const year = semesters.find((s) => s.id === m.sem)?.year;
-    if (year) setExpanded((e) => new Set([...e, year]));
+    if (year) openYears([year]);
     setGlow(id);
     setTimeout(() => setGlow((g) => (g === id ? null : g)), 2600);
     requestAnimationFrame(() => setTimeout(() => document.querySelector(`[data-module="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120));
@@ -91,7 +91,7 @@ export function PlanBoard() {
       setScrollTo({ sem: search.sem });
       setFlash(search.sem);
     } else if (search.tray) setScrollTo({ tray: true });
-    if (years.length) setExpanded((e) => new Set([...e, ...years]));
+    if (years.length) openYears(years);
     void navigate({ to: '/plan', search: {}, replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search.open, search.sem, search.tray, search.show, plan.modules, semesters, navigate]);
@@ -222,7 +222,7 @@ export function PlanBoard() {
             const yearSems = semesters.filter((s) => s.year === year);
             const done = yearSems.every((s) => s.index < currentIndex);
             const guesses = plan.modules.filter((m) => m.assumed && yearSems.some((s) => s.id === m.sem));
-            const open = !done || expanded.has(year) || guesses.length > 0;
+            const open = folds[year] ?? (!done || guesses.length > 0);
             const inYear = (sem: string | null) => yearSems.some((s) => s.id === sem);
             const yearUnits =
               yearSems.reduce((n, s) => n + semesterUnits(plan, s.id), 0) + plan.slots.filter((x) => inYear(x.sem) && isDeclaredSpace(x)).reduce((n, x) => n + x.units, 0);
@@ -231,25 +231,24 @@ export function PlanBoard() {
                 <div className={cn('flex items-center justify-between gap-2', open && 'mb-3')}>
                   <h2 id={`year-${year}`} className="m-0 text-xs font-semibold uppercase tracking-wider text-muted">
                     Year {year} · {yearSems[0]?.academicLabel.split(' ')[0]}
-                    {done && <span className="normal-case"> · {yearUnits}u done</span>}
+                    {(done || !open) && (
+                      <span className="normal-case">
+                        {' '}
+                        · {yearUnits}u{done && ' done'}
+                      </span>
+                    )}
                   </h2>
                   {guesses.length > 0 && (
                     <button type="button" onClick={() => void confirmGuesses(guesses)} className="min-h-9 rounded-lg px-2 text-[13px] font-medium text-muted hover:text-ink">
                       {guesses.length} {guesses.length === 1 ? 'guess' : 'guesses'} · <span className="text-accent">Confirm all</span>
                     </button>
                   )}
-                  {done && guesses.length === 0 && (
+                  {(!done || guesses.length === 0) && (
                     <button
                       type="button"
                       aria-expanded={open}
-                      onClick={() =>
-                        setExpanded((e) => {
-                          const n = new Set(e);
-                          if (n.has(year)) n.delete(year);
-                          else n.add(year);
-                          return n;
-                        })
-                      }
+                      aria-label={`${open ? 'Hide' : 'Show'} Year ${year}`}
+                      onClick={() => setFolds((f) => ({ ...f, [year]: !open }))}
                       className="flex min-h-9 items-center gap-1 rounded-lg px-2 text-[13px] font-medium text-muted hover:text-ink"
                     >
                       {open ? 'Hide' : 'Show'} <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
@@ -284,13 +283,15 @@ export function PlanBoard() {
                       const loadFlag = regular && !isPast && (light || heavy);
                       if (s.type === 3 && !mods.length && !slots.length && !exchange) {
                         return (
-                          <DropSemester key={s.id} id={s.id} label={s.label} className="col-span-full flex rounded-xl border border-dashed border-line">
+                          <DropSemester key={s.id} id={s.id} label={s.label} className="col-span-full flex rounded-xl border border-transparent bg-ink/5">
                             <button
                               type="button"
                               onClick={() => setPicker({ sem: s.id })}
-                              className="min-h-10 w-full px-3 py-1.5 text-left text-[13px] text-muted hover:text-accent"
+                              className="flex min-h-11 w-full items-center gap-2.5 px-3 py-1.5 text-left text-[13px] text-muted hover:text-accent"
                             >
-                              + Special term (May to Jul)
+                              <Sun className="size-4 shrink-0" aria-hidden />
+                              <span className="flex-1">Special term · May to Jul</span>
+                              <Plus className="size-4 shrink-0" aria-hidden />
                             </button>
                           </DropSemester>
                         );
@@ -315,7 +316,7 @@ export function PlanBoard() {
                             </b>
                             <span className={cn('text-[13px]', loadFlag ? 'font-semibold text-warn' : 'text-muted')}>
                               {shownUnits}u{loadFlag && (heavy ? ` · above the usual ${LOAD_MAX}u` : ' · light')}
-                              {suggestedUnits > 0 && <span className="font-normal text-muted"> + {suggestedUnits}u suggested</span>}
+                              {suggestedUnits > 0 && <span className="font-normal text-muted"> · {suggestedUnits}u open</span>}
                             </span>
                           </div>
                           <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
@@ -352,43 +353,44 @@ export function PlanBoard() {
                                 </Draggable>
                               </li>
                             ))}
-                            {(suggested.length > 0 || stale.length > 0) && (
-                              <li>
-                                <SuggestionTray
-                                  spaces={suggested}
-                                  past={isPast}
-                                  open={!openSpaces.includes(s.id)}
-                                  onToggle={() => setOpenSpaces((o) => (o.includes(s.id) ? o.filter((x) => x !== s.id) : [...o, s.id]))}
-                                >
-                                  <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-                                    {suggested.map((x) => (
-                                      <li key={x.id} className="flex items-center gap-1">
-                                        <div className="min-w-0 flex-1">
-                                          <Draggable id={`slot:${x.id}`}>
-                                            <SlotRow slot={x} onPick={() => !justDragged() && setPicker({ slot: x })} />
-                                          </Draggable>
-                                        </div>
-                                        <SpaceMenu slot={x} laterSem={later ?? null} onPick={() => setPicker({ slot: x })} />
-                                      </li>
-                                    ))}
-                                    {stale.map((x) => (
-                                      <li key={x.id}>
-                                        <SlotRow slot={x} onPick={() => setPicker({ slot: x })} />
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </SuggestionTray>
+                            {suggested.length > 0 && <li className="mt-1 px-1 text-[13px] text-muted">{isPast ? 'Not filled in' : 'Still to choose'}</li>}
+                            {groupSpaces(suggested).map((group) => {
+                              const rows = group.map((x, i) => (
+                                <li key={x.id}>
+                                  <Draggable id={`slot:${x.id}`}>
+                                    <SlotRow
+                                      slot={x}
+                                      nth={group.length > 1 ? i + 1 : undefined}
+                                      onPick={() => !justDragged() && setPicker({ slot: x })}
+                                      menu={<SpaceMenu slot={x} laterSem={later ?? null} onPick={() => setPicker({ slot: x })} />}
+                                    />
+                                  </Draggable>
+                                </li>
+                              ));
+                              if (group.length === 1) return rows;
+                              // Keyed by what it asks for, so it stays open while its spaces are picked, moved or removed.
+                              return (
+                                <li key={`${group[0]!.programme} ${group[0]!.label} ${group[0]!.category} ${group[0]!.units}`}>
+                                  <SpaceGroup spaces={group} onPick={() => setPicker({ slot: group[0]! })}>
+                                    {rows}
+                                  </SpaceGroup>
+                                </li>
+                              );
+                            })}
+                            {stale.map((x) => (
+                              <li key={x.id}>
+                                <SlotRow slot={x} onPick={() => setPicker({ slot: x })} />
                               </li>
-                            )}
+                            ))}
                           </ul>
                           {
                             <button
                               type="button"
                               onClick={() => setPicker({ sem: s.id })}
-                              className="min-h-11 rounded-[10px] px-2 py-2 text-[12.5px] text-muted hover:text-accent md:min-h-0"
+                              className="flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] px-2 py-2 text-[12.5px] text-muted hover:text-accent md:min-h-0"
                               aria-label={`Add a course to ${s.label}`}
                             >
-                              + Add a course
+                              <Plus className="size-3.5" aria-hidden /> Add a course
                             </button>
                           }
                           {exchange && (

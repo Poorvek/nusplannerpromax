@@ -41,7 +41,7 @@ export function UnplacedTray({
   }
 
   return (
-    <Card aria-labelledby="unplaced-title" className="flex flex-col gap-2 border-dashed p-3 sm:p-4">
+    <Card aria-labelledby="unplaced-title" className="flex flex-col gap-2 p-3 sm:p-4">
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <CardTitle id="unplaced-title">Still to schedule</CardTitle>

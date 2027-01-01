@@ -1,4 +1,6 @@
+import { aimSpaces } from '@plannerpromax/curriculum';
 import { emptyPlan, migratePlan, planSchema, PLAN_SCHEMA_VERSION, type Plan } from '@plannerpromax/domain';
+import { loadedCurriculum } from './curriculum';
 import { db, type PlannerDatabase } from './db';
 import { newId } from './utils';
 
@@ -16,6 +18,12 @@ function validate(plan: Plan): Plan {
   const result = planSchema.safeParse(plan);
   if (!result.success) throw new PlanValidationError(result.error.issues.map((i) => i.message));
   return result.data;
+}
+
+/** Empty spaces ask for what the plan still needs, as they do on screen. See aimSpaces. */
+function aim(draft: Plan) {
+  const data = loadedCurriculum();
+  if (data) draft.slots = aimSpaces(data, draft);
 }
 
 export function createPlanRepository(database: PlannerDatabase = db) {
@@ -51,7 +59,9 @@ export function createPlanRepository(database: PlannerDatabase = db) {
         const current = await database.plans.get(id);
         if (!current) throw new Error('That plan no longer exists.');
         const draft = structuredClone(migratePlan(current) as Plan);
+        aim(draft);
         change(draft);
+        aim(draft);
         draft.updatedAt = new Date().toISOString();
         const next = validate(draft);
         await database.snapshots.add({ planId: id, createdAt: draft.updatedAt, reason, plan: current });

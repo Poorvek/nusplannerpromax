@@ -13,6 +13,10 @@ const research = import.meta.glob<CourseBundle[]>('../../../../config/course-res
 type RawCourse = CatalogueCourse & { rawPreclusion?: string; rawPrerequisite?: string; rawCorequisite?: string };
 
 let pending: Promise<CurriculumData> | null = null;
+let loaded: CurriculumData | null = null;
+
+/** The degree data if it has loaded, for code that cannot wait for it. */
+export const loadedCurriculum = (): CurriculumData | null => loaded;
 
 export function loadCurriculum(): Promise<CurriculumData> {
   pending ??= (async () => {
@@ -25,7 +29,7 @@ export function loadCurriculum(): Promise<CurriculumData> {
       Promise.all(Object.values(faculties).map((load) => load())),
       Promise.all(Object.values(research).map((load) => load())),
     ]);
-    return {
+    return (loaded = {
       catalogue,
       additional,
       guidance,
@@ -33,7 +37,7 @@ export function loadCurriculum(): Promise<CurriculumData> {
       courses,
       frameworks: Object.fromEntries(frameworkList.map((f) => [f.family, f.versions])),
       courseBundles: bundleList.flat(),
-    } as unknown as CurriculumData;
+    } as unknown as CurriculumData);
   })();
   pending.catch(() => {
     pending = null;

@@ -8,11 +8,11 @@ import {
   type ProgrammeProgress,
   type UnitLine,
 } from '@plannerpromax/curriculum';
-import { isRejected, semesterLoad, unitBreakdown, type Plan, type Semester, type Slot } from '@plannerpromax/domain';
+import { isRejected, semesterLoad, unitBreakdown, type Plan, type PlanModule, type Semester, type Slot } from '@plannerpromax/domain';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { CheckCircle2, ChevronDown, ChevronRight, Circle, CircleDashed, ExternalLink, Plus } from 'lucide-react';
 import type { ModuleSummary } from '@plannerpromax/nusmods';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { RemoveProgrammeDialog } from './remove-programme-dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils';
 import { MajorBaskets } from './major-baskets';
 import { CheckBadge } from './check-badge';
 import { OpenRequirementRow, type OpenRequirement } from './open-requirement';
+import { stillNeeded, SwapElectives, swappableElectives } from './swap-electives';
 
 const STATUS: Record<ItemStatus, { icon: typeof Circle; label: string; className: string }> = {
   done: { icon: CheckCircle2, label: 'Done', className: 'text-good' },
@@ -71,7 +72,7 @@ export function RequirementsView() {
   const facts = useCourseFacts(plan, semesters);
   const curriculum = useCurriculum();
   const [removing, setRemoving] = useState<{ kind: AdditionalKind; id: string } | null>(null);
-  const [picking, setPicking] = useState<{ slot: Slot; filters?: CategoryFilter[] } | null>(null);
+  const [picking, setPicking] = useState<{ slot: Slot; filters?: CategoryFilter[]; replacing?: PlanModule } | null>(null);
   const setPick = (slot: Slot) => setPicking({ slot });
   const ctx = useMemo(() => filterContext(curriculum.status === 'ready' ? curriculum.data : null, plan), [curriculum, plan]);
   const progress = useMemo(() => (curriculum.status === 'ready' ? requirementProgress(curriculum.data, plan) : null), [curriculum, plan]);
@@ -175,6 +176,7 @@ export function RequirementsView() {
       pickFor: (slot) => setPicking({ slot }),
     };
   };
+  const electives = swappableElectives(plan, semesters, progress);
   const optionCtx = { plan, data: curriculum.data, list, year, fallbackSem: nextOpenSem(plan, semesters) };
   const left = (u: UnitLine) => u.target - u.done - u.planned;
   // The six General Education pillars, where the degree lists them on their own.
@@ -346,14 +348,23 @@ export function RequirementsView() {
             /^(minor|major|specialisation)-/.test(p.key) ? () => setRemoving({ kind: p.key.split('-')[0] as AdditionalKind, id: p.key.slice(p.key.indexOf('-') + 1) }) : undefined
           }
           onAdd={(label, codes) => setPick(pickFor(label, codes, `${p.kind}: ${p.name}`))}
+          swap={
+            electives.length > 0 &&
+            stillNeeded(p).codes.length > 0 && (
+              <SwapElectives
+                electives={electives}
+                semesters={semesters}
+                onSwap={(m) => {
+                  const { label, codes } = stillNeeded(p);
+                  setPicking({ slot: pickFor(label, codes, `${p.kind}: ${p.name}`), replacing: m });
+                }}
+              />
+            )
+          }
         />
       ))}
 
-      <Link
-        to="/settings"
-        hash="programmes"
-        className="flex min-h-11 items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-4 text-[13px] font-medium text-accent hover:bg-accent-soft"
-      >
+      <Link to="/settings" hash="programmes" className="flex min-h-11 items-center gap-2 rounded-[10px] bg-ink/5 px-4 text-[13px] font-medium text-accent hover:bg-accent-soft">
         <Plus className="size-4 shrink-0" aria-hidden /> Add a minor, second major or specialisation
       </Link>
 
@@ -394,7 +405,8 @@ export function RequirementsView() {
         onOpenChange={(o) => !o && setPicking(null)}
         slot={picking?.slot ?? null}
         filters={picking?.filters}
-        initialSem={nextOpenSem(plan, semesters)}
+        replacing={picking?.replacing}
+        initialSem={picking?.replacing?.sem ?? nextOpenSem(plan, semesters)}
       />
     </div>
   );
@@ -563,7 +575,17 @@ function SharedCourses({ codes }: { codes: string[] }) {
   );
 }
 
-export function ProgrammeCard({ p, onAdd, onRemove }: { p: ProgrammeProgress; onRemove?: () => void; onAdd: (label: string, codes: string[]) => void }) {
+export function ProgrammeCard({
+  p,
+  onAdd,
+  onRemove,
+  swap,
+}: {
+  p: ProgrammeProgress;
+  onRemove?: () => void;
+  onAdd: (label: string, codes: string[]) => void;
+  /** Shown while the programme is short. */ swap?: ReactNode;
+}) {
   const target = p.units ?? 20;
   const covered = p.doneUnits + p.plannedUnits;
   return (
@@ -595,7 +617,7 @@ export function ProgrammeCard({ p, onAdd, onRemove }: { p: ProgrammeProgress; on
       {p.groups.length === 0 && p.baskets.length === 0 && <p className="m-0 text-[13px] text-muted">No course list on file yet.</p>}
       {/* Lists can be met while units are still short: always offer a way to add the rest. */}
       {covered < target && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border-[1.5px] border-dashed border-line-dashed px-3 py-1.5 text-[13px] text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-ink/5 px-3 py-1.5 text-[13px] text-muted">
           <span>{target - covered}u to go</span>
           <button
             type="button"
@@ -606,6 +628,7 @@ export function ProgrammeCard({ p, onAdd, onRemove }: { p: ProgrammeProgress; on
           </button>
         </div>
       )}
+      {covered < target && swap}
     </Card>
   );
 }

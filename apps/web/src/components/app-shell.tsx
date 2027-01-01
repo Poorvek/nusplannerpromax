@@ -1,12 +1,14 @@
 import { PlanPlanningWarnings } from './planning-warnings';
+import { aimSpaces } from '@plannerpromax/curriculum';
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Search } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { internshipSlotsMissing, syncInternshipSlots } from '@/features/exchange/internships';
 import { GradingSync } from './grading-sync';
 import { SetupReminder } from '@/features/setup/setup-reminder';
 import { useTourOpen } from '@/features/tour/tour-store';
+import { useCurriculum } from '@/lib/curriculum';
 import { db } from '@/lib/db';
 import { useActivePlan, useMedia } from '@/lib/hooks';
 import { setNewPlanOpen, useNewPlanOpen } from '@/lib/new-plan';
@@ -93,6 +95,13 @@ export function AppShell() {
 
   // One-off repair: internships added on the Exchange page used to get no credit space, so their units never counted.
   const active = state.status === 'ready' ? state.plan : null;
+  // Every page sees spaces asking for what is still needed. Saving the plan stores the same.
+  const curriculum = useCurriculum();
+  const aimed = useMemo(() => {
+    if (!active || curriculum.status !== 'ready') return null;
+    const slots = aimSpaces(curriculum.data, active);
+    return slots === active.slots ? active : { ...active, slots };
+  }, [active, curriculum]);
   useEffect(() => {
     if (active && internshipSlotsMissing(active)) void plans.update(active.id, 'Added internship credit', syncInternshipSlots).catch(() => undefined);
   }, [active]);
@@ -139,7 +148,8 @@ export function AppShell() {
     );
   }
 
-  const { plan, semesters, problems } = state;
+  const { semesters, problems } = state;
+  const plan = aimed ?? state.plan;
 
   return (
     <>

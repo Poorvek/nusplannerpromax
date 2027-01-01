@@ -2,6 +2,7 @@ import { utcpProgress } from './utcp';
 import { residentialChecks } from './residential-college';
 import { buildSemesters, earnsNothing, isDeclaredSpace, isDone, isFailedInternship, semesterIndex, type Plan, type PlanModule, type Slot } from '@plannerpromax/domain';
 import { additionalParts, industryCategory, partCheck, resolveDegree, type CheckStatus, type ResolvedDegree } from './resolve';
+import { aimSpaces, claimList, coursesLeft, listsFit, programmeLists } from './aim-spaces';
 import { basketCount } from './slots';
 import { inCourseSet, listCategory, type CurriculumData, type MajorRules, type ManualCheck, type Requirement, type RequiredGroup, type Source } from './types';
 
@@ -151,7 +152,7 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
           .find((l) => l.codes.includes(m.code))?.category;
       return category ? { ...m, category } : m;
     });
-  const planSlots = plan.slots.filter((s) => !isFailedInternship(plan, s));
+  const planSlots = aimSpaces(data, plan).filter((s) => !isFailedInternship(plan, s));
   const byCode = new Map(modules.map((m) => [m.code, m]));
   const semesters = buildSemesters(plan.matricYear, plan.durationYears);
   const isPassed = (m: PlanModule) => isDone(m, plan, semesters);
@@ -225,9 +226,17 @@ export function requirementProgress(data: CurriculumData, plan: Plan): Requireme
     let need = p.units - sum(partMods(p)) - sum(mine.filter((s) => s.kind !== 'internship' && slotDone(s)));
     const filled = sum(partMods(p)) >= p.units;
     const spaces = mine.filter(open).sort((a, b) => covered(a) - covered(b) || order(a) - order(b));
-    const forPartGroup = stillNeeded(p.required);
+    // So does one for a basket that is still short, unless the baskets are alternatives to each other.
+    const left = coursesLeft(listsFit(p) ? programmeLists(p) : programmeLists({ ...p, baskets: [] }), inPlan);
+    const needed = new Set(spaces.filter((s) => claimList(left, s)));
+    // A space made for a list that is now filled is the first to go.
+    const lists = programmeLists(p);
+    const full = (s: Slot) => (!needed.has(s) && s.codes.length && lists.some((l) => s.codes.every((c) => l.codes.includes(c))) ? 1 : 0);
+    spaces.sort((a, b) => full(a) - full(b));
+    need -= sum([...needed]);
     for (const s of spaces) {
-      if (forPartGroup(s) || need > 0) need -= s.units;
+      if (needed.has(s)) continue;
+      if (need > 0) need -= s.units;
       else if (filled || slack(s) >= s.units) unneeded.add(s.id);
     }
   }

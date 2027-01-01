@@ -108,8 +108,8 @@ export function generateSlots(input: SlotInput): DraftSlot[] {
     const requiredUnits = taken.filter((t) => required.has(t.code) || (!t.open && codes.includes(t.code))).reduce((n, t) => n + t.units, 0);
     let left = Math.max(0, (p.units ?? 0) - requiredUnits);
     for (const b of p.baskets) {
-      const count = basketCount(b.detail);
-      if (!count) continue;
+      // Courses already taken from this basket leave it that many fewer to choose.
+      const count = (basketCount(b.detail) ?? 0) - new Set(taken.filter((t) => !t.open && b.codes?.includes(t.code)).map((t) => t.code)).size;
       for (let i = 0; i < count && left > 0; i++) {
         slots.push({ sem: null, units: SLOT, category, label: `${p.name}: ${b.name}`, detail: b.detail ?? '', programme, codes: b.codes ?? [], kind: 'basket' });
         left -= SLOT;
